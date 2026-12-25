@@ -2146,7 +2146,7 @@
       "version": "v5"
     },
     {
-      "checksum": "3b6f2a1a643b55d4a249198a641309cdad0a6ec801fc2387cfedfdbe032621da",
+      "checksum": "9b4cb52da37357f7041b22bea60ca341edbb3b98bca45db0064cbf1b2efe7208",
       "id": "tax.us.2025.form1040.line-8",
       "version": "v4"
     },
@@ -6011,7 +6011,7 @@
       "version": "v2"
     },
     {
-      "checksum": "62368ae2820c5bcd2333e087b2235f1dc25dc4d55789bc00ce14b11d6671ed61",
+      "checksum": "d118bd65a254f356e67a0d69b6e8b67ff647cc60e11bec610da62f8a61865249",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
       "version": "v1"
     },
@@ -6646,7 +6646,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3d0fad07c51a30b60fa659a56507416c90ba5a2e7f87e65cca70db57f23dd7cd",
+      "checksum": "086d1bcfa1f0e024231a753ae3a80eea516a8ad5e3ce0d6cde2cf00f6a6b8b57",
       "id": "tax.us.2025.schedule1-part1-scope.vocabulary",
       "version": "v1"
     },
@@ -6656,7 +6656,7 @@
       "version": "v1"
     },
     {
-      "checksum": "98b4c99cfc2e0eef813deba980a8acbfc18da202a74baa7f2dc1994fe6eea4d3",
+      "checksum": "48c6b93644b94393a2d7df6049b1c91db0a45364882912e347effc33b0fece2f",
       "id": "tax.us.2025.schedule1.line-10",
       "version": "v5"
     },

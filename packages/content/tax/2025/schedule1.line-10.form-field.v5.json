@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.schedule1.line-10",
     "version": "v1"
   },
-  "description": "Schedule 1 (Form 1040) 2025, line 10 for the bounded class: line 1 taxable state and local tax refunds, line 7 unemployment compensation, and line 8b Form W-2G gambling winnings, when every unsupported Part I income class (including gambling winnings without a Form W-2G and business gambling), repayment, and residual Form 1099-G payment class is explicitly declared absent. Not a general Schedule 1 completeness claim.",
+  "description": "Schedule 1 (Form 1040) 2025, line 10 for the bounded class: line 1 taxable refunds, credits and offsets of state and local income taxes, line 7 unemployment compensation, and line 8b Form W-2G gambling winnings, when every unsupported Part I income class (including gambling winnings without a Form W-2G and business gambling), repayment, and residual Form 1099-G payment class is explicitly declared absent. Not a general Schedule 1 completeness claim.",
   "dispositions": {
     "blocked": {
       "codes": [
@@ -13,7 +13,7 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 1 line 10 is blocked because a state or local tax refund is unsettled, a Form 1099-K statement is unresolved or the Form 1099-K statements are not confirmed complete, the Form W-2G box 1 family is not confirmed complete, a recorded Form W-2G is held by the gambling/other Schedule A declaration, absence authority (including the 'no other income except Form W-2G' answer) is incomplete, an excluded class is present, or unemployment is unclosed.",
+      "explain": "Schedule 1 line 10 is blocked because a state or local income tax refund, credit or offset is unsettled, a Form 1099-K statement is unresolved or the Form 1099-K statements are not confirmed complete, the Form W-2G box 1 family is not confirmed complete, a recorded Form W-2G is held by the gambling/other Schedule A declaration, absence authority (including the 'no other income except Form W-2G' answer) is incomplete, an excluded class is present, or unemployment is unclosed.",
       "render": ""
     },
     "closure_backed_zero": {
@@ -21,7 +21,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Schedule 1 line 10 is zero because your taxable state tax refunds, unemployment compensation and Form W-2G gambling winnings add to zero.",
+      "explain": "Schedule 1 line 10 is zero because your taxable refunds, credits and offsets of state and local income taxes, unemployment compensation and Form W-2G gambling winnings add to zero.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Your additional income on Schedule 1 line 10 is the sum of line 1 (taxable state and local tax refunds), line 7 (unemployment compensation) and line 8b (gambling winnings), with the required records and answers about other Schedule 1 Part I income complete.",
+      "explain": "Your additional income on Schedule 1 line 10 is the sum of line 1 (taxable refunds, credits and offsets of state and local income taxes), line 7 (unemployment compensation) and line 8b (gambling winnings), with the required records and answers about other Schedule 1 Part I income complete.",
       "render": "{value}"
     }
   },
