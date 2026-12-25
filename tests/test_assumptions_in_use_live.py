@@ -51,16 +51,21 @@ def _plain() -> tuple[dict[str, tuple[Any, Any]], set[str]]:
     return _run()
 
 
+def _pin(fact_type: dict[str, str]) -> tuple[str, str]:
+    return fact_type["id"], fact_type["version"]
+
+
 def _reversals() -> dict[str, Any]:
     """Every answer about the whole return that can be assumed, with an opposite one."""
     bodies = [json.loads(path.read_text()) for path in core_v1.CONTENT.glob("*.json")]
-    declared = {fact["id"]: fact for body in bodies for fact in body.get("fact_types", ())}
+    # Some fact types have an earlier version still in the tree, so each is read by its exact version.
+    declared = {(fact["id"], fact["version"]): fact for body in bodies for fact in body.get("fact_types", ())}
     parameters = {body["id"]: body["values"] for body in bodies if body.get("schema") == "parameter-declaration.v1"}
     assumed = {
-        layered["node"]["fact_type"]["id"]: layered["standing_default"]["value"]
+        _pin(layered["node"]["fact_type"]): layered["standing_default"]["value"]
         for body in bodies if "standing_default" in (layered := body.get("layered", {}))
     } | {
-        binding["fact_type"]["id"]: parameters[declared[binding["fact_type"]["id"]]["optional_default"]["parameter"]["id"]]
+        _pin(binding["fact_type"]): parameters[declared[_pin(binding["fact_type"])]["optional_default"]["parameter"]["id"]]
         for binding in core_v1.package()["input_bindings"]
         if binding["mode"] == "optional_default" and binding.get("posture_scope")
     }
@@ -70,9 +75,9 @@ def _reversals() -> dict[str, Any]:
             continue
         schema = declared[fact]["value_schema"]
         if value in ("yes", "no"):
-            found[fact.removeprefix(P)] = "no" if value == "yes" else "yes"
+            found[fact[0].removeprefix(P)] = "no" if value == "yes" else "yes"
         elif schema.get("type") in ("number", "boolean"):
-            found[fact.removeprefix(P)] = 500 if schema["type"] == "number" else not json.loads(str(value).lower())
+            found[fact[0].removeprefix(P)] = 500 if schema["type"] == "number" else not json.loads(str(value).lower())
     return found
 
 
