@@ -32,7 +32,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "For every sale whose basis wasn't reported to the IRS, you give the basis, and none needs an adjustment besides one for a wash sale."
       }
     },
     {
@@ -63,7 +64,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-no",
           "version": "v1"
-        }
+        },
+        "description": "You sold nothing whose basis wasn't reported to the IRS."
       }
     }
   ]

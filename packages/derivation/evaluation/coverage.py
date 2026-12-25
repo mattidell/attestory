@@ -225,8 +225,12 @@ def _require_paired(expr: RequirePairedExpr, env: Environment, access: AccessLog
         access.require_paired_findings.update(coverage.bad)
         raise EvalBlocked(BLOCK_INVALID, sorted(set(coverage.bad)))
     access.require_paired_findings.update(coverage.examined)
-    if coverage.uncovered and not (env.paired_default is not None and env.paired_default(withholding)):
-        raise EvalBlocked(BLOCK_ABSENT, [withholding])
+    if coverage.uncovered:
+        default = None if env.paired_default is None else env.paired_default(withholding)
+        if default is None:
+            raise EvalBlocked(BLOCK_ABSENT, [withholding])
+        # The result rests on the default, so it pins it.
+        access.default_pins.add(default)
     return True
 
 

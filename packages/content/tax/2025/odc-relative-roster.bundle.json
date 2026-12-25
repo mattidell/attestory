@@ -63,7 +63,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This person is your relative, or lived with you all year."
       }
     },
     {
@@ -99,7 +100,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "Nobody else can claim this person as a qualifying child."
       }
     },
     {
@@ -195,7 +197,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This person has a Social Security number, ITIN or ATIN issued in time."
       }
     },
     {
@@ -231,7 +234,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This person is a U.S. citizen, U.S. national or U.S. resident."
       }
     },
     {
@@ -267,7 +271,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This person isn't filing a joint return, except to get back tax withheld or estimated tax."
       }
     },
     {

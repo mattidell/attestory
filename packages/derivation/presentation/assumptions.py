@@ -308,6 +308,40 @@ def _nearest_blocked_children(
     return found
 
 
+def _relied_on(
+    resolved_members: Sequence[Mapping[str, Any]],
+    publications_by_id: Mapping[str, Mapping[str, Any]],
+    dispositions: Sequence[Mapping[str, Any]],
+) -> set[str] | None:
+    """The findings some line, form or waiting rule read, followed down through their pins.
+
+    ``None`` when the package shows no line or form, so nothing says what a return rests on.
+    """
+    shown = {
+        str(member["binds_symbol"] if member["schema"].startswith("form-field.") else member["publishes"])
+        for member in resolved_members
+        if str(member.get("schema", "")).startswith(("form-field.", "attachment-rule."))
+    }
+    if not shown:
+        return None
+
+    def inputs(row: Mapping[str, Any]) -> list[str]:
+        return [str(pin["id"]) for pin in row.get("pins") or () if pin.get("role") == "input"]
+
+    pending = [fid for fid, finding in publications_by_id.items()
+               if str(finding["symbol"]).partition("|")[0] in shown]
+    for row in dispositions:
+        if row.get("disposition") != "published":
+            pending.extend(inputs(row))
+    found: set[str] = set()
+    while pending:
+        finding_id = pending.pop()
+        if finding_id not in found and finding_id in publications_by_id:
+            found.add(finding_id)
+            pending.extend(inputs(publications_by_id[finding_id]))
+    return found
+
+
 def build_assumption_tree(
     *,
     resolved_members: Sequence[Mapping[str, Any]],
@@ -317,6 +351,7 @@ def build_assumption_tree(
 ) -> dict[str, Any] | None:
     """Project the assumption tree from recorded resolutions and rule basis.
 
+    An assumption nothing on the return read is left out.
     Returns ``None`` when no published finding or blocked disposition carries a
     layered resolution, a posture-closed family, or a declared rule ``basis``.
     """
@@ -330,6 +365,11 @@ def build_assumption_tree(
 
     fact_map = facts_of(state.fact_state)
     member_types = member_fact_types(resolved_members)
+    declared_defaults = {
+        str(fact["id"]): fact["optional_default"]
+        for member in resolved_members for fact in member.get("fact_types") or () if "optional_default" in fact
+    }
+    relied_on = _relied_on(resolved_members, publications_by_id, dispositions)
     nodes: dict[str, dict[str, Any]] = {}
     published_node_ids: list[str] = []
     blocked_node_rows: dict[str, Mapping[str, Any]] = {}
@@ -359,6 +399,7 @@ def build_assumption_tree(
         rule: Mapping[str, Any] | None = None
         rule_ref: dict[str, str] | None = None
         param_ref: dict[str, str] | None = None
+        default_descriptions: dict[str, str] = {}
 
         if is_declared_default:
             if resolution is None or finding["symbol"] in asked:
@@ -369,6 +410,11 @@ def build_assumption_tree(
                     f"declared default finding {finding_id!r} with resolution is missing its parameter pin"
                 )
             param_ref = {"id": str(ppin["id"]), "version": str(ppin["version"])}
+            default_type = str(resolution.get("node"))
+            default = declared_defaults.get(default_type, {})
+            # An answer elsewhere can swap in another value, and the sentence is about the usual one.
+            if default.get("description") and default.get("parameter") == param_ref:
+                default_descriptions = {default_type: str(default["description"])}
         else:
             rpin = _pin_with_roles(finding, _PRODUCER_ROLES)
             if rpin is not None:
@@ -387,7 +433,7 @@ def build_assumption_tree(
                 )
 
         symbol = str(finding["symbol"])
-        descriptions = _descriptions_for_rule(rule)
+        descriptions = _descriptions_for_rule(rule) or default_descriptions
         layered = rule.get("layered") if isinstance(rule, Mapping) and isinstance(rule.get("layered"), Mapping) else None
         basis_block = _rule_basis(rule)
         entry: dict[str, Any] = {
@@ -422,6 +468,8 @@ def build_assumption_tree(
             )
         if basis_block is not None:
             entry["basis"] = basis_block
+        if entry["assumed"] and relied_on is not None and finding_id not in relied_on:
+            continue
         nodes[finding_id] = entry
         published_node_ids.append(finding_id)
 

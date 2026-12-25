@@ -32,7 +32,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You have a Social Security number valid for work."
       }
     },
     {
@@ -63,7 +64,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "Your spouse has a Social Security number valid for work."
       }
     },
     {
@@ -94,7 +96,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-no",
           "version": "v1"
-        }
+        },
+        "description": "Nobody can claim you as a dependent, or your spouse on a joint return."
       }
     },
     {
@@ -123,7 +126,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You received no tips you can deduct. Check this if tips are part of your job."
       }
     },
     {
@@ -152,7 +156,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You had no overtime pay you can deduct. Check this if you are paid by the hour."
       }
     },
     {
@@ -181,7 +186,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You paid no interest you can deduct on a loan for a new car. Check this if you took one out after 2024."
       }
     }
   ]

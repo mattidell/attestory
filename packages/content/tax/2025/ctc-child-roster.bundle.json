@@ -63,7 +63,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This child has a Social Security number valid for work."
       }
     },
     {
@@ -99,7 +100,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This child lived with you for more than half of 2025."
       }
     },
     {
@@ -135,7 +137,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This child didn't pay for more than half of their own support."
       }
     },
     {
@@ -171,7 +174,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This child is a U.S. citizen, national or resident."
       }
     },
     {
@@ -207,7 +211,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You claim this child as a dependent."
       }
     },
     {

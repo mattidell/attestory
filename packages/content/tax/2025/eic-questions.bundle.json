@@ -53,7 +53,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "Your main home was in the United States for more than half of 2025, and so was your spouse's on a joint return."
       }
     },
     {
@@ -159,7 +160,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You weren't a nonresident alien in 2025, and neither was your spouse, unless you chose to treat them as a U.S. resident."
       }
     },
     {
@@ -190,7 +192,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You aren't someone else's qualifying child."
       }
     },
     {
@@ -221,7 +224,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "Your spouse has a Social Security number valid for work."
       }
     },
     {
@@ -252,7 +256,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You have a Social Security number valid for work."
       }
     },
     {

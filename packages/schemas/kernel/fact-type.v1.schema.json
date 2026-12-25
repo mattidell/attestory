@@ -145,6 +145,11 @@
       "properties": {
         "parameter": {
           "$ref": "#/$defs/exact_pin"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What is assumed when this default is used, in a plain sentence."
         }
       },
       "required": [

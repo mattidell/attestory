@@ -101,7 +101,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no American opportunity credit to be refunded. Check this if you paid for the first four years of college."
       }
     },
     {
@@ -130,7 +131,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no premium tax credit coming to you. Check this if you had health insurance through the Marketplace."
       }
     },
     {
@@ -159,7 +161,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You paid nothing with a request for more time to file."
       }
     },
     {
@@ -188,7 +191,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "No more Social Security tax was withheld from you than the limit."
       }
     }
   ],
