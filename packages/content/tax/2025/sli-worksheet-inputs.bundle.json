@@ -238,7 +238,7 @@
           },
           {
             "const": "no",
-            "description": "You said some of this interest was on a loan from a related person or an employer plan, or was paid with employer assistance or tax-free tuition plan earnings. Only the rest can qualify."
+            "description": "An answer you gave means that not all of the interest on this statement qualifies."
           }
         ]
       },
