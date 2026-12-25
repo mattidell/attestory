@@ -221,7 +221,7 @@ def test_readers_require_every_effective_symbol() -> None:
     sli = json.loads((CONTENT / "rule.sli-worksheet.v7.json").read_text())
     ssbw = json.loads((CONTENT / "rule.ss-benefits-worksheet.v5.json").read_text())
     line1 = json.loads((CONTENT / "rule.schedule1-line1.v1.json").read_text())
-    assert set(REFUND_EFFECTIVE) <= set(line1["requires"])
+    assert all(name in json.dumps(line1["value"]) for name in REFUND_EFFECTIVE)
     assert {line1["publishes"], *PART1_EFFECTIVE} <= _requires(line10)
     assert set(ADJUST_EFFECTIVE) <= set(line26["requires"])
     assert {answer["symbol"] for answer in attachment["completeness"]["required_answers"]} >= set(PART1_EFFECTIVE)

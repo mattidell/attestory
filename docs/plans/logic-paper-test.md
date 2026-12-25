@@ -462,6 +462,8 @@ Each item is its own reviewed change, and each gets a logic review.
   and together, with and without unemployment.
   - Schedule 1 was blocked by a refund that isn't taxable, beside unemployment that is.
     *Fixed.*
+  - Volunteering "I deducted it" with nothing said about a refund changed nothing.
+    *Fixed:* it asks for the amount.
   - An amount entered beside "I didn't deduct it" isn't questioned: the amount wins.
     *Provisional.*
 

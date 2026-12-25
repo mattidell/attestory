@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 1 line 1 waits for an answer about your state or local income tax refund.",
+      "explain": "Schedule 1 line 1 waits for an answer about your state or local income tax refund, credit or offset.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "None of a state or local income tax refund is taxable on this return.",
+      "explain": "No taxable refund, credit or offset of state or local income tax is on this return.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "None of a state or local income tax refund is taxable on this return.",
+      "explain": "No taxable refund, credit or offset of state or local income tax is on this return.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "The taxable part of your state and local income tax refunds that you entered.",
+      "explain": "The taxable part you entered of your state and local income tax refunds, credits and offsets.",
       "render": "{value}"
     }
   },
@@ -40,7 +40,7 @@
     "tax_year": 2025
   },
   "id": "tax.us.2025.schedule1.line-1",
-  "label": "Taxable refunds of state and local income taxes",
+  "label": "Taxable refunds, credits, or offsets of state and local income taxes",
   "line": "sch1-1",
   "schema": "form-field.v1",
   "version": "v1"

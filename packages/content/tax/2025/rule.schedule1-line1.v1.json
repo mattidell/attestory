@@ -4,8 +4,6 @@
     "missing": [
       "tax.us.2025.state-refund.taxable-amount-on-record",
       "tax.us.2025.state-refund.deducted-state-income-tax-answer",
-      "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
-      "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
       "rounding.convention"
     ]
   },
@@ -16,27 +14,12 @@
     }
   ],
   "id": "tax.us.2025.rule.schedule1-line1",
-  "notes": "Schedule 1 (Form 1040) 2025, line 1: taxable refunds, credits or offsets of state and local income taxes. The amount the person enters, or 0 when they had no refund or did not deduct the tax. When they did deduct it, the taxable part is asked for.",
-  "pins": [
-    {
-      "id": "rounding.convention",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.gambling.b1-winnings-subtotal",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "notes": "Schedule 1 (Form 1040) 2025, line 1: taxable refunds, credits or offsets of state and local income taxes. The amount the person enters, or 0 when they did not deduct the tax or had no refund. When they did deduct it, the taxable part is asked for.",
+  "pins": [],
   "publishes": "tax.us.2025.schedule1.line1-taxable-refunds",
   "requires": [
     "tax.us.2025.state-refund.taxable-amount-on-record",
     "tax.us.2025.state-refund.deducted-state-income-tax-answer",
-    "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
-    "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
     "rounding.convention"
   ],
   "role": "computation",
@@ -86,41 +69,13 @@
     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
-          }
-        ]
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.state-refund.deducted-state-income-tax-answer"
+        },
+        "right": 1
       },
       "then": 0,
       "else": {
@@ -132,27 +87,69 @@
             "op": "ref",
             "name": "tax.us.2025.state-refund.deducted-state-income-tax-answer"
           },
-          "right": 1
+          "right": 2
         },
-        "then": 0,
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.state-refund.taxable-amount"
+          ]
+        },
         "else": {
           "op": "choose",
           "when": {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.state-refund.deducted-state-income-tax-answer"
-            },
-            "right": 2
-          },
-          "then": {
-            "op": "block",
-            "code": "DEPENDENCY_ABSENT",
-            "missing": [
-              "tax.us.2025.state-refund.taxable-amount"
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective"
+                  }
+                ]
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
+              }
             ]
           },
+          "then": 0,
           "else": {
             "op": "block",
             "code": "DEPENDENCY_ABSENT",

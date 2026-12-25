@@ -2146,7 +2146,7 @@
       "version": "v5"
     },
     {
-      "checksum": "4a5892f34fb7a6331f31ec955dc20a570ca18767b25f0ae0e90ef3905895617a",
+      "checksum": "3b6f2a1a643b55d4a249198a641309cdad0a6ec801fc2387cfedfdbe032621da",
       "id": "tax.us.2025.form1040.line-8",
       "version": "v4"
     },
@@ -3021,12 +3021,12 @@
       "version": "v1"
     },
     {
-      "checksum": "cf2ec00891ec3d62a90ae8ab4fcbdb6454067caec8f003932c9e37fc75837fc5",
+      "checksum": "c5c28ed8e377e9a3eb711a10f55bee5320a315b02d1831c34fd93c37b5334b5f",
       "id": "tax.us.2025.input-question.state-refund-deducted-state-income-tax",
       "version": "v1"
     },
     {
-      "checksum": "77fe33d819d712e5aaa5304b2085fcbde1cacbe70bab979c6944349d9806ab1a",
+      "checksum": "e2d0ac392b24d0fa61a4ffb0c09f9b14f8c94a36a6e0352f50adda8a46788ed9",
       "id": "tax.us.2025.input-question.state-refund-taxable-amount",
       "version": "v1"
     },
@@ -3391,7 +3391,7 @@
       "version": "v8"
     },
     {
-      "checksum": "98a6b5243d47e60f86e8c9f71a624a3adaa452ed4fc4f5fd42dc5ce1d1133220",
+      "checksum": "a9fea45573be486b1c13a00a5809686e9b623723fa1f8c2970ce0b3e3a86c6d4",
       "id": "tax.us.2025.rule.attachment.schedule-1",
       "version": "v6"
     },
@@ -5986,12 +5986,12 @@
       "version": "v1"
     },
     {
-      "checksum": "5200469f5b5dd634a1fcfbc7fb22ce5dbfbf76fec8a3db269f7ea5e522ab5bdd",
+      "checksum": "47a1370186228684f10a9d76fdc9bbf469631d10dbe9d46e179cd58c9dcea44b",
       "id": "tax.us.2025.rule.schedule1-line1",
       "version": "v1"
     },
     {
-      "checksum": "56fca95751e28e2a4b9660f6c1812ec0a7f1b4039fdca774b667ccdab31e3ab1",
+      "checksum": "7b1c392bcbecf894ccea38d38fb372dac357897cf4c8b52b002f8cc41cae637e",
       "id": "tax.us.2025.rule.schedule1-line10",
       "version": "v3"
     },
@@ -6646,17 +6646,17 @@
       "version": "v1"
     },
     {
-      "checksum": "9b594909e14ba30301f79ab059ba54eceb34cf78945de17309638d9656c35ead",
+      "checksum": "ae5e6baddf26bc597a0f6b15cd9f2f7a57a26587e3617c5f400785b2887ec433",
       "id": "tax.us.2025.schedule1-part1-scope.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "957bcd0ebceda8f9c4b6d434b613dbf3bf4539212d91df9b769969738c6f87aa",
+      "checksum": "ee7233e93721abf9a22c89ed697bbbbe7643739be3afe2590fe8615ad4e0f78c",
       "id": "tax.us.2025.schedule1.line-1",
       "version": "v1"
     },
     {
-      "checksum": "6d86dac6e9b8cfc11e80d2853e3fd40d0421a42cae3b66dd2108919faebb01e0",
+      "checksum": "4999ec1fe5072a4fdc84801af2851e8dac76bd7ad4818dc7cfb19e71b9cd8c29",
       "id": "tax.us.2025.schedule1.line-10",
       "version": "v5"
     },

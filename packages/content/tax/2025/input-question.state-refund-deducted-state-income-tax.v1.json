@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.state-refund-deducted-state-income-tax",
-  "question": "Did you itemize deductions on your federal return for the year your state or local income tax refund is for (usually 2024), and deduct state or local income tax there? Answer no if you took the standard deduction, or deducted sales tax instead.",
+  "question": "Did you itemize deductions on your federal return for the year your state or local income tax refund, credit or offset is for (usually 2024), and deduct state or local income tax there? Answer no if you did not itemize, or if you deducted sales tax instead.",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.state-refund-taxable-amount",
-  "question": "How much of your state or local income tax refund is taxable? It is the last line of the State and Local Income Tax Refund Worksheet in the 2025 Schedule 1 instructions for line 1. Enter 0 if none of it is.",
+  "question": "How much of your state or local income tax refund, credit or offset is taxable? For 2024 tax, this is usually the last line of the State and Local Income Tax Refund Worksheet in the 2025 Schedule 1 instructions for line 1. For another year, or if one of the exceptions listed there applies, use Publication 525. Enter 0 if none of it is taxable.",
   "schema": "input-question.v1",
   "version": "v1"
 }
