@@ -121,7 +121,7 @@ class Track2Explanation(unittest.TestCase):
         self._case("M1", "blocked", {"cedar": None, "birch": "older-answer"}, sentence="school costs")
 
     def test_k6_component_block_counts_nothing_on_cedar(self) -> None:
-        self._case("K6", "blocked", {"cedar": None, "birch": "older-answer"}, sentence="related person")
+        self._case("K6", "blocked", {"cedar": None, "birch": "older-answer"}, sentence="not all of the interest on this statement qualifies")
 
     @pytest.mark.live  # rule-slice case: 2.5 s per call on CI runners; runs in verify
     def test_two_forms_one_label_match_by_statement_keys(self) -> None:
