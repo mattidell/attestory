@@ -272,6 +272,9 @@ _WITHHOLDING_DOWNSTREAM_BLOCKED = {
     ("rule.form1040-line36", "DEPENDENCY_ABSENT"),
     ("rule.form1040-line37", "DEPENDENCY_ABSENT"),
     ("rule.form1040-line38", "DEPENDENCY_ABSENT"),
+    ("rule.payments.estimated-tax-expected", "DEPENDENCY_ABSENT"),
+    ("rule.payments.estimated-tax-short", "DEPENDENCY_ABSENT"),
+    ("rule.line38-scope.no-estimated-tax-penalty-resolved", "DEPENDENCY_ABSENT"),
 }
 _WITHHOLDING_UNSTATED_FAMILIES = {
     P + "f1099div.2a",

@@ -104,7 +104,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('ss-benefits-scope.no-rrb-or-foreign-social-benefit', 'abs', 'base')]),
     ('M1', 'Did you receive a Form 1098 mortgage interest statement for 2025?',
      [('f1098-scope.no-mortgage-statement', 'abs', 'base')]),
-    ('M2', 'Do you owe $1,000 or more in tax for 2025 after subtracting your withholding and refundable credits, and did you pay less through withholding and estimated payments than both 90% of your 2025 tax and 100% of your 2024 tax (110% of your 2024 tax if your 2024 adjusted gross income was more than $150,000)?',
+    ('M2', 'Did you pay less on time for 2025, through withholding and estimated tax payments, than both 90% of your 2025 tax and 100% of your 2024 tax (110% of your 2024 tax if your 2024 adjusted gross income was more than $150,000, or more than $75,000 if you are married filing separately for 2025)?',
      [('line38-scope.no-estimated-tax-penalty', 'abs', 'base')]),
     ('M3', 'In 2025, did you have qualified business income, qualified REIT dividends (Form 1099-DIV box 5), or publicly traded partnership income that could give you a qualified business income deduction?',
      [('qbi.no-qbi-deduction-declared', 'abs', 'base')]),
@@ -217,7 +217,9 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
 
 
 for _gid, _text, _members in GROUPS:
-    if _gid != "SS1":  # never waited for: nothing on record can have a lump-sum election
+    # SS1 is never waited for: nothing on record can have a lump-sum election.
+    # M2 waits only when a lot is owed, and this return is due a refund (test_estimated_payments_live.py).
+    if _gid not in {"SS1", "M2"}:
         _add_group_test(_gid, _members[0][0], _members[0][2])
 
 

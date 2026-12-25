@@ -28,6 +28,7 @@ from packages.derivation import reference_runner
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import RunContext
 from packages.derivation.runner_parts import scheduling
+from packages.derivation.runner_parts.finalize import settle_layered_predecessor
 from tests.derivation import frozen_reference_runner
 from tests.derivation.frozen_reference_runner import frozen_run_reference
 from tests.derivation.test_portability import _findings_blob
@@ -195,7 +196,18 @@ def test_oracle_sample_attempts_rules_in_the_unmemoized_order(prefix: str) -> No
     # eligibility, not of the memo, so both traversals get it.
     with mock.patch.object(frozen_reference_runner, "is_eligible", _eligible_and_not_waiting):
         frozen_result = frozen_run_reference(context, schemas, on_attempt=frozen.append)
-    live_result = reference_runner.run_reference(context, schemas, on_attempt=live.append)
+    # The frozen copy also predates settling a layered rule once nothing else can run, so it
+    # stops there. The orders are compared up to that point.
+    settled_at: list[int] = []
+
+    def settle(state: Any) -> bool:
+        settled = settle_layered_predecessor(state)
+        if settled:
+            settled_at.append(len(live))
+        return settled
+
+    with mock.patch.object(reference_runner, "settle_layered_predecessor", settle):
+        live_result = reference_runner.run_reference(context, schemas, on_attempt=live.append)
     assert frozen, key
-    assert live == frozen, key
+    assert live[:settled_at[0] if settled_at else None] == frozen, key
     assert _findings_blob(live_result) == _findings_blob(frozen_result), key
