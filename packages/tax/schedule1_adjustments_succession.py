@@ -1,7 +1,8 @@
 """Schedule 1 Part II absence succession — T0-1 predecessor and successor ids.
 
-The thirteen predecessor ids are the milestone's predecessor population.
-The thirteen successor ids are the Schedule-1-native replacements. This
+The predecessor ids are what remains of the milestone's thirteen. The other
+nine asked whether an adjustment is absent, and the person now enters its
+amount instead. The successor ids are the Schedule-1-native replacements. This
 module is the shared table for package admission, content generation, and
 tests. It is not a lattice mechanism and not an individuation map.
 """
@@ -13,51 +14,24 @@ SUCCESSOR_PREFIX = "tax.us.2025.schedule1-adjustments-scope."
 
 # T0-1 table, in the charter's numbered order.
 PREDECESSOR_TOKENS: tuple[str, ...] = (
-    "no-schedule1-line24z-writein",
-    "no-sch1-line11-educator",
-    "no-sch1-line12-business-expenses",
-    "no-sch1-line13-hsa",
-    "no-sch1-line14-moving",
     "no-sch1-line15-deductible-se",
     "no-sch1-line16-se-retirement",
     "no-sch1-line17-se-health",
-    "no-sch1-line18-penalty",
     "no-sch1-line19-alimony-paid",
-    "no-sch1-line20-ira-deduction",
-    "no-sch1-line23-archer-msa",
-    "no-sch1-line25-other-adjustments",
 )
 
 SUCCESSOR_TOKENS: tuple[str, ...] = (
-    "no-line24z-writein",
-    "no-line11-educator",
-    "no-line12-business-expenses",
-    "no-line13-hsa",
-    "no-line14-moving",
     "no-line15-deductible-se",
     "no-line16-se-retirement",
     "no-line17-se-health",
-    "no-line18-penalty",
     "no-line19-alimony-paid",
-    "no-line20-ira-deduction",
-    "no-line23-archer-msa",
-    "no-line25-other-adjustments",
 )
 
 SUCCESSOR_TITLES: tuple[str, ...] = (
-    "Schedule 1 line 24z write-in adjustment is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-    "Schedule 1 line 11 educator expenses adjustment is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-    "Schedule 1 line 12 certain business expenses of reservists, performing artists, and fee-basis government officials is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-    "Schedule 1 line 13 health savings account deduction is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-    "Schedule 1 line 14 moving expenses for members of the Armed Forces is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
     "Schedule 1 line 15 deductible part of self-employment tax is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
     "Schedule 1 line 16 self-employed SEP, SIMPLE, and qualified plans is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
     "Schedule 1 line 17 self-employed health insurance deduction is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-    "Schedule 1 line 18 penalty on early withdrawal of savings is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
     "Schedule 1 line 19 alimony paid is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-    "Schedule 1 line 20 IRA deduction is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-    "Schedule 1 line 23 Archer MSA deduction is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-    "Schedule 1 line 25 other adjustments is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
 )
 
 PREDECESSOR_IDS: tuple[str, ...] = tuple(PREDECESSOR_PREFIX + token for token in PREDECESSOR_TOKENS)

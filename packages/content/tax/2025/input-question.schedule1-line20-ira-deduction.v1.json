@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-adjustments.ira-deduction",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule1-line20-ira-deduction",
+  "question": "How much do you deduct for contributions to a traditional IRA for 2025? It is the last line of the IRA Deduction Worksheet in the Schedule 1 instructions for line 20. Do not count a Roth IRA. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

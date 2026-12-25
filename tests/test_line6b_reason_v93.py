@@ -45,16 +45,16 @@ FACTS = (
     "ss-benefits-scope.no-form-8815",
     "ss-benefits-scope.no-excluded-adoption-benefits",
     "income-exclusions.no-excluded-puerto-rico-income",
-    "schedule1-adjustments-scope.no-line24z-writein",
     LIVING,
 )
+# The adjustments total reads this amount too, so line 6b asks for it as well when it is out.
+IRA = "schedule1-adjustments.ira-deduction"
 # Explicit answer -> the other answers whose "current yes" settles it when it is absent.
 PROVING = {
-    "ss-benefits-scope.no-traditional-ira-deduction": ("schedule1-adjustments-scope.no-line20-ira-deduction",),
+    "ss-benefits-scope.no-traditional-ira-deduction": (IRA,),
     SCOPE: ("eic.no-unsupported-situations",),
     "income-exclusions.no-form-4563": ("ctc.no-puerto-rico-or-4563-exclusion",),
     TERRITORIAL: ("ctc.no-puerto-rico-or-4563-exclusion",),
-    "schedule1-adjustments-scope.no-line24z-writein": ("schedule1-adjustments-scope.no-line25-other-adjustments",),
 }
 CASES = (*FACTS, "scope-pair", "mfs-pair", "fully-answered", "mfs-no-benefits", *EXCLUDED)
 Acts = list[dict[str, Any]]
@@ -83,7 +83,7 @@ def _asked(missing_slugs: set[str]) -> set[str]:
     """Questions the worksheet asks for the removed answers: those it reads directly."""
     read = {name.removeprefix(P) for name in _evidence().probe.scopes()}
     content = _content_questions()
-    return {content[P + slug] for slug in missing_slugs if slug in read}
+    return {content[P + slug] for slug in missing_slugs if slug in read or slug == IRA}
 
 
 def _facts(acts: Acts, fact: str) -> list[dict[str, Any]]:
@@ -237,7 +237,7 @@ def test_a_proving_answer_settles_the_scope_question(fact: str, tmp_path: Path) 
     helper = _evidence()
     acts = cast(Acts, helper.complete_ssa("single"))
     for proof in PROVING[fact]:
-        assert [f["value"] for f in _facts(acts, P + proof)] == ["yes"]
+        assert [f["value"] for f in _facts(acts, P + proof)] == [0 if proof == IRA else "yes"]
     acts = [a for a in acts if not str(
         a.get("payload", {}).get("finding", {}).get("fact_id", "")
     ).startswith(P + fact + "|")]

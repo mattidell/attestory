@@ -10,20 +10,7 @@
   },
   "citations": [],
   "id": "tax.us.2025.rule.hoh.tests-met-effective",
-  "pins": [
-    {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-current-no",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "pins": [],
   "publishes": "tax.us.2025.hoh.tests-met-effective",
   "requires": [
     "filing_status",

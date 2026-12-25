@@ -26,6 +26,7 @@ from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.runner import InputFinding, RunContext, SourceFact, run
 from packages.derivation.source_authority import ClosureFindingRecord
 from tests.core_v1 import load_content
+from tests.helpers import schedule1_adjustments as adjustments
 
 # -- Form 1098-E (SLI) fixtures on core v1 --------------------------------
 SLI_RULE_FILE = "rule.sli-worksheet.v7.json"
@@ -60,19 +61,11 @@ UNIVERSAL_STATEMENT = [
     "tax.us.2025.f1098e.no-qtp-earnings-used",
 ]
 COMBINED_STANDING = "tax.us.2025.sli.worksheet-standing"
-SCHED1_ABSENCE_TOKENS = [
-    "11-educator", "12-business-expenses", "13-hsa", "14-moving",
-    "15-deductible-se", "16-se-retirement", "17-se-health", "18-penalty",
-    "19-alimony-paid", "20-ira-deduction", "23-archer-msa", "25-other-adjustments",
-]
-SCHED1_ABSENCES = [
-    f"tax.us.2025.schedule1-adjustments-scope.no-line{tok}-effective" for tok in SCHED1_ABSENCE_TOKENS
-]
 LEGAL_ZERO = [
     "tax.us.2025.sli-scope.not-claimed-as-dependent",
     "tax.us.2025.sli-scope.legally-obligated-for-interest",
 ]
-ALL_FILER_INPUTS = UNIVERSAL_FILER + SCHED1_ABSENCES + LEGAL_ZERO
+ALL_FILER_INPUTS = UNIVERSAL_FILER + LEGAL_ZERO
 
 # -- Form 1099-G (unemployment) and sibling Schedule 1 families -----------
 UG_SUBTOTAL_RULE_FILE = "rule.f1099g-1-subtotal.v3.json"
@@ -173,7 +166,6 @@ def _yes_inputs(
 
 
 EFFECTIVE_EXPLICIT = frozenset({
-    "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
     "tax.us.2025.income-exclusions.no-form-2555",
     "tax.us.2025.income-exclusions.no-form-4563",
     "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
@@ -295,12 +287,13 @@ class Fixture(unittest.TestCase):
         }
 
     def base_inputs(
-        self, *, filing_status: str = "single", total_income: str = "50000"
+        self, *, filing_status: str = "single", total_income: str = "50000", other_adjustments: str = "0",
     ) -> list[InputFinding]:
         return [
             InputFinding("rounding.convention", "half_up", "f.sch1.rounding", "input"),
             InputFinding("filing_status", filing_status, "f.sch1.filing", "choice"),
             InputFinding("tax.us.2025.income.total-income", total_income, "f.sch1.income", "input"),
+            InputFinding(adjustments.TOTAL, other_adjustments, "f.sch1.other-adjustments", "input"),
             # No credit answer withholds the default of a shared excluded-income fact.
             *(InputFinding(f"tax.us.2025.ctc.{name}-current-no", "0", f"f.sch1.{name}", "input")
               for name in ("sch8812.no-form-2555-line45-or-line50-amount", "no-puerto-rico-or-4563-exclusion")),
@@ -314,7 +307,7 @@ class Fixture(unittest.TestCase):
                 "mode": "required",
             }
         ]
-        for symbol in (*SCHED1_ABSENCES, *SCOPE_IDS):
+        for symbol in SCOPE_IDS:
             if symbol.endswith("-effective"):
                 bindings.append({
                     "symbol": symbol,
@@ -383,7 +376,7 @@ class Line26CompositionCases(Fixture):
             **closures,
         )
 
-    def test_line26_sums_to_line21_when_all_twelve_absences_yes(self) -> None:
+    def test_line26_is_line21_with_no_other_adjustments(self) -> None:
         ctx = self._context(
             sources=[self.sli_box1_source("1000")] + _sli_statement_witnesses(),
             inputs=self.base_inputs(total_income="50000") + _yes_inputs(ALL_FILER_INPUTS),
@@ -413,7 +406,7 @@ class Line26CompositionCases(Fixture):
     def test_line26_zero_when_no_f1098e_activity(self) -> None:
         ctx = self._context(
             sources=[],
-            inputs=self.base_inputs(total_income="50000") + _yes_inputs(SCHED1_ABSENCES),
+            inputs=self.base_inputs(total_income="50000"),
             closures=_merge_closures(
                 _family_closure(F1098E_FAMILY_FILE, "tax.us.2025.mapping.f1098e.1", F1098E_BOX1, F1098E_CLOSURE_TYPE, "h1098e", closed=True),
             ),
@@ -455,24 +448,17 @@ class Line26CompositionCases(Fixture):
         self.assertIn(LINE21, blocked26["missing"])
         self.assertIsNone(self.published(result, LINE26))
 
-    def test_line26_inapplicable_when_a_schedule1_absence_is_no(self) -> None:
-        # Unsupported-adjustment guard: a "no" on any of the twelve Part II
-        # absences makes line 26 guard_inapplicable, never silently publishing 0.
-        answers = {"tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective": "no"}
+    def test_line26_adds_the_other_adjustments(self) -> None:
         ctx = self._context(
             sources=[],
-            inputs=self.base_inputs(total_income="50000") + _yes_inputs(SCHED1_ABSENCES, answers=answers),
+            inputs=self.base_inputs(total_income="50000", other_adjustments="700"),
             closures=_merge_closures(
                 _family_closure(F1098E_FAMILY_FILE, "tax.us.2025.mapping.f1098e.1", F1098E_BOX1, F1098E_CLOSURE_TYPE, "h1098e", closed=True),
             ),
         )
         result = run(ctx, self.schemas)
         self.assertEqual(self.published(result, LINE21), "0")
-        self.assertIsNone(self.published(result, LINE26))
-        self.assertIsNone(self.blocked_entry(result, self.line26_rule["id"]))
-        disp = self.disposition_entry(result, self.line26_rule["id"])
-        assert disp is not None
-        self.assertEqual(disp.get("guard_result"), False)
+        self.assertEqual(self.published(result, LINE26), "700")
 
 
 class AttachmentTriggerCases(Fixture):

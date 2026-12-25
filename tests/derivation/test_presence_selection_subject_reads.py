@@ -199,7 +199,6 @@ class LazyRead(Agreeing):
         # evaluates filing status. Those are supplied; the statement reads
         # are not, and the zero does not pin them.
         effective = (
-            "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
             "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
             "tax.us.2025.income-exclusions.no-form-2555-effective",
             "tax.us.2025.income-exclusions.no-form-4563-effective",

@@ -1,136 +1,6 @@
 {
   "fact_types": [
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 24z write-in adjustment is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 11 educator expenses adjustment is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 12 certain business expenses of reservists, performing artists, and fee-basis government officials is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 13 health savings account deduction is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 14 moving expenses for members of the Armed Forces is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
       "identity_keys": [
         {
@@ -209,32 +79,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 18 penalty on early withdrawal of savings is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
       "identity_keys": [
         {
@@ -261,7 +105,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction",
+      "id": "tax.us.2025.schedule1-adjustments.educator-expenses",
       "identity_keys": [
         {
           "kind": "literal",
@@ -276,18 +120,21 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 line 20 IRA deduction is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
+      "title": "Expenses an eligible educator paid in 2025 and deducts on Schedule 1, line 11: up to $300, or up to $300 for each spouse on a joint return. An amount the person enters. $0 means none.",
       "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
+        "type": "number",
+        "minimum": 0
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa",
+      "id": "tax.us.2025.schedule1-adjustments.reservist-artist-official-expenses",
       "identity_keys": [
         {
           "kind": "literal",
@@ -302,18 +149,21 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 line 23 Archer MSA deduction is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
+      "title": "The deduction from Form 2106 for a reservist, a qualified performing artist or a fee-basis government official (Schedule 1, line 12). An amount the person enters. $0 means none.",
       "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
+        "type": "number",
+        "minimum": 0
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
+      "id": "tax.us.2025.schedule1-adjustments.hsa-deduction",
       "identity_keys": [
         {
           "kind": "literal",
@@ -328,19 +178,167 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 line 25 other adjustments is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
+      "title": "The health savings account deduction from Form 8889 (Schedule 1, line 13). An amount the person enters. $0 means none.",
       "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
+        "type": "number",
+        "minimum": 0
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule1-adjustments.armed-forces-moving-expenses",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Moving expenses from Form 3903 of a member of the Armed Forces on active duty who moved under orders (Schedule 1, line 14). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Penalties a bank charged in 2025 for taking savings out early, from Forms 1099-INT and 1099-OID (Schedule 1, line 18). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule1-adjustments.ira-deduction",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The deduction for contributions to a traditional IRA for 2025, after any limit for income and a retirement plan at work (Schedule 1, line 20). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule1-adjustments.archer-msa-deduction",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The Archer MSA deduction from Form 8853 (Schedule 1, line 23). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule1-adjustments.other-adjustments",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The total of the other adjustments on Schedule 1, lines 24a through 24k (Schedule 1, line 25). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
     }
   ],
   "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
-  "label": "Schedule 1 Part II adjustment-absence vocabulary for tax year 2025. Thirteen Schedule-1-native {yes, no} declarations; not a successor version of ss-benefits-scope.vocabulary.",
+  "label": "Schedule 1 Part II adjustments for tax year 2025: eight amounts the person enters, and four {yes, no} answers for adjustments this return does not work out.",
   "schema": "bundle.v1",
   "version": "v1"
 }

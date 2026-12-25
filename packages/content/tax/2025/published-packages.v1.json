@@ -101,6 +101,26 @@
       "version": "v1"
     },
     {
+      "checksum": "53bae26c3b68d0512efb4558903b255c30e187a5a6fe2ba5f9a57c93ee2bcb02",
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line15-deductible-se-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "2c87865f973b5b8e991a246d4b4c552576ed70160ae9ff51b542dff637ceb109",
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line16-se-retirement-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "24996fe375240892bb9c40be9dcbdbdd1f42f5238cdfbad85fb42b419b82af95",
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line17-se-health-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "ec1d467b5891067dc608bbf0b727be15e82b4dcb7303701df443a50be274164a",
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line19-alimony-paid-no",
+      "version": "v1"
+    },
+    {
       "checksum": "75d05591670bdc79188d1bedb7ebc061a0a6e1b535bd6de1eff5ae1a640ef3b7",
       "id": "tax.us.2025.citation-name.birth-date.child",
       "version": "v1"
@@ -976,8 +996,48 @@
       "version": "v1"
     },
     {
+      "checksum": "f18f10255f8a4b3d3222c4119e50a33ae200e7d78fe95c08abbb7f08a06ac8a0",
+      "id": "tax.us.2025.citation.schedule1.line-11",
+      "version": "v1"
+    },
+    {
+      "checksum": "8380c7c23c216a002863bd6181eca77c7bfd3b404456b7dc2e33dc5df554adec",
+      "id": "tax.us.2025.citation.schedule1.line-12",
+      "version": "v1"
+    },
+    {
+      "checksum": "a5fe16abb6bcac932b0fdf3a5eef70183334e48b98cc52d38712a858beff7218",
+      "id": "tax.us.2025.citation.schedule1.line-13",
+      "version": "v1"
+    },
+    {
+      "checksum": "e3a6ee5e7127915f689da0d21eac887eb262744feccd56541a13135456a969b3",
+      "id": "tax.us.2025.citation.schedule1.line-14",
+      "version": "v1"
+    },
+    {
+      "checksum": "c04245d12794d88c6a977ee78602882640efbfcf2e87192c1587c1559a11b0a5",
+      "id": "tax.us.2025.citation.schedule1.line-18",
+      "version": "v1"
+    },
+    {
+      "checksum": "fddd53ff345d3629ec207cbae2c8b68b337aad8f194c34c970e070d24c6effd7",
+      "id": "tax.us.2025.citation.schedule1.line-20",
+      "version": "v1"
+    },
+    {
       "checksum": "25757d8f5f5cd4919f6adb33ddddfbe858d61ef9843df83452a2c236856d7ae3",
       "id": "tax.us.2025.citation.schedule1.line-21",
+      "version": "v1"
+    },
+    {
+      "checksum": "1d214a1956c76e1d5c82c006d938700e5715763add26ffda7dd78cb107ea7645",
+      "id": "tax.us.2025.citation.schedule1.line-23",
+      "version": "v1"
+    },
+    {
+      "checksum": "0f51fe82d13d6f4a4a804682e5d129a3e151e380298049485e4ac4cc7b317917",
+      "id": "tax.us.2025.citation.schedule1.line-25",
       "version": "v1"
     },
     {
@@ -1921,7 +1981,7 @@
       "version": "v3"
     },
     {
-      "checksum": "d864d4c3cffea748928ffee416f2d175047206b1ba8a4b0188457be9a8dd8710",
+      "checksum": "386a6434564b74a1d865ac47a836c00cde475c1d0ad819a25cd2ad02b9f51788",
       "id": "tax.us.2025.form1040.line-10",
       "version": "v3"
     },
@@ -2821,68 +2881,63 @@
       "version": "v1"
     },
     {
-      "checksum": "f1b8ce83986a3649c61b4a1b83a475e809eaf67feeb6cfe11ea7a7f09b46af0a",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line11-educator",
-      "version": "v1"
-    },
-    {
-      "checksum": "74c4615f1a66edbc32c9ac3980272b5aa75826a4c9f75f32e3827422d02fe7ee",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line12-business-expenses",
-      "version": "v1"
-    },
-    {
-      "checksum": "7d3a8f382ce5812aac3054e5d200e6cceee81a2b698923ae7015670c2a3d06cd",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line13-hsa",
-      "version": "v1"
-    },
-    {
-      "checksum": "f34c6e8a35f359f1417b07d5f4e93895723a74ca3f7fe922c253b77711200cc4",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line14-moving",
-      "version": "v1"
-    },
-    {
-      "checksum": "90597d2e01f5c0722293f0ffd2507a275598c421af72301a4751b49964062ac9",
+      "checksum": "c069675bf3450c297690d6b667db8f95c5a80b0720934fe80198da91b557e916",
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line15-deductible-se",
       "version": "v1"
     },
     {
-      "checksum": "fd23462b10d32982bb537a44ac506928250f99369d038914154fb3837428fdd2",
+      "checksum": "56a20ecb85aeb4f87fc90653af2e914585dbb1013bf03eceb4a72bb8d5a174d5",
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line16-se-retirement",
       "version": "v1"
     },
     {
-      "checksum": "2cc59c433b93a508025a429643a53c2afa8ff4b95a0ee8d52cdcd1a1def60a29",
+      "checksum": "cb3ff0e1bcce05c2b7676df39e9101ed02a494e516e777446949aae5fe0c5960",
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line17-se-health",
       "version": "v1"
     },
     {
-      "checksum": "3d4766b3dd2b330dc95dd7d436ec67065b83224c6ae1fe8492a2da4b8d3465b9",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line18-penalty",
-      "version": "v1"
-    },
-    {
-      "checksum": "7c0bc5fcc35047b90e7e1a4e73150f4c5da891de149159a134996f7ecf6a28e3",
+      "checksum": "7064d22e3149016f7751cc44c977d099785dd94988e5511add6f530e26d262a5",
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line19-alimony-paid",
       "version": "v1"
     },
     {
-      "checksum": "1b825975013a1bee58d21b5780eaa73ea81ec4ba51c49cb14c9db69caca347ff",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line20-ira-deduction",
+      "checksum": "25b2f8d3ead672842642f65526e7b0b79e8cd8edb4d23782c40c7aa02eda66f3",
+      "id": "tax.us.2025.input-question.schedule1-line11-educator-expenses",
       "version": "v1"
     },
     {
-      "checksum": "d56d3c24c4a8cbb9046e056d4a1eb31b31046ac91af5063a2d36753a82fe235a",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line23-archer-msa",
+      "checksum": "ed131de07c490d68c9611cbfdbc3d58a267d9a14a5f24a0dcd7250ed18c4b243",
+      "id": "tax.us.2025.input-question.schedule1-line12-reservist-artist-official-expenses",
       "version": "v1"
     },
     {
-      "checksum": "3e1227909969a91a9c659ada68e6b6034afe0cc82da48e94935c2e4930ebb38a",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line24z-writein",
+      "checksum": "439e6f661b50e197aeed3fabb9a1acb2e26fbfed388603f1eb7e177c59e15c0d",
+      "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
       "version": "v1"
     },
     {
-      "checksum": "cb183fbefa2054bf3a8344c0da08d65ca02e77f722836a9d9d216f3a65605263",
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line25-other-adjustments",
+      "checksum": "482672e3271f688f218f6fc6fe86a1da1a30628c7b9a4c07f5c8cd9e2de23e3f",
+      "id": "tax.us.2025.input-question.schedule1-line14-armed-forces-moving-expenses",
+      "version": "v1"
+    },
+    {
+      "checksum": "2b97c914947ae8f6d6bca46c15566540e876cc18ef5d5d84a08a60bba4a076d7",
+      "id": "tax.us.2025.input-question.schedule1-line18-early-withdrawal-penalty",
+      "version": "v1"
+    },
+    {
+      "checksum": "1496ef0edab0d4c8a482b6ea1c99ca1c7695fa6b76ebd6f1e6075a2310ebb26b",
+      "id": "tax.us.2025.input-question.schedule1-line20-ira-deduction",
+      "version": "v1"
+    },
+    {
+      "checksum": "26894fae24282299fdd92a184ee185bfa161c2667d46f383db3dbcbf770386d1",
+      "id": "tax.us.2025.input-question.schedule1-line23-archer-msa-deduction",
+      "version": "v1"
+    },
+    {
+      "checksum": "ba76a5c6f52b4fee3c272d071865be100608e482fd33220cfdc467803036487c",
+      "id": "tax.us.2025.input-question.schedule1-line25-other-adjustments",
       "version": "v1"
     },
     {
@@ -3176,6 +3231,11 @@
       "version": "v1"
     },
     {
+      "checksum": "7c40337569eeaa3b4ad9f661ad478dd5554c66d623412c24d8e69938077e2a22",
+      "id": "tax.us.2025.parameter.educator-expense-limit-2025",
+      "version": "v1"
+    },
+    {
       "checksum": "e66c8b23964d57c797de67981cb9fdc85b41f21cf4bf3a0fafcbb5f6cbb76dc1",
       "id": "tax.us.2025.parameter.eic-2025",
       "version": "v1"
@@ -3406,7 +3466,7 @@
       "version": "v8"
     },
     {
-      "checksum": "a9fea45573be486b1c13a00a5809686e9b623723fa1f8c2970ce0b3e3a86c6d4",
+      "checksum": "cf96a04ab00e8516ab4a3dfa1cc056a2d490369a2bdbf7d56f458262cd9477b9",
       "id": "tax.us.2025.rule.attachment.schedule-1",
       "version": "v6"
     },
@@ -5441,7 +5501,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fab1ebe1238623d33f3958381095aa96c192af4b681448ad0be0a8de5ad9d961",
+      "checksum": "da2e8f705d43201276d5090884e425dc5281c3ddf0b281cc581b7cf8288ce84f",
       "id": "tax.us.2025.rule.hoh.tests-met-effective",
       "version": "v1"
     },
@@ -5851,7 +5911,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2a048fd7e1c3f6375568c7fa744e77aac7ed2b6e93233733178d457860579271",
+      "checksum": "068dfc13fa0295e3485261c5ad299121647fe8afefbdd1e94c7b5a82bd260a3d",
       "id": "tax.us.2025.rule.qss.tests-met-effective",
       "version": "v1"
     },
@@ -6016,23 +6076,8 @@
       "version": "v1"
     },
     {
-      "checksum": "addfd5453f01080859eb1e64baf5976129eef969d392ef8bc9b7c3b57b0cc203",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line11-educator-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "01fc7ff8c32ef35cda33ab94d17e5897cf1d0530f3a5c7df046e0f1f9118c1d0",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line12-business-expenses-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "f59248eb0ec8f797541b0bf2c5aa5ba305c7a170977ccbd7f16213d1609cbd0d",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line13-hsa-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "516d04fcd75da43834f307a442e52a902036493fcf8979cceb11687c29c0fd24",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line14-moving-effective",
+      "checksum": "3880c2f8b33708aeb4c7e0ca48172078a311eb72a89daa5e7d984497b6dbbe95",
+      "id": "tax.us.2025.rule.schedule1-adjustments-except-student-loan-interest",
       "version": "v1"
     },
     {
@@ -6051,43 +6096,18 @@
       "version": "v1"
     },
     {
-      "checksum": "436781b295737613179956d23217626b987f477937d2b49087476d7a8db39937",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line18-penalty-effective",
-      "version": "v1"
-    },
-    {
       "checksum": "6a1e4a701af69bb7eba9d490d4900b14f04a56e241e4df7d89d80c78afa4612d",
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
       "version": "v1"
     },
     {
-      "checksum": "fd2bc0949c60947d2d5c4afc797ddb1d95d2fb2719173bc15946d9b5688d5886",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-no",
+      "checksum": "9c7afce044720d319bccef721e6da33dbcf750fe938915ae1faf4b1bd8709fbe",
+      "id": "tax.us.2025.rule.schedule1-adjustments.ira-deduction-above-zero",
       "version": "v1"
     },
     {
-      "checksum": "91b768723e4dd1a3bd92e2a0cb33366191d16106604d80df6005db9a1dcff6bd",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes",
-      "version": "v1"
-    },
-    {
-      "checksum": "c816217c7cc3bda60b719e16afbe15c47326dfe04093b44e09b20d896c17fac0",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "0516370fb175cbc3953300716005af2ed160bf59298fd1ceb8a136128c9f8cd8",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line23-archer-msa-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "d426259d4d40ae97df0c06e9ccaa4e575de75c6aa00d5ef4599aa285d58361a8",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line24z-writein-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "4a9028657029a392397a87313ff01082f877b94ea1ce8480e17c91f439ba8e52",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
+      "checksum": "18a14d2d2d1f52ad5b09d28bc27a0f40801be31e9298461ec85e846875b02e7b",
+      "id": "tax.us.2025.rule.schedule1-adjustments.ira-deduction-entered-zero",
       "version": "v1"
     },
     {
@@ -6101,7 +6121,47 @@
       "version": "v3"
     },
     {
-      "checksum": "1644a6dabcec7de0515a2653d0558fb174c780a99ff51a4697b38198ac775423",
+      "checksum": "949fae82c98c23e5f926b85e56edf85f09bb57c3bec1f8ea2122662cc4423ced",
+      "id": "tax.us.2025.rule.schedule1-line11",
+      "version": "v1"
+    },
+    {
+      "checksum": "c48392da8d1a9ce8a9dd5c34d1d11f45abae78cfb9267910fa937c1a82f08eee",
+      "id": "tax.us.2025.rule.schedule1-line12",
+      "version": "v1"
+    },
+    {
+      "checksum": "426c55c2610c5d075777ce8a6b632836a9bf2f53fb0c2dee3038f41c3a513d64",
+      "id": "tax.us.2025.rule.schedule1-line13",
+      "version": "v1"
+    },
+    {
+      "checksum": "029024490bf6364ee1ca8ecc8bc784097666a98eb6d695dfd28ba36148dad9e7",
+      "id": "tax.us.2025.rule.schedule1-line14",
+      "version": "v1"
+    },
+    {
+      "checksum": "87d3bfee8e337e95f4c01a61dd2dca1b48cfe536313e3e26da139897fb888900",
+      "id": "tax.us.2025.rule.schedule1-line18",
+      "version": "v1"
+    },
+    {
+      "checksum": "e56616d276e47fcc73811968738e206521f906cc92f05d2d110611f6d7d8f887",
+      "id": "tax.us.2025.rule.schedule1-line20",
+      "version": "v1"
+    },
+    {
+      "checksum": "650b14f846b3a2a5c2e5d144246037655e5264dcb944ec3c205a25ce62debf88",
+      "id": "tax.us.2025.rule.schedule1-line23",
+      "version": "v1"
+    },
+    {
+      "checksum": "50f8c13f0f84f5dcbbc6a88e16b5368ca5ebedc9f9855f489af1eeb5473b61a8",
+      "id": "tax.us.2025.rule.schedule1-line25",
+      "version": "v1"
+    },
+    {
+      "checksum": "6aa24581ffefe820308989ba9afb28357b1f1050fdd71996d530a58be14aeef3",
       "id": "tax.us.2025.rule.schedule1-line26",
       "version": "v2"
     },
@@ -6486,7 +6546,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2eb9a3e6b2e5ee08b0e93add270a969208c638ff6b907679e6a2f31f88229206",
+      "checksum": "c6bfe84410326de06f301887fd79db9fd55732635a0321df3dba6d8816673738",
       "id": "tax.us.2025.rule.sli-worksheet",
       "version": "v7"
     },
@@ -6536,7 +6596,7 @@
       "version": "v1"
     },
     {
-      "checksum": "cb3601287ada4879db57159b1ac638efae707364666221c26c0a92b286b0e830",
+      "checksum": "47c1768649e443e88b73bbc4e5590b67f49bff218fc7950a3d6e51aa14b15361",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-resolved",
       "version": "v1"
     },
@@ -6546,7 +6606,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2d567d0d09258986c8e60a60497e6b08ff08355abad16a442844bb58d7bebc35",
+      "checksum": "ae1cd140a8d8a933449be7dcc779a9f4104218948ba41f95252f4d2eb21567f0",
       "id": "tax.us.2025.rule.ss-benefits-worksheet",
       "version": "v5"
     },
@@ -6741,12 +6801,12 @@
       "version": "v1"
     },
     {
-      "checksum": "f44e1ab56ab623560a4ee97bd74154f557bf75a4e60e1d0b5fbe452e79b37966",
+      "checksum": "3a37b6eb2d535cbf5e7955ffcb318488c6be9d28c4b75eaa069e18d06466cf9e",
       "id": "tax.us.2025.schedule1-adjustments-scope.succession",
       "version": "v1"
     },
     {
-      "checksum": "af5218c9f6fb6600ee7d93dde33f61602386de9af755cde9028c51b88cbeeb77",
+      "checksum": "601d5ef94f664410b4dd8fa60343aa1c817da3f3654cd187ed9e6804080344f4",
       "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
       "version": "v1"
     },
@@ -6766,9 +6826,49 @@
       "version": "v5"
     },
     {
+      "checksum": "99d926d355ce01d59abf9c48a66f7b6d6691125b99aae1d9da839ae6514e5a02",
+      "id": "tax.us.2025.schedule1.line-11",
+      "version": "v1"
+    },
+    {
+      "checksum": "6a392fc1b26a6a5c69f625b678f82304a18c65b99764212fe002ac97715c0476",
+      "id": "tax.us.2025.schedule1.line-12",
+      "version": "v1"
+    },
+    {
+      "checksum": "f1d5a43f4e1288849e1473e44f570356fb3fb0e91d27e46e36ca955ac4832d28",
+      "id": "tax.us.2025.schedule1.line-13",
+      "version": "v1"
+    },
+    {
+      "checksum": "9e14de237455f05ec0e618820abe7d4fc57d96f469abfb9046aae56e72c4888a",
+      "id": "tax.us.2025.schedule1.line-14",
+      "version": "v1"
+    },
+    {
+      "checksum": "bed58ee3afe6f6a71fa371d62acf7493623cbbe096d4a763773e1212817d9e2d",
+      "id": "tax.us.2025.schedule1.line-18",
+      "version": "v1"
+    },
+    {
+      "checksum": "52ff0f626c34bbdb97deb29d691fd9da02e9f52042680dea364e34cc4e8a2ddc",
+      "id": "tax.us.2025.schedule1.line-20",
+      "version": "v1"
+    },
+    {
       "checksum": "a459a4f078733d8bbfb821adc944254e0dfd878dd370bbdc118f5ba988552086",
       "id": "tax.us.2025.schedule1.line-21",
       "version": "v2"
+    },
+    {
+      "checksum": "452a50ab9e039befe2e8f4a15bf14e8b6a9f26794d49532e84e4004073af606d",
+      "id": "tax.us.2025.schedule1.line-23",
+      "version": "v1"
+    },
+    {
+      "checksum": "35bd07f989721a89fee61673506c0dc63bfe4da0af3ef21d93aa7aa2ecd8f6bd",
+      "id": "tax.us.2025.schedule1.line-25",
+      "version": "v1"
     },
     {
       "checksum": "e42f66fee7f5e34d5167c7885d257de098314912af73ffd2a7c5937903ca8381",
@@ -6856,7 +6956,7 @@
       "version": "v1"
     },
     {
-      "checksum": "82c1e09804a4b5c57fb48f3adf5a43e32eccd7143fd408f5a8022ba6bdd776bd",
+      "checksum": "a466dd71990316ed053cb041de9f969940e343cf5215c8b0b8e046ee15fda533",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },
@@ -6953,7 +7053,7 @@
   ],
   "packages": [
     {
-      "checksum": "58a0bbcc9a1bf74e96b41888221bc13403b7c18665b11f38322b8d926a670c30",
+      "checksum": "b988515154260ce12270057849cf8537f16da05301fdda6cc0a2522ba6db729b",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

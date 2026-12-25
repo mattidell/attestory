@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-adjustments.archer-msa-deduction",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule1-line23-archer-msa-deduction",
+  "question": "How much is your Archer MSA deduction, from Form 8853? Enter $0 if none. Attach Form 8853 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

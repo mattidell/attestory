@@ -24,6 +24,7 @@ from packages.kernel.findings import FindingModelError, project
 from packages.tax.loader import tax_registry
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested, _disposition, _published_numeric
 from tests.test_ssa1099_benefits_line6_track2 import _ssa_acts
+from tests.helpers import schedule1_adjustments as adjustments
 from tests.helpers.sli_worksheet import run_worksheet
 from tests import core_v1
 
@@ -54,13 +55,6 @@ INCOME_EXCLUSION_TOKENS = (
 SLI_SCOPE_LEGAL_ZERO_TOKENS = (
     "not-claimed-as-dependent",
     "legally-obligated-for-interest",
-)
-
-SCHED1_LINE_TOKENS = (
-    "no-line11-educator", "no-line12-business-expenses", "no-line13-hsa",
-    "no-line14-moving", "no-line15-deductible-se", "no-line16-se-retirement",
-    "no-line17-se-health", "no-line18-penalty", "no-line19-alimony-paid",
-    "no-line20-ira-deduction", "no-line23-archer-msa", "no-line25-other-adjustments",
 )
 
 # Sections bound by the form-field-bound symbols the integration surface names.
@@ -129,7 +123,7 @@ def _f1098e_acts(
     wages: float = 90000,
     filing_status: str = "single",
     sli_scope_overrides: dict[str, str] | None = None,
-    sched1_overrides: dict[str, str] | None = None,
+    sched1_overrides: dict[str, object] | None = None,
     assert_sli_scope: bool = True,
     assert_sched1_scope: bool = True,
     extra: list[dict[str, object]] | None = None,
@@ -253,17 +247,17 @@ def _f1098e_acts(
             )
 
     if assert_sched1_scope:
-        sched1_values = {token: "yes" for token in SCHED1_LINE_TOKENS}
+        sched1_values: dict[str, object] = dict(adjustments.NONE)
         if sched1_overrides:
             sched1_values.update(sched1_overrides)
-        for token, value in sched1_values.items():
+        for fact, recorded in sched1_values.items():
             add(
                 "assertion",
                 {
                     "finding": _attested(
-                        f"demo.sched1.{token}",
-                        f"tax.us.2025.schedule1-adjustments-scope.{token}|tax-year=2025",
-                        value,
+                        f"demo.sched1.{fact.rsplit('.', 1)[-1]}",
+                        f"{fact}|tax-year=2025",
+                        recorded,
                     )
                 },
             )

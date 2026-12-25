@@ -327,7 +327,7 @@ def test_emitted_disposition_codes_are_recorded_or_a_named_collapse() -> None:
 @pytest.mark.live  # source scan: 1.1 s on a CI verify shard, up to 3x that in quick; runs in verify
 def test_every_recorded_code_is_found_by_the_scan() -> None:
     # RECORD_CODES lists codes some path emits. A recorded code the scan
-    # does not find is a path the scan cannot see, except the three below.
+    # does not find is a path the scan cannot see, except the four below.
     # They stay in the record enum so an older record still validates.
     # No current content JSON and no other engine source emits them; the
     # mortgage rules block with DEPENDENCY_ABSENT or DEPENDENCY_INVALID, and
@@ -338,6 +338,7 @@ def test_every_recorded_code_is_found_by_the_scan() -> None:
     assert sorted(RECORD_CODES - emitted) == [
         "F1098_SCOPE_CONTRADICTION",
         "MULTIPLE_F1098_OUT_OF_SCOPE",
+        "SLI_SCHEDULE1_PART_II_OUT_OF_SCOPE",
         "VALUE_INVALID",
     ]
 

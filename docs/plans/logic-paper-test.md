@@ -373,6 +373,30 @@ Each item is its own reviewed change, and each gets a logic review.
        question doesn't say so.
      - Left open: a person with a large refund who also made payments isn't asked. The
        $0 is on the list of assumptions.
+   - *Adjustments to income. Built.* One question listed twelve adjustments, and a
+     "yes" to it stopped the return with nowhere to put the amount. New:
+     - Eight are amounts the person enters: educator expenses, the expenses of
+       reservists, performing artists and fee-basis officials, a health savings account,
+       a move under military orders, a penalty for taking savings out early, an IRA, an
+       Archer MSA, and everything on lines 24a through 24k. Each is assumed $0.
+     - Nine yes/no answers went, one of them about line 24z, which the 2025
+       instructions say to leave blank.
+     - The amounts lower income on line 10, and also in the student loan phase-out and
+       the taxable part of Social Security, which took them to be $0.
+     - A deduction for self-employment, or for alimony, still can't be worked out. Each
+       has its own question, and a "yes" says why it stops the return.
+     Decided provisionally:
+     - The amounts are taken as given, except that educator expenses over $300, or $600
+       on a joint return, are asked about again. The questions name the form each amount
+       comes from, and say to attach that form. The app doesn't produce it.
+     - An IRA deduction beside Social Security benefits still asks whether the two had
+       to be figured together (Publication 590-A). If so, the benefits aren't worked out.
+     - Left open: the penalty for taking savings out early is in box 2 of a Form
+       1099-INT, and belongs with that statement. *Planned.*
+     - Left open: the limits for an IRA and a health savings account aren't checked, and
+       the box on line 20 for a separate return isn't filled in.
+     - Left open: the three answers about self-employment are one question and should be
+       one answer.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -544,6 +568,18 @@ Each item is its own reviewed change, and each gets a logic review.
     needs the tax to mean anything, so nothing useful is lost.
   - A penalty can be due even with a refund, if withholding was small and payments were
     late. Only an answer the person gives without being asked can say so. *Provisional.*
+- **Step 6, adjustments to income.** Each amount was entered alone and all together, at
+  $0 and above its limit, and beside a student loan and Social Security benefits.
+  - A "yes" to any of the twelve stopped the return, and nothing could settle it.
+    *Fixed* for eight. The other four say why.
+  - The student loan and Social Security worksheets each asked again whether any of the
+    twelve applied. *Fixed:* they read the same total as line 26.
+  - Someone could pay in to a health savings account through work and enter it again
+    here. The question says not to; nothing checks box 12 of the Form W-2.
+    *Provisional.*
+  - A joint return can enter $600 of educator expenses when only one spouse is an
+    educator. The question gives each spouse's limit; nothing checks it. *Provisional.*
+  - An IRA deduction can be entered with no wages to support it. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

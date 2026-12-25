@@ -34,6 +34,7 @@ from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import RunContext, RunResult, run
 from packages.kernel.currency import CurrencyView
 from packages.kernel.facts import KernelState
+from tests.helpers.schedule1_adjustments import TOTAL
 from tests.support import applicability_without_history
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,14 +73,6 @@ SCOPE_FACTS = (
     "tax.us.2025.income-exclusions.no-form-2555",
     "tax.us.2025.income-exclusions.no-form-4563",
     "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
-    *(
-        f"tax.us.2025.schedule1-adjustments-scope.no-line{n}"
-        for n in (
-            "11-educator", "12-business-expenses", "13-hsa", "14-moving",
-            "15-deductible-se", "16-se-retirement", "17-se-health", "18-penalty",
-            "19-alimony-paid", "20-ira-deduction", "23-archer-msa", "25-other-adjustments",
-        )
-    ),
     "tax.us.2025.sli-scope.not-claimed-as-dependent",
     "tax.us.2025.sli-scope.legally-obligated-for-interest",
 )
@@ -334,11 +327,6 @@ def package_for(citizens: list[tuple[dict[str, Any], str]], *,
         ],
         "input_bindings": [
             {"symbol": "filing_status", "fact_type": {"id": FILING_STATUS, "version": "v1"}, "mode": "required"},
-            *(
-                {"symbol": fact + "-effective", "fact_type": {"id": fact, "version": "v1"}, "mode": "required"}
-                for fact in SCOPE_FACTS
-                if fact.startswith("tax.us.2025.schedule1-adjustments-scope.")
-            ),
         ] if any(citizen["id"] == FILING_STATUS for citizen, _role in citizens) else [],
         "entrypoints": [
             {"id": citizen["id"], "version": citizen["version"]}
@@ -523,13 +511,13 @@ def return_inputs(total_income: str = "50000", filing_status: str = "single") ->
     rows = [
         row("demo.finding.filing-status", FILING_STATUS, year, filing_status, basis="elective"),
         row("demo.finding.total-income", TOTAL_INCOME, year, total_income),
+        row("demo.finding.other-adjustments", TOTAL, year, "0"),
         row("demo.finding.rounding", ROUNDING, (), "half_up"),
     ]
     rows.extend(
         row(
             f"demo.finding.scope.{fact.rsplit('.', 1)[-1]}",
-            fact + "-effective" if fact.startswith("tax.us.2025.schedule1-adjustments-scope.") else fact,
-            year, "yes",
+            fact, year, "yes",
         )
         for fact in SCOPE_FACTS
     )

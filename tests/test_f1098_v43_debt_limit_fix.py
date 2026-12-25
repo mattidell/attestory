@@ -18,6 +18,7 @@ import pytest
 
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests import core_v1
+from tests.helpers import schedule1_adjustments as adjustments
 from tests.helpers.current_core_upgrade import finish
 from tests.helpers.mortgage_slice import run_mortgage_case
 from tests.test_f1098_mortgage_interest_line12e_track2 import (
@@ -34,7 +35,6 @@ from tests.test_form1099g_box1_schedule1_line7 import _published_numeric
 from tests.test_f1098e_student_loan_interest_agi_track6 import (
     CLOSURE_TYPE as F1098E_CLOSURE_TYPE,
     FAMILY_ID as F1098E_FAMILY_ID,
-    SCHED1_LINE_TOKENS,
     _f1098e_acts,
 )
 
@@ -48,7 +48,6 @@ REGISTRY_PATH = core_v1.REGISTRY
 
 F1098E_BUNDLE_ID = "tax.us.2025.f1098e.vocabulary"
 SCHED1_BUNDLE_ID = "tax.us.2025.schedule1-adjustments-scope.vocabulary"
-SCHED1_PREFIX = "tax.us.2025.schedule1-adjustments-scope."
 LINE12E_RULE = "tax.us.2025.rule.form1040-line12e"
 
 STANDARD_DEDUCTION_SINGLE = 15750.0
@@ -67,9 +66,9 @@ def _selected_current_dependency_acts() -> list[dict[str, object]]:
 
     Lifted verbatim from ``p0_current_path.py``: the v42-successor
     dependency chain needs the native closed-empty Form 1098-E family and
-    the twelve Schedule 1 adjustment-absence declarations, nothing else
+    the twelve Schedule 1 adjustment answers, nothing else
     from that helper's broader return."""
-    expected_ids = {f"{SCHED1_PREFIX}{token}|tax-year=2025" for token in SCHED1_LINE_TOKENS}
+    expected_ids = {f"{fact}|tax-year=2025" for fact in adjustments.NONE}
     rows = _f1098e_acts(statements=[], close=True, wages=90000)
     selected: list[dict[str, object]] = []
     for row in rows:
@@ -102,10 +101,10 @@ def _selected_current_dependency_acts() -> list[dict[str, object]]:
         if not isinstance(finding, dict):
             continue
         fact_id = finding.get("fact_id", "")
-        if isinstance(fact_id, str) and fact_id.startswith(SCHED1_PREFIX):
+        if isinstance(fact_id, str) and fact_id.split("|")[0] in adjustments.NONE:
             schedule1_ids.add(fact_id)
     if schedule1_ids != expected_ids:
-        raise AssertionError(f"expected the twelve Schedule 1 absence assertions; got {sorted(schedule1_ids)}")
+        raise AssertionError(f"expected the twelve Schedule 1 adjustment answers; got {sorted(schedule1_ids)}")
     return selected
 
 

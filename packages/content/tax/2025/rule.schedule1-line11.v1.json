@@ -1,0 +1,71 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1-line11",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule1-adjustments.educator-expenses",
+    "rounding.convention",
+    "filing_status"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "lte",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1-adjustments.educator-expenses"
+      },
+      "right": {
+        "op": "parameter",
+        "key": {
+          "op": "ref",
+          "name": "filing_status"
+        },
+        "parameter_id": "tax.us.2025.parameter.educator-expense-limit-2025"
+      }
+    },
+    "then": {
+      "op": "round",
+      "mode": {
+        "op": "ref",
+        "name": "rounding.convention"
+      },
+      "value": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1-adjustments.educator-expenses"
+      }
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.schedule1-adjustments.educator-expenses"
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.schedule1.line11-educator-expenses",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule1-adjustments.educator-expenses",
+      "rounding.convention",
+      "filing_status"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule1.line-11",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 1 (Form 1040) 2025, line 11: educator expenses. The amount the person enters, or $0 while none is assumed. An amount over $300, or $600 on a joint return, is asked about again."
+}

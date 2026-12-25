@@ -114,78 +114,6 @@
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
             "id": "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
             "origin": "assertion",
             "role": "input",
@@ -220,6 +148,12 @@
             "origin": "assertion",
             "role": "input",
             "version": "v1"
+          },
+          {
+            "id": "tax.us.2025.schedule1.adjustments-except-student-loan-interest",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
           }
         ],
         "reads_subject_results": [
@@ -242,24 +176,13 @@
           "filing_status",
           "rounding.convention",
           "tax.us.2025.income.total-income",
-          "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
-          "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
           "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
           "tax.us.2025.income-exclusions.no-form-2555-effective",
           "tax.us.2025.income-exclusions.no-form-4563-effective",
           "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective",
           "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
-          "tax.us.2025.sli-worksheet.line1-total-interest-paid-subtotal"
+          "tax.us.2025.sli-worksheet.line1-total-interest-paid-subtotal",
+          "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
         ],
         "value": {
           "mode": {
@@ -341,214 +264,10 @@
                 "else": {
                   "op": "choose",
                   "when": {
-                    "op": "not",
-                    "value": {
-                      "args": [
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        },
-                        {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        }
-                      ],
-                      "op": "all"
-                    }
-                  },
-                  "then": {
-                    "code": "SLI_SCHEDULE1_PART_II_OUT_OF_SCOPE",
-                    "op": "block"
-                  },
-                  "else": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "gte",
+                    "op": "compare",
+                    "cmp": "gte",
+                    "left": {
+                      "op": "subtract",
                       "left": {
                         "op": "subtract",
                         "left": {
@@ -556,12 +275,8 @@
                           "name": "tax.us.2025.income.total-income"
                         },
                         "right": {
-                          "key": {
-                            "name": "filing_status",
-                            "op": "ref"
-                          },
-                          "op": "parameter",
-                          "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
                         }
                       },
                       "right": {
@@ -570,23 +285,50 @@
                           "op": "ref"
                         },
                         "op": "parameter",
-                        "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
+                        "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
                       }
                     },
-                    "then": 0,
-                    "else": {
+                    "right": {
+                      "key": {
+                        "name": "filing_status",
+                        "op": "ref"
+                      },
+                      "op": "parameter",
+                      "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
+                    }
+                  },
+                  "then": 0,
+                  "else": {
+                    "op": "choose",
+                    "when": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.income-exclusions.no-form-2555-effective"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.income-exclusions.no-form-2555",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    },
+                    "then": {
                       "op": "choose",
                       "when": {
                         "op": "categorical_compare",
                         "cmp": "eq",
                         "left": {
                           "op": "ref",
-                          "name": "tax.us.2025.income-exclusions.no-form-2555-effective"
+                          "name": "tax.us.2025.income-exclusions.no-form-4563-effective"
                         },
                         "right": {
                           "op": "category_literal",
                           "fact_type": {
-                            "id": "tax.us.2025.income-exclusions.no-form-2555",
+                            "id": "tax.us.2025.income-exclusions.no-form-4563",
                             "version": "v1"
                           },
                           "value": "yes"
@@ -599,12 +341,12 @@
                           "cmp": "eq",
                           "left": {
                             "op": "ref",
-                            "name": "tax.us.2025.income-exclusions.no-form-4563-effective"
+                            "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective"
                           },
                           "right": {
                             "op": "category_literal",
                             "fact_type": {
-                              "id": "tax.us.2025.income-exclusions.no-form-4563",
+                              "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
                               "version": "v1"
                             },
                             "value": "yes"
@@ -613,34 +355,68 @@
                         "then": {
                           "op": "choose",
                           "when": {
-                            "op": "categorical_compare",
                             "cmp": "eq",
                             "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective"
+                              "name": "tax.us.2025.sli.applicability-marker-refusal",
+                              "op": "count",
+                              "source_set": "tax.us.2025.f1098e.1"
                             },
-                            "right": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
-                                "version": "v1"
-                              },
-                              "value": "yes"
-                            }
+                            "op": "compare",
+                            "right": 0
                           },
                           "then": {
-                            "op": "choose",
-                            "when": {
-                              "cmp": "eq",
+                            "left": {
                               "left": {
-                                "name": "tax.us.2025.sli.applicability-marker-refusal",
-                                "op": "count",
-                                "source_set": "tax.us.2025.f1098e.1"
+                                "mode": {
+                                  "name": "rounding.convention",
+                                  "op": "ref"
+                                },
+                                "op": "round",
+                                "value": {
+                                  "op": "add",
+                                  "args": [
+                                    {
+                                      "op": "collect",
+                                      "name": "tax.us.2025.sli.statement-qualified-interest",
+                                      "source_set": "tax.us.2025.f1098e.1"
+                                    }
+                                  ]
+                                }
                               },
-                              "op": "compare",
-                              "right": 0
+                              "op": "subtract",
+                              "right": {
+                                "args": [
+                                  {
+                                    "left": {
+                                      "mode": {
+                                        "name": "rounding.convention",
+                                        "op": "ref"
+                                      },
+                                      "op": "round",
+                                      "value": {
+                                        "op": "add",
+                                        "args": [
+                                          {
+                                            "op": "collect",
+                                            "name": "tax.us.2025.sli.statement-qualified-interest",
+                                            "source_set": "tax.us.2025.f1098e.1"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "op": "subtract",
+                                    "right": {
+                                      "op": "parameter",
+                                      "parameter_id": "tax.us.2025.parameter.sli-interest-cap"
+                                    }
+                                  },
+                                  0
+                                ],
+                                "op": "max"
+                              }
                             },
-                            "then": {
+                            "op": "subtract",
+                            "right": {
                               "left": {
                                 "left": {
                                   "mode": {
@@ -691,168 +467,114 @@
                                   "op": "max"
                                 }
                               },
-                              "op": "subtract",
+                              "op": "multiply",
                               "right": {
                                 "left": {
                                   "left": {
-                                    "mode": {
-                                      "name": "rounding.convention",
-                                      "op": "ref"
-                                    },
-                                    "op": "round",
-                                    "value": {
-                                      "op": "add",
-                                      "args": [
-                                        {
-                                          "op": "collect",
-                                          "name": "tax.us.2025.sli.statement-qualified-interest",
-                                          "source_set": "tax.us.2025.f1098e.1"
-                                        }
-                                      ]
-                                    }
-                                  },
-                                  "op": "subtract",
-                                  "right": {
                                     "args": [
                                       {
                                         "left": {
-                                          "mode": {
-                                            "name": "rounding.convention",
+                                          "left": {
+                                            "name": "tax.us.2025.income.total-income",
                                             "op": "ref"
                                           },
-                                          "op": "round",
-                                          "value": {
-                                            "op": "add",
-                                            "args": [
-                                              {
-                                                "op": "collect",
-                                                "name": "tax.us.2025.sli.statement-qualified-interest",
-                                                "source_set": "tax.us.2025.f1098e.1"
-                                              }
-                                            ]
+                                          "op": "subtract",
+                                          "right": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
                                           }
                                         },
                                         "op": "subtract",
                                         "right": {
+                                          "key": {
+                                            "name": "filing_status",
+                                            "op": "ref"
+                                          },
                                           "op": "parameter",
-                                          "parameter_id": "tax.us.2025.parameter.sli-interest-cap"
+                                          "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
                                         }
                                       },
                                       0
                                     ],
                                     "op": "max"
-                                  }
-                                },
-                                "op": "multiply",
-                                "right": {
-                                  "left": {
-                                    "left": {
-                                      "args": [
-                                        {
-                                          "left": {
-                                            "left": {
-                                              "name": "tax.us.2025.income.total-income",
-                                              "op": "ref"
-                                            },
-                                            "op": "subtract",
-                                            "right": 0
-                                          },
-                                          "op": "subtract",
-                                          "right": {
-                                            "key": {
-                                              "name": "filing_status",
-                                              "op": "ref"
-                                            },
-                                            "op": "parameter",
-                                            "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
-                                          }
-                                        },
-                                        0
-                                      ],
-                                      "op": "max"
-                                    },
-                                    "min_decimal_places": 3,
-                                    "op": "divide",
-                                    "right": {
-                                      "key": {
-                                        "name": "filing_status",
-                                        "op": "ref"
-                                      },
-                                      "op": "parameter",
-                                      "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
-                                    },
-                                    "rounding": "half_up"
                                   },
-                                  "op": "subtract",
+                                  "min_decimal_places": 3,
+                                  "op": "divide",
                                   "right": {
-                                    "args": [
-                                      {
+                                    "key": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "parameter",
+                                    "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
+                                  },
+                                  "rounding": "half_up"
+                                },
+                                "op": "subtract",
+                                "right": {
+                                  "args": [
+                                    {
+                                      "left": {
                                         "left": {
-                                          "left": {
-                                            "args": [
-                                              {
+                                          "args": [
+                                            {
+                                              "left": {
                                                 "left": {
-                                                  "left": {
-                                                    "name": "tax.us.2025.income.total-income",
-                                                    "op": "ref"
-                                                  },
-                                                  "op": "subtract",
-                                                  "right": 0
+                                                  "name": "tax.us.2025.income.total-income",
+                                                  "op": "ref"
                                                 },
                                                 "op": "subtract",
                                                 "right": {
-                                                  "key": {
-                                                    "name": "filing_status",
-                                                    "op": "ref"
-                                                  },
-                                                  "op": "parameter",
-                                                  "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
                                                 }
                                               },
-                                              0
-                                            ],
-                                            "op": "max"
-                                          },
-                                          "min_decimal_places": 3,
-                                          "op": "divide",
-                                          "right": {
-                                            "key": {
-                                              "name": "filing_status",
-                                              "op": "ref"
+                                              "op": "subtract",
+                                              "right": {
+                                                "key": {
+                                                  "name": "filing_status",
+                                                  "op": "ref"
+                                                },
+                                                "op": "parameter",
+                                                "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
+                                              }
                                             },
-                                            "op": "parameter",
-                                            "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
-                                          },
-                                          "rounding": "half_up"
+                                            0
+                                          ],
+                                          "op": "max"
                                         },
-                                        "op": "subtract",
-                                        "right": 1
+                                        "min_decimal_places": 3,
+                                        "op": "divide",
+                                        "right": {
+                                          "key": {
+                                            "name": "filing_status",
+                                            "op": "ref"
+                                          },
+                                          "op": "parameter",
+                                          "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
+                                        },
+                                        "rounding": "half_up"
                                       },
-                                      0
-                                    ],
-                                    "op": "max"
-                                  }
+                                      "op": "subtract",
+                                      "right": 1
+                                    },
+                                    0
+                                  ],
+                                  "op": "max"
                                 }
                               }
-                            },
-                            "else": {
-                              "op": "block",
-                              "code": "DEPENDENCY_INVALID"
                             }
                           },
                           "else": {
                             "op": "block",
-                            "code": "DEPENDENCY_INVALID",
-                            "missing": [
-                              "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income"
-                            ]
+                            "code": "DEPENDENCY_INVALID"
                           }
                         },
                         "else": {
                           "op": "block",
                           "code": "DEPENDENCY_INVALID",
                           "missing": [
-                            "tax.us.2025.income-exclusions.no-form-4563"
+                            "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income"
                           ]
                         }
                       },
@@ -860,9 +582,16 @@
                         "op": "block",
                         "code": "DEPENDENCY_INVALID",
                         "missing": [
-                          "tax.us.2025.income-exclusions.no-form-2555"
+                          "tax.us.2025.income-exclusions.no-form-4563"
                         ]
                       }
+                    },
+                    "else": {
+                      "op": "block",
+                      "code": "DEPENDENCY_INVALID",
+                      "missing": [
+                        "tax.us.2025.income-exclusions.no-form-2555"
+                      ]
                     }
                   }
                 }
