@@ -503,10 +503,9 @@ Each item is its own reviewed change, and each gets a logic review.
   - A relative who already fails one test still has the status wait for the other
     question about them, which the credit asks anyway. *Provisional.*
   - Results the app works out for itself could be recorded as if they were answers.
-    *Fixed* for a relative's test results and for the amounts worked out from Forms
-    1099-K, 1098 and 1099-B in this stage. Worked-out categories, such as whether a
-    Form 1098's interest applies, and older results still can be, and one can stop a
-    line. The recording step should refuse anything a rule publishes. *Planned,* next.
+    *Fixed:* recording an answer refuses anything a rule publishes. A test checks that
+    no question, assumption or list is about one either. A log written by hand can still
+    hold one, except where its schema refuses every value.
   - A relative who failed a dependent test stopped the return with no reason. *Fixed.*
   - The age and claim of a listed child aren't checked for the status, nor that a
     surviving spouse's child is a child or stepchild and not a foster child. *Provisional.*

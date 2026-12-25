@@ -149,6 +149,10 @@ def _record_answers(
 ) -> int:
     if not answers:
         raise ValueError("no answers to record")
+    published = {member["publishes"] for member in adopted.members if "publishes" in member}
+    for answer in answers:
+        if answer.fact_type in published:
+            raise ValueError(f"{answer.fact_type!r} is worked out by a rule, so it cannot be recorded as an answer")
     contents = log.read()
     if contents.revision != expected_revision:
         raise ActLogError("stale revision for answers")
