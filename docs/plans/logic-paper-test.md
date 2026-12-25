@@ -424,8 +424,10 @@ Each item is its own reviewed change, and each gets a logic review.
      - Income and filing status are waited for only when an amount is entered.
      Decided provisionally:
      - Whether a tip, an hour of overtime or a loan counts is decided by the person from
-       the question. The app doesn't ask about the job, the vehicle or the Social
-       Security number separately.
+       the question. The app doesn't ask about the job or the vehicle separately.
+     - Tips and overtime need a Social Security number valid for work. The answer already
+       used for other deductions decides it. On a joint return where only one spouse has
+       one, the question says to leave the other's amount out.
      - The vehicle identification number isn't recorded. The page says to write it on
        the form.
      - Left open: the old assumption reminded hourly workers to check for tips and
@@ -629,8 +631,11 @@ Each item is its own reviewed change, and each gets a logic review.
   - What Form 8960 subtracts was asked for by its line number. *Fixed:* the question asks
     about amounts deducted on Schedule A. With the standard deduction it is always $0,
     which the app could work out. *Planned.*
-- **Step 6, tips, overtime and car loan interest.** Each amount was entered at, below and
-  above its limit, for each filing status, with income on both sides of each threshold.
+- **Step 6, tips, overtime and car loan interest.** Each amount was entered below and
+  above its limit, and with income on both sides of its threshold, across the five filing
+  statuses.
+  - The first draft gave the deduction for tips to someone who had said they have no
+    Social Security number valid for work. *Fixed.*
   - A "yes" to any of the three stopped the return. *Fixed.*
   - An hourly worker who doesn't look at the assumptions loses the deduction, and Form W-2
     has no box that would show it for 2025. *Provisional.*

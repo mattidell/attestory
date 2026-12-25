@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule1a-vehicle-loan-interest",
-  "question": "How much interest did you pay in 2025 on a loan you took out after 2024 to buy a new car, minivan, SUV, pickup or motorcycle? Count it only if the vehicle was assembled in the United States, is mainly for personal use, and secures the loan. A lease or a used vehicle doesn't count. Enter $0 if none. You will need to write the vehicle identification number on Schedule 1-A.",
+  "question": "How much interest did you pay in 2025 on a loan you took out after 2024 to buy a new car, minivan, van, SUV, pickup or motorcycle? Count it only if the vehicle was assembled in the United States, is mainly for personal use, and the lender has first claim on it. If you refinanced a loan that counts, the new loan counts too. A lease, a used vehicle, or a loan against a vehicle you already owned doesn't count. On a joint return, add your spouse's. Enter $0 if none. You will need to write the vehicle identification number on Schedule 1-A.",
   "schema": "input-question.v1",
   "version": "v1"
 }

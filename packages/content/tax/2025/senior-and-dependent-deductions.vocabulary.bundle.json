@@ -2,7 +2,7 @@
   "schema": "bundle.v1",
   "id": "tax.us.2025.senior-and-dependent-deductions.vocabulary",
   "version": "v1",
-  "label": "Senior deduction (Schedule 1-A Part V), dependent standard deduction, and Schedule 1-A Parts II-IV absence-declaration vocabulary",
+  "label": "Age, blindness and dependent answers for the standard deduction, and the amounts and answers for Schedule 1-A.",
   "fact_types": [
     {
       "schema": "fact-type.v1",

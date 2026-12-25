@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule1a-qualified-tips",
-  "question": "How much did you receive in qualified tips in 2025? Count cash and card tips that customers chose to pay, in a job where tips were usual before 2025. Don't count service charges added to the bill. On a joint return, add your spouse's. Leave out anyone without a Social Security number valid for work. Enter $0 if none.",
+  "question": "How much of your 2025 income was qualified tips? Count cash and card tips that customers chose to pay, in a job where tips were usual before 2025. Don't count service charges added to the bill, or tips you didn't report as income. On a joint return, add your spouse's. Leave out anyone without a Social Security number valid for work. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }

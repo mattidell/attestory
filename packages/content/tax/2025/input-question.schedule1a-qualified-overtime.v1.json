@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule1a-qualified-overtime",
-  "question": "How much of your 2025 pay was qualified overtime? Count only the extra half in time-and-a-half for hours over 40 in a week, not the regular rate for those hours. Your employer may show it in box 14 of Form W-2 or on a pay stub. On a joint return, add your spouse's. Leave out anyone without a Social Security number valid for work. Enter $0 if none.",
+  "question": "How much of your 2025 pay was qualified overtime? Count only the extra half in time-and-a-half that federal law requires for hours over 40 in a week, not the regular rate for those hours. Extra pay for long days, weekends or holidays that only your state, union or employer requires doesn't count. Your employer may show the amount in box 14 of Form W-2 or on a pay stub. On a joint return, add your spouse's. Leave out anyone without a Social Security number valid for work. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }

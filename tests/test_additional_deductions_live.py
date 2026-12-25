@@ -17,9 +17,12 @@ pytestmark = pytest.mark.live
 TIPS, OVERTIME, CAR = "schedule1a.qualified-tips", "schedule1a.qualified-overtime", "schedule1a.vehicle-loan-interest"
 LINE = {TIPS: "schedule1a.line-13", OVERTIME: "schedule1a.line-21", CAR: "schedule1a.line-30"}
 JOINT, SEPARATE = "married_filing_jointly", "married_filing_separately"
+HEAD, SURVIVING = "head_of_household", "qualifying_surviving_spouse"
 
 
-def _run(wages: int, status: str = "single", **amounts: int) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+def _run(
+    wages: int, status: str = "single", answers: dict[str, str] | None = None, **amounts: int,
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     r = Return()
     _wages(r, wages, wages // 3)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -27,6 +30,10 @@ def _run(wages: int, status: str = "single", **amounts: int) -> tuple[dict[str, 
     r.answer("birth-date.taxpayer", "1985-06-15")
     if status == JOINT:
         r.answer("birth-date.spouse", "1985-06-15")
+    if status in (HEAD, SURVIVING):
+        r.answer("hoh.tests-met" if status == HEAD else "qss.tests-met", "yes")
+    for fact, value in (answers or {}).items():
+        r.answer(fact, value)
     for name, amount in amounts.items():
         r.answer({"tips": TIPS, "overtime": OVERTIME, "car": CAR}[name], amount)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
@@ -48,6 +55,12 @@ def _run(wages: int, status: str = "single", **amounts: int) -> tuple[dict[str, 
     (JOINT, 60000, OVERTIME, 26000, 25000),
     ("single", 152500, OVERTIME, 3000, 2800),
     (SEPARATE, 60000, OVERTIME, 3000, 0),
+    (HEAD, 60000, OVERTIME, 14000, 12500),
+    (SURVIVING, 60000, OVERTIME, 14000, 12500),
+    (HEAD, 151000, TIPS, 8000, 7900),
+    (SURVIVING, 151000, TIPS, 8000, 7900),
+    (HEAD, 100001, CAR, 2000, 1800),
+    (SURVIVING, 100001, CAR, 2000, 1800),
     ("single", 60000, CAR, 12000, 10000),
     ("single", 100000, CAR, 2000, 2000),
     ("single", 100001, CAR, 2000, 1800),        # part of $1,000 counts as all of it
@@ -61,6 +74,19 @@ def test_the_limit_and_the_reduction_for_income(
     lines, _ = _run(wages, status, **{name: amount})
     assert lines[LINE[fact]]["value"] == deduction
     assert lines["form1040.line-13b"]["value"] == lines["schedule1a.line-38"]["value"] == deduction
+
+
+@pytest.mark.parametrize(("status", "numbers", "deduction"), [
+    ("single", {"taxpayer": "no"}, 0),
+    (JOINT, {"taxpayer": "no"}, 5000),      # the spouse's, as the question asks
+    (JOINT, {"taxpayer": "no", "spouse": "no"}, 0),
+])
+def test_tips_and_overtime_need_a_social_security_number(
+    status: str, numbers: dict[str, str], deduction: int,
+) -> None:
+    answers = {f"senior-deduction.{who}-valid-ssn": answer for who, answer in numbers.items()}
+    lines, _ = _run(60000, status, answers, tips=5000, overtime=5000, car=900)
+    assert [lines[LINE[fact]]["value"] for fact in (TIPS, OVERTIME, CAR)] == [deduction, deduction, 900]
 
 
 def test_they_add_up_and_lower_taxable_income() -> None:

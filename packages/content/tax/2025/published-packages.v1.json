@@ -2081,7 +2081,7 @@
       "version": "v2"
     },
     {
-      "checksum": "3e2d8aa4c256991326881467b4fe04798d724b328a7f8b2a2c930a7cf6d38a5a",
+      "checksum": "eb5903eaecf069534e53f6ea159596cdf9327504a73def0134154dfb07596fcf",
       "id": "tax.us.2025.form1040.line-13b",
       "version": "v2"
     },
@@ -3036,17 +3036,17 @@
       "version": "v1"
     },
     {
-      "checksum": "06ee2d6a2045fc301e58af5b340d4544829a452415778fedf9199f5d8adbfac6",
+      "checksum": "377054bf7bb4960f06367deb8318711f7a41924554845699df6a19bc850db7a5",
       "id": "tax.us.2025.input-question.schedule1a-qualified-overtime",
       "version": "v1"
     },
     {
-      "checksum": "9255e75730dd117a27d6dfb6d41c1fca9792a02b52f04ead8181c2c7f7267ef6",
+      "checksum": "6ac89b313defaf426c062a6587606a3595ddb4452eb926ea3f3cab61b2ae5d82",
       "id": "tax.us.2025.input-question.schedule1a-qualified-tips",
       "version": "v1"
     },
     {
-      "checksum": "5865f923c59c1d5b20f3fc615ad766da85f7b05af0b415ef0a85bde76d8b6ba9",
+      "checksum": "ad2b5bc9f4b83a63d11c151d9c3fb70dfb85b85f058bdb6326c4b208c4de10d9",
       "id": "tax.us.2025.input-question.schedule1a-vehicle-loan-interest",
       "version": "v1"
     },
@@ -6361,12 +6361,12 @@
       "version": "v3"
     },
     {
-      "checksum": "abe7800532c5ee40b4fae2195867ad8a11cebbb858abc5a444f992c0a98334d8",
+      "checksum": "67b42e3d9955ade46ceb7904f3e60ed2391757c165be7787372d45cbca8402ea",
       "id": "tax.us.2025.rule.schedule1a-line13",
       "version": "v1"
     },
     {
-      "checksum": "753361b27107382d3aafb9670fc88887c85ebc4b4e9d46d2f05e5b3f73570bb9",
+      "checksum": "266f3ab5fc187e4567ea155cd2d2b60bfcac47d75c3c7deeb95fb7a66cb907e9",
       "id": "tax.us.2025.rule.schedule1a-line21",
       "version": "v1"
     },
@@ -6408,6 +6408,11 @@
     {
       "checksum": "602ed9bb65578e97436069ae9315719b4f74a681d4fc869a2f79e3bd27172c8b",
       "id": "tax.us.2025.rule.schedule1a-part-v-line-37",
+      "version": "v1"
+    },
+    {
+      "checksum": "c468adbca6813dc8d2123830428baeac3286ca27c6c54059d27e5782f1a33cb4",
+      "id": "tax.us.2025.rule.schedule1a.someone-has-valid-ssn",
       "version": "v1"
     },
     {
@@ -7051,22 +7056,22 @@
       "version": "v2"
     },
     {
-      "checksum": "89ca872ab6eff351813693c44c186a0de4f5305daa5e92605013f282653c88e9",
+      "checksum": "4a167efaf4fccf1f6de807a7d38fe171342bcc8ee816cd8bc3bc38003b5ca7e2",
       "id": "tax.us.2025.schedule1a.line-13",
       "version": "v1"
     },
     {
-      "checksum": "8d23a754856c9abc883648f9929775a4e5e9ce18f6e7e14dbf5f876fefc23219",
+      "checksum": "b631255bfc3b1cc5139f174f8b3b790d0118c02f55e209023e7a0ecbf47d3257",
       "id": "tax.us.2025.schedule1a.line-21",
       "version": "v1"
     },
     {
-      "checksum": "149485f0577f6fb4ca88c5e9ed4e787535bd9fc43360ffb1fa53f7c7ea722d5b",
+      "checksum": "aebe0fd21cf4e3a94d0ac4168c194e76792c84047389023899ceabf0d1ad8ee8",
       "id": "tax.us.2025.schedule1a.line-30",
       "version": "v1"
     },
     {
-      "checksum": "aa587f9a2fef083893243933718083bccedd819c0f2b9b387d44a18633e39c54",
+      "checksum": "8dc5d6c89b3d247448f7ccd478600b8b7e22f13ae81b5f4ed343d38dd7ef83ba",
       "id": "tax.us.2025.schedule1a.line-38",
       "version": "v1"
     },
@@ -7126,7 +7131,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2e94cb4ec0f7a3d66d136c888c8a11c134da52bd4c1914d84ff4b8948519df2f",
+      "checksum": "0ee243715d6a32e82b0ada71594c94d47cef707550f4c41b0a613476515828bd",
       "id": "tax.us.2025.senior-and-dependent-deductions.vocabulary",
       "version": "v1"
     },
@@ -7253,7 +7258,7 @@
   ],
   "packages": [
     {
-      "checksum": "ae12fef56451401a4790a25f9cadcb1e88241a3770b66bf647b65cf4d6cf34a4",
+      "checksum": "15287650a2a8b4e2b48ab5d4ca49f4b7c99ba25f9e3ebcdd5cba122f068b7b4c",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

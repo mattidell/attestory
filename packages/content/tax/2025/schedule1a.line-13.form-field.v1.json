@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "You have no deduction for tips. Married filing separately can't take it, and it goes down to zero at high incomes.",
+      "explain": "No tips were entered, or your income, filing status or Social Security number rules the deduction out.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "You have no deduction for tips. Married filing separately can't take it, and it goes down to zero at high incomes.",
+      "explain": "No tips were entered, or your income, filing status or Social Security number rules the deduction out.",
       "render": "0"
     },
     "guard_inapplicable": {

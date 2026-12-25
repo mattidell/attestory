@@ -1,0 +1,117 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1a.someone-has-valid-ssn",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+            }
+          ]
+        },
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+              "version": "v1"
+            },
+            "value": "yes"
+          }
+        }
+      ]
+    },
+    "then": 1,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "filing_status"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.filing-status",
+                "version": "v1"
+              },
+              "value": "married_filing_jointly"
+            }
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                  }
+                ]
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "then": 1,
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.schedule1a.someone-has-valid-ssn",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when the person, or their spouse on a joint return, has a Social Security number valid for work. The deductions for tips and overtime need one. On a joint return the amount entered leaves out a spouse without one."
+}

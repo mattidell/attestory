@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "You have no deduction for car loan interest. It goes down to zero at high incomes.",
+      "explain": "No car loan interest was entered, or your income rules the deduction out.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "You have no deduction for car loan interest. It goes down to zero at high incomes.",
+      "explain": "No car loan interest was entered, or your income rules the deduction out.",
       "render": "0"
     },
     "guard_inapplicable": {

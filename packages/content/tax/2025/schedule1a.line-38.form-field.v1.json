@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "You have none of the additional deductions on Schedule 1-A.",
+      "explain": "Your additional deductions on Schedule 1-A come to $0. Lines 13, 21 and 30 say why.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "You have none of the additional deductions on Schedule 1-A.",
+      "explain": "Your additional deductions on Schedule 1-A come to $0. Lines 13, 21 and 30 say why.",
       "render": "0"
     },
     "guard_inapplicable": {

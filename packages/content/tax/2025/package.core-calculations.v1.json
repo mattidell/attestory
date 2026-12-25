@@ -12647,9 +12647,15 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1a.someone-has-valid-ssn",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "ae12fef56451401a4790a25f9cadcb1e88241a3770b66bf647b65cf4d6cf34a4",
+  "package_checksum": "15287650a2a8b4e2b48ab5d4ca49f4b7c99ba25f9e3ebcdd5cba122f068b7b4c",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
