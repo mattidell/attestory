@@ -106,8 +106,6 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('exception1.no-boxes-2b-2c-2d', 'pos', 'base')]),
     ('CG2', 'Do you have a capital loss carried over from 2024 or an earlier year?',
      [('schedule-d-boundary.no-inbound-capital-loss-carryovers', 'abs', 'base')]),
-    ('CTC1', 'Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?',
-     [('ctc.no-other-dependent', 'abs', 'base')]),
     ('CR1', 'Do you claim the American opportunity credit, the refundable adoption credit, or any Schedule 3 Part II credit (Form 1040 lines 29 through 31)?',
      [('lines29-31-scope.no-other-refundable-credits', 'abs', 'base')]),
     ('SS1', 'Did you choose the lump-sum election for Social Security benefits that relate to an earlier year?',
@@ -281,7 +279,7 @@ class MixedWithAnAmount(unittest.TestCase):
 
 
 class Declaration(unittest.TestCase):
-    def test_eighty_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
+    def test_seventy_nine_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
         corpus = miq._corpus()
         package = core_v1.package()
         pinned = [m for m in package["members"] if m["role"] == "input-question"]
@@ -298,8 +296,8 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 47)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 80)
+        self.assertEqual(len(GROUPS), 46)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 79)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -329,7 +327,6 @@ class Declaration(unittest.TestCase):
 # owner's open question on question polarity (docs/plans/question-rationale/).
 IS_IT_TRUE = {"CG1", "CG1B", "CG1C", "CG1D", "EXC2"}
 BRANCHES_ON_NO = {
-    "ctc.no-other-dependent",                      # no -> line 6 counts the closed rosters of other dependents
     "line2a-scope.no-f1099int-tax-exempt",         # no -> the closed Form 1099-INT box 8 subtotal (Path B)
     "standard-deduction.can-be-claimed-as-dependent",  # yes -> line 4c worksheet, no -> line 3 + line 4b
     "sli-scope.not-claimed-as-dependent",          # no -> legal zero deduction
@@ -410,8 +407,8 @@ class Polarity(unittest.TestCase):
     def facts(self) -> list[tuple[str, str]]:
         return [(f, pol) for _, _, ms in GROUPS for f, pol, _ in ms if pol != "choice"]
 
-    def test_there_are_79_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 79)
+    def test_there_are_78_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 78)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:

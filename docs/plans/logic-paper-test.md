@@ -97,7 +97,7 @@ Security number has a restriction.
   the earned income credit asks, implies the child tax credit's residency test.
   The reverse doesn't hold, because that test has no U.S. requirement.
 - Listing no other dependent means none is on record. "Do you claim any other
-  dependent?" is a completeness question in another form.
+  dependent?" is a completeness question in another form. *Dropped.*
 
 ### Two defects this found
 
@@ -114,9 +114,9 @@ wrong results on the same record. Neither depended on the new model.
    one was never counted. *Fixed.* It now runs once for each child on the
    credit's own list, and waits for the relationship answer.
 
-A third case is left for the single list of children. A child on the earned income
-credit's list with no "claimed" answer isn't on the child tax credit's list, so
-that credit is $0. With one list, a listed child is claimed.
+A third case was fixed by the single list of children. A child on the earned income
+credit's list with no "claimed" answer wasn't on the child tax credit's list, so
+that credit was $0. With one list, a listed child is taken to be claimed.
 
 ## Social Security numbers
 
@@ -195,9 +195,18 @@ Each item is its own reviewed change, and each gets a logic review.
      with the date is a conflict. A child aged 19 or over is still asked about,
      because a student or a disabled child can qualify. A child under 19 is taken to
      be younger than the filer, and the page says so (provisional).
-   - One list of children in place of three. Which credit a child counts for then
-     follows, so a child who fails a child tax credit test moves to the $500 credit
-     or to neither, where today the line waits.
+   - *One list of children in place of three. Built.* Nobody sorts the children or
+     says whether there are other dependents: which credit each child counts for
+     follows. A dependent under 17 with a number valid for work counts for the
+     child tax credit, any other dependent child for the $500 credit, and a child
+     who isn't a dependent for neither. A listed child is taken to be claimed
+     unless a recorded answer rules it out. Each test is read only while the ones
+     before it leave the answer open, so nothing about age, home or support is
+     asked of a child who isn't claimed. Decided provisionally:
+     - A child recorded as claimed who fails a dependent test waits, and the page
+       asks about the claim. The child could still be a qualifying relative, or be
+       claimed under a rule the product doesn't work out.
+     - A child with no SSN, ITIN or ATIN gets $0, not a question.
 5. Let a blocked line say what still follows. Done as each topic below is reached.
 6. Pass over every remaining topic for better representation (owner, 2026-12-24).
    In each: merge facts asked twice, have the app draw the legal conclusions it
@@ -221,16 +230,20 @@ Each item is its own reviewed change, and each gets a logic review.
     *Planned:* defaults about one Form 1099-K or 1098, which are not yet named by
     statement.
   - A child who fails a child tax credit test holds up the line, though what
-    follows is known: the $500 credit, or neither. *Planned:* one list of
+    follows is known: the $500 credit, or neither. *Fixed* by one list of
     children.
   - A child can be dropped from one credit's list and stay on the other's.
-    *Planned:* one list of children.
+    *Fixed* by one list of children.
 - **Step 4, birth dates.**
   - A date that disagrees with an old age answer held up the line with no reason.
     *Fixed:* both questions are shown.
   - A child listed only for the child tax credit can't be asked for a birth date
-    until the earned income credit's list is loaded. *Planned:* one list of
-    children, next.
+    until the earned income credit's list is loaded. *Fixed* by one list of
+    children.
+- **Step 4, one list of children.**
+  - A grown child who fails the age test still got the $500 credit, because that
+    credit had no age, relationship or residence test of its own. *Fixed.*
+  - A child who isn't claimed was asked about age, home and support. *Fixed.*
 - **Step 4, Social Security numbers.**
   - Yes to the strict test settles the looser one, but only while assumptions are
     on. With them off, the looser one is still asked. *Planned* with refusing a

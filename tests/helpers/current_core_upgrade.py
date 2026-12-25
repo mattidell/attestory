@@ -15,6 +15,8 @@ the current core:
 - every family pin carries the current package's family version; an act on a
   family the current package does not have is left out, with the assertions
   keyed on its horizons;
+  A member whose fact type is still current is kept as a plain answer (the
+  child tax credit's own list of children is gone, and "claimed" is not);
 - an assertion of a fact type no current bundle declares is left out;
 - every finding carries the current finding schema;
 - a package adoption is left out (``_finish`` appends the current one).
@@ -133,6 +135,8 @@ def _horizons_of(payload: Mapping[str, Any]) -> list[str]:
     return found
 
 
+_CLAIMED = "tax.us.2025.ctc.child.claimed-as-dependent"
+_OTHER_DEPENDENT_BOX = "tax.us.2025.odc.child.other-dependent-box"
 _SPOUSE_FACTS = ("tax.us.2025.spouse-over-65", "tax.us.2025.spouse-blind")
 
 
@@ -195,6 +199,7 @@ def upgrade(
     entities: set[str] = set()
     supports: set[str] = set()
     dead: set[str] = set()
+    other_dependents: set[str] = set()  # children on the retired list for the other credit
     kept: list[Json] = []
     for raw in acts:
         act = copy.deepcopy(dict(raw))
@@ -217,10 +222,18 @@ def upgrade(
             family_id = payload["family"].get("id")
             if family_id not in families:
                 dead.update(_horizons_of(payload))
-                continue
-            payload["family"] = {"id": family_id, "version": families[family_id]}
-            if kind == "horizon-genesis":
-                opened.add(family_id)
+                member = _finding(payload)
+                if member is not None and _type(str(member.get("fact_id"))) == _OTHER_DEPENDENT_BOX:
+                    other_dependents.add(str(member["fact_id"]).partition("|")[2])
+                if member is None or _type(str(member.get("fact_id"))) not in declared:
+                    continue
+                # The list is gone and the fact is not: it is an ordinary answer now.
+                act["kind"] = "assertion"
+                payload = act["payload"] = {"finding": member}
+            else:
+                payload["family"] = {"id": family_id, "version": families[family_id]}
+                if kind == "horizon-genesis":
+                    opened.add(family_id)
         finding = _finding(payload)
         if finding is not None:
             fact_id = str(finding.get("fact_id", ""))
@@ -234,6 +247,14 @@ def upgrade(
             if isinstance(payload.get(key), dict):
                 supports.add(str(payload[key].get("id")))
         kept.append(act)
+
+    # A child marked only for the credit for other dependents was "not claimed" for the
+    # child tax credit. There is one claim now, and the credit follows from the tests.
+    for act in kept:
+        claim = _finding(act["payload"]) if isinstance(act.get("payload"), dict) else None
+        if claim is not None and str(claim.get("fact_id")).partition("|")[::2] in {
+                (_CLAIMED, keys) for keys in other_dependents}:
+            claim["value"] = "yes"
 
     do_inject = complete if inject_bundles is None else inject_bundles
     declared_by_adopted = {

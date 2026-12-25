@@ -29,7 +29,6 @@ from tests.test_refund_or_amount_owed_track1 import ROOT, USER, _act, _attested,
 
 SURVEY = ROOT / "docs/phases/engine-breadth/milestones/credit-line-explanations-evidence/survey.py"
 P = "tax.us.2025."
-OD = "tax.us.2025.ctc.no-other-dependent"
 DTB_PREFIX = "tax.us.2025.dtb.child."
 
 # form-field id -> (own line its published text names, filename stem)
@@ -68,7 +67,6 @@ def _return(*, answered: bool = True) -> list[dict[str, object]]:
     child tax credit (line 28) all publish. With ``answered`` false the dependent tie-breaker
     questions for the child are left unanswered, so the credit lines are blocked."""
     ret_answers = {
-        OD: "yes",
         "tax.us.2025.eic.age-25-under-65": "yes",
         "tax.us.2025.eic.main-home-in-us": "yes",
     }

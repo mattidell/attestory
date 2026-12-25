@@ -32,7 +32,7 @@
           "kind": "source_nonempty",
           "member_fact_types": [
             {
-              "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+              "id": "tax.us.2025.eic.child.relationship",
               "version": "v1"
             }
           ]
@@ -41,7 +41,7 @@
           {
             "symbol": "tax.us.2025.ctc.child.counts",
             "subject": {
-              "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+              "id": "tax.us.2025.eic.child.relationship",
               "version": "v1"
             }
           }
@@ -50,7 +50,7 @@
         "pins": [],
         "when": {
           "op": "require_closed",
-          "source_set": "tax.us.2025.ctc.child-roster"
+          "source_set": "tax.us.2025.eic.child-roster"
         },
         "value": {
           "op": "add",
@@ -58,7 +58,7 @@
             {
               "op": "collect",
               "name": "tax.us.2025.ctc.child.counts",
-              "source_set": "tax.us.2025.ctc.child-roster"
+              "source_set": "tax.us.2025.eic.child-roster"
             }
           ]
         }
@@ -92,8 +92,8 @@
       "when": true,
       "value": {
         "op": "count",
-        "name": "tax.us.2025.ctc.child.claimed-as-dependent",
-        "source_set": "tax.us.2025.ctc.child-roster"
+        "name": "tax.us.2025.eic.child.relationship",
+        "source_set": "tax.us.2025.eic.child-roster"
       }
     },
     "refusal": {
@@ -104,5 +104,5 @@
       "pins": []
     }
   },
-  "notes": "Return-level count of children claimed for the child tax credit and meeting every test. Zero when the roster is closed and empty."
+  "notes": "How many listed children count for the child tax credit. Zero when the list is complete and empty."
 }

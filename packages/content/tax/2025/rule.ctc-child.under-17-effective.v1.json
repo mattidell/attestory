@@ -49,7 +49,7 @@
   "citations": [],
   "notes": "The birth date settles this. A recorded answer is used when no birth date is on record, and one that disagrees with the birth date is a conflict.",
   "subject": {
-    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+    "id": "tax.us.2025.eic.child.relationship",
     "version": "v1"
   }
 }

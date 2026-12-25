@@ -44,7 +44,7 @@
   "citations": [],
   "notes": "Per-child test: U.S. citizen, U.S. national, or U.S. resident alien. Counts 1 when yes, 0 otherwise.",
   "subject": {
-    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+    "id": "tax.us.2025.eic.child.relationship",
     "version": "v1"
   }
 }

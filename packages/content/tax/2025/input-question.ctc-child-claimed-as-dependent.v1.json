@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ctc-child-claimed-as-dependent",
+  "question": "Do you claim this child as your dependent on your 2025 return? Answer yes if so. Answer no if you do not, for example because the child's other parent claims the child.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

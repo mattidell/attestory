@@ -13,6 +13,7 @@ Contracts verified through live_coordinate_run with synthetic two-subject surfac
 5. A member answer present only for the other subject does not satisfy this subject.
 6. Superseding a member or condition answer re-derives.
 7. Mutation test: a member also listed in requires still behaves as required (unchanged).
+8. A member another package rule publishes is waited for, whichever rule comes first.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from typing import Any
 import unittest
 
@@ -33,6 +35,8 @@ from packages.derivation.package_validation import (
 )
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.production_resolver import PublicationSurface
+from packages.derivation.runner_parts.parsed import ParsedExprs
+from packages.derivation.runner_parts.scheduling import _subject_scheduling_eligible
 from packages.kernel.facts import fact_id_for
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -794,6 +798,22 @@ class TestPerSubjectConditionalDependencies(unittest.TestCase):
             self.assertEqual(child_disp["disposition"], "blocked")
             self.assertEqual(child_disp.get("code"), "DEPENDENCY_ABSENT")
             self.assertEqual(child_disp.get("missing"), [FT_RUNWIDE])
+
+
+class ScheduledAfterItsConditionalMembers(unittest.TestCase):
+    def test_a_published_member_is_waited_for_and_a_recorded_one_is_not(self) -> None:
+        ref = {"op": "ref", "name": "demo.child.first-result"}
+        rule = {
+            "id": "demo.rule.reader", "requires": ["demo.child.first-result"],
+            "subject": {"id": FT_CHILD, "version": "v1"}, "when": True,
+            "value": {"op": "conditional_dependency_set", "condition": {"op": "compare", "cmp": "eq", "left": ref, "right": 1},
+                      "members": [{"op": "ref", "name": "demo.child.second-result"}, {"op": "ref", "name": FT_MEMBER}]},
+        }
+        producers = {"demo.child.first-result": ("demo.rule.first",), "demo.child.second-result": ("demo.rule.second",)}
+        state: Any = SimpleNamespace(parsed=ParsedExprs([]), producers_by_symbol=producers, resolved={"demo.rule.first"})
+        self.assertFalse(_subject_scheduling_eligible(state, rule))
+        state.resolved.add("demo.rule.second")
+        self.assertTrue(_subject_scheduling_eligible(state, rule))
 
 
 if __name__ == "__main__":

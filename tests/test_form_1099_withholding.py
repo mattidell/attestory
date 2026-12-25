@@ -54,7 +54,6 @@ SURFACE_V58 = SURFACE_V59 = core_v1.SURFACE
 USER = "demo.user.filer-1"
 YEAR = "2025"
 SCOPE_KEY = {"tax-year": YEAR, "subject": "demo.primary"}
-NO_OTHER_DEPENDENT = "tax.us.2025.ctc.no-other-dependent"
 
 LINE24 = "tax.us.2025.tax.line24-total-tax"
 LINE25A = "tax.us.2025.payments.line25a"
@@ -278,7 +277,7 @@ def _w2_withholding(acts: list[dict[str, object]], amount: float) -> None:
 
 def _base(*, wages: float, w2_withheld: float = 0.0, joint: bool = False) -> list[dict[str, object]]:
     status: dict[str, Any] = {"filing_status": JOINT_STATUS} if joint else {}
-    acts = _complete(build(wages=wages, children={}, return_answers={NO_OTHER_DEPENDENT: "yes"}, **status))
+    acts = _complete(build(wages=wages, children={}, **status))
     _w2_withholding(acts, w2_withheld)
     return acts
 

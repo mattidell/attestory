@@ -29,12 +29,10 @@ from tests import evidence_loader
 from tests.test_child_tax_credit_track1 import (
     CHILD_TYPES,
     CLAIM,
-    OD,
     RES,
     SSN,
     U17,
     build_acts as ctc_build_acts,
-    child_fid,
     passing_child as ctc_passing_child,
     value,
     with_relationship,
@@ -66,9 +64,7 @@ USER = "demo.user.filer-1"
 JOINT_STATUS = "married_filing_jointly"
 
 # New answers (tools/generate_other_dependents_credit_content.py).
-C_BOX = "tax.us.2025.odc.child.other-dependent-box"
 C_TIN = "tax.us.2025.odc.child.tin"
-C_CLOSE = "tax.us.2025.odc.child-roster.source-closure"
 C_CNT = "tax.us.2025.odc.child-count"
 R_BOX = "tax.us.2025.odc.dependent.other-dependent-box"
 R_REL = "tax.us.2025.odc.dependent.relationship"
@@ -91,7 +87,6 @@ NRA = "tax.us.2025.eic.not-nonresident-alien"
 CAN_CLAIM = "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
 PR = "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
 TAX = "tax.us.2025.tax.total-tax"
-OD_ANSWER = OD
 L7 = "tax.us.2025.ctc.sch8812.line-7"
 L8 = "tax.us.2025.ctc.sch8812.line-8"
 L6 = "tax.us.2025.ctc.sch8812.line-6"
@@ -124,9 +119,8 @@ _PROVING: dict[str, tuple[str, ...]] = {
         "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
     ),
 }
-NEW_ANSWERS_CHILD = (C_BOX, C_TIN)
 NEW_ANSWERS_RELATIVE = (R_BOX, R_REL, R_NQC, R_GI, R_SUP, R_TIN, R_CIT, R_NM)
-BUNDLES = ("odc-child-roster.bundle.json", "odc-relative-roster.bundle.json",
+BUNDLES = ("odc-relative-roster.bundle.json",
            "odc-return-questions.bundle.json", "sch8812-line2b-questions.bundle.v1.json")
 
 
@@ -135,23 +129,22 @@ def _load_case_table() -> Any:
 
 
 def ctc_child(**over: str) -> dict[str, str]:
-    """A child for the child tax credit (box yes, every test yes, TIN answered)."""
+    """A child who passes every child tax credit test, with the TIN answered."""
     answers = dict(ctc_passing_child())
-    answers[C_BOX] = "no"
     answers[C_TIN] = "yes"
     answers.update(over)
     return answers
 
 
 def odc_child(**over: str) -> dict[str, str]:
-    """A child for the credit for other dependents: box yes, aged 17, SSN valid."""
-    answers = ctc_child(**{CLAIM: "no", C_BOX: "yes", U17: "no"})
+    """A child for the credit for other dependents: claimed, aged 17, SSN valid."""
+    answers = ctc_child(**{U17: "no"})
     answers.update(over)
     return answers
 
 
 def odc_child_itin(**over: str) -> dict[str, str]:
-    """A child with an ITIN and no valid SSN: box yes, under 17, SSN no, TIN yes."""
+    """A child with an ITIN and no valid SSN: claimed, under 17, SSN no, TIN yes."""
     answers = odc_child(**{U17: "yes", SSN: "no", C_TIN: "yes"})
     answers.update(over)
     return answers
@@ -170,10 +163,8 @@ def without(answers: Mapping[str, str], key: str) -> dict[str, str]:
 
 def _odc_extras(
     raw: list[dict[str, object]],
-    children: Mapping[str, Mapping[str, str]],
     relatives: Mapping[str, Mapping[str, str]],
     *,
-    child_closed: bool,
     relative_closed: bool,
     return_answers: Mapping[str, str | None],
 ) -> None:
@@ -182,25 +173,6 @@ def _odc_extras(
 
     for name in BUNDLES:
         add("bundle-adoption", {"bundle": _load(name)})
-    scope = {"tax-year": YEAR, "subject": "demo.primary"}
-    head = "demo.odc.child.h0"
-    family = {"id": "tax.us.2025.odc.child-roster", "version": "v1"}
-    add("horizon-genesis", {"family": family, "scope": scope, "horizon_id": head})
-    # A roster row exists only for a child marked yes; a child marked no (or not marked) is not a row.
-    marked = [(c, a) for c, a in children.items() if a.get(C_BOX) == "yes"]
-    for idx, (child, answers) in enumerate(marked):
-        successor = f"demo.odc.child.h{idx + 1}"
-        add("member-transition", {"family": family, "scope": scope, "member": {
-            "action": "assert", "finding": _attested(
-                f"demo.odc.box.{child}", child_fid(C_BOX, child), answers[C_BOX])},
-            "successor": {"id": successor, "predecessor": head}})
-        head = successor
-        if answers.get(C_TIN) is not None:
-            add("assertion", {"finding": _attested(
-                f"demo.odc.tin.{child}", child_fid(C_TIN, child), answers[C_TIN])})
-    if child_closed:
-        add("assertion", {"finding": _attested(
-            "demo.odc.child.closure", f"{C_CLOSE}|family-horizon={head},tax-year={YEAR}", True)})
 
     rel_scope = {"tax-year": YEAR, "subject": "demo.primary"}
     rel_head = "demo.odc.rel.h0"
@@ -274,7 +246,6 @@ def build(
     child_closed: bool = True,
     relative_closed: bool = True,
     can_be_claimed: str | None = "no",
-    ctc_closed: bool = True,
 ) -> list[dict[str, object]]:
     kids = dict(children or {})
     ctc_kids = {name: {k: v for k, v in answers.items() if k in CHILD_TYPES}
@@ -282,16 +253,13 @@ def build(
     ret: dict[str, str | None] = {TP: "yes", F2555: "yes"}
     if filing_status == JOINT_STATUS:
         ret[SP] = "yes"
-    if children or relatives:
-        # An other dependent is present: the return answer says the rosters are read.
-        ret[OD] = "no"
     ret.update(return_answers or {})
     odc_side = {k: ret[k] for k in (TP, SP, F2555) if k in ret}
     ctc_side = {k: v for k, v in ret.items() if k not in (TP, SP, F2555)}
     raw = ctc_build_acts(wages=wages, filing_status=filing_status, children=ctc_kids,
-                         closed_roster=ctc_closed, can_be_claimed=cast(Any, can_be_claimed),
+                         closed_roster=child_closed, can_be_claimed=cast(Any, can_be_claimed),
                          return_answers=ctc_side)
-    _odc_extras(raw, kids, relatives or {}, child_closed=child_closed,
+    _odc_extras(raw, relatives or {},
                 relative_closed=relative_closed, return_answers=odc_side)
     _status_facts(raw, filing_status)
     # A None answer is left out on purpose. Completion must not copy the base
@@ -395,6 +363,15 @@ def _expect(row: dict[str, Any] | None) -> dict[str, Any]:
     return row
 
 
+def _with_eic_age(acts: list[dict[str, object]], answer: str) -> list[dict[str, object]]:
+    """``acts`` with every child's earned income age answer changed."""
+    for act in acts:
+        finding = cast(dict[str, Any], act["payload"]).get("finding", {})
+        if str(finding.get("fact_id", "")).startswith("tax.us.2025.eic.child.age|"):
+            finding["value"] = answer
+    return acts
+
+
 class PackageChain(unittest.TestCase):
     def test_current_package_validates_against_the_corpus(self) -> None:
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
@@ -463,7 +440,7 @@ ONE_ODC = {"demo-child-1": odc_child()}
 
 class ChildAndRelativeCases(unittest.TestCase):
     def test_child_tax_credit_only_return_publishes_line_19(self) -> None:
-        """Two children marked no for the other-dependent credit, with no TIN answer.
+        """Two children who pass every child tax credit test, with no TIN answer.
 
         Line 19 is the child tax credit: 2,200 each, 4,400. Nothing is blocked.
         """
@@ -471,8 +448,7 @@ class ChildAndRelativeCases(unittest.TestCase):
             "demo-child-1": without(ctc_child(), C_TIN),
             "demo-child-2": without(ctc_child(), C_TIN),
         }
-        self.assertEqual(kids["demo-child-1"][C_BOX], "no")
-        acts = _complete(build(wages=75000.0, children=kids, return_answers={OD: "yes"}))
+        acts = _complete(build(wages=75000.0, children=kids))
         pubs, blocked = run_v56(acts, "ctc-only-on-v1")
         unexpected = {
             (str(row["artifact_id"]).removeprefix("tax.us.2025."), str(row["code"]))
@@ -488,25 +464,11 @@ class ChildAndRelativeCases(unittest.TestCase):
         self.assertEqual(int(value(pubs, R_CNT)), 1)
         self.assertEqual(int(value(pubs, LINE19)), 500)
 
-    def test_child_marked_while_no_other_dependent_is_yes_blocks(self) -> None:
-        acts = build(wages=30000.0, children=ONE_ODC, return_answers={OD: "yes"})
-        _, blocked = run_v56(acts, "conflict-child")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-6"))
-        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
-        self.assertEqual(row["code"], "LAYER_CONFLICT")
-
-    def test_relative_marked_while_no_other_dependent_is_yes_blocks(self) -> None:
-        acts = build(wages=30000.0, relatives={"demo-dependent-1": relative()}, return_answers={OD: "yes"})
-        _, blocked = run_v56(acts, "conflict-rel")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-6"))
-        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
-        self.assertEqual(row["code"], "LAYER_CONFLICT")
-
     def test_child_roster_closure_omitted_blocks_the_line_6_path(self) -> None:
         pubs, blocked = run_v56(build(wages=30000.0, children=ONE_ODC, child_closed=False), "no-child-closure")
         row = _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child-count"))
         self.assertEqual(row["code"], "SOURCE_SET_UNCLOSED")
-        self.assertIn("tax.us.2025.odc.child-roster", str(row["missing"]))
+        self.assertIn("tax.us.2025.eic.child-roster", str(row["missing"]))
         self.assertNotIn(LINE19, pubs)
 
     def test_relative_roster_closure_omitted_blocks_the_line_6_path(self) -> None:
@@ -517,10 +479,6 @@ class ChildAndRelativeCases(unittest.TestCase):
         self.assertIn("tax.us.2025.odc.relative-roster", str(row["missing"]))
         self.assertNotIn(LINE19, pubs)
 
-    def test_no_other_dependent_yes_reads_no_roster_and_needs_no_closure(self) -> None:
-        pubs, _ = run_v56(build(wages=30000.0, children={}, child_closed=False,
-                                relative_closed=False, return_answers={OD: "yes"}), "od-yes-no-closure")
-        self.assertEqual(int(value(pubs, L6)), 0)
     def test_seventeen_year_old_alone_is_one_other_dependent(self) -> None:
         pubs, blocked = run_v56(build(wages=30000.0, children=ONE_ODC), "aged17-alone")
         self.assertEqual(int(value(pubs, C_CNT)), 1)
@@ -557,36 +515,26 @@ class ChildAndRelativeCases(unittest.TestCase):
                                      f"rel-{fact.rsplit('.', 1)[-1]}")
                 _expect(blocked_by(blocked, "tax.us.2025.rule.odc-relative.counts"))
 
-    def test_child_failing_residency_with_box_blocks(self) -> None:
-        children = {"demo-child-1": odc_child(**{RES: "no"})}
-        _, blocked = run_v56(build(wages=30000.0, children=children), "res-no")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child.counts"))
+    def test_child_claimed_who_fails_a_dependent_test_waits_on_the_claim(self) -> None:
+        dependent = "tax.us.2025.rule.dependents.child-is-dependent"
+        cases = {"residence": build(wages=30000.0, children={"demo-child-1": odc_child(**{RES: "no"})}),
+                 "relationship": with_relationship(build(wages=30000.0, children=ONE_ODC), "no"),
+                 "age": _with_eic_age(build(wages=30000.0, children=ONE_ODC), "no")}
+        for label, acts in cases.items():
+            with self.subTest(label):
+                pubs, blocked = run_v56(acts, f"claim-{label}")
+                self.assertEqual(_expect(blocked_by(blocked, dependent))["missing"], [CLAIM])
+                self.assertNotIn(C_CNT, pubs)
 
-    def test_both_boxes_block(self) -> None:
-        children = {"demo-child-1": ctc_child(**{C_BOX: "yes", U17: "no"})}
-        _, blocked = run_v56(build(wages=30000.0, children=children), "both-boxes")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child.counts"))
-
-    def test_credit_box_on_a_seventeen_year_old_blocks(self) -> None:
-        children = {"demo-child-1": ctc_child(**{U17: "no"})}
-        _, blocked = run_v56(build(wages=30000.0, children=children), "ctc-box-17")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts"))
-
-    def test_other_dependent_box_on_a_child_who_passes_every_test_blocks(self) -> None:
-        children = {"demo-child-1": odc_child(**{U17: "yes"})}
-        _, blocked = run_v56(build(wages=30000.0, children=children), "odc-passes")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child.counts"))
-
-    def test_child_without_ssn_or_tin_blocks(self) -> None:
-        children = {"demo-child-1": odc_child_itin(**{C_TIN: "no"})}
-        _, blocked = run_v56(build(wages=30000.0, children=children), "no-tin")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child.counts"))
-
-    def test_child_who_fails_the_relationship_test_blocks(self) -> None:
-        acts = with_relationship(build(wages=30000.0, children=ONE_ODC), "no")
-        pubs, blocked = run_v56(acts, "rel-no")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child.counts"))
-        self.assertNotIn(C_CNT, pubs)
+    def test_which_credit_follows_from_the_tests(self) -> None:
+        """Nobody marks a box: the same claimed child counts for one credit, the other, or neither."""
+        for label, child, counts in (
+            ("under 17", ctc_child(), (1, 0)), ("aged 17", ctc_child(**{U17: "no"}), (0, 1)),
+            ("no number", odc_child_itin(**{C_TIN: "no"}), (0, 0)), ("not claimed", ctc_child(**{CLAIM: "no"}), (0, 0)),
+        ):
+            with self.subTest(label):
+                pubs, _ = run_v56(build(wages=30000.0, children={"demo-child-1": child}), f"which-{label[:6]}")
+                self.assertEqual((int(value(pubs, COUNT_CTC)), int(value(pubs, C_CNT))), counts)
 
     def test_married_or_disabled_or_multiple_support_relatives_are_outside(self) -> None:
         for label, over in (("married", {R_NM: "no"}), ("disabled-high-income", {R_GI: "no"}),
@@ -693,7 +641,7 @@ class OmittedAnswers(unittest.TestCase):
     def test_child_identification_omitted_blocks_on_every_status(self) -> None:
         for status in STATUSES:
             with self.subTest(status=status):
-                children = {"demo-child-1": without(odc_child(), C_TIN)}
+                children = {"demo-child-1": without(odc_child_itin(), C_TIN)}
                 _, blocked = run_v56(build(wages=30000.0, filing_status=status, children=children),
                                      f"tin-{status[:6]}")
                 row = _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child.identity-met"))
@@ -740,7 +688,7 @@ class OmittedAnswers(unittest.TestCase):
                 _, blocked = run_v56(build(wages=30000.0, filing_status=status, children=ONE_ODC,
                                            child_closed=False), f"cclose-{status[:6]}")
                 row = _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child-count"))
-                self.assertIn("tax.us.2025.odc.child-roster", str(row["missing"]))
+                self.assertIn("tax.us.2025.eic.child-roster", str(row["missing"]))
 
     def test_spouse_identification_is_required_only_on_a_joint_return(self) -> None:
         for status in STATUSES:

@@ -1,134 +1,156 @@
 {
-  "schema": "rule-artifact.v1",
-  "id": "tax.us.2025.rule.ctc-child.counts",
-  "version": "v2",
-  "scope": {
-    "tax_year": 2025,
-    "jurisdiction": "US-federal",
-    "family": "individual-income-tax"
+ "schema": "rule-artifact.v1",
+ "id": "tax.us.2025.rule.ctc-child.counts",
+ "version": "v2",
+ "scope": {
+  "tax_year": 2025,
+  "jurisdiction": "US-federal",
+  "family": "individual-income-tax"
+ },
+ "role": "computation",
+ "requires": [
+  "tax.us.2025.dependents.child-is-dependent"
+ ],
+ "pins": [],
+ "when": true,
+ "value": {
+  "op": "choose",
+  "when": {
+   "op": "compare",
+   "cmp": "eq",
+   "left": {
+    "op": "ref",
+    "name": "tax.us.2025.dependents.child-is-dependent"
+   },
+   "right": 0
   },
-  "role": "computation",
-  "requires": [
-    "tax.us.2025.ctc.child.claimed-met",
-    "tax.us.2025.eic.child.relationship-met",
-    "tax.us.2025.ctc.child.joint-return-met",
-    "tax.us.2025.ctc.child.ssn-met",
-    "tax.us.2025.ctc.child.under-17-met",
-    "tax.us.2025.ctc.child.lived-with-you-met",
-    "tax.us.2025.ctc.child.no-support-met",
-    "tax.us.2025.ctc.child.citizen-met",
-    "tax.us.2025.dtb.child.tie-breaker-clear"
-  ],
-  "pins": [],
-  "when": true,
-  "value": {
-    "op": "choose",
-    "when": {
+  "then": 0,
+  "else": {
+   "op": "choose",
+   "when": {
+    "op": "all",
+    "args": [
+     {
+      "op": "conditional_dependency_set",
+      "condition": {
+       "op": "compare",
+       "cmp": "eq",
+       "left": {
+        "op": "ref",
+        "name": "tax.us.2025.dependents.child-is-dependent"
+       },
+       "right": 1
+      },
+      "members": [
+       {
+        "op": "ref",
+        "name": "tax.us.2025.ctc.child.citizen-met"
+       }
+      ]
+     },
+     {
       "op": "compare",
       "cmp": "eq",
       "left": {
-        "op": "add",
-        "args": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.eic.child.relationship-met"
-          },
-          {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.child.joint-return-met"
-          },
-          {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.child.ssn-met"
-          },
-          {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.child.under-17-met"
-          },
-          {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.child.lived-with-you-met"
-          },
-          {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.child.no-support-met"
-          },
-          {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.child.citizen-met"
-          },
-          {
-            "op": "ref",
-            "name": "tax.us.2025.dtb.child.tie-breaker-clear"
-          }
-        ]
+       "op": "ref",
+       "name": "tax.us.2025.ctc.child.citizen-met"
       },
-      "right": 8
-    },
-    "then": {
-      "op": "choose",
-      "when": {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.ctc.child.claimed-met"
-        },
-        "right": 0
-      },
-      "then": 0,
-      "else": 1
-    },
-    "else": {
-      "op": "choose",
-      "when": {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.dtb.child.tie-breaker-clear"
-        },
-        "right": 0
-      },
-      "then": 0,
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.child.claimed-met"
-          },
-          "right": 0
-        },
-        "then": 0,
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_INVALID"
-        }
-      }
-    }
-  },
-  "publishes": "tax.us.2025.ctc.child.counts",
-  "blocked": {
-    "code": "DEPENDENCY_ABSENT",
-    "missing": [
-      "tax.us.2025.ctc.child.claimed-met",
-      "tax.us.2025.eic.child.relationship-met",
-      "tax.us.2025.ctc.child.joint-return-met",
-      "tax.us.2025.ctc.child.ssn-met",
-      "tax.us.2025.ctc.child.under-17-met",
-      "tax.us.2025.ctc.child.lived-with-you-met",
-      "tax.us.2025.ctc.child.no-support-met",
-      "tax.us.2025.ctc.child.citizen-met",
-      "tax.us.2025.dtb.child.tie-breaker-clear"
+      "right": 0
+     }
     ]
-  },
-  "citations": [],
-  "notes": "Per child on the credit's own list: every test is read first, so the explanation names each test. 0 when not claimed as a dependent or lost to tie-breaker; 1 when claimed and every test is met; a claimed child who fails any other credit test blocks as outside the class. The relationship test is the one the earned income credit reads: both credits take it from 26 USC 152(c).",
-  "subject": {
-    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
-    "version": "v1"
+   },
+   "then": 0,
+   "else": {
+    "op": "choose",
+    "when": {
+     "op": "all",
+     "args": [
+      {
+       "op": "conditional_dependency_set",
+       "condition": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+         "op": "ref",
+         "name": "tax.us.2025.dependents.child-is-dependent"
+        },
+        "right": 1
+       },
+       "members": [
+        {
+         "op": "ref",
+         "name": "tax.us.2025.ctc.child.under-17-met"
+        }
+       ]
+      },
+      {
+       "op": "compare",
+       "cmp": "eq",
+       "left": {
+        "op": "ref",
+        "name": "tax.us.2025.ctc.child.under-17-met"
+       },
+       "right": 0
+      }
+     ]
+    },
+    "then": 0,
+    "else": {
+     "op": "choose",
+     "when": {
+      "op": "all",
+      "args": [
+       {
+        "op": "conditional_dependency_set",
+        "condition": {
+         "op": "compare",
+         "cmp": "eq",
+         "left": {
+          "op": "ref",
+          "name": "tax.us.2025.dependents.child-is-dependent"
+         },
+         "right": 1
+        },
+        "members": [
+         {
+          "op": "ref",
+          "name": "tax.us.2025.ctc.child.ssn-met"
+         }
+        ]
+       },
+       {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+         "op": "ref",
+         "name": "tax.us.2025.ctc.child.ssn-met"
+        },
+        "right": 1
+       }
+      ]
+     },
+     "then": 1,
+     "else": 0
+    }
+   }
   }
+ },
+ "publishes": "tax.us.2025.ctc.child.counts",
+ "blocked": {
+  "code": "DEPENDENCY_ABSENT",
+  "missing": [
+   "tax.us.2025.dependents.child-is-dependent"
+  ]
+ },
+ "citations": [
+  {
+   "id": "tax.us.2025.citation.schedule8812.part-i",
+   "version": "v1"
+  }
+ ],
+ "notes": "Per listed child: 1 for the child tax credit when the child is the filer's dependent, is a U.S. citizen, national or resident, is under 17 and has a Social Security number valid for employment; 0 otherwise. A dependent who fails only the last two may count for the credit for other dependents. Each test is read only when the ones before it leave the answer open.",
+ "subject": {
+  "id": "tax.us.2025.eic.child.relationship",
+  "version": "v1"
+ }
 }

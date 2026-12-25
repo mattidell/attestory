@@ -33,7 +33,6 @@ def _return(kids: int = 1) -> tuple[Return, list[dict[str, str]]]:
     children = []
     for i in range(1, kids + 1):
         child = {"child": r.entity(f"child-{i}", "eic-child", f"Demo Child {i}")}
-        r.member("ctc.child-roster", "ctc.child.claimed-as-dependent", child, "yes")
         r.member("eic.child-roster", "eic.child.relationship", child, "yes")
         r.answer("ctc.child.under-17", "yes", child)
         r.answer("eic.child.ssn", "yes", child)
@@ -112,7 +111,6 @@ def _dated(child_facts: dict[str, str], *, born: str | None = "1985-06-15", stat
     if born is not None:
         r.answer("birth-date.taxpayer", born)
     child = {"child": r.entity("child-1", "eic-child", "Demo Child 1")}
-    r.member("ctc.child-roster", "ctc.child.claimed-as-dependent", child, "yes")
     r.member("eic.child-roster", "eic.child.relationship", child, "yes")
     for fact, value in child_facts.items():
         r.answer(fact, value, child)

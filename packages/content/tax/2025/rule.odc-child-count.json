@@ -22,7 +22,7 @@
     }
   ],
   "publishes": "tax.us.2025.odc.child-count",
-  "notes": "Count of other-dependent children over the closed child roster. Zero when the roster is closed and empty.",
+  "notes": "How many listed children count for the credit for other dependents. Zero when the list is complete and empty.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",
@@ -33,7 +33,7 @@
           "kind": "source_nonempty",
           "member_fact_types": [
             {
-              "id": "tax.us.2025.odc.child.other-dependent-box",
+              "id": "tax.us.2025.eic.child.relationship",
               "version": "v1"
             }
           ]
@@ -42,7 +42,7 @@
           {
             "symbol": "tax.us.2025.odc.child.counted",
             "subject": {
-              "id": "tax.us.2025.odc.child.other-dependent-box",
+              "id": "tax.us.2025.eic.child.relationship",
               "version": "v1"
             }
           }
@@ -51,7 +51,7 @@
         "pins": [],
         "when": {
           "op": "require_closed",
-          "source_set": "tax.us.2025.odc.child-roster"
+          "source_set": "tax.us.2025.eic.child-roster"
         },
         "value": {
           "op": "add",
@@ -59,7 +59,7 @@
             {
               "op": "collect",
               "name": "tax.us.2025.odc.child.counted",
-              "source_set": "tax.us.2025.odc.child-roster"
+              "source_set": "tax.us.2025.eic.child-roster"
             }
           ]
         }
@@ -93,8 +93,8 @@
       "when": true,
       "value": {
         "op": "count",
-        "name": "tax.us.2025.odc.child.other-dependent-box",
-        "source_set": "tax.us.2025.odc.child-roster"
+        "name": "tax.us.2025.eic.child.relationship",
+        "source_set": "tax.us.2025.eic.child-roster"
       }
     },
     "refusal": {

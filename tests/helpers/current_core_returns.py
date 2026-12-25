@@ -421,7 +421,6 @@ def part_ii_b_return(*, box4: float, box6: float, wages: float = 15000.0, childr
     """
     kids = {f"demo-child-{i}": odc.ctc_child() for i in range(1, children + 1)}
     answers = {
-        "tax.us.2025.ctc.no-other-dependent": "yes",
         "tax.us.2025.eic.age-25-under-65": "yes",
         "tax.us.2025.eic.main-home-in-us": "yes",
     }

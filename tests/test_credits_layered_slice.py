@@ -37,7 +37,6 @@ TOPIC_ON: dict[str, Any] = {"default": "off", "overrides": [
 EIC = "eic.no-unsupported-situations"
 AMOUNTS = "ctc.sch8812.no-form-2555-line45-or-line50-amount"
 TERRITORY = "ctc.no-puerto-rico-or-4563-exclusion"
-PEOPLE = "children-and-dependents"
 FORM_2555, FORM_4563 = "income-exclusions.no-form-2555", "income-exclusions.no-form-4563"
 PUERTO_RICO = "income-exclusions.no-excluded-puerto-rico-income"
 DEFAULTED = {
@@ -51,12 +50,11 @@ TP_SSN, SP_SSN = "eic.taxpayer-valid-ssn", "eic.spouse-valid-ssn"
 TP_WORK, SP_WORK = "senior-deduction.taxpayer-valid-ssn", "senior-deduction.spouse-valid-ssn"
 NOT_CLAIMABLE = "eic.not-claimable-as-dependent"
 CLAIMABLE = "standard-deduction.can-be-claimed-as-dependent"
-NO_OTHER = "ctc.no-other-dependent"
 # What each Form 2555 answer publishes for the earned income credit answer.
 FILED = {FORM_2555: "eic.form-2555-filed.recorded", AMOUNTS: "eic.form-2555-filed.line2b-amount"}
 WITHHELD = (
     EIC, AMOUNTS, TERRITORY, FORM_2555, FORM_4563, PUERTO_RICO,
-    TP_TIN, SP_TIN, CTC_SPOUSE, NOT_CLAIMABLE, TP_SSN, SP_SSN, NO_OTHER,
+    TP_TIN, SP_TIN, CTC_SPOUSE, NOT_CLAIMABLE, TP_SSN, SP_SSN,
     "senior-deduction.taxpayer-valid-ssn", "senior-deduction.spouse-valid-ssn",
 )
 ROOTS = (
@@ -92,7 +90,7 @@ def _base(status: str) -> tuple[dict[str, Any], ...]:
     """A one-child return with every answer this module varies left out."""
     raw = with_tie_breaker(build_acts(
         wages=30000.0, filing_status=status, children=ONE_CHILD, eic_spouse_ssn=None,
-        return_answers={P + name: None for name in (EIC, TERRITORY, TP_SSN, NOT_CLAIMABLE, NO_OTHER, CTC_SPOUSE)},
+        return_answers={P + name: None for name in (EIC, TERRITORY, TP_SSN, NOT_CLAIMABLE, CTC_SPOUSE)},
     ))
     payloads = [cast(dict[str, Any], act["payload"]) for act in raw]
     held = {payload["bundle"]["id"] for payload in payloads if "bundle" in payload}
@@ -122,7 +120,7 @@ def _assertion(index: int, fact: str, value: Any) -> dict[str, Any]:
 
 
 def _acts(answers: dict[str, str], posture: dict[str, Any] | None, status: str = "single") -> tuple[dict[str, Any], ...]:
-    given: dict[str, Any] = {TP_SSN: "yes", NO_OTHER: "yes", **answers}
+    given: dict[str, Any] = {TP_SSN: "yes", **answers}
     if given[TP_SSN] == "yes":
         given.setdefault(TP_WORK, "yes")
     if posture is not None:
@@ -359,15 +357,6 @@ def test_not_claimable_reads_line_12a() -> None:
     assert _row(_run({NOT_CLAIMABLE: "no"}), rule)["code"] == "LAYER_CONFLICT"
 
 
-def test_no_other_dependent_is_assumed_when_none_is_on_record() -> None:
-    effective = f"{NO_OTHER.replace('no-', '')}-effective"
-    result = run_slice(_slice(), _without(_acts({}, ON), (P + NO_OTHER,)), "demo.credits.other", check_parity=True)
-    assert _value(result, effective) == "yes"
-    assert _resolution(result, effective)["posture"]["scope"] == PEOPLE
-    asked = run_slice(_slice(), _without(_acts({}, OFF), (P + NO_OTHER,)), "demo.credits.other-off", check_parity=True)
-    assert (_row(asked, effective)["code"], P + NO_OTHER in _row(asked, effective)["missing"]) == ("DEPENDENCY_ABSENT", True)
-
-
 # The ordinary answers about each listed child, and what each one's test then counts.
 ORDINARY = {
     "ctc.child.lived-with-you": "ctc.child.lived-with-you-met",
@@ -376,6 +365,7 @@ ORDINARY = {
     "eic.child.joint-return": "ctc.child.joint-return-met",
     "eic.child.residency": "eic.child.residency-met",
     "dtb.child.another-could-claim": "dtb.child.tie-breaker-clear",
+    "ctc.child.claimed-as-dependent": "dependents.child-is-dependent",
 }
 
 
@@ -417,8 +407,42 @@ def test_an_answer_about_one_child_replaces_only_that_childs_assumption() -> Non
     assert _value(result, "ctc.child-count") == "2"
 
 
-def test_one_childs_failed_test_is_not_covered_by_the_other_childs_assumption() -> None:
-    assert _value(_family(ON, ctc__child__lived_with_you="no"), "ctc.child-count") is None
+def test_one_childs_failed_test_leaves_the_other_childs_credit() -> None:
+    assert _counts(_family(ON, ctc__child__lived_with_you="no")) == ("1", "0")
+
+
+def _counts(result: SliceRun) -> tuple[str | None, str | None]:
+    """How many children count for the child tax credit, and for the $500 credit."""
+    return _value(result, "ctc.child-count"), _value(result, "odc.child-count")
+
+
+# (answers about the one listed child, children counted for the child tax credit, for the $500 credit)
+@pytest.mark.parametrize(("answers", "counts"), [
+    ({}, ("1", "0")),
+    ({"ctc__child__under_17": "no"}, ("0", "1")),
+    ({"eic__child__ssn": "no", "odc__child__tin": "yes"}, ("0", "1")),
+    ({"eic__child__ssn": "no", "odc__child__tin": "no"}, ("0", "0")),
+    ({"ctc__child__under_17": "no", "eic__child__age": "no"}, ("0", "0")),
+    ({"ctc__child__lived_with_you": "no"}, ("0", "0")),
+    ({"eic__child__relationship": "no"}, ("0", "0")),
+    ({"ctc__child__citizen_or_resident": "no"}, ("0", "0")),
+    ({"ctc__child__claimed_as_dependent": "no"}, ("0", "0")),
+], ids=["ordinary", "aged-17", "itin", "no-number", "grown", "lives-elsewhere", "unrelated", "not-a-citizen", "not-claimed"])
+def test_one_list_decides_which_credit_a_child_counts_for(answers: dict[str, str], counts: tuple[str, str]) -> None:
+    drop = tuple(name.replace("__", ".").replace("_", "-") for name in answers if name != "eic__child__relationship")
+    result = _family(ON, 1, drop=(*drop, "ctc.child.ssn-valid-for-work"), **answers)
+    assert _counts(result) == counts
+
+
+@pytest.mark.parametrize("answers", [
+    {"ctc__child__under_17": "no", "eic__child__age": "no"}, {"ctc__child__lived_with_you": "no"},
+], ids=["grown", "lives-elsewhere"])
+def test_a_child_claimed_against_another_answer_waits_on_the_claim(answers: dict[str, str]) -> None:
+    drop = tuple(name.replace("__", ".").replace("_", "-") for name in answers)
+    result = _family(ON, 1, drop=drop, ctc__child__claimed_as_dependent="yes", **answers)
+    row = _row(result, "dependents.child-is-dependent")
+    assert (row["code"], row["missing"]) == ("DEPENDENCY_INVALID", [P + "ctc.child.claimed-as-dependent"])
+    assert _counts(result) == (None, None)
 
 
 def _met(result: SliceRun, test: str) -> dict[str, str]:

@@ -37,8 +37,8 @@ NO_ORDINARY_ANSWER_FACT_TYPES = frozenset({
     "tax.us.2025.spouse-over-65",
     "tax.us.2025.taxpayer-over-65",
 })
-# The entity kinds the four roster families (ctc.child-roster, eic.child-roster,
-# odc.child-roster, odc.relative-roster) key their members on.
+# The entity kinds the two roster families (eic.child-roster, the one list of
+# children, and odc.relative-roster) key their members on.
 ROSTER_ENTITY_KINDS = frozenset({"tax.us.eic-child", "tax.us.odc-dependent"})
 
 FactType: TypeAlias = Mapping[str, Any]

@@ -44,7 +44,7 @@
   "citations": [],
   "notes": "Per-child test, 1 when yes and 0 otherwise. The number must be valid for employment and issued before the due date (26 USC 24(h)(7)), the senior deduction's test. The earned income credit has its own.",
   "subject": {
-    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+    "id": "tax.us.2025.eic.child.relationship",
     "version": "v1"
   }
 }
