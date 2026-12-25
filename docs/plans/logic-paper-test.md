@@ -331,6 +331,24 @@ Each item is its own reviewed change, and each gets a logic review.
        be one. *Planned.*
      - The app doesn't work out the worksheet itself, because it needs six figures from
        the 2024 return.
+   - *Filing status. Built.* Choosing head of household or qualifying surviving spouse
+     asked a question holding three or five tests. New:
+     - Choosing the status says the person meets its tests. That is taken as given when
+       someone listed could qualify them: a child for either status, or another relative
+       for head of household. It is on the record as an assumption.
+     - The question comes back when nobody is listed, when every listed child
+       lived somewhere else, or when the person says they shared a home with their spouse
+       in the last 6 months of 2025. "No" stops the status and says so.
+     - Head of household also answers the earned income credit's question about a
+       separated spouse, because a married person meets those tests only by living apart.
+     - Married filing separately is no longer asked whether the spouse had no income and
+       isn't filing. The ordinary answer is no.
+     - Whether they lived apart all year is asked only with Social Security benefits on
+       record, the only thing it changes.
+     Decided provisionally:
+     - A relative who isn't a parent has to live with the person. That isn't checked.
+     - A separate return with a spouse 65 or older, or blind, who had no income loses a
+       larger standard deduction unless the person says so.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -468,6 +486,12 @@ Each item is its own reviewed change, and each gets a logic review.
     assumptions list still shows it. *Planned,* with merging the two answers.
   - An amount entered beside "I didn't deduct it" isn't questioned: the amount wins.
     *Provisional.*
+- **Step 6, filing status.** Each status was run with nobody listed, a child, a relative
+  and a child who lived elsewhere, and each answer was reversed.
+  - "No" to a status's tests left only the question. *Fixed:* it says the status can't be
+    used.
+  - After that "no", the earned income credit still asks a head of household whether they
+    are married. The status has to change anyway. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

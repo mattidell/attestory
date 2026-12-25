@@ -156,9 +156,9 @@ def test_single_and_joint_read_nothing_new_and_keep_their_numbers(key: str) -> N
 
 
 def test_married_filing_separately_reads_nothing_new() -> None:
-    """The probe's married filing separately return does not answer the two separate-return questions, so it
-    stops at them; neither head-of-household question is asked."""
+    """The probe's married filing separately return answers neither separate-return question. Neither is
+    waited for, and neither head-of-household question is asked."""
     after = _run("mfs/none")
-    assert after["blocked_rules"]
+    assert not after["blocked_rules"]
     assert not any(q in s for s in after["sentences"] for q in (_design().HOH_QUESTION, _design().QSS_QUESTION))
     assert not any("dependents-worksheet-line-3" in r for r in after["blocked_rules"])

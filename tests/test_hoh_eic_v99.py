@@ -162,17 +162,14 @@ def test_head_of_household_with_a_counted_child_is_unchanged(key: str) -> None:
     assert _run(key, "none")["symbols"]["eic.answer.not-married"] == 1
 
 
-def test_head_of_household_with_a_counted_child_and_no_separated_spouse_answer_sees_the_married_question() -> None:
+def test_head_of_household_with_a_counted_child_and_no_separated_spouse_answer_is_asked_nothing() -> None:
+    """Its tests are met only by someone unmarried or living apart, so the credit's own questions follow."""
     key = "hoh/childnosep/7000"
     run = _run(key)
     assert run["stop"] == "saturated"
-    assert _line(run, EIC) == ("blocked", None)
-    assert "eic-answer.separated-spouse:DEPENDENCY_ABSENT" in run["blocked_rules"]
-    # v1 asks the married-taxpayer question (Publication 596, Rule 3) on this
-    # return. The separated-spouse rule stays blocked and is not the sentence shown.
+    assert _line(run, EIC) == ("published_value", 2389)
     married = json.loads((CONTENT / "input-question.eic-married-taxpayer.v1.json").read_text(encoding="utf-8"))
-    assert married["question"] in run["sentences"]
-    assert married["question"] in run["lines"][EIC]["said"]
+    assert married["question"] not in run["sentences"]
     assert _design().QUESTION not in run["sentences"]
 
 

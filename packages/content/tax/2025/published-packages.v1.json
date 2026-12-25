@@ -46,8 +46,18 @@
       "version": "v1"
     },
     {
+      "checksum": "38c0514ce06bfc38f4316b225acf057b11ac1069ffbd858ccaaff8acb4c5e9ea",
+      "id": "tax.us.2025.answer-explanation.hoh-tests-met-no",
+      "version": "v1"
+    },
+    {
       "checksum": "c8cceb5ed4d490f490c5b392f143f20a47e4af9456a1800a2a9abd57762c81fb",
       "id": "tax.us.2025.answer-explanation.lines29-31-scope-no-other-refundable-credits-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "f4fd24c2a0ab7e903e4b2acf71d620d436bdb1aa29adeb3142e1170b98eb8048",
+      "id": "tax.us.2025.answer-explanation.qss-tests-met-no",
       "version": "v1"
     },
     {
@@ -3841,7 +3851,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b822b53da3bfddcf63ea66af4f95901b75bf51c7df60ac9fcdb5cb09e16a2992",
+      "checksum": "02caab1a04ea913207e1d3f40092c50535f915ba73f02e79f6e6f03dc2c0703d",
       "id": "tax.us.2025.rule.dependents-worksheet-line-3",
       "version": "v2"
     },
@@ -3921,7 +3931,7 @@
       "version": "v4"
     },
     {
-      "checksum": "0c0afb3aa80fe7d2daac3ad5583ee67a7b3e68b768d7b43f00fc8185d8a03716",
+      "checksum": "18266c68cc232c5c9dec0ba8681f893e98e3b6dffedfe405f456c0c3f06c4069",
       "id": "tax.us.2025.rule.eic-answer.married-taxpayer",
       "version": "v1"
     },
@@ -4133,6 +4143,11 @@
     {
       "checksum": "b4b8eea91d9481b3e6fe6c99dc65d27388f24bc506da097f1ebf3bb16f40535c",
       "id": "tax.us.2025.rule.eic.not-claimable-as-dependent-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "a95bb4b4d873ed7d711e21da639f736f7659e9504bbdb2feac366c89fc8cd6bf",
+      "id": "tax.us.2025.rule.eic.separated-spouse-answered-no",
       "version": "v1"
     },
     {
@@ -5116,6 +5131,26 @@
       "version": "v1"
     },
     {
+      "checksum": "52897df5bc1d65c587e47c6bdfccd57b03c0160e42aaf6d3f7697fcf622fdca4",
+      "id": "tax.us.2025.rule.filing-status.child-home",
+      "version": "v1"
+    },
+    {
+      "checksum": "f4b9a16009d957e130ab215d211311d0b7da95007ee5d9b5904b7583f453a62b",
+      "id": "tax.us.2025.rule.filing-status.child-residency",
+      "version": "v1"
+    },
+    {
+      "checksum": "fef8686dfe8e78a24fe755a60bd7eb606b299cac416682d981f1925f46cf5f87",
+      "id": "tax.us.2025.rule.filing-status.children-on-record",
+      "version": "v1"
+    },
+    {
+      "checksum": "aadbe2306a03fd965213d82c10c4fb1efc163cb7dabcb53f50903144fff58819",
+      "id": "tax.us.2025.rule.filing-status.relative-on-record",
+      "version": "v1"
+    },
+    {
       "checksum": "7f52beff4632b2cfb355448482e52b0b329fbd4840997f482e81000a6247c0ee",
       "id": "tax.us.2025.rule.foreign-tax.credit-conditions-met",
       "version": "v1"
@@ -5321,12 +5356,12 @@
       "version": "v1"
     },
     {
-      "checksum": "f93f3d9f6191491a6822bb60a22b763598e51d3c9e604c8ba11389129709f024",
+      "checksum": "5b5536409bf7c76695da65e996285262a65fef7ba1f97196db0cb37a2f34e165",
       "id": "tax.us.2025.rule.form1040-line6d",
       "version": "v1"
     },
     {
-      "checksum": "c0a44f2fbd74adddf2787aae6f05e2645da4fb671a20dfb52b80060071a6346f",
+      "checksum": "4bbbafa7725fe5613e14af314b210d1bea62134b197c1f65b1b1691dcb6d8dde",
       "id": "tax.us.2025.rule.form1040-line6d-not-checked",
       "version": "v1"
     },
@@ -5378,6 +5413,11 @@
     {
       "checksum": "e14d54f7d6ee0a4aaf470a3c1757d8dd6dc7cd69b83bf53eeb3df82de66a5b40",
       "id": "tax.us.2025.rule.gambling-losses-subtotal",
+      "version": "v1"
+    },
+    {
+      "checksum": "fb481193584912869dfdc50ca0f6335fafacb9ef5206384f86f7ffa6e3345c52",
+      "id": "tax.us.2025.rule.hoh.tests-met-effective",
       "version": "v1"
     },
     {
@@ -5656,7 +5696,7 @@
       "version": "v1"
     },
     {
-      "checksum": "afd27d35a4cfef37d62d4d0f2b45a1c69c12d56a14ba5fb0b48eda5b57a4dc72",
+      "checksum": "faa212c7d2d73e26bb3c786cabae972e590faa3394fedaded52f8e3a69ff2e98",
       "id": "tax.us.2025.rule.qdcg-worksheet.line-13",
       "version": "v2"
     },
@@ -5731,7 +5771,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e7bc06bab4c9276b3e9895a3cf7a9b70611d3da30423a3dfd8596cd2cf87fe1b",
+      "checksum": "098540d3ea69cccc7d064b3c29bf554d33ed0fe76141b709689d698a9277b028",
       "id": "tax.us.2025.rule.qdcg-worksheet.line-6",
       "version": "v2"
     },
@@ -5748,6 +5788,11 @@
     {
       "checksum": "59f29b28b5734dbe616377ad5068946f52dca15628e41a85f8cf0689e90bdc68",
       "id": "tax.us.2025.rule.qdcg-worksheet.line-9",
+      "version": "v1"
+    },
+    {
+      "checksum": "7aee2d624ff41ef4812f7717ac6a8671cb8e674c613ac619d6540334e6e8b3ba",
+      "id": "tax.us.2025.rule.qss.tests-met-effective",
       "version": "v1"
     },
     {
@@ -6848,7 +6893,7 @@
   ],
   "packages": [
     {
-      "checksum": "94c785084dbf4a5a56c84e5fd4e6e265297dfc9b0eb8de9800c346ff3304809e",
+      "checksum": "42656f6fcbf2f9c461345756d86bb364afe8f65dc96914d3e4b659baebe3fc8d",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

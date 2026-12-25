@@ -549,6 +549,10 @@ class QualifyingChildrenCreditTests(unittest.TestCase):
                     withhold=(SEP,),
                 )
                 pubs, blocked = _run_surface(acts, SURFACE_V54, f"{status}-sep-missing")
+                if status == "head_of_household":  # its own tests already say the couple lived apart
+                    self.assertEqual(_eic_missing(blocked), [])
+                    self.assertEqual(_value(pubs, LINE27A), Decimal("4328"))
+                    continue
                 self.assertTrue(len(_eic_blocked(blocked)) > 0)
                 missing = [f for b in _eic_blocked(blocked) for f in b.get("missing", [])]
                 self.assertTrue(any(SEP in f for f in missing))

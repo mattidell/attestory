@@ -41,20 +41,35 @@
     "then": {
       "op": "choose",
       "when": {
-        "op": "categorical_compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.hoh.tests-met"
-        },
-        "right": {
-          "op": "category_literal",
-          "fact_type": {
-            "id": "tax.us.2025.hoh.tests-met",
-            "version": "v1"
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.hoh.tests-met-effective"
+              }
+            ]
           },
-          "value": "yes"
-        }
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.hoh.tests-met-effective"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.hoh.tests-met",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          }
+        ]
       },
       "then": {
         "op": "parameter",
@@ -93,20 +108,35 @@
       "then": {
         "op": "choose",
         "when": {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.qss.tests-met"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.qss.tests-met",
-              "version": "v1"
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.qss.tests-met-effective"
+                }
+              ]
             },
-            "value": "yes"
-          }
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.qss.tests-met-effective"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.qss.tests-met",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
         },
         "then": {
           "op": "parameter",

@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.hoh-tests-met-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.hoh.tests-met",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said the head of household tests are not all met, so that status can't be used. Choose another filing status, or change this answer if it is wrong."
+}
