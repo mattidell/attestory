@@ -22,7 +22,6 @@ P = "tax.us.2025."
 SCOPE = "social-security-benefits"
 LINE_6B = P + "form1040.line-6b"
 PLAIN = (
-    "no-unsupported-line1-entries",
     "no-pension-annuity-line5b",
     "no-form-8815",
     "no-excluded-adoption-benefits",

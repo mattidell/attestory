@@ -59,7 +59,10 @@ SUCCESSORS = dict(PAIRS)
 LINE6B = "tax.us.2025.social-security.line6b"
 NO_RRB_TOKEN = "no-rrb-or-foreign-social-benefit"
 NO_RRB = f"tax.us.2025.ss-benefits-scope.{NO_RRB_TOKEN}-resolved"
-WORKSHEET_ONLY_TOKENS = tuple(t for t in SCOPE_TOKENS if t != NO_RRB_TOKEN)
+LINE_1Z = "tax.us.2025.income.line1z-total-wages"
+# Every return needs the answer about other pay for line 1z, not only the worksheet.
+OTHER_PAY_TOKEN = "no-unsupported-line1-entries"
+WORKSHEET_ONLY_TOKENS = tuple(t for t in SCOPE_TOKENS if t not in {NO_RRB_TOKEN, OTHER_PAY_TOKEN})
 CLOSURE_MAPPING = "tax.us.2025.closure-mapping.ssa1099-benefits"
 CLOSURE_FINDING = "demo.ssa.closure"
 LINE6A = "tax.us.2025.social-security.line6a"
@@ -68,7 +71,7 @@ RETAINED_FINDING = f"demo.ssa.scope.{NO_RRB_TOKEN}"
 # The seven numeric worksheet inputs plus line 6a: the symbols whose published
 # findings a nonempty line-6b result must pin.
 WORKSHEET_DEPENDENCY_SYMBOLS = (
-    "tax.us.2025.wages.total-w2-box1",
+    LINE_1Z,
     "tax.us.2025.interest.line-2b",
     "tax.us.2025.dividends.ordinary-total",
     "tax.us.2025.ira.distributions.line4b",
@@ -322,7 +325,7 @@ MATRIX: tuple[tuple[str, str, dict[str, Any]], ...] = (
     ("6b R=no, closed nonempty", "closed-nonempty-retained-no",
      dict(scope={NO_RRB_TOKEN: "no"}, **CLOSED_NONEMPTY)),
     ("9 R absent, closed empty", "closed-empty-retained-absent",
-     dict(drop_tokens=SCOPE_TOKENS, **CLOSED_EMPTY)),
+     dict(drop_tokens=(*WORKSHEET_ONLY_TOKENS, NO_RRB_TOKEN), **CLOSED_EMPTY)),
 )
 
 
@@ -514,7 +517,7 @@ class TestObligation7RetainedDeclaration(unittest.TestCase):
     def test_R_absent_blocks_naming_only_R(self) -> None:
         """The 22 stay silent: an inactive conditional member is not missing."""
         report, model, refusal = run_case(
-            "closed-empty-retained-absent", drop_tokens=SCOPE_TOKENS, **CLOSED_EMPTY
+            "closed-empty-retained-absent", drop_tokens=(*WORKSHEET_ONLY_TOKENS, NO_RRB_TOKEN), **CLOSED_EMPTY
         )
         self.assertIsNone(refusal)
         assert model is not None

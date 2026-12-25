@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.income.line1h-other-earned-income",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line1h",
+    "version": "v1"
+  },
+  "description": "Form 1040 (2025), line 1h: Other earned income.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Form 1040, line 1h waits for the amount.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You had no other earned income.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You had no other earned income.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your other earned income.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form1040.line-1h",
+  "label": "Other earned income",
+  "line": "1h",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

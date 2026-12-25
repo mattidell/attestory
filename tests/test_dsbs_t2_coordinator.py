@@ -173,7 +173,7 @@ SUBTOTAL_1B_RULE = "tax.us.2025.rule.f1099div-1b-subtotal"
 SUBTOTAL_1B_SYMBOL = "tax.us.2025.dividends.1b-subtotal"
 LINE_9_RULE = "tax.us.2025.rule.form1040-line9"
 OTHER_LINE9_INPUTS = (
-    "tax.us.2025.wages.total-w2-box1",
+    "tax.us.2025.income.line1z-total-wages",
     "tax.us.2025.interest.line-2b",
     "tax.us.2025.capital-gains.line7a-total",
     "tax.us.2025.income.additional-income",

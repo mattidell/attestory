@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.line1.household-wages",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.line1-household-wages",
+  "question": "How much were you paid in 2025 for work in someone's home, such as cleaning, child care or yard work, that isn't on a Form W-2? Don't count work you did as your own business. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

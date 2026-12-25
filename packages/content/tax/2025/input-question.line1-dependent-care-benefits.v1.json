@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.line1.dependent-care-benefits",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.line1-dependent-care-benefits",
+  "question": "How much of your dependent care benefits is taxable, from Form 2441, line 26? The benefits are in box 10 of your Forms W-2. Enter $0 if box 10 is blank, or if none is taxable. Attach Form 2441 to your return if box 10 has an amount.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

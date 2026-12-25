@@ -26,7 +26,7 @@ STEM = "demo.release.sli-worksheet-integration.2025"
 # circumstance into a supported worksheet input. See law.json for the audit.
 QUESTIONS = {
     "ss-benefits-scope.no-unsupported-line1-entries":
-        "For 2025, do you have any Form 1040 line 1 income other than wages reported in box 1 of your Forms W-2?",
+        "In 2025, did you have tips that aren't in box 1 of a Form W-2 (including any in box 8), Medicaid waiver payments, adoption benefits from an employer, or pay from an employer who should have withheld Social Security tax and didn't?",
     "ss-benefits-scope.no-pension-annuity-line5b":
         "Do you have taxable pension or annuity income to report on Form 1040, line 5b, for 2025?",
     "ss-benefits-scope.no-traditional-ira-deduction":

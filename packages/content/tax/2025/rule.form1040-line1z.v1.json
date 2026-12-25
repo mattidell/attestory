@@ -1,0 +1,85 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form1040-line1z",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.wages.total-w2-box1",
+    "tax.us.2025.income.line1b-household-wages",
+    "tax.us.2025.income.line1e-dependent-care-benefits",
+    "tax.us.2025.income.line1h-other-earned-income",
+    "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": {
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.wages.total-w2-box1"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.income.line1b-household-wages"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.income.line1e-dependent-care-benefits"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.income.line1h-other-earned-income"
+        }
+      ]
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries"
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.income.line1z-total-wages",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.wages.total-w2-box1",
+      "tax.us.2025.income.line1b-household-wages",
+      "tax.us.2025.income.line1e-dependent-care-benefits",
+      "tax.us.2025.income.line1h-other-earned-income",
+      "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form1040.line1z",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 1040, line 1z: lines 1a, 1b, 1e and 1h added up. Lines 1c, 1d, 1f and 1g are not worked out here, so an answer that one applies stops it."
+}

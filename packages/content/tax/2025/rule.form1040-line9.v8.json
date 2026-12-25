@@ -2,7 +2,7 @@
   "blocked": {
     "code": "OPEN_DEPENDENCY",
     "missing": [
-      "tax.us.2025.wages.total-w2-box1",
+      "tax.us.2025.income.line1z-total-wages",
       "tax.us.2025.interest.line-2b",
       "tax.us.2025.dividends.ordinary-total",
       "tax.us.2025.capital-gains.line7a-total",
@@ -21,7 +21,7 @@
   "notes": "Form 1040 line 9 v7: prior members plus taxable Social Security (line 6b) exactly once. Line 2a tax-exempt interest remains outside line 9. Preferential income base is unchanged. Core v68 reads the rounded line 2b (tax.us.2025.interest.line-2b), not the Schedule B Part I total, so a total that carries cents is rounded once before this rule adds it; the arithmetic is otherwise unchanged and a whole-dollar value is identical.",
   "pins": [
     {
-      "id": "tax.us.2025.wages.total-w2-box1",
+      "id": "tax.us.2025.income.line1z-total-wages",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -65,7 +65,7 @@
   ],
   "publishes": "tax.us.2025.income.total-income",
   "requires": [
-    "tax.us.2025.wages.total-w2-box1",
+    "tax.us.2025.income.line1z-total-wages",
     "tax.us.2025.interest.line-2b",
     "tax.us.2025.dividends.ordinary-total",
     "tax.us.2025.capital-gains.line7a-total",
@@ -83,7 +83,7 @@
   "value": {
     "args": [
       {
-        "name": "tax.us.2025.wages.total-w2-box1",
+        "name": "tax.us.2025.income.line1z-total-wages",
         "op": "ref"
       },
       {

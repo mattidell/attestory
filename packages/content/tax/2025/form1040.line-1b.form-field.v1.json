@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.income.line1b-household-wages",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line1b",
+    "version": "v1"
+  },
+  "description": "Form 1040 (2025), line 1b: Household employee wages not reported on Form(s) W-2.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Form 1040, line 1b waits for the amount.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You had no pay for household work outside a Form W-2.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You had no pay for household work outside a Form W-2.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your pay for household work that is not on a Form W-2.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form1040.line-1b",
+  "label": "Household employee wages not reported on Form(s) W-2",
+  "line": "1b",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

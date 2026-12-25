@@ -2744,6 +2744,22 @@
     {
       "id": "tax.us.2025.input-question.schedule3-excess-social-security-tax",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line1-household-wages",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line1-dependent-care-benefits",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line1-other-earned-income",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ss-benefits-scope-no-unsupported-line1-entries-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4053,6 +4069,33 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.schedule3.excess-social-security-tax"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.line1.household-wages",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.line1.household-wages"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.line1.dependent-care-benefits",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.line1.dependent-care-benefits"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.line1.other-earned-income",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.line1.other-earned-income"
     }
   ],
   "members": [
@@ -13001,9 +13044,105 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line1-household-wages",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.form1040.line1b",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form1040-line1b",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form1040.line-1b",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line1-dependent-care-benefits",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.form1040.line1e",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form1040-line1e",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form1040.line-1e",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line1-other-earned-income",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.form1040.line1h",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form1040-line1h",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form1040.line-1h",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.form1040.line1z",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form1040-line1z",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form1040.line-1z",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ss-benefits-scope-no-unsupported-line1-entries-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "b6ce462756b67ace2ba858d16668785ea5fc09d281034a73f14937b96ed33ce7",
+  "package_checksum": "1e94b2699cbcd003ec3fc7502557724f8b752789129b5cf2b59099c12c2216af",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
