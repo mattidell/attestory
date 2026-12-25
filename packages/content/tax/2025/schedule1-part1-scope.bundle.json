@@ -66,7 +66,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "No income or loss from a business of the person's own in 2025 (Schedule 1, line 3). yes means none.",
+      "title": "No self-employment in 2025: no income or loss from a business of the person's own (Schedule 1, line 3), which includes freelance or gig work, bartering and pay as a statutory employee, and no pay taxed as self-employment, as a minister, a member of a religious order or an employee of a church that does not pay Social Security tax. yes means none.",
       "value_schema": {
         "enum": [
           "yes",
@@ -91,7 +91,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "No other gain or loss in 2025 (Schedule 1, line 4, from Form 4797). yes means none.",
+      "title": "No other gain or loss in 2025 (Schedule 1, line 4, from Form 4797 or Form 4684). yes means none.",
       "value_schema": {
         "enum": [
           "yes",

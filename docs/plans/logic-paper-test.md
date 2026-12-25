@@ -521,8 +521,8 @@ Each item is its own reviewed change, and each gets a logic review.
      person has: half of self-employment tax, a retirement plan, and health insurance. Five
      more covered income on Schedule 1, lines 2a through 6, but shared one question, so a
      "yes" didn't say to what. Now:
-     - The three are gone. The deductions follow from having no business, no farm, and no
-       share in a partnership or S corporation, which are already on the list.
+     - The three are gone. The deductions follow from having no self-employment, no farm, and
+       no share in a partnership or S corporation, which are already on the list.
      - Schedule 8812, line 22 follows from the answer about other taxes, which covers
        self-employment tax.
      - Alimony received, a business, other gains, rental and Schedule K-1 income, and a farm
@@ -530,8 +530,9 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - Owning more than 2% of an S corporation counts as a "yes", because it can bring a
        health insurance deduction with no income on Schedule 1.
-     - A minister paid on a Form W-2 can owe self-employment tax without a business. The
-       question about other taxes now says so, and a "yes" there stops the return.
+     - A minister or church employee paid on a Form W-2 can owe self-employment tax, and
+       deduct half of it, without a business. The business question counts that pay, and
+       pay as a statutory employee, as self-employment.
      - Self-employment itself still isn't worked out. *Planned.*
    - The rest, most-asked first.
 
@@ -795,8 +796,10 @@ Each item is its own reviewed change, and each gets a logic review.
     *Planned,* with box 5 on each form.
 - **Step 6, self-employment.** Each remaining answer was reversed, and the retired ones
   were checked against it.
-  - Three answers could only repeat, or contradict, the answer about having a business.
-    *Fixed.* They are implied now.
+  - Three answers could only repeat, or contradict, the answers about self-employment, a
+    farm and a partnership. *Fixed.* They are implied now.
+  - A minister with no business would have lost a deduction without a word, because the
+    business question didn't count that pay. *Fixed* in the question.
   - One question set five answers at once, so a farmer and someone with alimony said the
     same thing. *Fixed.*
   - The business deduction question also asks about a business, a partnership and a rental.

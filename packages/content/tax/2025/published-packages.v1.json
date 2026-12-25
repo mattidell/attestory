@@ -116,17 +116,17 @@
       "version": "v1"
     },
     {
-      "checksum": "5b742b780901142583c025c0d98ce6e8ea22dc14fd2701cf853bb413e26bfbb6",
+      "checksum": "6bbed7014fb76be99be61513bc6b5f0c4c364b30ce88dc8e13e67577d2ace68b",
       "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line3-business-no",
       "version": "v1"
     },
     {
-      "checksum": "cc07a46b4fc09095d0f1a46be71f08229b1d1da0a8242a3951259c3ef50afee5",
+      "checksum": "e9fdad0ca2c65e87e407e45bf1b60572470ce88d6aa118dc868144a1ce8440d1",
       "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line4-other-gains-no",
       "version": "v1"
     },
     {
-      "checksum": "277db9f90c3b87d393357918a2655ce4170c752111f689c0a48d19819b99db70",
+      "checksum": "b8bb1b0e8bcd3ed507aa447144a3e89d729f6a0155b7a272722eeef21e839781",
       "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line5-rental-no",
       "version": "v1"
     },
@@ -491,17 +491,17 @@
       "version": "v1"
     },
     {
-      "checksum": "ffcb1c3053d96c53050dc609821898ac0997970d6c3c970bb7fbdce9594c92d0",
+      "checksum": "dbf2d762afb5671d12ab7e3c8deea386f6ade78ea62aa5239c5637b547f6901b",
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line3-business",
       "version": "v1"
     },
     {
-      "checksum": "040cfdf4de243a41052cd8ee38320a26ceae1726402598b314007c75caa39497",
+      "checksum": "8800c06e3f5294f2d94f7912722172048934474f64cd2c8a0d368e2b3d481757",
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line4-other-gains",
       "version": "v1"
     },
     {
-      "checksum": "1ee37bd03ca1b18e9261ff98102f35a65465d4559b7c491584c42dfe123d3564",
+      "checksum": "5deecf44ffb40365680497a504c09695626a6416bc3d437b7665ca5f0a59f407",
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line5-rental",
       "version": "v1"
     },
@@ -3136,12 +3136,12 @@
       "version": "v2"
     },
     {
-      "checksum": "a22c3cd5c04aa6ff5270c77fcccb18db944aa087097e0d7eaeffcde3c1271176",
+      "checksum": "631deebcf2e6dbbc3bf2197a6eaf02de618af7d260ca1de1e155ebe8a3d6f0e5",
       "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line3-business",
       "version": "v2"
     },
     {
-      "checksum": "cd0a92c648649066fb0f7faf5071ae2a426aacc7d87fbc6bd8c90711b09de650",
+      "checksum": "ec8effbf0e7fddf1785bdb79844a87432f5363bc89ad9bdf1129958a03a8162a",
       "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line4-other-gains",
       "version": "v2"
     },
@@ -3176,7 +3176,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7b7244db2ca333ec1f57c71766685755d51b4c3a0d99b719625359a410bd6ed7",
+      "checksum": "1ff963f80f892d03f00361df16c097b1115dff96e6116ec17b9f4a94b5236be4",
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
       "version": "v1"
     },
@@ -6416,7 +6416,7 @@
       "version": "v1"
     },
     {
-      "checksum": "85ec8615a04cc566e27827f0d72744d470c1dc4630b134a9dc6e2ca1717fbd16",
+      "checksum": "fbcc238f93498d83ecfece2f77c36e4fb7c84b35b049157b3abcc8edb5924ff5",
       "id": "tax.us.2025.rule.schedule1-adjustments-except-student-loan-interest",
       "version": "v1"
     },
@@ -6521,17 +6521,17 @@
       "version": "v1"
     },
     {
-      "checksum": "33af86ca8f185f92a9ac563fc4d3f69813b103ec947033a9bff4f0795ae49008",
+      "checksum": "7f6b6e9513675f5bddc8d3c41dcdcbf2d51123275a1d954836e145e0756c03fb",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line3-business-effective",
       "version": "v1"
     },
     {
-      "checksum": "1d90f709033f64a904e812fe41940c9b1f9951d4f1f6dfd15ba31448fa3db825",
+      "checksum": "26a9a85539aa3bf18313dc9036036ebf127ce4a82a973ec96dc6bd35951ea575",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
       "version": "v1"
     },
     {
-      "checksum": "02921055eee6c1b9396e426669abfd7f47408f114ff9540729ecc826eef2e540",
+      "checksum": "0a15b5be9c6b4fb7690d346ff125e51b38c40b18c472c531f61ac4e33a31c0ed",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line5-rental-effective",
       "version": "v1"
     },
@@ -7216,7 +7216,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f3800bf09397ff60f9a43271f34a7b3e2bc3193f471486497f556832040033cf",
+      "checksum": "33819d0364c5d83fe50f983ab18c702775633aa04aa3b4ab80d51922a35db91d",
       "id": "tax.us.2025.schedule1-part1-scope.vocabulary",
       "version": "v1"
     },
