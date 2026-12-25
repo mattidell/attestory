@@ -356,7 +356,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The $0 is assumed only while withholding and refundable credits leave less than
        $1,000 owed, or no more than 10% of the tax. Those are the limits for the
        penalty. Past them, the page asks for the amount.
-     - Within those limits no penalty can be due, so that is worked out, not assumed.
+     - When withholding and refundable credits alone leave that little owed, no penalty
+       can be due. Line 38 is then worked out as $0, not assumed.
      - The penalty is asked about only when the payments still leave more owed than the
        limits. The question no longer asks whether the person owes $1,000, which the
        app knows. It adds the $75,000 income limit for married filing separately.
@@ -368,6 +369,8 @@ Each item is its own reviewed change, and each gets a logic review.
        penalty. The rest of the return is finished.
      - All refundable credits are subtracted from the tax before the 10% is taken. The
        instructions leave some in, so the app can ask when it needn't.
+     - Left open: farmers and people who fish have a lower limit than 90%, and the
+       question doesn't say so.
      - Left open: a person with a large refund who also made payments isn't asked. The
        $0 is on the list of assumptions.
    - The rest, most-asked first.

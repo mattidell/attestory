@@ -32,7 +32,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
         "issue_count": 0,
         "codes": {},
         "issues_sha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "members_sha": "baafead9f416db8524edc153782f45a30fb24e936fdd43be3b65a983550bf55c",
+        "members_sha": "fcfcb2771546ed6a45a47abdb6c873aea63f7024dc835683d1b020f1afcf123b",
         "owners_sha": "5ff264a18c8efba9bd1771385dc6b10bbf0010a41e03d6e64181a965824d9c5e",
     },
     "mutation_remove_source_families": {
@@ -54,7 +54,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "RULE_SELECTION_DEPENDENCIES_INVALID": 10,
         },
         "issues_sha": "b3fa632eab7d8a8a9b4dc61b56d4a9a1c0e2bb216af53153e0b186c285df2d8f",
-        "members_sha": "c92f8d7a0e8cace9909ab5e152ebd22ad10192cc9f2a1c26017fc3f570cc657f",
+        "members_sha": "39638205525a6471a96f7f8e994525959f8c34f1008aa059af85fa00e08bb985",
         "owners_sha": "5ff264a18c8efba9bd1771385dc6b10bbf0010a41e03d6e64181a965824d9c5e",
     },
     "mutation_drop_every_seventh": {
@@ -118,7 +118,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "03301bc0c049fba0790850412ff7d6be2f6918bb6c268516d281fd04be3d27fc",
-        "members_sha": "9dd316fff6a4026eaa61c4f37ae42ce10f67fc4bc5715989921502996d78b4dd",
+        "members_sha": "bd01d25bc5f30bac2553b462cddffb69085e9980ebd4ec9c4d7cd5522346baa7",
         "owners_sha": "5ff264a18c8efba9bd1771385dc6b10bbf0010a41e03d6e64181a965824d9c5e",
     },
     "mutation_tampered_citizens": {
@@ -132,7 +132,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "865f55e9c29615e6073b9aa8b662ec8402300d40913e33ce9e84dda464401146",
-        "members_sha": "bb6483baec4c1ff2590a616fb6ae6ab0351ac1fd399172bf1e0313d3561d4526",
+        "members_sha": "8617e44cae113baef0c8e039e5ebd941a1abd3ea7142c930b74f8df75b4725a1",
         "owners_sha": "5ff264a18c8efba9bd1771385dc6b10bbf0010a41e03d6e64181a965824d9c5e",
     },
 }
