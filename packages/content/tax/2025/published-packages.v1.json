@@ -3136,7 +3136,7 @@
       "version": "v1"
     },
     {
-      "checksum": "cc9a62d7b034b752722c85cc029969719372ee7311889cbe88deff6b4fe2a109",
+      "checksum": "3ee3d8fb5ea51fca7cb13a875f2434431b587a0a1dfc4e30bf154b322f7368a4",
       "id": "tax.us.2025.input-question.schedule3-excess-social-security-tax",
       "version": "v1"
     },
@@ -6031,7 +6031,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e0fd237cd96dba0f78b0858c0a087278796ab5cc00cd55d0a8cbbd76e4377084",
+      "checksum": "2f58260906e15594667538037b0fd6ff514014ff8d8ea3bb919b00c9b477a61e",
       "id": "tax.us.2025.rule.payments.estimated-tax-short",
       "version": "v1"
     },
@@ -6556,7 +6556,7 @@
       "version": "v1"
     },
     {
-      "checksum": "68542aad6491db91b130f078c294cd421f1a80308bfd601b8a027ef850c7dfe0",
+      "checksum": "ba86fe5b88910dd2ef751da671cb8e51a0c4ab158b63409359782c5a69c88d88",
       "id": "tax.us.2025.rule.schedule3-line11",
       "version": "v1"
     },
@@ -6571,7 +6571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "795d3cf8fc3cf45d27cc1a1e9c1c01665c1cb01ef321803286e5860fe851f4db",
+      "checksum": "3e91e6e33cc21a9d9de2d11af4fca4e26ae1e3be872c7bea0f08f4531f79c40d",
       "id": "tax.us.2025.rule.schedule3-line3",
       "version": "v1"
     },
@@ -6601,7 +6601,12 @@
       "version": "v1"
     },
     {
-      "checksum": "a9cbabee52de6fdfd2fa0401d5f3d57f38e21e4f62042da39100cd9c23f5a6af",
+      "checksum": "83030acd2a47d622877529107932f44fb199030e87e8ca8d50e8816e0e4827f7",
+      "id": "tax.us.2025.rule.schedule3.credit-education-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "9f096e3cafbc47284b899fb5b06d54f89f751efa053c9101225ed34de9ed04f4",
       "id": "tax.us.2025.rule.schedule3.excess-social-security-possible",
       "version": "v1"
     },
@@ -7453,7 +7458,7 @@
   ],
   "packages": [
     {
-      "checksum": "025e0236dd5202d4eb40a8ff240473a911085dd738dd7e4e66a711ff30ac1a61",
+      "checksum": "b6ce462756b67ace2ba858d16668785ea5fc09d281034a73f14937b96ed33ce7",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
