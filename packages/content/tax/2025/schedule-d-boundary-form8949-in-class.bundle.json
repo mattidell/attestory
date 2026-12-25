@@ -32,7 +32,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "Every sale on your Form 8949 is one this return works out: a sale your broker reported to the IRS with its basis, needing at most a wash sale adjustment, or one sold at a gain with the basis you give."
       }
     },
     {
@@ -63,7 +64,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-no",
           "version": "v1"
-        }
+        },
+        "description": "You sold no stocks or other securities without a Form 1099-B, and no personal item for more than you paid."
       }
     }
   ]

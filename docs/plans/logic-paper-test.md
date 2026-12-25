@@ -472,6 +472,23 @@ Each item is its own reviewed change, and each gets a logic review.
        plan. Within the limit by box 1, none is assumed.
      - Paying back too much premium tax credit is on Schedule 2, and still stops the
        return through the question about line 17.
+   - *What an assumption says. Built.* About eighty assumed answers and amounts were on
+     the list by their internal names only. New:
+     - Each has a plain sentence, such as "You received no tips you can deduct." Where
+       forgetting it would lose the person money, the sentence says who should check it.
+     - A test fails when something can be assumed without a sentence.
+     - When another answer changes what is assumed, the usual sentence isn't shown.
+   - *What a return rests on. Built.* The list of assumptions showed everything that
+     could be assumed. A single person with wages saw 127 entries, one of them about a
+     spouse. New: an assumption is listed only when a line, a form, or something still
+     waiting read it. That person sees 65. Recording interest or a student loan brings in
+     the assumptions about those. Decided provisionally:
+     - While a line waits, the list has only what was read so far. It can grow once the
+       question is answered.
+     - Left open: 65 is still long. Many say that a kind of income or form isn't there,
+       and could be one sentence that opens. *Planned,* with the page.
+     - Left open: Form 1040 line 1 is taken to be the wages on the Forms W-2, and nothing
+       on the list says so unless there are Social Security benefits. *Planned.*
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -703,6 +720,21 @@ Each item is its own reviewed change, and each gets a logic review.
     *Provisional.*
   - Someone with a Marketplace plan and advance payments, but no net credit, isn't told
     they still have to file Form 8962. *Provisional.*
+- **Step 6, what an assumption says.** The list was read for a single person with only
+  wages.
+  - An assumed $0 for tips, child care or college said nothing a person would recognize.
+    *Fixed.*
+  - Four of the first sentences said something other than what was assumed, one of them the
+    opposite. *Fixed* in review. No test can compare a sentence with its meaning, so a new
+    one needs reading. *Provisional.*
+  - The list had entries that can't matter to the return. *Fixed* for what nothing read.
+    An assumption that was read stays, even if its opposite would give the same result.
+  - A blank withholding box is assumed to mean none, and the line that relied on that
+    didn't record it, nor did a rule that took "nothing was entered" as its reason.
+    *Fixed.* Every assumption left off the list for a wage earner is now reversed in a
+    test, and none changes a line unless a listed one says the same thing.
+  - Other pay on line 1, such as from household work, is assumed away without a word on
+    the list. *Planned.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

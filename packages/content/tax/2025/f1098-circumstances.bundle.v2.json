@@ -111,20 +111,49 @@
       "title": "Filing-unit answer: does the person, or spouse if filing jointly, own this home",
       "nature": "determinable",
       "identity_keys": [
-        {"name": "payer", "kind": "entity", "entity_kind": "tax.us.mortgage-lender"},
-        {"name": "statement", "kind": "entity", "entity_kind": "tax.us.1098-statement"},
-        {"name": "tax-year", "kind": "literal", "values": ["2025"]}
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
       ],
       "value_schema": {
         "type": "string",
-        "enum": ["yes", "no", "cannot-tell"],
+        "enum": [
+          "yes",
+          "no",
+          "cannot-tell"
+        ],
         "oneOf": [
-          {"const": "yes", "description": "I own this home, or my spouse does if we file jointly."},
-          {"const": "no", "description": "I do not own this home, and neither does my spouse if we file jointly."},
-          {"const": "cannot-tell", "description": "I cannot tell whether I own this home, or whether my spouse owns it if we file jointly."}
+          {
+            "const": "yes",
+            "description": "I own this home, or my spouse does if we file jointly."
+          },
+          {
+            "const": "no",
+            "description": "I do not own this home, and neither does my spouse if we file jointly."
+          },
+          {
+            "const": "cannot-tell",
+            "description": "I cannot tell whether I own this home, or whether my spouse owns it if we file jointly."
+          }
         ]
       },
-      "supersession": {"policy": "free"}
+      "supersession": {
+        "policy": "free"
+      }
     },
     {
       "schema": "fact-type.v1",
@@ -133,20 +162,49 @@
       "title": "Filing-unit answer: this is the shared main home of the filing unit",
       "nature": "determinable",
       "identity_keys": [
-        {"name": "payer", "kind": "entity", "entity_kind": "tax.us.mortgage-lender"},
-        {"name": "statement", "kind": "entity", "entity_kind": "tax.us.1098-statement"},
-        {"name": "tax-year", "kind": "literal", "values": ["2025"]}
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
       ],
       "value_schema": {
         "type": "string",
-        "enum": ["yes", "no", "cannot-tell"],
+        "enum": [
+          "yes",
+          "no",
+          "cannot-tell"
+        ],
         "oneOf": [
-          {"const": "yes", "description": "This is the shared main home for my filing unit."},
-          {"const": "no", "description": "This is not the shared main home for my filing unit."},
-          {"const": "cannot-tell", "description": "I cannot tell whether this is the shared main home for my filing unit."}
+          {
+            "const": "yes",
+            "description": "This is the shared main home for my filing unit."
+          },
+          {
+            "const": "no",
+            "description": "This is not the shared main home for my filing unit."
+          },
+          {
+            "const": "cannot-tell",
+            "description": "I cannot tell whether this is the shared main home for my filing unit."
+          }
         ]
       },
-      "supersession": {"policy": "free"}
+      "supersession": {
+        "policy": "free"
+      }
     },
     {
       "schema": "fact-type.v1",
@@ -665,7 +723,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.f1098-box9-default-single-property",
           "version": "v1"
-        }
+        },
+        "description": "This Form 1098 is for one property (box 9)."
       }
     },
     {

@@ -279,6 +279,17 @@ def _selection_activity_pins(state: _Run, rule: dict[str, Any]) -> list[dict[str
     return pins
 
 
+def _nothing_recorded_pins(state: _Run, rule: dict[str, Any]) -> set[tuple[str, str, str, str]]:
+    """What is assumed in place of the records whose absence chose the default."""
+    found = (
+        state.default_pin(member)
+        for path in (rule.get("selection") or {}).get("paths") or []
+        for kind, members in [_activity_members(path.get("activity"))] if kind == "source_nonempty"
+        for member in members
+    )
+    return {pin for pin in found if pin is not None}
+
+
 def selection_read_publishers(state: _Run, declaration: dict[str, Any]) -> list[dict[str, Any]]:
     """Every rule publishing a symbol the declaration reads."""
     symbols = {read["symbol"] for read in _declared_reads(declaration)}
@@ -481,6 +492,8 @@ def _attempt_v13_selection(state: _Run, rule: dict[str, Any]) -> str:
 
     env = _selection_env(state, rule, declaration)
     access = AccessLog()
+    if plan == "default":
+        access.default_pins.update(_nothing_recorded_pins(state, rule))
     try:
         guard = evaluate(state.parsed.expr(declaration.get("when", True)), env, access)
         if not guard:

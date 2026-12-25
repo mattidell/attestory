@@ -107,6 +107,8 @@ def dependency_pins_for_access(state: _Run, access: AccessLog) -> list[dict[str,
                         f"no same-statement {companion_type} source to pin "
                         f"(ADR-0010 displacement edge required)"
                     )
+    for default in sorted(access.default_pins):
+        pins.append(dict(zip(("id", "version", "role", "origin"), default)))
     for finding_id in access.require_paired_findings:
         pin = {
             "role": "input",

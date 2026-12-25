@@ -32,7 +32,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "No sale on your Form 8949 needs an adjustment besides one for a wash sale, and the IRS was told the basis of each."
       }
     }
   ]

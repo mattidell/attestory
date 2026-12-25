@@ -144,6 +144,8 @@ class AccessLog:
     """What an evaluation actually read, for truthful pinning."""
 
     refs: set[str] = field(default_factory=set)
+    # Declared defaults used for rows that are missing, as ``(id, version, role, origin)``.
+    default_pins: set[tuple[str, str, str, str]] = field(default_factory=set)
     collects: set[str] = field(default_factory=set)
     parameters: set[str] = field(default_factory=set)
     tables: set[str] = field(default_factory=set)
@@ -257,8 +259,8 @@ class Environment:
     # the slot was not installed and the operation fail-closes. An installed
     # map with no entry for a name means zero rows of that name.
     paired_sources: Mapping[str, tuple[PairedSourceRow, ...]] | None = None
-    # Asked only for rows ``require_paired`` finds missing: does a declared default answer them.
-    paired_default: Callable[[str], bool] | None = None
+    # Asked only for rows ``require_paired`` finds missing: the pin of the declared default that answers them.
+    paired_default: Callable[[str], tuple[str, str, str, str] | None] | None = None
     # A collector can reason about valid answers before the symbol is bound.
     declared_input_types: Mapping[str, tuple[str, str]] = field(default_factory=dict)
     # Precomputed ``fact_type_id -> versions`` index over ``categorical_domains``.

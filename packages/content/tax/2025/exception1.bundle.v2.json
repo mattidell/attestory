@@ -32,7 +32,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "Your only capital gains are in box 2a of your Forms 1099-DIV, and you sold nothing that goes on Form 8949 or Schedule D."
       }
     },
     {
@@ -63,7 +64,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You have no capital losses."
       }
     },
     {
@@ -94,7 +96,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You aren't putting off a gain through a qualified opportunity fund."
       }
     },
     {
@@ -125,7 +128,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "No Form 1099-DIV has an amount in box 2b, 2c or 2d."
       }
     },
     {

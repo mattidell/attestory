@@ -36,7 +36,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "No federal income tax was withheld on a Form 1099-INT where box 4 was left blank."
       }
     },
     {

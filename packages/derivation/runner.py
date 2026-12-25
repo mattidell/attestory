@@ -309,6 +309,8 @@ class _Run:
         self.symbols: dict[str, Any] = {}
         # symbol -> (finding_id, version, pin-role, provenance)
         self.symbol_pin: dict[str, tuple[str, str, str, str | None]] = {}
+        # fact type -> its default's pin, while another statement's record binds the symbol
+        self.unbound_defaults: dict[str, tuple[str, str, str, str]] = {}
 
         for i in ctx.inputs:
             self.symbols[i.symbol] = i.value
@@ -338,14 +340,19 @@ class _Run:
         postures = (ORDINARY_DEFAULTS_POSTURE, SOURCE_COMPLETENESS_POSTURE)
         for binding in sorted(ctx.input_bindings, key=lambda b: b["fact_type"]["id"] not in postures):
             symbol = binding["symbol"]
-            if symbol in self.symbols:
-                continue
+            bound = symbol in self.symbols
             if binding["mode"] == "optional_default":
                 fact_type_id = binding["fact_type"]["id"]
                 fact_type_version = binding["fact_type"].get("version", "v1")
-                self.symbol_fact_types[symbol] = fact_type_id
-                self.symbol_fact_versions[symbol] = fact_type_version
                 ft_def: dict[str, Any] | None = fact_types_by_key.get((fact_type_id, fact_type_version))
+                # One statement's record leaves the default in force for the others.
+                if bound and not (ft_def is not None and binding.get("posture_scope") and any(
+                    key.get("kind") == "entity" for key in ft_def.get("identity_keys") or ()
+                )):
+                    continue
+                if not bound:
+                    self.symbol_fact_types[symbol] = fact_type_id
+                    self.symbol_fact_versions[symbol] = fact_type_version
                 # A default about a child or relative is made for each one listed
                 # (``subject_dispatch``), never for the return as a whole.
                 if ft_def is not None and "optional_default" in ft_def and not is_about_a_person(ft_def):
@@ -375,8 +382,12 @@ class _Run:
                             self.schemas.validate_declared(finding)
                             act = {"run_id": self.ctx.run_id, "finding": finding}
                             self.publications.append(Publication(act=act, finding=finding))
-                            self.symbols[symbol] = effective_default(param_val, finding)
-                            self.symbol_pin[symbol] = (finding["id"], "v1", "input", "declared_default")
+                            default_pin = (finding["id"], "v1", "input", "declared_default")
+                            if bound:
+                                self.unbound_defaults[fact_type_id] = default_pin
+                            else:
+                                self.symbols[symbol] = effective_default(param_val, finding)
+                                self.symbol_pin[symbol] = default_pin
 
         self._admit_closures(ctx)
 
@@ -505,16 +516,18 @@ class _Run:
         """Current rows by fact-type id, keys only, for ``require_paired``."""
         return {name: tuple(rows) for name, rows in self._paired_source_rows.items()}
 
-    def paired_default(self, fact_type: str) -> bool:
-        """Whether a posture-gated declared default answers ``fact_type`` right now."""
-        return any(
-            binding.get("mode") == "optional_default" and binding.get("posture_scope")
-            and "when_recorded" not in binding
-            and binding["fact_type"]["id"] == fact_type
-            and ordinary_defaults_posture_pin(self, binding["posture_scope"]) is not None
-            for bindings in self.input_bindings_by_symbol.values()
-            for binding in bindings
-        )
+    def paired_default(self, fact_type: str) -> tuple[str, str, str, str] | None:
+        """The declared default that answers ``fact_type`` for a statement with none recorded."""
+        if any("when_recorded" in binding for binding in self.input_bindings_by_symbol.get(fact_type, ())):
+            return None
+        return self.default_pin(fact_type)
+
+    def default_pin(self, fact_type: str) -> tuple[str, str, str, str] | None:
+        """The declared default in force for ``fact_type``, if there is one."""
+        bound = self.symbol_pin.get(fact_type)
+        if bound is not None and bound[3] == "declared_default":
+            return (bound[0], bound[1], bound[2], bound[3])
+        return self.unbound_defaults.get(fact_type)
 
     def _record_paired_source(self, fact: SourceFact) -> None:
         self._paired_source_rows.setdefault(fact.name, []).append(
