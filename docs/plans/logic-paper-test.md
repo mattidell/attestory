@@ -457,7 +457,10 @@ Each item is its own reviewed change, and each gets a logic review.
        opportunity credit, the premium tax credit, a payment made with a request for more
        time, and Social Security tax withheld above the limit.
      - The last one is asked about when there is more than one Form W-2 and box 1 adds up
-       to more than $176,100. Assuming $0 then would lose the person money.
+       to more than $176,100. Assuming $0 then would lose the person money. With one Form
+       W-2 it can't apply, so it is never asked.
+     - Entering only the refundable part of the American opportunity credit asks for the
+       other part, because the two always come together.
      - A payment made with a request for more time no longer counts toward enough having
        been paid during the year.
      - A "yes" to what is left still stops the refund: adoption, fuel tax, and line 13.
@@ -465,6 +468,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The amounts are taken as given.
      - Excess Social Security tax is entered as a total. Box 4 isn't part of each Form W-2
        unless the child tax credit needs it. *Planned,* with boxes 5 and 6.
+     - The limit is on box 3, which can be more than box 1 when pay goes into a retirement
+       plan. Within the limit by box 1, none is assumed.
      - Paying back too much premium tax credit is on Schedule 2, and still stops the
        return through the question about line 17.
    - The rest, most-asked first.
@@ -684,14 +689,15 @@ Each item is its own reviewed change, and each gets a logic review.
     *Fixed:* a credit waits when there is line 17 tax the app doesn't work out.
   - The part of a credit above the limit is lost, and the line only says the limit is the
     tax left. It doesn't show the amount entered beside it. *Provisional.*
-  - The refundable part of the American opportunity credit is still asked about on its
-    own, so someone could enter one half and miss the other. *Planned,* with line 29.
+  - Someone could enter one part of the American opportunity credit and miss the other.
+    *Fixed* with line 29 when the refundable part is entered. The other way round can't be
+    told from a lifetime learning credit.
 - **Step 6, refundable credits and other payments.** Each amount was entered alone and
   together, with one job and two, below and above the Social Security limit.
   - Two jobs over the limit were assumed to have no excess tax, against what the wages
     showed. *Fixed.*
-  - A payment made after the year ended would have hidden the question about estimated
-    payments. *Fixed.*
+  - A payment made after the year ended would have hidden the questions about estimated
+    payments and the penalty. *Fixed* for both; the first draft missed the second.
   - A couple with one job each is asked about excess Social Security tax when together
     they pass the limit, though neither may. The app doesn't know whose each Form W-2 is.
     *Provisional.*

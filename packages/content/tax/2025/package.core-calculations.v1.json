@@ -12995,9 +12995,15 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3.credit-education-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "025e0236dd5202d4eb40a8ff240473a911085dd738dd7e4e66a711ff30ac1a61",
+  "package_checksum": "b6ce462756b67ace2ba858d16668785ea5fc09d281034a73f14937b96ed33ce7",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

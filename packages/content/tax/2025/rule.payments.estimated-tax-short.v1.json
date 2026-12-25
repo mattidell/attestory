@@ -31,8 +31,15 @@
               "name": "tax.us.2025.tax.line24-total-tax"
             },
             "right": {
-              "op": "ref",
-              "name": "tax.us.2025.payments.line33"
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.payments.line33"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line10-paid-with-extension"
+              }
             }
           },
           "right": {
@@ -51,8 +58,15 @@
               "name": "tax.us.2025.tax.line24-total-tax"
             },
             "right": {
-              "op": "ref",
-              "name": "tax.us.2025.payments.line33"
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.payments.line33"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line10-paid-with-extension"
+              }
             }
           },
           "right": {
@@ -98,5 +112,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when what is owed after all payments passes the limits for the estimated tax penalty; 0 otherwise. The limits are at least $1,000 and more than 10% of the tax shown on the return (i1040gi-2025, line 38). The tax shown is taken as line 24 minus all of line 32. The instructions subtract only some of those credits, so this can ask when it need not, and never the reverse. A payment made with a request for more time to file is left out of line 32 here, because it is made after the year ends."
+  "notes": "1 when what is owed after all payments passes the limits for the estimated tax penalty; 0 otherwise. The limits are at least $1,000 and more than 10% of the tax shown on the return (i1040gi-2025, line 38). The tax shown is taken as line 24 minus all of line 32. The instructions subtract only some of those credits, so this can ask when it need not, and never the reverse. A payment made with a request for more time to file is left out of lines 32 and 33 here, because it is made after the year ends."
 }
