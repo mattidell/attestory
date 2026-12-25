@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.payments.line29-american-opportunity-credit",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line29",
+    "version": "v1"
+  },
+  "description": "Form 1040, line 29 (2025): American opportunity credit.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Form 1040, line 29 waits for the amount.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You have no refundable American opportunity credit.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You have no refundable American opportunity credit.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your refundable American opportunity credit from Form 8863. Attach that form.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form1040.line-29",
+  "label": "American opportunity credit",
+  "line": "29",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

@@ -66,7 +66,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The return claims none of the American opportunity credit, the refundable adoption credit, or Schedule 3 Part II credits (Form 1040 lines 29 through 31). Yes publishes those lines as $0. No blocks. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "No refundable credit or payment is claimed besides the earned income credit, additional child tax credit, American opportunity credit, premium tax credit, payment with an extension request, and excess Social Security tax withheld (Form 1040 line 30; Schedule 3, lines 12 and 13).",
       "value_schema": {
         "enum": [
           "yes",
@@ -74,6 +74,122 @@
         ]
       },
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.payments.american-opportunity-credit",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The refundable part of the American opportunity credit (Form 8863, line 8). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule3.premium-tax-credit",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The premium tax credit still owed to the person after advance payments (Form 8962, line 26). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule3.paid-with-extension",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The amount paid with Form 4868, or with an online payment for an extension to file (Schedule 3, line 10). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule3.excess-social-security-tax",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Social Security tax withheld above the 2025 limit because a person had more than one employer (Schedule 3, line 11). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
     }
   ],
   "id": "tax.us.2025.ctc-return-questions.vocabulary",

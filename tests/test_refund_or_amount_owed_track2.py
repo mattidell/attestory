@@ -286,7 +286,7 @@ class BottomLine(unittest.TestCase):
 
         for fact, token in (
             (NO21, "form1040-line23"),
-            (NO29_31, "form1040-lines28-31"),
+            (NO29_31, "schedule3-line15"),
             (NO38, "form1040-line38"),
             (EST, "form1040-line26"),
         ):

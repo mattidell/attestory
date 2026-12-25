@@ -51,7 +51,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c8cceb5ed4d490f490c5b392f143f20a47e4af9456a1800a2a9abd57762c81fb",
+      "checksum": "e221a0b3d51b30be90b66f6885467abf5d93cb72ae7e4cd8b8d8e07821296681",
       "id": "tax.us.2025.answer-explanation.lines29-31-scope-no-other-refundable-credits-no",
       "version": "v1"
     },
@@ -871,6 +871,11 @@
       "version": "v1"
     },
     {
+      "checksum": "f6e045661ec302f0e94e39734b8edc6bf56d0c9d5afb4994976e3d2e713342e4",
+      "id": "tax.us.2025.citation.form1040.line29",
+      "version": "v1"
+    },
+    {
       "checksum": "9599cb89a716d81dcd5fdea9602937388fa06550d404c6779467feb522489906",
       "id": "tax.us.2025.citation.form1040.sli-worksheet",
       "version": "v1"
@@ -1111,6 +1116,21 @@
       "version": "v1"
     },
     {
+      "checksum": "be792911dbf40c83b8ac4051806bbe6ca2165be2f72b5e8fc828dbe68ccf1e11",
+      "id": "tax.us.2025.citation.schedule3.line10",
+      "version": "v1"
+    },
+    {
+      "checksum": "472cc411071bb2cdbae35d3a86e286bb91257b67fb2ddf2779c5a3df35fdccfc",
+      "id": "tax.us.2025.citation.schedule3.line11",
+      "version": "v1"
+    },
+    {
+      "checksum": "c507da672fede9fa158c5dbd7158c1257f7475eb58a947e7fed9a36b5190d4fe",
+      "id": "tax.us.2025.citation.schedule3.line15",
+      "version": "v1"
+    },
+    {
       "checksum": "40b4038f367c10efc90f527ff2ff725a88c1bdd39e88a66af509c6cde6ca829c",
       "id": "tax.us.2025.citation.schedule3.line2",
       "version": "v1"
@@ -1133,6 +1153,11 @@
     {
       "checksum": "aa06353f0b0f1961e7884d9ba4020ab64434ee24cfc3959f6272595d0afdbf1d",
       "id": "tax.us.2025.citation.schedule3.line8",
+      "version": "v1"
+    },
+    {
+      "checksum": "e156c58ed7e336c1252fb52ca268010c2e2fc7bbb9a3b4c947bb4dae09afe46e",
+      "id": "tax.us.2025.citation.schedule3.line9",
       "version": "v1"
     },
     {
@@ -1411,7 +1436,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3bc5e6c4775303e36bb0c1ee88375eb4473c0f937ff2bd3fdce619a8c397a4b4",
+      "checksum": "f5e98ad83281b9f36aef1a57c0a8b2f06afb435f30fc02cb35d1e822b279b86c",
       "id": "tax.us.2025.ctc-return-questions.vocabulary",
       "version": "v1"
     },
@@ -2181,6 +2206,11 @@
       "version": "v4"
     },
     {
+      "checksum": "27ad42de0d36c2eb34453faadabae0cdccd84b0a2ccdcce69e8f8fd3b1916c36",
+      "id": "tax.us.2025.form1040.line-29",
+      "version": "v1"
+    },
+    {
       "checksum": "3a58ae9aafeadfe6cf7e25e7ea8781d2bd2adbeed2bbbc6314723133bb7476e1",
       "id": "tax.us.2025.form1040.line-2a",
       "version": "v3"
@@ -2191,7 +2221,7 @@
       "version": "v7"
     },
     {
-      "checksum": "8f4254947d2d0a14c2e6a64c503e18967a4bb4df622ad899ea094971fac69ac7",
+      "checksum": "afca57abb3f748785349907d49a1e901c319a3d256735682df7e19e25b331147",
       "id": "tax.us.2025.form1040.line-32",
       "version": "v3"
     },
@@ -2811,7 +2841,7 @@
       "version": "v1"
     },
     {
-      "checksum": "38d69a6bdb1bba3c76d35d0080d1528d7119953b86e4c78733ba79f98df16df6",
+      "checksum": "d49b99ea8c645e7c38edd53cf987e21797a97b653239b00d0df4526b6ad6ddaa",
       "id": "tax.us.2025.input-question.lines29-31-scope-no-other-refundable-credits",
       "version": "v1"
     },
@@ -2868,6 +2898,11 @@
     {
       "checksum": "bc1ee732a2d61e41f92b36a13b6e9c8569736d14a61a8c247b9b84af5091b3e5",
       "id": "tax.us.2025.input-question.odc-taxpayer-tin",
+      "version": "v1"
+    },
+    {
+      "checksum": "fe14d667f956a8c5190061ea84b7ef9a0dd48d69ecf931d59c62dfba71e9b5e3",
+      "id": "tax.us.2025.input-question.payments-american-opportunity-credit",
       "version": "v1"
     },
     {
@@ -3098,6 +3133,21 @@
     {
       "checksum": "58aec673b89a5ab943b6a70a919be8cf98838840dda85d3ed886137cb5ea50fa",
       "id": "tax.us.2025.input-question.schedule3-credit-retirement-savings",
+      "version": "v1"
+    },
+    {
+      "checksum": "cc9a62d7b034b752722c85cc029969719372ee7311889cbe88deff6b4fe2a109",
+      "id": "tax.us.2025.input-question.schedule3-excess-social-security-tax",
+      "version": "v1"
+    },
+    {
+      "checksum": "0d8a9f1649bc739c4520ff8d9dc34f766b615f3b9bb07613e370bda7da08130a",
+      "id": "tax.us.2025.input-question.schedule3-paid-with-extension",
+      "version": "v1"
+    },
+    {
+      "checksum": "100baf113ec28cb36677bbbc22f27505790c31330ddb5f1fad9f65ec865312cd",
+      "id": "tax.us.2025.input-question.schedule3-premium-tax-credit",
       "version": "v1"
     },
     {
@@ -3493,6 +3543,11 @@
     {
       "checksum": "25db075856a42845b774d5eed27de45381be736030494b837475dd675b8ee3ae",
       "id": "tax.us.2025.parameter.sli-statement-support-no-inclusion",
+      "version": "v1"
+    },
+    {
+      "checksum": "34a80b03e0f1b9cc3696f01012d99b23d4576a4d9a6ba848503f26aaee26f1a0",
+      "id": "tax.us.2025.parameter.social-security-wage-base-2025",
       "version": "v1"
     },
     {
@@ -3896,7 +3951,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7c4a2559369c33788de8feb954de7a1393f524e7b26ee539423d8ac56e9cb345",
+      "checksum": "a438029b51cb874d5759e894ca5345050d56370d3cd0a6bc4f1b51489f2933c2",
       "id": "tax.us.2025.rule.ctc-sch8812-line-24",
       "version": "v1"
     },
@@ -5516,6 +5571,11 @@
       "version": "v1"
     },
     {
+      "checksum": "ab5263734394b800b06967a3d994d96edf5a4597c48a83781bdc338fe1089f73",
+      "id": "tax.us.2025.rule.form1040-line29",
+      "version": "v1"
+    },
+    {
       "checksum": "0122eb82a90b629ff34268d6d16a0594720ac93065331fa77df040a926b89dab",
       "id": "tax.us.2025.rule.form1040-line2a",
       "version": "v5"
@@ -5626,7 +5686,7 @@
       "version": "v2"
     },
     {
-      "checksum": "cf1f8f04ad02c55ce1a45f09e70119a23a1e214aff99e2b5a53b1d22900016c8",
+      "checksum": "b1f78a43df4a28638822f98e28202328c159e5e33d1226c15ee623ab85a9d243",
       "id": "tax.us.2025.rule.form1040-lines28-31",
       "version": "v2"
     },
@@ -5821,7 +5881,7 @@
       "version": "v1"
     },
     {
-      "checksum": "82a5a1764879de33c92f05679bc83906d927ecc6fc4b310b67b7a779bc4f6d56",
+      "checksum": "5248358bf7ae323db92d3a7868ccd716dbdcf54f4068f55421417a4ce8ff6c30",
       "id": "tax.us.2025.rule.lines29-31-scope.no-other-refundable-credits-resolved",
       "version": "v1"
     },
@@ -5966,12 +6026,12 @@
       "version": "v1"
     },
     {
-      "checksum": "6223cf90238c54019d80ec1b1bd46e238e48c5c92320c86b410402ae5ead5cbe",
+      "checksum": "79c925ab2f8cc869e03f6bf9b476c08d9695399985d3296103cd83a4232bee4e",
       "id": "tax.us.2025.rule.payments.estimated-tax-expected",
       "version": "v1"
     },
     {
-      "checksum": "b2844aea2b15ff636e9c47012d2c4b88735ee8cec98de814dddcdc23067977f2",
+      "checksum": "e0fd237cd96dba0f78b0858c0a087278796ab5cc00cd55d0a8cbbd76e4377084",
       "id": "tax.us.2025.rule.payments.estimated-tax-short",
       "version": "v1"
     },
@@ -6491,6 +6551,21 @@
       "version": "v6"
     },
     {
+      "checksum": "2c21b2bb39fee229e9073a6108f2ccd4897554c7769c9b4a134da4c86ed8c5e9",
+      "id": "tax.us.2025.rule.schedule3-line10",
+      "version": "v1"
+    },
+    {
+      "checksum": "68542aad6491db91b130f078c294cd421f1a80308bfd601b8a027ef850c7dfe0",
+      "id": "tax.us.2025.rule.schedule3-line11",
+      "version": "v1"
+    },
+    {
+      "checksum": "58d65aad40ec54cef0a59929e1a34abca90076d009b897dd4d5e2f820568f8b8",
+      "id": "tax.us.2025.rule.schedule3-line15",
+      "version": "v1"
+    },
+    {
       "checksum": "9f60a14909e8f1e60b63d4e34b2f13f22182ab41e53087f9cba8e80f85da11f6",
       "id": "tax.us.2025.rule.schedule3-line2",
       "version": "v1"
@@ -6516,8 +6591,23 @@
       "version": "v1"
     },
     {
+      "checksum": "d50f8a73039da1a5372338ee4c20777ae646ee02c677a53b7b280470da6c493b",
+      "id": "tax.us.2025.rule.schedule3-line9",
+      "version": "v1"
+    },
+    {
       "checksum": "14caa0a089e4762fb08d473f8e94983955cb2b742fc2e1d0637c82d2260cc4fc",
       "id": "tax.us.2025.rule.schedule3-scope.no-other-part1-credits-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "a9cbabee52de6fdfd2fa0401d5f3d57f38e21e4f62042da39100cd9c23f5a6af",
+      "id": "tax.us.2025.rule.schedule3.excess-social-security-possible",
+      "version": "v1"
+    },
+    {
+      "checksum": "cdfbc65ffd1232366e392d4de23619729c9cc14848b5740549df3af9e3d45485",
+      "id": "tax.us.2025.rule.schedule3.excess-social-security-tax-entered",
       "version": "v1"
     },
     {
@@ -7161,6 +7251,21 @@
       "version": "v3"
     },
     {
+      "checksum": "c5446c7f2c4c0391d94c3fbf50334a18f7e578eb7ab5b7401b3098d7264170d9",
+      "id": "tax.us.2025.schedule3.line-10",
+      "version": "v1"
+    },
+    {
+      "checksum": "d8d0ee671d718aa454988329c6a0575d7bc643b4f08151a199b0cec386fa99e6",
+      "id": "tax.us.2025.schedule3.line-11",
+      "version": "v1"
+    },
+    {
+      "checksum": "628c436fa887dc274d501af96ab5b3b60817f68987e06cae650f8a478a049fe5",
+      "id": "tax.us.2025.schedule3.line-15",
+      "version": "v1"
+    },
+    {
       "checksum": "e88ac0816c79156f032cb3ffbe6a9fe1daaa0bde67fc1be1566dd8002145d0aa",
       "id": "tax.us.2025.schedule3.line-2",
       "version": "v1"
@@ -7184,6 +7289,11 @@
       "checksum": "eb4352d07db603388cd80e7aed500b3010b0921b4ac88d46b6292c9349fe92aa",
       "id": "tax.us.2025.schedule3.line-8",
       "version": "v3"
+    },
+    {
+      "checksum": "af72061c826b29fd219fc349bd0e604a7847d5c8c40668ab46399ec189c01623",
+      "id": "tax.us.2025.schedule3.line-9",
+      "version": "v1"
     },
     {
       "checksum": "d5f98d4d17f9fdc1ba24d62dbef39992b89dee17b56fa8307c3392e305404fc8",
@@ -7343,7 +7453,7 @@
   ],
   "packages": [
     {
-      "checksum": "b49dd6cf58aab80d3fe081bf9bad82193dfe16d6c78f806bb1941cd8af7bc977",
+      "checksum": "025e0236dd5202d4eb40a8ff240473a911085dd738dd7e4e66a711ff30ac1a61",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

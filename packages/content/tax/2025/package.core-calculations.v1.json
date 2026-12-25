@@ -2728,6 +2728,22 @@
     {
       "id": "tax.us.2025.answer-explanation.schedule3-scope-no-other-part1-credits-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.payments-american-opportunity-credit",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-premium-tax-credit",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-paid-with-extension",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-excess-social-security-tax",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4001,6 +4017,42 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.schedule3.credit-home-improvement"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.payments.american-opportunity-credit",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.payments.american-opportunity-credit"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule3.premium-tax-credit",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.schedule3.premium-tax-credit"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule3.paid-with-extension",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.schedule3.paid-with-extension"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule3.excess-social-security-tax",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.schedule3.excess-social-security-tax"
     }
   ],
   "members": [
@@ -12811,9 +12863,141 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.social-security-wage-base-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3.excess-social-security-tax-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3.excess-social-security-possible",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.payments-american-opportunity-credit",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.form1040.line29",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form1040-line29",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form1040.line-29",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-premium-tax-credit",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line9",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-line9",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-9",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-paid-with-extension",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line10",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-line10",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-10",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-excess-social-security-tax",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line11",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-line11",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-11",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line15",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-line15",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-15",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "b49dd6cf58aab80d3fe081bf9bad82193dfe16d6c78f806bb1941cd8af7bc977",
+  "package_checksum": "025e0236dd5202d4eb40a8ff240473a911085dd738dd7e4e66a711ff30ac1a61",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
