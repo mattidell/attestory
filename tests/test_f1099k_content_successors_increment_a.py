@@ -94,7 +94,7 @@ class F1099KContentSuccessorsIncrementATests(unittest.TestCase):
         path0 = top_entry.get("selection", {}).get("paths", [])[0]
         self.assertEqual(path0.get("when", {}).get("op"), "require_closed")
         self.assertEqual(path0.get("when", {}).get("source_set"), "tax.us.2025.f1099k")
-        self.assertIn("tax.us.2025.f1099k.box1a-subtotal", path0.get("requires", []))
+        self.assertEqual([read["symbol"] for read in path0["reads_subject_results"]], ["tax.us.2025.f1099k.top-entry-amount"])
 
         unres = core_v1.load_content("rule.f1099k-unresolved.json")
         self.assertEqual(unres.get("publishes"), "tax.us.2025.f1099k.unresolved")

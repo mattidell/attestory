@@ -946,6 +946,34 @@ def review_f1099k_statement_with_saved_presentation(
                 "savedState": "closed-empty-zero",
             }
 
+    # The amount the person entered for the top of Schedule 1 settles the statement,
+    # whatever the details of the sale say, once nothing about the rest is open.
+    own_key_segment = fact_id_for(STATEMENT_BOX1A, tuple(sorted(stmt_keys.items()))).partition("|")[2]
+    own_open = any(
+        isinstance(reason, dict) and str(reason.get("factId")).partition("|")[2] == own_key_segment for reason in reasons
+    )
+    if target_expl is not None and "enteredAmount" in target_expl and not own_open:
+        return {
+            **review,
+            "savedCalculation": {
+                "status": "entered-amount",
+                "reason": "entered-amount",
+                "box1a": float(stmt_info.get("box1a", 0.0)),
+                "enteredAmount": target_expl["enteredAmount"],
+                "sentence": "You entered how much of this Form 1099-K was included in error or was for personal "
+                            "items sold at a loss. That amount goes at the top of Schedule 1.",
+                "fieldId": "tax.us.2025.schedule1.top-entry.form-field",
+                "topEntryDisposition": top_disp,
+                "assumptions": assumptions,
+                "computation": None,
+            },
+            "savedUnresolvedExplanation": None,
+            "savedMissingOutput": None,
+            "calculationAssociation": association,
+            "savedCalculationState": "current-entered-amount",
+            "savedState": "entered-amount",
+        }
+
     # 2. Supported loss (Route 2 snapshot: statement's own box1a from review snapshot)
     local_reason = target_expl.get("reason") if target_expl is not None else None
     is_supported_loss = (
@@ -1005,8 +1033,6 @@ def review_f1099k_statement_with_saved_presentation(
         # id. Match those keys exactly; never by entity id or display label, and
         # never fall back to another statement's reasons. A reason whose fact id
         # names no statement is return-level and applies to every statement.
-        own_key_segment = fact_id_for(STATEMENT_BOX1A, tuple(sorted(stmt_keys.items()))).partition("|")[2]
-
         def _reason_applies(reason: Any) -> bool:
             if not isinstance(reason, dict):
                 return False

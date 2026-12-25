@@ -2544,6 +2544,14 @@
     {
       "id": "tax.us.2025.input-question.deductions-itemized",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099k-error-or-personal-loss-amount",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099k-rest-already-reported",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -11509,9 +11517,33 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099k-error-or-personal-loss-amount",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099k-rest-already-reported",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099k-top-entry-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099k-statement-status",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "98aaad033aaa74b7a1d2779955b6a7732f1a4b950ab7c965a056347788071052",
+  "package_checksum": "6fceffb01d1d8a68be02bd655a03a741b1dcfaaa3efa5b96a6252cb084dc1295",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

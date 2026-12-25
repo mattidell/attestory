@@ -199,7 +199,7 @@
           "version": "v2"
         }
       },
-      "label": "Schedule 1 top entry: Form 1099-K personal item sale loss gross payment amount",
+      "label": "Payments reported in box 1a of Form 1099-K",
       "part_id": "sch1-top-entry-f1099k",
       "row_sets": [
         {

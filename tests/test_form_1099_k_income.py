@@ -468,7 +468,6 @@ class UnresolvedForm1099KBlocksLine10(unittest.TestCase):
         # line 15 names line 14, line 16 the qualified-dividends worksheet).
         exact = {
             _RULE_UNRESOLVED: [],
-            _RULE_TOP: [],
             _RULE_ATTACHMENT: [_TOP],
             _RULE_LINE8: [_LINE10],
         }
@@ -484,6 +483,11 @@ class UnresolvedForm1099KBlocksLine10(unittest.TestCase):
             _RULE_LINE35A: _LINE34,
             _RULE_LINE37: _LINE24,
         }
+        # The entry at the top of Schedule 1 names the statement it waits for.
+        top = _row(v60_blocked, _RULE_TOP)
+        self.assertEqual(top["code"], "DEPENDENCY_INVALID")
+        self.assertTrue(all(str(name).startswith("tax.us.2025.f1099k.box1a-gross-amount|") for name in top["missing"]))
+        self.assertEqual(len(top["missing"]), 1)
         for artifact_id, missing in exact.items():
             row = _row(v60_blocked, artifact_id)
             self.assertEqual(row["code"], "DEPENDENCY_ABSENT", artifact_id)

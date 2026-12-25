@@ -396,9 +396,11 @@ class MultipleStatementCandidateRepairsTests(unittest.TestCase):
         self.assertEqual(rev_2["statement"]["keys"], keys_2)
         # The blocking reason names the second statement's full keys, so only it carries the sentence
         own_reasons = rev_2["savedUnresolvedExplanation"]["reasons"]
-        self.assertEqual(len(own_reasons), 1)
-        self.assertIn(f"payer={payer_2},", own_reasons[0]["factId"])
-        self.assertEqual(rev_2["savedUnresolvedExplanation"]["reasonSentences"], [own_reasons[0]["sentence"]])
+        # What is unknown, then how much of the form goes at the top of Schedule 1.
+        self.assertEqual(len(own_reasons), 2)
+        for reason in own_reasons:
+            self.assertIn(f"payer={payer_2},", reason["factId"])
+        self.assertEqual(rev_2["savedUnresolvedExplanation"]["reasonSentences"], [reason["sentence"] for reason in own_reasons])
 
         # 5. The reader never substitutes a differently keyed statement: with only the
         # first statement's explanation on disk, the second statement reads none of it.

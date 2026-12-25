@@ -567,6 +567,144 @@
       "supersession": {
         "policy": "free"
       }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1099k.error-or-personal-loss-amount",
+      "version": "v1",
+      "title": "How much of box 1a on one Form 1099-K was included in error or was for personal items sold at a loss (2025 Schedule 1, top entry). Zero means none of it was.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-platform"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1099k.rest-already-reported",
+      "version": "v1",
+      "title": "The rest of box 1a on one Form 1099-K is already reported on this return.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-platform"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1099k.top-entry-amount",
+      "version": "v1",
+      "title": "The part of one Form 1099-K that goes in the entry at the top of Schedule 1, worked out from the answers about it. Never recorded by the person.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-platform"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1099k.statement-status",
+      "version": "v1",
+      "title": "Whether the part of one Form 1099-K for the top of Schedule 1 is worked out. Never recorded by the person.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-platform"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "settled",
+          "open"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
     }
   ]
 }

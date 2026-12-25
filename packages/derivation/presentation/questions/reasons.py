@@ -43,10 +43,11 @@ def _add_amount_reasons(
 
     A statement says what each result the publisher collects lacks: the
     description of a value it does not expect, or the ``wording`` of a rule that
-    blocked. Then it asks the question of each fact the publisher blocks on.
+    blocked. Then it asks the question of the fact the block names, or
+    of each one the publisher can block on when it names none of them.
     With neither, it says the publisher's own ``wording``."""
     collected = _nodes(publisher.get("value"), "collect_categorical_all_equal")
-    asked = sorted({str(name) for node in _nodes(publisher.get("value"), "block") for name in node.get("missing") or []})
+    askable = sorted({str(name) for node in _nodes(publisher.get("value"), "block") for name in node.get("missing") or []})
     for subject in subjects:
         def results(rule: Mapping[str, Any], name: str) -> Sequence[Mapping[str, Any]]:
             return rows_by_symbol.get((str(rule["id"]), f"{name}|{subject}"), [])
@@ -57,7 +58,7 @@ def _add_amount_reasons(
         sentences: list[str | None] = []
         # When the amount is on record and still blocks, only the amount is wrong.
         keys = subject.partition("|")[2]
-        if not any(f"{name}|{keys}" in current_by_type.get(name, ()) for name in asked):
+        if not any(f"{name}|{keys}" in current_by_type.get(name, ()) for name in askable):
             for node in collected:
                 name = str(node["name"])
                 for rule in rules:
@@ -68,7 +69,8 @@ def _add_amount_reasons(
                         value = str((publications_by_id.get(str(row.get("finding_id"))) or {}).get("value"))
                         if value not in _favorable_values(publisher, name):
                             sentences.append(_published_description(rule, name, value, descriptions))
-        sentences += [questions.get(name) for name in asked]
+        named = {str(name) for row in own for name in row.get("missing") or []}
+        sentences += [questions.get(name) for name in [n for n in askable if n in named] or askable]
         fact = fact_map.get(subject)
         for sentence in [found for found in sentences if found] or [str(publisher.get("wording") or "")]:
             add(sentence, dict(fact.keys) if fact is not None else {}, subject)

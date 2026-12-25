@@ -82,7 +82,7 @@ def worksheet_spec(*, neighbors: bool = False, downstream: bool = False) -> tupl
     roots.add(_TAX + "schedule1.line-21")
     if downstream:
         roots.update(_TAX + name for name in (
-            "form1040.line-11a", "form1040.line-11b", "rule.attachment.schedule-1",
+            "form1040.line-11a", "form1040.line-11b", "rule.attachment.schedule-1", "rule.f1099k-box1a-subtotal",
         ))
     if neighbors:
         roots.update(_TAX + name for name in (

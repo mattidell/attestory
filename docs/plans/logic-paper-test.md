@@ -263,7 +263,18 @@ Each item is its own reviewed change, and each gets a logic review.
        it equals the total worked out here or neither one could beat the standard
        deduction. It was ignored without a word.
      - The app doesn't work out the Publication 936 limit itself. *Planned.*
-   - Form 1099-K and investment sales, then the rest, most-asked first.
+   - *Form 1099-K. Built.* The entry at the top of Schedule 1 takes payments that were
+     included in error or were for personal items sold at a loss. New: the page asks
+     how much of box 1a that was, and that one amount settles the statement. If it is
+     less than box 1a, the page also asks whether the rest is already on the return.
+     The sixteen answers about a single sale still prove the amount, but aren't
+     needed. Decided provisionally:
+     - The entered amount wins over the details of the sale. An amount above box 1a is
+       asked about again.
+     - Neither the amount nor the answer about the rest is ever assumed.
+     - "No" to the rest waits, because the return would leave income out without a
+       word. It clears once the rest is entered and the answer changes.
+   - Investment sales, then the rest, most-asked first.
 
 ### Logic reviews
 
@@ -344,6 +355,12 @@ Each item is its own reviewed change, and each gets a logic review.
     missing. *Fixed* in the engine.
   - Saying no Form 1098 was received beside a recorded one still shows only the
     general sentence. *Planned:* step 5.
+- **Step 6, Form 1099-K.** Every answer about the sale was reversed on one statement
+  and beside a second one.
+  - Two items on one form, a gift or a repayment, a sale at cost or at a gain, and an
+    unknown cost each stopped the return for good. *Fixed:* the amount settles each.
+  - One personal item sold at a loss needed sixteen answers. *Fixed:* one.
+  - Line 10 stopped without naming the statement it waited for. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

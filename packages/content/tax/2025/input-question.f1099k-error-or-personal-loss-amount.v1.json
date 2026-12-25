@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099k.error-or-personal-loss-amount",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099k-error-or-personal-loss-amount",
+  "question": "How much of box 1a on this Form 1099-K was included in error, or was for personal items you sold for less than you paid? Money you got as a gift or a reimbursement counts as an error. Enter the whole amount if all of it was, or 0 if none of it was.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

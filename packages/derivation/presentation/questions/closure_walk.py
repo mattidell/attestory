@@ -470,15 +470,16 @@ class _ClosureWalk:
         return True
 
     def names_person(self, current: Mapping[str, Any], key: str) -> bool:
-        """Whether ``key`` only says which listed child or relative is blocked.
+        """Whether ``key`` only says which child, relative or statement is blocked.
 
-        The count names the person by the answer that lists them. That answer is
-        on record, so its own question is never the one to ask: the person's own
-        rows say what is missing.
+        A total names the one it waits for by the answer that lists them, or by
+        the statement's own amount. That is on record, so its question is never
+        the one to ask: the rows about that person or statement say what is missing.
         """
         subject_type, separator, keys = key.partition("|")
         return (
-            self.roster_members is not None and bool(separator) and self.roster_members.is_person(keys)
+            self.roster_members is not None and bool(separator)
+            and (self.roster_members.is_person(keys) or self.roster_members.on_record(key))
             and bool(self.roster_members.reads(current.get("artifact_id"), subject_type))
         )
 
