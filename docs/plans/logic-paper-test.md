@@ -444,6 +444,8 @@ Each item is its own reviewed change, and each gets a logic review.
     *Planned.*
   - Applying more than the refund to next year stopped the refund with no reason.
     *Fixed.* Line 26 said the person had entered the assumed $0. *Fixed.*
+  - An amount to apply to next year is dropped without a word when there is no
+    overpayment to apply. The result is right. *Planned:* step 5.
   - Head of household, qualifying surviving spouse and married filing separately are
     still asked whether the status fits. *To be looked at next.*
 
