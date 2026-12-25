@@ -117,9 +117,21 @@ def test_a_relative_who_fails_a_test_is_named_by_that_test(test: str) -> None:
     assert asked["sentence"].startswith(ASKS[HOH])
 
 
-def test_one_dependent_relative_is_enough_beside_one_who_is_not() -> None:
-    lines, says = _run(HOH, relative=DEPENDENT, other={**DEPENDENT, "over-half-support": "no"})
-    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and ASKS[HOH] not in says
+@pytest.mark.parametrize("other", [{**DEPENDENT, "over-half-support": "no"}, {}, {"over-half-support": "yes"}],
+                         ids=["fails", "unanswered", "half-answered"])
+@pytest.mark.parametrize("first", [True, False])
+def test_one_dependent_relative_is_enough_beside_one_who_is_not(other: dict[str, str], first: bool) -> None:
+    pair = {"relative": DEPENDENT, "other": other} if first else {"relative": other, "other": DEPENDENT}
+    lines = _run(HOH, **pair)[0]  # type: ignore[arg-type]
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH]
+
+
+def test_an_unanswered_relative_is_asked_about_first() -> None:
+    """The status waits for the relative, not for the person, unless they have already answered."""
+    lines, says = _run(HOH, relative={})
+    assert "value" not in lines["form1040.line-12e"] and ASKS[HOH] not in says
+    assert {reason["memberLabel"] for reason in lines["form1040.line-12e"]["reasons"]} == {"Demo Parent"}
+    assert _run(HOH, {FACT[HOH]: "yes"}, relative={})[0]["form1040.line-12e"].get("value") == DEDUCTION[HOH]
 
 
 def test_a_dependent_relative_is_enough_beside_a_child_who_lived_elsewhere() -> None:

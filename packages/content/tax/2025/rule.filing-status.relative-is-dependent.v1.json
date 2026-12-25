@@ -12,36 +12,54 @@
     "id": "tax.us.2025.odc.dependent.other-dependent-box",
     "version": "v1"
   },
-  "requires": [],
+  "requires": [
+    "tax.us.2025.filing-status.relative-answered"
+  ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.odc.dependent.other-dependent-box"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.odc.dependent.other-dependent-box",
-          "version": "v1"
+      "op": "all",
+      "args": [
+        {
+          "op": "not",
+          "value": {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.odc.dependent.other-dependent-box"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.odc.dependent.other-dependent-box",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
         },
-        "value": "no"
-      }
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.filing-status.relative-answered"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.odc.dependent.other-dependent-box",
+              "version": "v1"
+            },
+            "value": "yes"
+          }
+        }
+      ]
     },
     "then": {
-      "op": "category_literal",
-      "fact_type": {
-        "id": "tax.us.2025.odc.dependent.other-dependent-box",
-        "version": "v1"
-      },
-      "value": "no"
-    },
-    "else": {
       "op": "choose",
       "when": {
         "op": "all",
@@ -96,13 +114,23 @@
         },
         "value": "no"
       }
+    },
+    "else": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.other-dependent-box",
+        "version": "v1"
+      },
+      "value": "no"
     }
   },
   "publishes": "tax.us.2025.filing-status.relative-is-dependent",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.filing-status.relative-answered"
+    ]
   },
   "citations": [],
-  "notes": "Whether this relative is the person's dependent: on the list as one, with every dependent test met. A failed test makes it no; the credit for other dependents names the test."
+  "notes": "Whether this relative is known to be the person's dependent: on the list as one, with every dependent test met. A failed or unanswered test makes it no; the credit for other dependents names the test."
 }

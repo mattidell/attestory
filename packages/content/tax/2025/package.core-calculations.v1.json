@@ -12041,6 +12041,18 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.filing-status.relative-income-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.relative-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.filing-status.relative-is-dependent",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -12060,6 +12072,18 @@
     },
     {
       "id": "tax.us.2025.rule.filing-status.someone-qualifies-head-of-household",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.hoh.tests-met-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.qss.tests-met-answered",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -12101,7 +12125,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "8da7d5ba6dcadf5219930d6ed4fc9bc9a44a46c52e32428982a33ac25a95791e",
+  "package_checksum": "8e4b1d2bcd888e03f0c7ac2c153dcea50abd2b84d9fc041505b65da881300646",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

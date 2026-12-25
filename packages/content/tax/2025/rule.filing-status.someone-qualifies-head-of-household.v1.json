@@ -10,7 +10,8 @@
   "role": "computation",
   "requires": [
     "filing_status",
-    "tax.us.2025.filing-status.children-on-record"
+    "tax.us.2025.filing-status.children-on-record",
+    "tax.us.2025.filing-status.relative-on-record"
   ],
   "pins": [],
   "when": true,
@@ -19,11 +20,12 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "filing_status",
-      "tax.us.2025.filing-status.children-on-record"
+      "tax.us.2025.filing-status.children-on-record",
+      "tax.us.2025.filing-status.relative-on-record"
     ]
   },
   "citations": [],
-  "notes": "1 when a head of household lists a child who lived with them, or a relative who is their dependent; 0 otherwise, and for any other status.",
+  "notes": "1 when a head of household lists a child who lived with them, or a relative who is their dependent; 2 when that waits for an answer about a relative; 0 otherwise, and for any other status.",
   "value": {
     "op": "choose",
     "when": {
@@ -57,31 +59,29 @@
       "else": {
         "op": "choose",
         "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.filing-status.relative-on-record"
-                }
-              ]
-            },
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.filing-status.relative-on-record"
-              },
-              "right": 2
-            }
-          ]
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.filing-status.relative-on-record"
+          },
+          "right": 2
         },
         "then": 1,
-        "else": 0
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.filing-status.relative-on-record"
+            },
+            "right": 3
+          },
+          "then": 2,
+          "else": 0
+        }
       }
     },
     "else": 0

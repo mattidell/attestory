@@ -1,0 +1,112 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.filing-status.relative-answered",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.odc.dependent.other-dependent-box",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.filing-status.relative-income-answered"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.odc.dependent.other-dependent-box"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.odc.dependent.other-dependent-box",
+          "version": "v1"
+        },
+        "value": "no"
+      }
+    },
+    "then": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.other-dependent-box",
+        "version": "v1"
+      },
+      "value": "yes"
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.filing-status.relative-income-answered"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.odc.dependent.other-dependent-box",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "shared_key_count",
+            "fact_type": "tax.us.2025.odc.dependent.over-half-support",
+            "key": "dependent"
+          },
+          "right": 0
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.odc.dependent.other-dependent-box",
+            "version": "v1"
+          },
+          "value": "no"
+        },
+        "else": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.odc.dependent.other-dependent-box",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      "else": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.odc.dependent.other-dependent-box",
+          "version": "v1"
+        },
+        "value": "no"
+      }
+    }
+  },
+  "publishes": "tax.us.2025.filing-status.relative-answered",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.filing-status.relative-income-answered"
+    ]
+  },
+  "citations": [],
+  "notes": "Whether both questions about this relative with no ordinary answer, income and support, are answered, or do not matter because they are not on the list as a dependent."
+}

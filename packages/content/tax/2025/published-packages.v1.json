@@ -5146,17 +5146,27 @@
       "version": "v1"
     },
     {
-      "checksum": "5be8e10bd50ac62ee34a3d08773656fe01dcfce8e0314164b726f797f8880f66",
+      "checksum": "c2d55b3907a570cc632de2a040b936ff3bcd823900340ff88c59fef4528c4b3f",
+      "id": "tax.us.2025.rule.filing-status.relative-answered",
+      "version": "v1"
+    },
+    {
+      "checksum": "755d8bc962b5ef7693ed3c99aa5baed59878792d13d647d38bb1d5a880817499",
+      "id": "tax.us.2025.rule.filing-status.relative-income-answered",
+      "version": "v1"
+    },
+    {
+      "checksum": "4ac161c67f62b9f9a2fc05f1380dbcc076538b04471e1e49ff82e17c130494db",
       "id": "tax.us.2025.rule.filing-status.relative-is-dependent",
       "version": "v1"
     },
     {
-      "checksum": "c2ee57ca055ef43d4eece3bdbce822c111ff420e16b35c00e42ba938bc574ad8",
+      "checksum": "51221e81851b9c749f5850428d08ba1fc571e54b21b8ec343272783b3d946763",
       "id": "tax.us.2025.rule.filing-status.relative-on-record",
       "version": "v1"
     },
     {
-      "checksum": "3ff950bb774b11b453c5b7e8665e42bd8752369e5db63ce9678a2a4de318b093",
+      "checksum": "e13c5ab7e63f005a3cb532c116d3c53eae3aaf79c254b698573dc87e995fe825",
       "id": "tax.us.2025.rule.filing-status.someone-qualifies-head-of-household",
       "version": "v1"
     },
@@ -5426,7 +5436,12 @@
       "version": "v1"
     },
     {
-      "checksum": "2edd3c9f1e1d4f089ab513a283aff4aa80cc160ff5e9cad591994e92c8f40476",
+      "checksum": "bd0353ec93375caf45a8770089b840d1def2b615b15afd7cfff10adc76460034",
+      "id": "tax.us.2025.rule.hoh.tests-met-answered",
+      "version": "v1"
+    },
+    {
+      "checksum": "e2bd3d1bb48e51c156a70113825b3a95cb9761958d3385c51675d0fbc53f5168",
       "id": "tax.us.2025.rule.hoh.tests-met-effective",
       "version": "v1"
     },
@@ -5811,7 +5826,12 @@
       "version": "v1"
     },
     {
-      "checksum": "2396d5882e8fcfdc06092b15800c787974d71dbd8ada63211298ac5835dd5611",
+      "checksum": "9d24eddb224d1a63f2c669502e4cc79553b286fcdacb2451e78ec73dd08cb36a",
+      "id": "tax.us.2025.rule.qss.tests-met-answered",
+      "version": "v1"
+    },
+    {
+      "checksum": "05380130e07bc8172cf9e72754fd2fa20b6a6733b51c096b69e90437f5332728",
       "id": "tax.us.2025.rule.qss.tests-met-effective",
       "version": "v1"
     },
@@ -6913,7 +6933,7 @@
   ],
   "packages": [
     {
-      "checksum": "8da7d5ba6dcadf5219930d6ed4fc9bc9a44a46c52e32428982a33ac25a95791e",
+      "checksum": "8e4b1d2bcd888e03f0c7ac2c153dcea50abd2b84d9fc041505b65da881300646",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

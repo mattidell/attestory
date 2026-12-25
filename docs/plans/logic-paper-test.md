@@ -340,8 +340,9 @@ Each item is its own reviewed change, and each gets a logic review.
        lived somewhere else, or when the person says they shared a home with their spouse
        in the last 6 months of 2025. "No" stops the status and says so.
      - A head of household is assumed to be unmarried, so the earned income credit
-       doesn't ask. "I am married" brings back its question about a separated spouse,
-       because being treated as unmarried for the status doesn't carry over to it.
+       doesn't ask. "I am married" brings back its questions: about a separated spouse
+       with a counted child, and about being unmarried without one. Being treated as
+       unmarried for the status doesn't carry over to the credit.
      - A listed relative who fails a dependent test is named with the answer that fails.
      - Married filing separately is no longer asked whether the spouse had no income and
        isn't filing. The ordinary answer is no.

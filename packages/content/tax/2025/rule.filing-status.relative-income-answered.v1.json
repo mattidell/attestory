@@ -1,0 +1,54 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.filing-status.relative-income-answered",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.odc.dependent.other-dependent-box",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "shared_key_count",
+        "fact_type": "tax.us.2025.odc.dependent.gross-income-under-limit",
+        "key": "dependent"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.other-dependent-box",
+        "version": "v1"
+      },
+      "value": "no"
+    },
+    "else": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.other-dependent-box",
+        "version": "v1"
+      },
+      "value": "yes"
+    }
+  },
+  "publishes": "tax.us.2025.filing-status.relative-income-answered",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "Whether the income question about this relative is answered."
+}

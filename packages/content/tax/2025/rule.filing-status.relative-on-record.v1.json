@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "0 when no other relative is listed, 1 when none of them is a dependent, 2 otherwise.",
+  "notes": "0 when no other relative is listed, 2 when one of them is a dependent, 3 when none is known to be and a question about one is unanswered, 1 otherwise.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",
@@ -40,6 +40,13 @@
               "id": "tax.us.2025.odc.dependent.other-dependent-box",
               "version": "v1"
             }
+          },
+          {
+            "symbol": "tax.us.2025.filing-status.relative-answered",
+            "subject": {
+              "id": "tax.us.2025.odc.dependent.other-dependent-box",
+              "version": "v1"
+            }
           }
         ],
         "requires": [],
@@ -48,19 +55,38 @@
         "value": {
           "op": "choose",
           "when": {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.filing-status.relative-is-dependent",
+            "op": "not",
             "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.odc.dependent.other-dependent-box",
-                "version": "v1"
-              },
-              "value": "no"
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.filing-status.relative-is-dependent",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.odc.dependent.other-dependent-box",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
             }
           },
-          "then": 1,
-          "else": 2
+          "then": 2,
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.filing-status.relative-answered",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.odc.dependent.other-dependent-box",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            },
+            "then": 1,
+            "else": 3
+          }
         }
       },
       {
