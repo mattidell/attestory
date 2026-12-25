@@ -226,6 +226,8 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         # One list of children: confirming it is what proves lines 6 and 7 zero.
         for line in ("line-6", "line-7"):
             frozen[f"form.sch8812.{line}"]["disposition"] = "closure_backed_zero"
+        # Schedule 1 line 1 has been on the page since a state tax refund could be settled.
+        frozen["schedule1.line-1"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         assert json.dumps(_states(model), sort_keys=True) == json.dumps(frozen, sort_keys=True)
         assert _section(model, "form1040.line-16")["resolved"]["value"] == 3875
         return

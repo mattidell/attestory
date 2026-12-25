@@ -319,8 +319,18 @@ Each item is its own reviewed change, and each gets a logic review.
        The app holds what it needs to ask only in that case. *Planned.*
      - Applying a refund to next year is a choice the person makes by entering an
        amount. Entering nothing isn't taken to leave it open.
-     - Left open: a state tax refund stops the return, though it isn't taxable for
-       someone who took the standard deduction in 2024. *Planned.*
+   - *State tax refunds. Built.* Saying there was a refund stopped the return. New: the
+     page asks whether the person itemized and deducted state income tax for the year
+     the refund is for. "No" makes it $0. "Yes" asks for the taxable part, which goes on
+     Schedule 1, line 1. Decided provisionally:
+     - The entered amount wins over the answers.
+     - Whether they deducted the tax is asked, not assumed. Something on record points
+       to it, and a wrong guess would leave income out.
+     - Two answers about whether there was a refund at all are still held. Each used to
+       stop a different part of Schedule 1, and their question is the same. They should
+       be one. *Planned.*
+     - The app doesn't work out the worksheet itself, because it needs six figures from
+       the 2024 return.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -448,6 +458,12 @@ Each item is its own reviewed change, and each gets a logic review.
     overpayment to apply. The result is right. *Planned:* step 5.
   - Head of household, qualifying surviving spouse and married filing separately are
     still asked whether the status fits. *To be looked at next.*
+- **Step 6, state tax refunds.** The three answers and the amount were reversed alone
+  and together, with and without unemployment.
+  - Schedule 1 was blocked by a refund that isn't taxable, beside unemployment that is.
+    *Fixed.*
+  - An amount entered beside "I didn't deduct it" isn't questioned: the amount wins.
+    *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

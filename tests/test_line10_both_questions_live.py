@@ -186,9 +186,9 @@ def test_line10_asks_both_questions_with_open_1099k_family(state: str) -> None:
 def test_empty_start_names_both_closures_in_declaration_order() -> None:
     saved = _saved(CORE, EMPTY)
     assert _missing(saved) == [
+        P + "schedule1.line1-taxable-refunds",
         P + "schedule1.line7-unemployment",
         P + "schedule1.line8b-gambling",
-        P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
         P + "schedule1-part1-scope.no-sch1-line2a-alimony-effective",
         ABSENCE,
         P + "schedule1-part1-scope.no-sch1-line4-other-gains-effective",
@@ -196,7 +196,6 @@ def test_empty_start_names_both_closures_in_declaration_order() -> None:
         P + "schedule1-part1-scope.no-sch1-line6-farm-effective",
         P + "w2g-scope.no-sch1-other-income-except-w2g-resolved",
         P + "schedule1-part1-scope.no-unemployment-repayment-effective",
-        P + "schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
         P + "schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
         UNEMPLOYMENT,
         FAMILY,

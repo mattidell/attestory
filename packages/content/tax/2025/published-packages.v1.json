@@ -956,6 +956,11 @@
       "version": "v1"
     },
     {
+      "checksum": "735a689eddc246ca404600c50af78dee540ea80833e6593f7a7d4446701899a0",
+      "id": "tax.us.2025.citation.schedule1.line-1",
+      "version": "v1"
+    },
+    {
       "checksum": "244c155bd723c8d0dd321d55bae6783e53d129732dc1047e30d53e0dd828c438",
       "id": "tax.us.2025.citation.schedule1.line-10",
       "version": "v1"
@@ -3016,6 +3021,16 @@
       "version": "v1"
     },
     {
+      "checksum": "cf2ec00891ec3d62a90ae8ab4fcbdb6454067caec8f003932c9e37fc75837fc5",
+      "id": "tax.us.2025.input-question.state-refund-deducted-state-income-tax",
+      "version": "v1"
+    },
+    {
+      "checksum": "77fe33d819d712e5aaa5304b2085fcbde1cacbe70bab979c6944349d9806ab1a",
+      "id": "tax.us.2025.input-question.state-refund-taxable-amount",
+      "version": "v1"
+    },
+    {
       "checksum": "19a7f2a66e1723a3ff5a0490f48e28d44acd07770f73f587c7874050784c86dc",
       "id": "tax.us.2025.input-question.taxpayer-blind",
       "version": "v1"
@@ -3376,7 +3391,7 @@
       "version": "v8"
     },
     {
-      "checksum": "b142dad5d0e8cff4a9645d6792b044e0edbeea575e9fd55b9d2c91909797754f",
+      "checksum": "98a6b5243d47e60f86e8c9f71a624a3adaa452ed4fc4f5fd42dc5ce1d1133220",
       "id": "tax.us.2025.rule.attachment.schedule-1",
       "version": "v6"
     },
@@ -5971,7 +5986,12 @@
       "version": "v1"
     },
     {
-      "checksum": "9afce82801db447452161f632aa694fe87a1f660a653757988cdf0dc2250ddc7",
+      "checksum": "5200469f5b5dd634a1fcfbc7fb22ce5dbfbf76fec8a3db269f7ea5e522ab5bdd",
+      "id": "tax.us.2025.rule.schedule1-line1",
+      "version": "v1"
+    },
+    {
+      "checksum": "56fca95751e28e2a4b9660f6c1812ec0a7f1b4039fdca774b667ccdab31e3ab1",
       "id": "tax.us.2025.rule.schedule1-line10",
       "version": "v3"
     },
@@ -6446,6 +6466,16 @@
       "version": "v1"
     },
     {
+      "checksum": "ec78e9069eb36afbe5d1b9dc67728a09975efd64dc374a1a693800e09d6055d5",
+      "id": "tax.us.2025.rule.state-refund.deducted-state-income-tax-answer",
+      "version": "v1"
+    },
+    {
+      "checksum": "bc60623e5de9d018c031e3b01df7d3c937f8c02d077e1af865083ca38c51fc61",
+      "id": "tax.us.2025.rule.state-refund.taxable-amount-on-record",
+      "version": "v1"
+    },
+    {
       "checksum": "c5d4add86f6e52f25ca0e324310f76e8573dc5bc615220515a88fbe87739492a",
       "id": "tax.us.2025.rule.taxpayer-over-65-effective",
       "version": "v1"
@@ -6616,8 +6646,13 @@
       "version": "v1"
     },
     {
-      "checksum": "fe445ef4c7e76c97f29b3b4409ca037163cd163b76c14cd7b376b33fecb5e07e",
+      "checksum": "9b594909e14ba30301f79ab059ba54eceb34cf78945de17309638d9656c35ead",
       "id": "tax.us.2025.schedule1-part1-scope.vocabulary",
+      "version": "v1"
+    },
+    {
+      "checksum": "957bcd0ebceda8f9c4b6d434b613dbf3bf4539212d91df9b769969738c6f87aa",
+      "id": "tax.us.2025.schedule1.line-1",
       "version": "v1"
     },
     {
@@ -6813,7 +6848,7 @@
   ],
   "packages": [
     {
-      "checksum": "711b31f3b8da747b98138b0e0e5784729a9749c8e7355a402c261b5e5a5dccb1",
+      "checksum": "94c785084dbf4a5a56c84e5fd4e6e265297dfc9b0eb8de9800c346ff3304809e",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

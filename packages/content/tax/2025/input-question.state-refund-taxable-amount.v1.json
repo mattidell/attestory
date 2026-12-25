@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.state-refund.taxable-amount",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.state-refund-taxable-amount",
+  "question": "How much of your state or local income tax refund is taxable? It is the last line of the State and Local Income Tax Refund Worksheet in the 2025 Schedule 1 instructions for line 1. Enter 0 if none of it is.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

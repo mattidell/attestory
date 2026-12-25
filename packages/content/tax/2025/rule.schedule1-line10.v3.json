@@ -47,9 +47,9 @@
           }
         ],
         "requires": [
+          "tax.us.2025.schedule1.line1-taxable-refunds",
           "tax.us.2025.schedule1.line7-unemployment",
           "tax.us.2025.schedule1.line8b-gambling",
-          "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
@@ -57,10 +57,15 @@
           "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
           "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
           "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
-          "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
           "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective"
         ],
         "pins": [
+          {
+            "id": "tax.us.2025.schedule1.line1-taxable-refunds",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          },
           {
             "id": "tax.us.2025.schedule1.line7-unemployment",
             "origin": "assertion",
@@ -69,12 +74,6 @@
           },
           {
             "id": "tax.us.2025.schedule1.line8b-gambling",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
@@ -122,12 +121,6 @@
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
             "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
             "origin": "assertion",
             "role": "input",
@@ -143,22 +136,6 @@
             {
               "op": "require_closed",
               "source_set": "tax.us.2025.f1099k"
-            },
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
-                "op": "ref"
-              },
-              "op": "categorical_compare",
-              "right": {
-                "fact_type": {
-                  "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "yes"
-              }
             },
             {
               "cmp": "eq",
@@ -275,22 +252,6 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
-                "op": "ref"
-              },
-              "op": "categorical_compare",
-              "right": {
-                "fact_type": {
-                  "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "yes"
-              }
-            },
-            {
-              "cmp": "eq",
-              "left": {
                 "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
                 "op": "ref"
               },
@@ -324,6 +285,10 @@
           "then": {
             "op": "add",
             "args": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule1.line1-taxable-refunds"
+              },
               {
                 "op": "ref",
                 "name": "tax.us.2025.schedule1.line7-unemployment"
@@ -371,9 +336,9 @@
       "id": "neither",
       "reads_subject_results": [],
       "requires": [
+        "tax.us.2025.schedule1.line1-taxable-refunds",
         "tax.us.2025.schedule1.line7-unemployment",
         "tax.us.2025.schedule1.line8b-gambling",
-        "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
@@ -381,10 +346,15 @@
         "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
         "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
         "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
-        "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
         "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective"
       ],
       "pins": [
+        {
+          "id": "tax.us.2025.schedule1.line1-taxable-refunds",
+          "origin": "assertion",
+          "role": "input",
+          "version": "v1"
+        },
         {
           "id": "tax.us.2025.schedule1.line7-unemployment",
           "origin": "assertion",
@@ -393,12 +363,6 @@
         },
         {
           "id": "tax.us.2025.schedule1.line8b-gambling",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        },
-        {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
@@ -446,12 +410,6 @@
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        },
-        {
           "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
           "origin": "assertion",
           "role": "input",
@@ -467,22 +425,6 @@
           {
             "op": "require_closed",
             "source_set": "tax.us.2025.f1099k"
-          },
-          {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
           },
           {
             "cmp": "eq",
@@ -599,22 +541,6 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          },
-          {
-            "cmp": "eq",
-            "left": {
               "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
               "op": "ref"
             },
@@ -634,6 +560,10 @@
       "value": {
         "op": "add",
         "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1.line1-taxable-refunds"
+          },
           {
             "op": "ref",
             "name": "tax.us.2025.schedule1.line7-unemployment"
@@ -672,5 +602,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1 line 10 v3. Equals closed unemployment (line 7) plus closed Form W-2G gambling winnings (line 8b) when every Form 1099-K statement is settled or no box 1a member is present; otherwise blocks on tax.us.2025.f1099k.unresolved. The 'no other Schedule 1 income' answer of v2 (schedule1-part1-scope.no-sch1-other-income) is replaced on both paths by w2g-scope.no-sch1-other-income-except-w2g, which excepts recorded Form W-2G winnings; that answer is asked afresh. Winnings without a Form W-2G and business gambling are refused by that answer, and gambling losses by the declaration read in rule.w2g-b1-subtotal. The inert path is the unwritten second path rule-artifact.v14 requires. v2 remains historical."
+  "notes": "Schedule 1 line 10 v3. Equals taxable state and local tax refunds (line 1) plus closed unemployment (line 7) plus closed Form W-2G gambling winnings (line 8b) when every Form 1099-K statement is settled or no box 1a member is present; otherwise blocks on tax.us.2025.f1099k.unresolved. The 'no other Schedule 1 income' answer of v2 (schedule1-part1-scope.no-sch1-other-income) is replaced on both paths by w2g-scope.no-sch1-other-income-except-w2g, which excepts recorded Form W-2G winnings; that answer is asked afresh. Winnings without a Form W-2G and business gambling are refused by that answer, and gambling losses by the declaration read in rule.w2g-b1-subtotal. The inert path is the unwritten second path rule-artifact.v14 requires. v2 remains historical."
 }

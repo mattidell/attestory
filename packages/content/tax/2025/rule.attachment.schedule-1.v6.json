@@ -11,15 +11,6 @@
         "check": "value",
         "equals": "yes",
         "fact_type": {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-          "version": "v1"
-        },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective"
-      },
-      {
-        "check": "value",
-        "equals": "yes",
-        "fact_type": {
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
           "version": "v1"
         },
@@ -78,15 +69,6 @@
           "version": "v1"
         },
         "symbol": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective"
-      },
-      {
-        "check": "value",
-        "equals": "yes",
-        "fact_type": {
-          "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-          "version": "v1"
-        },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective"
       },
       {
         "check": "value",
@@ -230,6 +212,7 @@
     },
     "comparison": "strictly_greater_than",
     "subtotals": [
+      "tax.us.2025.schedule1.line1-taxable-refunds",
       "tax.us.2025.unemployment.box1-subtotal",
       "tax.us.2025.gambling.b1-winnings-subtotal",
       "tax.us.2025.schedule1.line21-sli-deduction",

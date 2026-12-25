@@ -33,15 +33,18 @@ LINE24Z_EFF = LINE24Z + "-effective"
 LINE24Z_RULE = P + "rule.schedule1-adjustments-scope.no-line24z-writein-effective"
 LINE25 = P + "schedule1-adjustments-scope.no-line25-other-adjustments"
 PART1_EFFECTIVE = (
-    P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
     P + "schedule1-part1-scope.no-sch1-line2a-alimony-effective",
     P + "schedule1-part1-scope.no-sch1-line3-business-effective",
     P + "schedule1-part1-scope.no-sch1-line4-other-gains-effective",
     P + "schedule1-part1-scope.no-sch1-line5-rental-effective",
     P + "schedule1-part1-scope.no-sch1-line6-farm-effective",
     P + "schedule1-part1-scope.no-unemployment-repayment-effective",
-    P + "schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
     P + "schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
+)
+# Schedule 1 line 1 reads these; line 10 and the attachment read its amount.
+REFUND_EFFECTIVE = (
+    P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
+    P + "schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
 )
 ADJUST_EFFECTIVE = (
     P + "schedule1-adjustments-scope.no-line11-educator-effective",
@@ -217,12 +220,14 @@ def test_readers_require_every_effective_symbol() -> None:
     attachment = json.loads((CONTENT / "rule.attachment.schedule-1.v6.json").read_text())
     sli = json.loads((CONTENT / "rule.sli-worksheet.v7.json").read_text())
     ssbw = json.loads((CONTENT / "rule.ss-benefits-worksheet.v5.json").read_text())
-    assert set(PART1_EFFECTIVE) <= _requires(line10)
+    line1 = json.loads((CONTENT / "rule.schedule1-line1.v1.json").read_text())
+    assert set(REFUND_EFFECTIVE) <= set(line1["requires"])
+    assert {line1["publishes"], *PART1_EFFECTIVE} <= _requires(line10)
     assert set(ADJUST_EFFECTIVE) <= set(line26["requires"])
     assert {answer["symbol"] for answer in attachment["completeness"]["required_answers"]} >= set(PART1_EFFECTIVE)
     assert set(ADJUST_EFFECTIVE) <= _requires(sli)
     ssbw_names = {member["name"] for arg in ssbw["when"]["args"] if arg.get("op") == "conditional_dependency_set" for member in arg["members"]}
     assert set(ADJUST_EFFECTIVE) | {LINE24Z_EFF} <= ssbw_names
-    raw = {name[: -len("-effective")] for name in (*PART1_EFFECTIVE, *ADJUST_EFFECTIVE, LINE24Z_EFF)}
-    for reader in (line10, line26, sli, ssbw):
+    raw = {name[: -len("-effective")] for name in (*REFUND_EFFECTIVE, *PART1_EFFECTIVE, *ADJUST_EFFECTIVE, LINE24Z_EFF)}
+    for reader in (line1, line10, line26, sli, ssbw):
         assert raw.isdisjoint(_requires(reader) | set(reader.get("requires") or []))

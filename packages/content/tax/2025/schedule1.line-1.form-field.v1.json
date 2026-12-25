@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule1.line1-taxable-refunds",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule1.line-1",
+    "version": "v1"
+  },
+  "description": "Schedule 1 (Form 1040) 2025, line 1: taxable refunds, credits, or offsets of state and local income taxes.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 1 line 1 waits for an answer about your state or local income tax refund.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "None of a state or local income tax refund is taxable on this return.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "None of a state or local income tax refund is taxable on this return.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "The taxable part of your state and local income tax refunds that you entered.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-1",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule1.line-1",
+  "label": "Taxable refunds of state and local income taxes",
+  "line": "sch1-1",
+  "schema": "form-field.v1",
+  "version": "v1"
+}
