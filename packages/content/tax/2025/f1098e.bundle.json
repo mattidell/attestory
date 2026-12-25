@@ -80,7 +80,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098e.no-related-person-interest",
       "version": "v1",
-      "title": "Student Loan Interest Deduction eligibility component: no related-person loan interest is included in this statement's box-1 figure (Pub. 970 p.31, \"Related person\"). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks the whole route.",
+      "title": "Student Loan Interest Deduction eligibility component: no related-person loan interest is included in this statement's box-1 figure (Pub. 970 p.31, \"Related person\"). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present, so only part of box 1 can qualify.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -116,7 +116,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098e.no-qualified-employer-plan-interest",
       "version": "v1",
-      "title": "Student Loan Interest Deduction eligibility component: no qualified-employer-plan loan interest is included in this statement's box-1 figure (Pub. 970 p.31, \"Qualified employer plan\"). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks the whole route.",
+      "title": "Student Loan Interest Deduction eligibility component: no qualified-employer-plan loan interest is included in this statement's box-1 figure (Pub. 970 p.31, \"Qualified employer plan\"). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present, so only part of box 1 can qualify.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -152,7 +152,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098e.no-non-qualified-loan-component",
       "version": "v1",
-      "title": "Student Loan Interest Deduction eligibility component: no non-qualified-loan component is included in this statement's box-1 figure -- collapses the student-status, qualified-education-expense, and reasonable-period-of-time sub-questions Pub. 970 (pp.30-31, \"Qualified Student Loan,\" \"Qualified Education Expenses,\" \"Reasonable period of time\") gives no per-return signal to distinguish, folded into one contributed absence witness (mirrors the box-4-style \"authority witness, not a composed amount\" pattern used elsewhere in this codebase, e.g. tax.us.2025.f1099g.box4-federal-withholding-authority). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks the whole route.",
+      "title": "Student Loan Interest Deduction eligibility component: no non-qualified-loan component is included in this statement's box-1 figure -- collapses the student-status, qualified-education-expense, and reasonable-period-of-time sub-questions Pub. 970 (pp.30-31, \"Qualified Student Loan,\" \"Qualified Education Expenses,\" \"Reasonable period of time\") gives no per-return signal to distinguish, folded into one contributed absence witness (mirrors the box-4-style \"authority witness, not a composed amount\" pattern used elsewhere in this codebase, e.g. tax.us.2025.f1099g.box4-federal-withholding-authority). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present, so only part of box 1 can qualify.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -188,7 +188,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098e.no-employer-educational-assistance-interest",
       "version": "v1",
-      "title": "Student Loan Interest Deduction eligibility component: no employer-paid interest under an educational assistance program (post-3/27/2020) is included in this statement's box-1 figure (Pub. 970 p.33, \"No Double Benefit Allowed\"). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks the whole route.",
+      "title": "Student Loan Interest Deduction eligibility component: no employer-paid interest under an educational assistance program (post-3/27/2020) is included in this statement's box-1 figure (Pub. 970 p.33, \"No Double Benefit Allowed\"). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present, so only part of box 1 can qualify.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -224,7 +224,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098e.no-qtp-earnings-used",
       "version": "v1",
-      "title": "Student Loan Interest Deduction eligibility component: no QTP (qualified tuition program) distribution-earnings amount was used to pay the interest reported on this statement (Pub. 970 p.33, \"No Double Benefit Allowed\"). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks the whole route.",
+      "title": "Student Loan Interest Deduction eligibility component: no QTP (qualified tuition program) distribution-earnings amount was used to pay the interest reported on this statement (Pub. 970 p.33, \"No Double Benefit Allowed\"). Per-statement witness on the same logical statement as the box-1 member. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present, so only part of box 1 can qualify.",
       "nature": "determinable",
       "identity_keys": [
         {

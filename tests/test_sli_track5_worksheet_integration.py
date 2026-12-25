@@ -260,7 +260,16 @@ class InterestThatQualifies(unittest.TestCase):
     def test_income_past_the_phase_out_reads_no_statement(self) -> None:
         with (ws := Return(neighbors=False, wages=100000)).raw:
             ws.old_answers("cedar", values={"no-related-person-interest": "no"})
-            self.assertEqual(self._run(ws, "over").value(), 0)
+            outcome = self._run(ws, "over")
+            self.assertEqual(outcome.value(), 0)
+            # The interest that counts was never worked out, so the page shows no figures for it.
+            self.assertNotIn("working", outcome.model["line21Explanation"])
+
+    def test_no_sentence_says_a_partial_no_ends_the_deduction(self) -> None:
+        for bundle in ("sli-combined-standing.bundle.json", "sli-worksheet-inputs.bundle.json"):
+            for fact_type in _load(bundle)["fact_types"]:
+                for entry in fact_type["value_schema"].get("oneOf", ()):
+                    self.assertNotRegex(entry.get("description", ""), "rules out|worked out here only|not supported")
 
 
 class LinkLifecycle(unittest.TestCase):

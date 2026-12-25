@@ -341,10 +341,9 @@ def _sli_line21_explanation(
         "rows": rows,
     }
 
-    if resolved.get("disposition") in ("published_value", "computed_zero"):
-        line1_publication = publications_by_symbol.get(_SLI_LINE1_SUBTOTAL_SYMBOL)
-        if line1_publication is None:
-            raise PresentationModelError("a published or zero line 21 requires the worksheet line 1 publication")
+    # A line that is zero for another reason may leave a statement open. Its interest was
+    # never worked out, so there are no figures to show.
+    if resolved.get("disposition") in ("published_value", "computed_zero") and None not in qualified:
         line21_finding = (resolved.get("act") or {}).get("finding") or {}
         parameters: list[dict[str, Any]] = []
         total_income: Any = None
@@ -382,12 +381,7 @@ def _sli_line21_explanation(
                 if publication is not None and publication.get("symbol") == _SLI_TOTAL_INCOME_SYMBOL:
                     total_income = publication.get("value")
         working: dict[str, Any] = {
-            # The interest that qualifies. A line that is zero for another reason may leave
-            # a statement open, and then shows what the statements report.
-            "lineOneSubtotal": (
-                _numeric_value(line1_publication["value"], symbol=_SLI_LINE1_SUBTOTAL_SYMBOL)
-                if None in qualified else sum(qualified)
-            ),
+            "lineOneSubtotal": sum(qualified),
             "parameters": parameters,
             "value": resolved["value"],
         }

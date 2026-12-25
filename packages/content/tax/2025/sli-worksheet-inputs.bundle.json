@@ -77,7 +77,7 @@
           },
           {
             "const": "more-than-one-loan",
-            "description": "This statement is linked to more than one loan. The deduction is worked out here only when a statement covers one loan. If one of those links is wrong, remove it."
+            "description": "This statement is linked to more than one loan. If one of those links is wrong, remove it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "financing-cannot-tell",
@@ -93,7 +93,7 @@
           },
           {
             "const": "more-than-one-schooling",
-            "description": "The loan on this statement is linked to more than one schooling. The deduction is worked out here only when the loan paid for one schooling. If one of those links is wrong, remove it."
+            "description": "The loan on this statement is linked to more than one schooling. If one of those links is wrong, remove it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "loan-cost-answer-missing",
@@ -101,7 +101,7 @@
           },
           {
             "const": "loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "loan-cost-cannot-tell",
@@ -113,7 +113,7 @@
           },
           {
             "const": "enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "enrollment-cannot-tell",
@@ -238,7 +238,7 @@
           },
           {
             "const": "no",
-            "description": "An answer rules out the deduction. Check whether the loan came from a related person or an employer plan, or whether employer assistance or tax-free tuition plan earnings paid the interest."
+            "description": "You said some of this interest was on a loan from a related person or an employer plan, or was paid with employer assistance or tax-free tuition plan earnings. Only the rest can qualify."
           }
         ]
       },
