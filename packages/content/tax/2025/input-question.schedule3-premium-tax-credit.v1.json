@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule3.premium-tax-credit",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule3-premium-tax-credit",
+  "question": "How much is your net premium tax credit, from Form 8962, line 26? It is for health insurance bought through the Marketplace, and Form 1095-A has the figures for it. Enter $0 if none. Attach Form 8962 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

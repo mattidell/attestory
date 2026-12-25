@@ -98,7 +98,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('exception1.no-boxes-2b-2c-2d', 'pos', 'base')]),
     ('CG2', 'Do you have a capital loss carried over from 2024 or an earlier year?',
      [('schedule-d-boundary.no-inbound-capital-loss-carryovers', 'abs', 'base')]),
-    ('CR1', 'Do you claim the American opportunity credit, the refundable adoption credit, or any Schedule 3 Part II credit (Form 1040 lines 29 through 31)?',
+    ('CR1', 'Do you claim the refundable adoption credit, a credit for federal tax on fuels, or any other payment or credit on Schedule 3, line 13?',
      [('lines29-31-scope.no-other-refundable-credits', 'abs', 'base')]),
     ('SS1', 'Did you choose the lump-sum election for Social Security benefits that relate to an earlier year?',
      [('ss-benefits-scope.no-lump-sum-election', 'abs', 'base')]),

@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule3.line11-excess-social-security-tax",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule3.line11",
+    "version": "v1"
+  },
+  "description": "Schedule 3, line 11 (2025): Excess social security tax withheld.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 3, line 11 waits for the amount.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "No more Social Security tax was withheld than the limit.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "No more Social Security tax was withheld than the limit.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Social Security tax withheld above the limit because you had more than one employer.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-Schedule-3",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule3.line-11",
+  "label": "Excess social security tax withheld",
+  "line": "Sch3-11",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

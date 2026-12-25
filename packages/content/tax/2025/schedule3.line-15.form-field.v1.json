@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule3.line15-other-payments",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule3.line15",
+    "version": "v1"
+  },
+  "description": "Schedule 3 (Form 1040) 2025, line 15: total other payments and refundable credits.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 3 line 15 waits for a line above it, or whether you claim another refundable credit.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You have no payments or refundable credits on Schedule 3, Part II.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You have no payments or refundable credits on Schedule 3, Part II.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Lines 9, 10 and 11 added up. The total goes on Form 1040, line 31. Attach Schedule 3.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-Schedule-3",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule3.line-15",
+  "label": "Total other payments and refundable credits",
+  "line": "Sch3-15",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

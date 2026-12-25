@@ -480,7 +480,7 @@ class ReturnCases(unittest.TestCase):
 
     def test_missing_lines_29_31_answer_names_it(self) -> None:
         _, blocked = run_current(build_acts(wages=30000.0, children=kids(1), return_answers={L2931: None}), "l2931-missing")
-        row = blocked_by(blocked, "tax.us.2025.rule.form1040-lines28-31")
+        row = blocked_by(blocked, "tax.us.2025.rule.schedule3-line15")
         row = _expect(row)
         self.assertIn(L2931 + "-resolved", row["missing"])
 

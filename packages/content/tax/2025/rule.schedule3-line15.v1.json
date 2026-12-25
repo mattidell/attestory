@@ -1,0 +1,79 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule3-line15",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule3.line9-net-premium-tax-credit",
+    "tax.us.2025.schedule3.line10-paid-with-extension",
+    "tax.us.2025.schedule3.line11-excess-social-security-tax",
+    "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.lines29-31-scope.no-other-refundable-credits",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": {
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line9-net-premium-tax-credit"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line10-paid-with-extension"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line11-excess-social-security-tax"
+        }
+      ]
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.schedule3.line15-other-payments",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule3.line9-net-premium-tax-credit",
+      "tax.us.2025.schedule3.line10-paid-with-extension",
+      "tax.us.2025.schedule3.line11-excess-social-security-tax",
+      "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule3.line15",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 3, line 15, also Form 1040, line 31: lines 9, 10 and 11 added up. Another refundable credit or payment is not worked out here, so the line waits and names that answer."
+}
