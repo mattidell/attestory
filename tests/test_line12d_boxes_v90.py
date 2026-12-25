@@ -303,7 +303,7 @@ def test_unanswered_taxpayer_age_and_blindness_block(track: ModuleType) -> None:
     assert module.pr.BLIND not in stated
     result = _run_current(track, acts, "demo.l12d.unanswered")
     assert result["form1040.line-12e"] == "blocked"
-    for box, fact in (("age", module.pr.AGE), ("blind", module.pr.BLIND)):
+    for box, fact in (("age", "tax.us.2025.birth-date.taxpayer"), ("blind", module.pr.BLIND)):
         assert result["boxes"]["you_" + box] == "blocked"
         for suffix in ("", "-not-checked"):
             resolved = result["sections"]["form1040.line-12d-you-" + box + suffix]["resolved"]
@@ -311,7 +311,7 @@ def test_unanswered_taxpayer_age_and_blindness_block(track: ModuleType) -> None:
             ref, = resolved["questionRefs"]
             group = result["groups"][ref["groupId"]]
             assert group["answerTarget"]["factTypeId"] == fact
-            declaration = core_v1.load_content(f"input-question.{fact.removeprefix('tax.us.2025.')}.json")
+            declaration = core_v1.load_content(f"input-question.{fact.removeprefix('tax.us.2025.').replace('.', '-')}.json")
             assert group["question"] == declaration["question"]
             assert ref["reasonIndices"] == [0]
             assert resolved["reasons"] == [{"sentence": group["question"]}]

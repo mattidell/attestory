@@ -70,7 +70,7 @@
         "members": [
           {
             "op": "ref",
-            "name": "taxpayer_over_65"
+            "name": "tax.us.2025.taxpayer-over-65-effective"
           },
           {
             "op": "ref",
@@ -78,7 +78,7 @@
           },
           {
             "op": "ref",
-            "name": "spouse_over_65"
+            "name": "tax.us.2025.spouse-over-65-effective"
           },
           {
             "op": "ref",
@@ -112,7 +112,7 @@
             "members": [
               {
                 "op": "ref",
-                "name": "taxpayer_over_65"
+                "name": "tax.us.2025.taxpayer-over-65-effective"
               },
               {
                 "op": "ref",
@@ -133,7 +133,7 @@
             "members": [
               {
                 "op": "ref",
-                "name": "spouse_over_65"
+                "name": "tax.us.2025.spouse-over-65-effective"
               },
               {
                 "op": "ref",
@@ -149,7 +149,7 @@
           "members": [
             {
               "op": "ref",
-              "name": "taxpayer_over_65"
+              "name": "tax.us.2025.taxpayer-over-65-effective"
             },
             {
               "op": "ref",
@@ -166,7 +166,7 @@
           "op": "choose",
           "when": {
             "op": "ref",
-            "name": "taxpayer_over_65"
+            "name": "tax.us.2025.taxpayer-over-65-effective"
           },
           "then": 1,
           "else": 0
@@ -205,7 +205,7 @@
                 "op": "choose",
                 "when": {
                   "op": "ref",
-                  "name": "spouse_over_65"
+                  "name": "tax.us.2025.spouse-over-65-effective"
                 },
                 "then": 1,
                 "else": 0
@@ -252,7 +252,7 @@
                     "op": "choose",
                     "when": {
                       "op": "ref",
-                      "name": "spouse_over_65"
+                      "name": "tax.us.2025.spouse-over-65-effective"
                     },
                     "then": 1,
                     "else": 0
@@ -282,9 +282,9 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "filing_status",
-      "taxpayer_over_65",
+      "tax.us.2025.taxpayer-over-65-effective",
       "taxpayer_blind",
-      "spouse_over_65",
+      "tax.us.2025.spouse-over-65-effective",
       "spouse_blind"
     ]
   },

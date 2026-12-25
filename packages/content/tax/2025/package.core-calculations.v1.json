@@ -2596,6 +2596,30 @@
     {
       "id": "tax.us.2025.input-question.ctc-spouse-ssn-or-itin",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.birth-date-taxpayer",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.birth-date.taxpayer",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.birth-date-spouse",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.birth-date.spouse",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.birth-date-child",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.birth-date.child",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -2631,7 +2655,7 @@
         "version": "v1"
       },
       "mode": "required",
-      "symbol": "spouse_over_65"
+      "symbol": "tax.us.2025.spouse-over-65"
     },
     {
       "fact_type": {
@@ -2729,7 +2753,7 @@
         "version": "v1"
       },
       "mode": "required",
-      "symbol": "taxpayer_over_65"
+      "symbol": "tax.us.2025.taxpayer-over-65"
     },
     {
       "fact_type": {
@@ -3560,6 +3584,30 @@
       "symbol": "tax.us.2025.odc.dependent.tin",
       "mode": "optional_default",
       "posture_scope": "children-and-dependents"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.birth-date.taxpayer",
+        "version": "v1"
+      },
+      "mode": "required",
+      "symbol": "tax.us.2025.birth-date.taxpayer"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.birth-date.spouse",
+        "version": "v1"
+      },
+      "mode": "required",
+      "symbol": "tax.us.2025.birth-date.spouse"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.birth-date.child",
+        "version": "v1"
+      },
+      "mode": "required",
+      "symbol": "tax.us.2025.birth-date.child"
     }
   ],
   "members": [
@@ -11572,9 +11620,117 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.birth-date-taxpayer",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.birth-date.taxpayer",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.birth-date-spouse",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.birth-date.spouse",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.birth-date-child",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.birth-date.child",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.birth-date.taxpayer-over-65",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.taxpayer-over-65-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.birth-date.spouse-over-65",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.spouse-over-65-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.birth-date.taxpayer-25-under-65",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.birth-date.spouse-25-under-65",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.birth-date.age-25-under-65",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.age-25-under-65-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.birth-date.child-under-17",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ctc-child.under-17-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.birth-date.eic-child-under-19",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic-child.age-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "041e44b2a5a80943fc70f415455b891ca9853028341d979fc5d34d9677632066",
+  "package_checksum": "8a10bafea1c7e118e6733d06c8fcae2df9a12b17d852ab095d66662dc9ad2c94",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

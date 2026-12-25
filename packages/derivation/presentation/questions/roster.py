@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from packages.derivation.validation.passes_layered import ROSTER_ENTITY_KINDS
+from packages.kernel.currency import compute_currency
 from packages.kernel.findings import FindingState
 
 
@@ -24,6 +25,7 @@ class _RosterMembers:
     def __init__(self, rules_by_id: Mapping[str, Mapping[str, Any]], state: FindingState) -> None:
         self._rules = rules_by_id
         self._state = state
+        self._current: set[str] | None = None
         self._subjects_by_symbol: dict[str, list[str]] = {}
         for rule in rules_by_id.values():
             subject = rule.get("subject")
@@ -65,6 +67,19 @@ class _RosterMembers:
                 if isinstance(recorded, str) and recorded:
                     found.append((value, lifecycle.entity))
         return found[0] if len(found) == 1 else None
+
+    def recorded(self, fact_type: str, keys: str) -> bool:
+        """Whether a current answer to ``fact_type`` is on record, for the person ``keys`` names if any."""
+        if self._current is None:
+            self._current = {
+                str(self._state.findings[finding_id]["fact_id"])
+                for finding_id in compute_currency(self._state).current_finding_ids if finding_id in self._state.findings
+            }
+        person = {part for part in keys.split(",") if part.partition("=")[0] == "child"}
+        return any(
+            fact_id.startswith(fact_type + "|") and person <= set(fact_id.partition("|")[2].split(","))
+            for fact_id in self._current
+        )
 
     def is_person(self, keys: str) -> bool:
         """Whether a subject's keys name a child or relative, labelled or not."""

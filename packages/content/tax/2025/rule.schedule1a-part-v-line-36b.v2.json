@@ -58,79 +58,58 @@
         "args": [
           {
             "op": "conditional_dependency_set",
-            "condition": {
-              "op": "all",
-              "args": [
-                {
-                  "op": "ref",
-                  "name": "spouse_over_65"
-                },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "filing_status"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.filing-status",
-                      "version": "v1"
-                    },
-                    "value": "married_filing_jointly"
-                  }
-                }
-              ]
-            },
+            "condition": true,
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                "name": "tax.us.2025.spouse-over-65-effective"
               }
             ]
           },
           {
             "op": "ref",
-            "name": "spouse_over_65"
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "filing_status"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.filing-status",
-                "version": "v1"
-              },
-              "value": "married_filing_jointly"
-            }
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
+            "name": "tax.us.2025.spouse-over-65-effective"
           }
         ]
       },
       "then": {
-        "op": "ref",
-        "name": "tax.us.2025.schedule1a.line35-per-person-amount"
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1a.line35-per-person-amount"
+        },
+        "else": 0
       },
       "else": 0
     },
@@ -141,7 +120,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "filing_status",
-      "spouse_over_65",
+      "tax.us.2025.spouse-over-65-effective",
       "tax.us.2025.schedule1a.line35-per-person-amount",
       "tax.us.2025.senior-deduction.spouse-valid-ssn"
     ]
@@ -152,5 +131,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1-A Part V line 36b, v2 successor to v1: line 35 when the return is married filing jointly, the spouse was born before January 2, 1961 (and did not die in 2025 before reaching 65), and the spouse has a valid SSN; otherwise 0. spouse_over_65 is a required input with no default, so it is read, and asked, only on a joint return: the joint-return test now comes first. Every other return publishes 0 without reading it. The valid-SSN conditional_dependency_set and the rest of v1's expression are unchanged."
+  "notes": "Schedule 1-A Part V line 36b, v2 successor to v1: line 35 when the return is married filing jointly, the spouse was born before January 2, 1961 (and did not die in 2025 before reaching 65), and the spouse has a valid SSN; otherwise 0. The spouse's over-65 result has no default, so it is read, and asked about, only on a joint return: the joint-return test now comes first. Every other return publishes 0 without reading it. The valid-SSN conditional_dependency_set and the rest of v1's expression are unchanged."
 }

@@ -58,13 +58,13 @@
           "members": [
             {
               "op": "ref",
-              "name": "spouse_over_65"
+              "name": "tax.us.2025.spouse-over-65-effective"
             }
           ]
         },
         {
           "op": "ref",
-          "name": "spouse_over_65"
+          "name": "tax.us.2025.spouse-over-65-effective"
         }
       ]
     },
@@ -116,13 +116,13 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "spouse_over_65"
+                  "name": "tax.us.2025.spouse-over-65-effective"
                 }
               ]
             },
             {
               "op": "ref",
-              "name": "spouse_over_65"
+              "name": "tax.us.2025.spouse-over-65-effective"
             }
           ]
         },
@@ -138,7 +138,7 @@
     "missing": [
       "filing_status",
       "spouse_separate_condition",
-      "spouse_over_65"
+      "tax.us.2025.spouse-over-65-effective"
     ]
   },
   "citations": [
@@ -147,5 +147,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040 line 12d, the Spouse box (Spouse was born before January 2, 1961). Publishes 'checked' from the recorded spouse_over_65 answer only on a joint return, or a separate return whose spouse_separate_condition is yes. Head of household, qualifying surviving spouse and single are inapplicable."
+  "notes": "Form 1040 line 12d, the Spouse box (Spouse was born before January 2, 1961). Publishes 'checked' from the recorded spouse over-65 result only on a joint return, or a separate return whose spouse_separate_condition is yes. Head of household, qualifying surviving spouse and single are inapplicable."
 }

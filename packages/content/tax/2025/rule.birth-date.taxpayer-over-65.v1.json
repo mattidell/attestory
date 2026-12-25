@@ -1,0 +1,81 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.birth-date.taxpayer-over-65",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "recorded",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.birth-date.taxpayer",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.birth-date.taxpayer"
+        ],
+        "pins": [
+          {
+            "id": "tax.us.2025.birth-date.taxpayer",
+            "version": "v1",
+            "role": "input",
+            "origin": "assertion"
+          }
+        ],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "date_compare",
+            "cmp": "lt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.birth-date.taxpayer"
+            },
+            "date": "1961-01-02"
+          },
+          "then": true,
+          "else": false
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": false,
+      "value": "no"
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.rule.birth-date.taxpayer-over-65.conflict"
+      ],
+      "pins": []
+    }
+  },
+  "publishes": "tax.us.2025.birth-date.taxpayer-over-65",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "Born before January 2, 1961: a person reaches age 65 on the day before their 65th birthday (2025 Form 1040 instructions, line 12d)."
+}

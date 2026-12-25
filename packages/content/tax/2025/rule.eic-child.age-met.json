@@ -2,7 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.eic.child.age"
+      "tax.us.2025.eic.child.age-effective"
     ]
   },
   "citations": [
@@ -16,7 +16,7 @@
   "pins": [],
   "publishes": "tax.us.2025.eic.child.age-met",
   "requires": [
-    "tax.us.2025.eic.child.age"
+    "tax.us.2025.eic.child.age-effective"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -36,7 +36,7 @@
     "when": {
       "cmp": "eq",
       "left": {
-        "name": "tax.us.2025.eic.child.age",
+        "name": "tax.us.2025.eic.child.age-effective",
         "op": "ref"
       },
       "op": "categorical_compare",

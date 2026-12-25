@@ -114,6 +114,54 @@
       "version": "v1"
     },
     {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.birth-date.taxpayer",
+      "version": "v1",
+      "title": "The taxpayer's date of birth, as YYYY-MM-DD. Age tests that follow from it read it, so they are not asked.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^((19[0-9]{2}|20[01][0-9]|202[0-5])-((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(0[469]|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|1[0-9]|2[0-8]))|(19(0[48]|[2468][048]|[13579][26])|20(0[048]|1[26]|2[04]))-02-29)$"
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.birth-date.spouse",
+      "version": "v1",
+      "title": "The spouse's date of birth, as YYYY-MM-DD. Age tests that follow from it read it, so they are not asked.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^((19[0-9]{2}|20[01][0-9]|202[0-5])-((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(0[469]|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|1[0-9]|2[0-8]))|(19(0[48]|[2468][048]|[13579][26])|20(0[048]|1[26]|2[04]))-02-29)$"
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
       "id": "tax.us.2025.spouse-blind",
       "identity_keys": [
         {

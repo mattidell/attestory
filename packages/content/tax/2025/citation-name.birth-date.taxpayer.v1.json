@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.birth-date.taxpayer",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.birth-date.taxpayer",
+  "name": "Your date of birth",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

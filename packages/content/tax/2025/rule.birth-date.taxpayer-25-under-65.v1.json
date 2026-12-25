@@ -1,0 +1,95 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.birth-date.taxpayer-25-under-65",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "recorded",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.birth-date.taxpayer",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.birth-date.taxpayer"
+        ],
+        "pins": [
+          {
+            "id": "tax.us.2025.birth-date.taxpayer",
+            "version": "v1",
+            "role": "input",
+            "origin": "assertion"
+          }
+        ],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "date_compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.birth-date.taxpayer"
+                },
+                "date": "1960-12-31"
+              },
+              {
+                "op": "date_compare",
+                "cmp": "lt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.birth-date.taxpayer"
+                },
+                "date": "2001-01-02"
+              }
+            ]
+          },
+          "then": 1,
+          "else": 0
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 2
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.rule.birth-date.taxpayer-25-under-65.conflict"
+      ],
+      "pins": []
+    }
+  },
+  "publishes": "tax.us.2025.birth-date.taxpayer-25-under-65",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "At least age 25 but under age 65 at the end of 2025: born after December 31, 1960, and before January 2, 2001 (Publication 596, Rule 11). 1 when the recorded date is in that range, 0 when it is not, and 2 when no date is recorded. 2 is never an answer; only the combined rule reads it."
+}

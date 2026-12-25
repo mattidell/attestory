@@ -92,7 +92,7 @@ Security number has a restriction.
 
 **What already follows from something else**
 - One birth date settles two age questions, the credit's and the earned income
-  credit's. The engine has no birth date fact today.
+  credit's. *Built.*
 - Living in the United States with the person for more than half the year, which
   the earned income credit asks, implies the child tax credit's residency test.
   The reverse doesn't hold, because that test has no U.S. requirement.
@@ -162,7 +162,7 @@ correction.
    its reason, and the date and time of the calculation that made it. The act
    that records a calculation already carries that time.
 4. **A blocked line says what still follows.** Today it names what is missing.
-5. **Birth dates replace age questions.**
+5. **Birth dates replace age questions.** *Built.*
 
 ## Order of work
 
@@ -189,12 +189,22 @@ Each item is its own reviewed change, and each gets a logic review.
      one, which can't both be true. The product never asks for that pair, and
      doesn't yet refuse it. The two questions about a spouse's SSN or ITIN are the
      same fact and still have to be merged.
-   - Birth dates in place of the age questions.
+   - *Birth dates. Built.* A date of birth settles over 65, the earned income
+     credit's 25 to 64, and a child under 17 or under 19. The app asks for the date
+     and not for the ages. The old age answers still work, and one that disagrees
+     with the date is a conflict. A child aged 19 or over is still asked about,
+     because a student or a disabled child can qualify. A child under 19 is taken to
+     be younger than the filer, and the page says so (provisional).
    - One list of children in place of three. Which credit a child counts for then
      follows, so a child who fails a child tax credit test moves to the $500 credit
      or to neither, where today the line waits.
-5. Let a blocked line say what still follows.
-6. Run the logic review over every remaining rule family.
+5. Let a blocked line say what still follows. Done as each topic below is reached.
+6. Pass over every remaining topic for better representation (owner, 2026-12-24).
+   In each: merge facts asked twice, have the app draw the legal conclusions it
+   asks for today, split bundled questions, drop questions that can't change
+   anything, and check that every answer that should matter does. After the one list
+   of children: the foreign tax credit, mortgage interest and student loans, Form
+   1099-K and investment sales, then the rest, most-asked first.
 
 ### Logic reviews
 
@@ -215,6 +225,12 @@ Each item is its own reviewed change, and each gets a logic review.
     children.
   - A child can be dropped from one credit's list and stay on the other's.
     *Planned:* one list of children.
+- **Step 4, birth dates.**
+  - A date that disagrees with an old age answer held up the line with no reason.
+    *Fixed:* both questions are shown.
+  - A child listed only for the child tax credit can't be asked for a birth date
+    until the earned income credit's list is loaded. *Planned:* one list of
+    children, next.
 - **Step 4, Social Security numbers.**
   - Yes to the strict test settles the looser one, but only while assumptions are
     on. With them off, the looser one is still asked. *Planned* with refusing a

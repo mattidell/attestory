@@ -1,0 +1,43 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.birth-date.child-under-17",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.birth-date.child"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "date_compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.birth-date.child"
+      },
+      "date": "2008-12-31"
+    },
+    "then": "yes",
+    "else": "no"
+  },
+  "publishes": "tax.us.2025.birth-date.child-under-17",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.birth-date.child"
+    ]
+  },
+  "citations": [],
+  "notes": "Under age 17 at the end of 2025: born after December 31, 2008.",
+  "subject": {
+    "id": "tax.us.2025.birth-date.child",
+    "version": "v1"
+  }
+}

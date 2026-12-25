@@ -61,12 +61,8 @@ TAX = {
     ("qualifying_surviving_spouse", 18500): 1853,
     ("head_of_household", 26375): 2825,
 }
-TAXPAYER_AGE = (
-    "Were you born before January 2, 1961? A person reaches age 65 on the day before "
-    "their 65th birthday, so a birthday of January 1, 1961 counts and January 2, 1961 "
-    "does not. If this return is for someone who died in 2025 before reaching age 65, "
-    "answer no."
-)
+# The age box is asked as a date of birth, which settles it.
+TAXPAYER_AGE = "What is your date of birth?"
 TAXPAYER_BLIND = (
     "Were you totally blind on December 31, 2025, or do you have a statement certified "
     "by your eye doctor (ophthalmologist or optometrist) that you can't see better than "
@@ -75,11 +71,7 @@ TAXPAYER_BLIND = (
     "the conditions listed above, you can get a statement certified by your eye doctor "
     "(ophthalmologist or optometrist) to this effect instead."
 )
-SPOUSE_AGE = (
-    "Was your spouse born before January 2, 1961? A person reaches age 65 on the day "
-    "before their 65th birthday. If your spouse died in 2025 before reaching age 65, "
-    "answer no."
-)
+SPOUSE_AGE = "What is your spouse's date of birth?"
 SPOUSE_BLIND = (
     "Was your spouse totally blind on December 31, 2025, or does your spouse have a "
     "statement certified by an eye doctor (ophthalmologist or optometrist) that they "
@@ -150,6 +142,10 @@ def _with_status_answers(track: ModuleType, acts: list[dict[str, Any]]) -> list[
     return cast(list[dict[str, Any]], track.probe().harness().say(acts, fact, value, "aba.status-answer"))
 
 
+# The age boxes are now results worked out from a birth date or an answer.
+AGE_RESULTS = {f"{who}_over_65": f"{who}-over-65-effective" for who in ("taxpayer", "spouse")}
+
+
 def _withheld(specs: list[dict[str, Any]]) -> tuple[str, ...]:
     """The answers an open case leaves unanswered on purpose."""
     return tuple(sorted({P + slug for spec in specs if spec.get("open") for slug in spec.get("ask") or []}))
@@ -160,7 +156,8 @@ def _authority_failures(track: ModuleType, spec: dict[str, Any], result: dict[st
     if spec.get("open"):
         failures = list(track.judge_open(measured, spec["ask"], {}))
         missing = set(result.get("missing") or [])
-        for symbol in spec.get("missing") or []:
+        for named in spec.get("missing") or []:
+            symbol = AGE_RESULTS.get(named, named)
             if symbol not in missing:
                 failures.append(f"the current core did not block on {symbol}")
         return failures

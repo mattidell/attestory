@@ -127,9 +127,9 @@ def test_declared_sale_collisions_and_controls_run_live() -> None:
     acts = probe.build_collision_pair("w", "st", "covered", "st", core, h, ccr, omit_over_65=True)
     _, model = _run_model(h, core, "missing_age", acts, withhold=(age,))
     groups = {g["id"]: g["answerTarget"]["factTypeId"] for g in model["questionGroups"]}
-    assert age in groups.values()
+    assert P + "birth-date.taxpayer" in groups.values()
     assert any(
-        collision in sentences and any("born before January 2, 1961" in s for s in sentences)
+        collision in sentences and any("date of birth" in s for s in sentences)
         for section in model["sections"]
         for sentences in [[r["sentence"] for r in section["resolved"].get("reasons", [])]]
     )

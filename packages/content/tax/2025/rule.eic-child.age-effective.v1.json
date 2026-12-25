@@ -1,0 +1,55 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.eic-child.age-effective",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.eic.child.age",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "The child meets the age test for the earned income credit."
+    },
+    "combine": "same",
+    "children": [
+      {
+        "symbol": "tax.us.2025.birth-date.eic-child-under-19",
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [],
+        "description": "The child was under age 19 at the end of 2025, going by the recorded date of birth.",
+        "asks_first": "tax.us.2025.birth-date.child"
+      }
+    ],
+    "left_with_person": [
+      "The child is younger than you, or than your spouse if you file jointly."
+    ]
+  },
+  "publishes": "tax.us.2025.eic.child.age-effective",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "A birth date that puts the child under age 19 settles this. For an older child the recorded answer decides, because a student under 24 or a disabled child of any age can qualify.",
+  "subject": {
+    "id": "tax.us.2025.eic.child.relationship",
+    "version": "v1"
+  }
+}

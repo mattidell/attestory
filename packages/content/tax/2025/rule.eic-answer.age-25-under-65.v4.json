@@ -6,7 +6,7 @@
       "tax.us.2025.eic.column-count",
       "tax.us.2025.eic.answer.not-married",
       "tax.us.2025.eic.qualifying-child-present",
-      "tax.us.2025.eic.age-25-under-65"
+      "tax.us.2025.eic.age-25-under-65-effective"
     ]
   },
   "citations": [
@@ -68,7 +68,7 @@
             "condition": true,
             "members": [
               {
-                "name": "tax.us.2025.eic.age-25-under-65",
+                "name": "tax.us.2025.eic.age-25-under-65-effective",
                 "op": "ref"
               }
             ],
@@ -77,7 +77,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.eic.age-25-under-65",
+              "name": "tax.us.2025.eic.age-25-under-65-effective",
               "op": "ref"
             },
             "op": "categorical_compare",

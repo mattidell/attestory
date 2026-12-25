@@ -11,7 +11,7 @@
  "requires": [
   "tax.us.2025.odc.child.other-dependent-box",
   "tax.us.2025.ctc.child.claimed-as-dependent",
-  "tax.us.2025.ctc.child.under-17",
+  "tax.us.2025.ctc.child.under-17-effective",
   "tax.us.2025.ctc.child.ssn-valid-for-work",
   "tax.us.2025.odc.child.other-tests-met",
   "tax.us.2025.odc.child.identity-met",
@@ -98,7 +98,7 @@
            "cmp": "eq",
            "left": {
             "op": "ref",
-            "name": "tax.us.2025.ctc.child.under-17"
+            "name": "tax.us.2025.ctc.child.under-17-effective"
            },
            "right": {
             "op": "category_literal",

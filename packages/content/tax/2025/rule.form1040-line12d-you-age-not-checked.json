@@ -9,7 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "taxpayer_over_65"
+    "tax.us.2025.taxpayer-over-65-effective"
   ],
   "pins": [
     {
@@ -28,7 +28,7 @@
         "members": [
           {
             "op": "ref",
-            "name": "taxpayer_over_65"
+            "name": "tax.us.2025.taxpayer-over-65-effective"
           }
         ]
       },
@@ -36,7 +36,7 @@
         "op": "not",
         "value": {
           "op": "ref",
-          "name": "taxpayer_over_65"
+          "name": "tax.us.2025.taxpayer-over-65-effective"
         }
       }
     ]
@@ -46,7 +46,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "taxpayer_over_65"
+      "tax.us.2025.taxpayer-over-65-effective"
     ]
   },
   "citations": [
@@ -55,5 +55,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040 line 12d, the You box (You were born before January 2, 1961). Publishes 'not_checked' from the recorded taxpayer_over_65 answer. The 2025 instructions check this box on every filing status."
+  "notes": "Form 1040 line 12d, the You box (You were born before January 2, 1961). Publishes 'not_checked' from the recorded taxpayer over-65 result. The 2025 instructions check this box on every filing status."
 }

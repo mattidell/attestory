@@ -175,6 +175,10 @@ for a shortcut, its children, and an optional standing default. It excludes
   values; any other value, such as `cannot-tell`, is *unresolved*. A symbol
   child counts as explicit only if its own finding records nothing
   `assumed`.
+- `asks_first`, optional on a symbol child: the fact type its rule reads, such as
+  a birth date. While that fact is not on record, the page asks for it in place of
+  the node's question. The node's question is asked only when the fact is on record
+  and does not settle the node.
 - `combine`, from a closed set: `all`, `any_proves` or `same`.
 - `standing_default` (optional): `{posture, scope, value}`.
 - Plain-language `description`, per node and per child, and

@@ -318,12 +318,66 @@ class _ClosureWalk:
         if current.get("code") != "DEPENDENCY_ABSENT" or not isinstance(resolution, Mapping):
             return False
         node = resolution.get("node")
-        rows = self.by_symbol.get(key, ())
+        rows = self.child_rows(current, key)
         return (
             key != node and node in self.input_questions and node in (current.get("missing") or ())
             and any(item.get("source") == key for item in resolution.get("items") or ())
-            and bool(rows) and all(row.get("disposition") == "inapplicable" for row in rows)
+            and all(row.get("disposition") == "inapplicable" for row in rows)
+            and (bool(rows) or self.reads_recorded_fact(current, key))
         )
+
+    def asked_through_child(self, current: Mapping[str, Any], key: str) -> bool:
+        """A layered node, or its child, that a fact the child reads would settle.
+
+        While that fact, such as a birth date, is not on record, it is what the
+        page asks for, in place of the node's question. While the child's rule
+        waits for something else, that is asked for the same way. When the fact and
+        a recorded answer disagree, both are shown.
+        """
+        resolution = current.get("resolution")
+        if self.roster_members is None or not isinstance(resolution, Mapping):
+            return False
+        keys = str(current.get("symbol") or "").rpartition("|")[2]
+        keys = keys if "=" in keys else ""
+        for rule in self.members_by_id.get(str(current.get("artifact_id")), ()):
+            for child in (rule.get("layered") or {}).get("children", ()):
+                fact = child.get("asks_first")
+                if fact not in self.input_questions or key not in (resolution.get("node"), child.get("symbol")):
+                    continue
+                if "conflict" in resolution:
+                    # The recorded fact and the recorded answer disagree: show both questions.
+                    self.record_about(key if key in self.input_questions else fact, keys, current)
+                    return True
+                if not self.roster_members.recorded(fact, keys):
+                    self.record_about(fact, keys, current)
+                    return True
+                waiting = any(row.get("disposition") == "blocked" for row in self.child_rows(current, str(child["symbol"])))
+                if waiting and key == resolution.get("node"):
+                    return True
+        return False
+
+    def record_about(self, fact: str, keys: str, current: Mapping[str, Any]) -> None:
+        """Record a question about the person ``keys`` names, or about the return."""
+        if self.roster_members is not None and keys and self.roster_members.keyed_on_member(fact, keys):
+            self.frames[-1].member_facts.add((fact, keys))
+        else:
+            self.record_input_fact(fact, fact, current)
+
+    def reads_recorded_fact(self, current: Mapping[str, Any], symbol: str) -> bool:
+        """A layered child with no row of its own, though the fact it asks first is on record."""
+        return any(
+            child.get("symbol") == symbol and "asks_first" in child
+            for rule in self.members_by_id.get(str(current.get("artifact_id")), ())
+            for child in (rule.get("layered") or {}).get("children", ())
+        )
+
+    def child_rows(self, current: Mapping[str, Any], symbol: str) -> list[Mapping[str, Any]]:
+        """A layered child's rows, for the same person when the block is about one."""
+        keys = str(current.get("symbol") or "").rpartition("|")[2]
+        if "=" not in keys:
+            return list(self.by_symbol.get(symbol, ()))
+        return [row for name, rows in self.by_symbol.items()
+                if name.startswith(symbol + "|") and name.rpartition("|")[2] == keys for row in rows]
 
     def reach_mixed(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
         missing = current.get("missing")
@@ -345,7 +399,7 @@ class _ClosureWalk:
             if key in self.questions:
                 frame.families.add(key)
                 continue
-            if self.explain(current, key):
+            if self.asked_through_child(current, key) or self.explain(current, key):
                 continue
             subject_blocks = self.derived_subject_blocks(current, key)
             blocked = (
@@ -394,7 +448,7 @@ class _ClosureWalk:
             if key in seen:
                 frame.hits.add(key)
                 continue
-            if self.explain(current, key):
+            if self.asked_through_child(current, key) or self.explain(current, key):
                 continue
             subject_blocks = self.derived_subject_blocks(current, key)
             blocked = (
@@ -454,7 +508,9 @@ class _ClosureWalk:
             if key in seen:
                 frame.hits.add(key)
                 continue
-            if self.explain(current, key):
+            if self.asked_through_child(current, key) or self.explain(current, key):
+                continue
+            if self.settled_by_node(current, key):
                 continue
             subjects = self.roster_members.subjects(key)
             if subjects:
