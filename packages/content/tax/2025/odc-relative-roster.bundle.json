@@ -345,8 +345,7 @@
       },
       "title": "1 when this relative meets the relationship, qualifying child, income and support tests, 0 when one fails. Worked out from the answers, never recorded.",
       "value_schema": {
-        "type": "number",
-        "minimum": 0
+        "not": {}
       },
       "version": "v1"
     },
@@ -373,8 +372,7 @@
       },
       "title": "1 when this relative meets the identification number, citizenship and joint return tests, 0 when one fails. Worked out from the answers, never recorded.",
       "value_schema": {
-        "type": "number",
-        "minimum": 0
+        "not": {}
       },
       "version": "v1"
     }

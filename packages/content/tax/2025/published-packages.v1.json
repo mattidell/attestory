@@ -1361,7 +1361,7 @@
       "version": "v2"
     },
     {
-      "checksum": "03bee6d8cf726819a955a6b0a32175c413c0a548ca9f9290499e9f98843a98ac",
+      "checksum": "23c48a2222c06c082b69d23515f6a09cbf3105fa8fb104730dc3415220815ffa",
       "id": "tax.us.2025.f1098.interest-claim.vocabulary",
       "version": "v1"
     },
@@ -1396,7 +1396,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e51ba254d4c55e8c1a9d952703ee2fec1dbdd3896a69da6dd0ca98a3626b521d",
+      "checksum": "31f349ce8bf6737c6a3c099cf5bdc26943aff86b5e0290c092f4a511c481270a",
       "id": "tax.us.2025.f1099b.box4-amount-requirement.vocabulary",
       "version": "v1"
     },
@@ -1641,7 +1641,7 @@
       "version": "v1"
     },
     {
-      "checksum": "46f89989ffb95c774e0ea65f618a06206deb2193382642506b83f538f66685d7",
+      "checksum": "bf43fcdd7dd7a5242319fe010b57d5f870e1da97a1b69bd2739d556be715217f",
       "id": "tax.us.2025.f1099k.vocabulary",
       "version": "v3"
     },
@@ -3106,7 +3106,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5e6a30f030754264e9b8ec67e3dd05a59694e675abf90c75c18f4ec60418720d",
+      "checksum": "15ca1382ddc6dafaa72198e1bc1e2b5ea61945788c3b89a2678b1954627b5e69",
       "id": "tax.us.2025.odc-relative-roster.vocabulary",
       "version": "v1"
     },
@@ -5826,7 +5826,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9ba17f86b4bf65ef4fbfb23d1930cbae5a59469ef7b6c68b27ac767af8e3f196",
+      "checksum": "2a048fd7e1c3f6375568c7fa744e77aac7ed2b6e93233733178d457860579271",
       "id": "tax.us.2025.rule.qss.tests-met-effective",
       "version": "v1"
     },

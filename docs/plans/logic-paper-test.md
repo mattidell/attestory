@@ -502,6 +502,8 @@ Each item is its own reviewed change, and each gets a logic review.
     qualified. *Fixed.*
   - A relative who already fails one test still has the status wait for the other
     question about them, which the credit asks anyway. *Provisional.*
+  - Results the app works out for itself could be recorded as if they were answers.
+    *Fixed* for the ones added in this stage; older ones need the same check. *Planned.*
   - A relative who failed a dependent test stopped the return with no reason. *Fixed.*
   - The age and claim of a listed child aren't checked for the status, nor that a
     surviving spouse's child is a child or stepchild and not a foster child. *Provisional.*

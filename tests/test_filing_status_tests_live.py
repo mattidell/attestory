@@ -142,6 +142,16 @@ def test_without_assumptions_one_dependent_relative_is_still_enough() -> None:
     assert int(results["filing-status.someone-qualifies-head-of-household"]) == 1
 
 
+@pytest.mark.parametrize("result", ["tests-a-met", "tests-b-met"])
+def test_a_worked_out_result_about_a_relative_cannot_be_recorded(result: str) -> None:
+    r = Return()
+    keys = {"dependent": r.entity("parent", "odc-dependent", "Demo Parent")}
+    r.member("odc.relative-roster", "odc.dependent.other-dependent-box", keys, "yes")
+    r.answer(f"odc.dependent.{result}", 1, keys)
+    saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+    assert saved["outcome"] == "error" and result in saved["message"]
+
+
 def test_an_unanswered_relative_is_asked_about_first() -> None:
     """The status waits for the relative, not for the person, unless they have already answered."""
     lines, says = _run(HOH, relative={})
