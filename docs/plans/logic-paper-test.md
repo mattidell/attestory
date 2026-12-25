@@ -666,8 +666,10 @@ Each item is its own reviewed change, and each gets a logic review.
   - A "yes" stopped the return, and also the child tax credit. *Fixed* for four.
   - Asking for a credit after its limit would need the tax the app is working out.
     *Fixed:* it is asked for before the limit.
-  - The part of a credit above the limit is lost without a word on the line above it. The
-    line says it goes up to the tax left. *Provisional.*
+  - The first draft limited each credit to the tax on line 16. The forms use line 18.
+    *Fixed:* a credit waits when there is line 17 tax the app doesn't work out.
+  - The part of a credit above the limit is lost, and the line only says the limit is the
+    tax left. It doesn't show the amount entered beside it. *Provisional.*
   - The refundable part of the American opportunity credit is still asked about on its
     own, so someone could enter one half and miss the other. *Planned,* with line 29.
 

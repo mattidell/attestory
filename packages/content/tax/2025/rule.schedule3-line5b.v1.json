@@ -34,7 +34,7 @@
           "members": [
             {
               "op": "ref",
-              "name": "tax.us.2025.tax.total-tax"
+              "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
             },
             {
               "op": "ref",
@@ -85,7 +85,7 @@
                     "op": "subtract",
                     "left": {
                       "op": "ref",
-                      "name": "tax.us.2025.tax.total-tax"
+                      "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
                     },
                     "right": {
                       "op": "ref",
@@ -135,7 +135,7 @@
                   "op": "subtract",
                   "left": {
                     "op": "ref",
-                    "name": "tax.us.2025.tax.total-tax"
+                    "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
                   },
                   "right": {
                     "op": "ref",
@@ -177,5 +177,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 3, line 5b: the credit from Form 5695, line 30, up to the tax left after the credits on the lines above it. The amount before that limit is taken as given."
+  "notes": "Schedule 3, line 5b: the credit from Form 5695, line 30, up to the tax on Form 1040, line 18, left after the credits on the lines above it. The amount before that limit is taken as given."
 }

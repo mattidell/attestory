@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "No credit was entered, or there is no tax left for it to reduce.",
+      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "No credit was entered, or there is no tax left for it to reduce.",
+      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
       "render": "0"
     },
     "guard_inapplicable": {

@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.schedule3.line8",
     "version": "v1"
   },
-  "description": "Schedule 3 (Form 1040) line 8: total of Part I for the bounded class equals line 1 when every other Part I credit is explicitly absent.",
+  "description": "Schedule 3 (Form 1040) 2025, line 8: total of the credits on lines 1 through 5b. Another credit on lines 5a or 6 is not worked out here.",
   "dispositions": {
     "blocked": {
       "codes": [

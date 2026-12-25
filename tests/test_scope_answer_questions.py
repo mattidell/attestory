@@ -40,7 +40,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('direct-ftc-scope.holding-period-16-day-met', 'pos', 'div-b7')]),
     ('FTC6', 'Was any of the foreign tax on your Forms 1099-DIV refunded or reimbursed to you, or could you get some of it back, for example because a tax treaty gives you a lower rate?',
      [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
-    ('FTC9', 'Do you claim any other credit on Schedule 3, line 5a or lines 6a through 6m, such as for solar panels, adoption, an electric or hybrid car, or the general business credit?',
+    ('FTC9', 'Do you claim any other credit on Schedule 3, lines 5a or 6, such as for solar panels, adoption, an electric or hybrid car, or the general business credit?',
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
     ('FTC10', 'Does the tax on your 2025 Form 1040 line 16 include tax from a lump-sum distribution (Form 4972), or do you have any additional tax on Form 1040 line 17 (from Schedule 2)?',
      [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),

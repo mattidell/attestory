@@ -283,7 +283,7 @@ def test_a_credit_or_tax_not_worked_out_here_names_the_answer() -> None:
     assert any("Form 4972" in said for said in _said(foreign, SCH3_1))
     model = _present(_guard(SCH3_OTHER), "guard-sch3-8")
     assert _one(model, SCH3_8)["disposition"] == "blocked"
-    assert any("Schedule 3, line 5a" in said for said in _said(model, SCH3_8))
+    assert any("Schedule 3, lines 5a or 6" in said for said in _said(model, SCH3_8))
 
 
 def test_foreign_tax_over_the_limit_says_so_and_asks_about_the_credit() -> None:

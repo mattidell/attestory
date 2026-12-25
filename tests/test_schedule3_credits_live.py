@@ -16,9 +16,10 @@ pytestmark = pytest.mark.live
 
 CREDITS = {"2": "child-care", "3": "education", "4": "retirement-savings", "5b": "home-improvement"}
 OTHER = "schedule3-scope.no-other-part1-credits"
+LINE_17 = "direct-ftc-scope.no-line17-schedule2-additional"
 
 
-def _run(wages: int, credits: dict[str, int], *, child: bool = False, other: str | None = None) -> dict[str, Any]:
+def _run(wages: int, credits: dict[str, int], *, child: bool = False, no: str | None = None) -> dict[str, Any]:
     r = Return()
     _wages(r, wages, wages // 5)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -28,8 +29,8 @@ def _run(wages: int, credits: dict[str, int], *, child: bool = False, other: str
         keys = {"child": r.entity("child", "eic-child", "Demo child")}
         r.member("eic.child-roster", "eic.child.relationship", keys, "yes")
         r.answer("birth-date.child", "2015-06-15", keys)
-    if other:
-        r.answer(OTHER, other)
+    if no:
+        r.answer(no, "no")
     for line, amount in credits.items():
         r.answer("schedule3.credit-" + CREDITS[line], amount)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
@@ -70,8 +71,16 @@ def test_they_come_before_the_child_tax_credit() -> None:
     assert credit["form1040.line-28"]["value"] - plain["form1040.line-28"]["value"] == 600
 
 
+def test_a_credit_waits_when_line_17_tax_is_not_worked_out() -> None:
+    """The limit starts from line 18, which includes line 17."""
+    lines = _run(30000, {"2": 2000}, no=LINE_17)
+    assert lines["schedule3.line-2"]["disposition"] == "blocked"
+    assert "Form 4972" in lines["schedule3.line-2"]["reasons"][0]["sentence"]
+    assert _run(30000, {}, no=LINE_17)["schedule3.line-2"]["value"] == 0
+
+
 def test_another_credit_stops_the_total_and_says_why() -> None:
-    line = _run(30000, {"2": 600}, other="no")["schedule3.line-8"]
+    line = _run(30000, {"2": 600}, no=OTHER)["schedule3.line-8"]
     says = [reason["sentence"] for reason in line["reasons"]]
     assert says[0].startswith("Do you claim any other credit on Schedule 3")
     assert "works out only" in says[1]
