@@ -223,6 +223,7 @@ class _ClosureWalk:
             try:
                 if self.labels_selection_blocks and self.statement_questions is not None:
                     frame.selection_reasons.update(self.statement_questions.empty_selection_block(current))
+                    frame.selection_reasons.update(self.statement_questions.rejected_sales(current))
                 result = bool(frame.selection_reasons) or walk(current, seen)
             finally:
                 self.frames.pop()

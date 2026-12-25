@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule-d-boundary-no-lines-18-19-sources",
+  "question": "Did any of your 2025 gains come from collectibles, such as coins, art or precious metals, from qualified small business stock, or from real estate you had depreciated?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

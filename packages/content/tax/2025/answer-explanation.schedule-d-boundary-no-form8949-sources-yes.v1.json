@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-yes",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+    "version": "v1"
+  },
+  "value": "yes",
+  "explanation": "You said you had nothing to report on Form 8949, but a sale on record belongs there. Change your answer, or remove the sale."
+}

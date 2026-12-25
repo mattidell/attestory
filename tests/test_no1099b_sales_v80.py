@@ -30,11 +30,12 @@ REPAIRS = {
 }
 Q2_QUESTION = (
     "Did you sell any stocks or other securities for which you did not receive a Form 1099-B "
-    "or substitute statement?"
+    "or substitute statement, or any personal items for more than you paid (leave out a personal "
+    "item you sold at a loss, which can't be deducted)?"
 )
 IN_CLASS_QUESTION = (
     "Is every sale on your Form 8949 either a sale your broker reported with its basis and no "
-    "adjustment other than a wash-sale loss, or a sale of stocks or other securities, entered only "
+    "adjustment other than a wash-sale loss, or a sale of stocks, other securities or personal items sold at a gain, entered only "
     "once, with a basis you supply (and net proceeds you supply when you got no Form 1099-B) and no "
     "adjustment other than a wash-sale loss?"
 )
@@ -1411,12 +1412,13 @@ def test_current_box_c_and_f_cases(world: SimpleNamespace, group: str, name: str
         assert world.cfp.check(name, result) == {}
 
 
-def test_boundary_no_without_member_blocks_without_an_in_class_question(world: SimpleNamespace) -> None:
+def test_boundary_no_without_member_names_that_answer(world: SimpleNamespace) -> None:
     case = _run(world, world.carried["boundary_no_without_member"], "demo.cf.boundary-without-member")
     assert case["lines"]["form1040.line-15"] == ["blocked", None]
     assert case["attachments"] == {"f8949": "blocked", "schedule-d": "blocked"}
     assert IN_CLASS_QUESTION not in case["questions"]
-    assert NONCOVERED_QUESTION in case["questions"]
+    # The answer that stops the return is the one it names.
+    assert any(question.startswith("Do all of your sales whose basis was not reported") for question in case["questions"])
 
 
 def test_the_in_class_question_is_asked_where_it_can_admit_the_return(world: SimpleNamespace) -> None:

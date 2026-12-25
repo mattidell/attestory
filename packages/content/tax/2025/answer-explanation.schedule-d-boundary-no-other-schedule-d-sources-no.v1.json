@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-other-schedule-d-sources-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said you had another capital gain or loss, such as one from a Schedule K-1 or from Form 2439, 4684, 4797, 6252, 6781 or 8824. If that is wrong, change your answer. If it is right, this return doesn't work it out, so Form 1040 line 7a and the lines that use it stay open."
+}

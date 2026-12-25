@@ -13,14 +13,21 @@
     "tax.us.2025.f8949.no1099b-st-proceeds-subtotal",
     "tax.us.2025.f8949.no1099b-st-basis-subtotal",
     "tax.us.2025.f8949.no1099b-st-adjustment-subtotal",
-    "tax.us.2025.f8949.no1099b-st-txn.identity-check"
+    "tax.us.2025.f8949.no1099b-st-txn.identity-check",
+    "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
+    "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
+    "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
   ],
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f8949.no1099b-st-proceeds-subtotal",
       "tax.us.2025.f8949.no1099b-st-basis-subtotal",
-      "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
+      "tax.us.2025.f8949.no1099b-st-adjustment-subtotal",
+      "tax.us.2025.f8949.no1099b-st-txn.identity-check",
+      "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
+      "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
+      "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
     ]
   },
   "citations": [
@@ -576,14 +583,71 @@
         ]
       },
       "else": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.f1099b.noncovered-sold.source-closure",
-          "tax.us.2025.f8949.no1099b-sold.source-closure",
-          "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-          "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"
-        ]
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-d-boundary.form8949-in-class-refused"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.schedule-d-boundary.form8949-in-class"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused"
+            },
+            "right": 1
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.schedule-d-boundary.noncovered-in-class"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+              },
+              "right": 1
+            },
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+              ]
+            },
+            "else": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.f1099b.noncovered-sold.source-closure",
+                "tax.us.2025.f8949.no1099b-sold.source-closure",
+                "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"
+              ]
+            }
+          }
+        }
       }
     }
   }

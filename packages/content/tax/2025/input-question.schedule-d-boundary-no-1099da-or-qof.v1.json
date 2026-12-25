@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule-d-boundary-no-1099da-or-qof",
+  "question": "Did you sell or exchange digital assets, such as cryptocurrency or NFTs, in 2025, or have an investment in a qualified opportunity fund?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

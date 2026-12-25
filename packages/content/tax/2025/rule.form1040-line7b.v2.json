@@ -14,7 +14,9 @@
       "tax.us.2025.f1099b.code-b-st-count",
       "tax.us.2025.f1099b.code-b-lt-count",
       "tax.us.2025.f8949.no1099b-st-count",
-      "tax.us.2025.f8949.no1099b-lt-count"
+      "tax.us.2025.f8949.no1099b-lt-count",
+      "tax.us.2025.capital-loss-carryover.short-term",
+      "tax.us.2025.capital-loss-carryover.long-term"
     ]
   },
   "citations": [
@@ -24,7 +26,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line7b",
-  "notes": "ADR-0050 Decision 5/8: affirmative Schedule-D-not-required disposition on line 7b publishes only from checked conclusion no, pinning the exact line-7b citation once. Conclusion yes is guard_inapplicable; missing conclusion blocks. v2: a recorded sale (a sale count, or covered proceeds, above zero) is reported on Form 8949 or Schedule D, so Exception 1 does not apply and line 7b is guard_inapplicable; the conclusion decides line 7b only when no sale is recorded. It reads the same sale counts as Form 1040 line 16 v7.",
+  "notes": "ADR-0050 Decision 5/8: affirmative Schedule-D-not-required disposition on line 7b publishes only from checked conclusion no, pinning the exact line-7b citation once. Conclusion yes is guard_inapplicable; missing conclusion blocks. v2: a recorded sale (a sale count, or covered proceeds, above zero) is reported on Form 8949 or Schedule D, so Exception 1 does not apply and line 7b is guard_inapplicable; the conclusion decides line 7b only when no sale is recorded. It reads the same sale counts as Form 1040 line 16 v7. A loss carried over from 2024 is reported on Schedule D too.",
   "pins": [
     {
       "id": "tax.us.2025.schedule-d-required.conclusion",
@@ -47,7 +49,9 @@
     "tax.us.2025.f1099b.code-b-st-count",
     "tax.us.2025.f1099b.code-b-lt-count",
     "tax.us.2025.f8949.no1099b-st-count",
-    "tax.us.2025.f8949.no1099b-lt-count"
+    "tax.us.2025.f8949.no1099b-lt-count",
+    "tax.us.2025.capital-loss-carryover.short-term",
+    "tax.us.2025.capital-loss-carryover.long-term"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -187,6 +191,24 @@
               "left": {
                 "op": "ref",
                 "name": "tax.us.2025.f8949.no1099b-lt-count"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.capital-loss-carryover.short-term"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.capital-loss-carryover.long-term"
               },
               "right": 0
             }

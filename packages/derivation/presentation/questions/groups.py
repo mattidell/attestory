@@ -21,7 +21,7 @@ def _selection_reason_order(
 ) -> Callable[[tuple[tuple[str, str, str, str], dict[str, Any]]], tuple[Any, ...]]:
     """Label order through v124. From v125, workspace entry order of the statement."""
     if statement_questions is None or not statement_questions.polishes_box7_loss_page():
-        return lambda item: (item[1]["statementLabel"]["statement"], item[0][1:], item[0][0])
+        return lambda item: (item[1].get("statementLabel", {}).get("statement", ""), item[0][1:], item[0][0])
     entities = statement_questions._state.fact_state.entities
     order = {entity_id: index for index, entity_id in enumerate(entities)}
     missing = len(order)

@@ -277,10 +277,30 @@ Each item is its own reviewed change, and each gets a logic review.
        matching sale or other income is there.
      - Amounts that fall short of box 1a wait, because the return would leave income
        out without a word.
-     - Left open: a personal item sold at a gain, or business income, can't be entered
-       here yet, so a statement with either keeps waiting. The gain belongs with sales reported
-       without a Form 1099-B, in the investment sales topic.
-   - Investment sales, then the rest, most-asked first.
+     - Left open: business income can't be entered here yet, so a statement with it
+       keeps waiting. A personal item sold at a gain is entered as a sale without a
+       Form 1099-B.
+   - *Investment sales. Built.* Most sales already settled with no questions. New:
+     - A loss carried over from 2024 is two amounts, short-term and long-term. Saying
+       there is one used to stop the return, because the app worked it out from five
+       lines of the 2024 return and asked for none of them. Those lines still work.
+     - A sale that can't be used is named, with what is wrong and what to do.
+     - An answer that stops Schedule D or Form 8949 is named: another source of gain, a
+       gain taxed at a special rate, a digital asset, or a sale that needs another
+       adjustment.
+     - A personal item sold for more than it cost goes with sales that have no Form
+       1099-B.
+     Decided provisionally:
+     - The carryover amounts win over the 2024 lines and over "I have none".
+     - Entering only one of the two amounts asks for the other, or for the 2024 lines
+       still missing if some are on record. It isn't assumed to be 0.
+     - Box 4 of a Form 1099-B is assumed blank, as it already is for a Form 1099-K.
+     - Left open: three overlapping questions ask whether every Form 8949 sale is of a
+       kind this return handles. A "no" to one that no recorded sale needs is ignored.
+       They should become one answer about each sale. *Planned.*
+     - Left open: market discount, box 7 losses, other Form 8949 adjustments,
+       special-rate gains and digital assets aren't worked out. *Planned.*
+   - The rest, most-asked first.
 
 ### Logic reviews
 
@@ -374,6 +394,23 @@ Each item is its own reviewed change, and each gets a logic review.
     amount, and the two must always add up to box 1a.
   - Details that show a gain, beside an entered amount that says all of it was a loss
     or an error, aren't questioned: the amount wins. *Provisional.*
+- **Step 6, investment sales.** Every flag on a sale and every answer about Schedule D
+  was reversed, with one sale and with the same sale recorded twice.
+  - Six flags on a covered sale, and a sale recorded as both long-term and short-term,
+    stopped the return with no reason. *Fixed.*
+  - Two uncovered copies of one sale asked for its wash-sale loss, which was already on
+    record. *Fixed:* the page says the sale is recorded twice.
+  - A carryover, or any of seven answers about Schedule D and Form 8949, stopped it with
+    no reason or nothing to answer. *Fixed.*
+  - The first draft checked the box saying Schedule D isn't needed beside a loss carried
+    over. *Fixed.*
+  - A second source of gain still let Schedule D be attached without it, and 2024
+    taxable income alone was ignored. *Fixed.*
+  - A personal item sold at a loss could be recorded as a sale with no Form 1099-B, and
+    the loss would count. The question says to leave it out; nothing checks it.
+    *Provisional.*
+  - A collectible sold without a Form 1099-B is taxed at ordinary long-term rates unless
+    the person says it is one. *Planned:* a gain at a special rate.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

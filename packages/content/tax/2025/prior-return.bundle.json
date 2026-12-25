@@ -148,6 +148,52 @@
       "supersession": {
         "policy": "free"
       }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.capital-loss-carryover.short-term-entered",
+      "version": "v1",
+      "title": "Short-term capital loss carried over from 2024 to 2025, as a positive amount: line 8 of the Capital Loss Carryover Worksheet in the 2025 Schedule D instructions. Zero means none.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.capital-loss-carryover.long-term-entered",
+      "version": "v1",
+      "title": "Long-term capital loss carried over from 2024 to 2025, as a positive amount: line 13 of the Capital Loss Carryover Worksheet in the 2025 Schedule D instructions. Zero means none.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
     }
   ]
 }

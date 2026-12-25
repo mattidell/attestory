@@ -90,5 +90,6 @@
         }
       }
     ]
-  }
+  },
+  "wording": "This sale is recorded twice, once as long-term and once as short-term. Remove the one that doesn't match how long you held it."
 }

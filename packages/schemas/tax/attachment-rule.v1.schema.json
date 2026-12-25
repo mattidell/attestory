@@ -1874,25 +1874,55 @@
       ]
     },
     "derived_rows_required_answer": {
-      "additionalProperties": false,
-      "properties": {
-        "check": {
-          "const": "presence"
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "check": {
+              "const": "presence"
+            },
+            "fact_type": {
+              "$ref": "#/$defs/derived_rows_pin"
+            },
+            "symbol": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "fact_type",
+            "check"
+          ],
+          "type": "object"
         },
-        "fact_type": {
-          "$ref": "#/$defs/derived_rows_pin"
-        },
-        "symbol": {
-          "minLength": 1,
-          "type": "string"
+        {
+          "additionalProperties": false,
+          "properties": {
+            "check": {
+              "const": "value"
+            },
+            "equals": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "fact_type": {
+              "$ref": "#/$defs/derived_rows_pin"
+            },
+            "symbol": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "fact_type",
+            "check",
+            "equals"
+          ],
+          "type": "object"
         }
-      },
-      "required": [
-        "symbol",
-        "fact_type",
-        "check"
-      ],
-      "type": "object"
+      ]
     },
     "derived_rows_branch_requirement": {
       "additionalProperties": false,
