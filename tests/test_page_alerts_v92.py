@@ -44,12 +44,12 @@ INAPPLICABLE = (
     "other checked/not-checked state."
 )
 ZERO = (
-    "No gross payment amount in box 1a of a Form 1099-K for personal items "
+    "No Form 1099-K that was wrong or included payments for personal items "
     "you sold was recorded for 2025."
 )
 LOSS = (
-    "This sale resulted in a nondeductible personal loss whose "
-    "Box 1a gross amount is entered at the top of Schedule 1."
+    "The part of box 1a on your Forms 1099-K that was included in error or "
+    "was for personal items sold at a loss. It is not income."
 )
 ALERT_CAUSES = ("missing-instruction", "missing-field-citation")
 CLOSURE_QUESTION = (
@@ -347,7 +347,7 @@ def test_line_6c_and_the_top_entry_on_core_v1() -> None:
                     _expect(
                         top,
                         disposition="blocked",
-                        explain="Form 1099-K loss entry cannot be computed.",
+                        explain="The Form 1099-K entry cannot be computed.",
                         citation_id="citation.schedule1.top-entry",
                     )
             except AssertionError as exc:

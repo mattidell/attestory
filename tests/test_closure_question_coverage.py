@@ -45,8 +45,8 @@ EXPECTED_CLOSURE_QUESTIONS: dict[str, str] = {
         "or after the sale) on every Form 1099-B you or your spouse received for 2025?"
     ),
     P + "f1099k": (
-        "Have you recorded every gross payment amount in box 1a of every Form 1099-K "
-        "you or your spouse received for 2025 for personal items you sold?"
+        "Have you recorded the gross payment amount in box 1a of every Form 1099-K you or your "
+        "spouse received for 2025 that was wrong or included payments for personal items you sold?"
     ),
 }
 
@@ -57,9 +57,6 @@ _WASH_CASES = (
     ("f1099b.covered-w-lt", "lt", "members"),
 )
 _SELECTION_LINES = ("sch1-10", "sch1-top")
-EXPECTED_F1099K_CIRCUMSTANCE_REASON = (
-    "The question regarding single item sale scope has no current answer."
-)
 F1099K_AMOUNT_QUESTION = json.loads(
     (REPO / "packages/content/tax/2025/input-question.f1099k-error-or-personal-loss-amount.v1.json").read_text()
 )["question"]
@@ -188,7 +185,7 @@ def test_open_covered_w_names_its_closure_question(
     assert silent == [], f"blocked lines missing closure question for {short} ({variant}): {silent}"
 
 
-def test_f1099k_with_one_member_names_every_sentence(tmp_path: Path) -> None:
+def test_f1099k_with_one_member_names_both_sentences(tmp_path: Path) -> None:
     family_id = P + "f1099k"
     closure_fact = family_id + ".source-closure"
     acts = _splice_many(
@@ -221,4 +218,4 @@ def test_f1099k_with_one_member_names_every_sentence(tmp_path: Path) -> None:
     for line in _SELECTION_LINES:
         assert line in by_line, (line, sorted(by_line))
         sentences = [str(r.get("sentence")) for r in by_line[line]]
-        assert sorted(sentences) == sorted([question, EXPECTED_F1099K_CIRCUMSTANCE_REASON, F1099K_AMOUNT_QUESTION]), (line, sentences)
+        assert sorted(sentences) == sorted([question, F1099K_AMOUNT_QUESTION]), (line, sentences)

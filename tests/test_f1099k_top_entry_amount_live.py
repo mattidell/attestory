@@ -1,7 +1,8 @@
 """How much of a Form 1099-K goes in the entry at the top of the 2025 Schedule 1.
 
 One amount per statement settles it: what was included in error or was for personal
-items sold at a loss. Anything left over has to be on the return somewhere else.
+items sold at a loss. The person says whether anything left over is already on the
+return; the app takes that answer as given.
 Synthetic ``demo.*`` returns only.
 """
 
@@ -58,24 +59,26 @@ def _run(*statements: tuple[int, dict[str, Any]]) -> tuple[Any, Any, set[str]]:
     (SOLD_AT_A_LOSS, 900),
     ({**SOLD_AT_A_LOSS, "purchase-cost": 100, AMOUNT: 0, REST: "yes"}, 0),
 ], ids=["all", "part", "none", "details-of-a-loss", "a-gain-reported-elsewhere"])
-def test_a_settled_statement_adds_no_income(answers: dict[str, Any], entry: int) -> None:
+def test_a_settled_statement_fills_the_top_entry_and_asks_nothing(answers: dict[str, Any], entry: int) -> None:
     assert _run((900, answers)) == (entry, 62000, set())
 
 
-@pytest.mark.parametrize(("answers", "question"), [
-    ({}, ASKS_AMOUNT),
-    ({**SOLD_AT_A_LOSS, "covers-only-single-item": "no"}, ASKS_AMOUNT),
-    ({**SOLD_AT_A_LOSS, "purchase-cost": "cannot-tell"}, ASKS_AMOUNT),
-    ({**SOLD_AT_A_LOSS, "purchase-cost": 100}, ASKS_AMOUNT),
-    ({AMOUNT: 1000}, ASKS_AMOUNT),
-    ({AMOUNT: 500}, ASKS_REST),
-    ({AMOUNT: 500, REST: "no"}, ASKS_REST),
+@pytest.mark.parametrize(("answers", "question", "said"), [
+    ({}, ASKS_AMOUNT, ()),
+    ({**SOLD_AT_A_LOSS, "covers-only-single-item": "no"}, ASKS_AMOUNT,
+     ("The Form 1099-K statement covers more than a single personal item sale.",)),
+    ({**SOLD_AT_A_LOSS, "purchase-cost": "cannot-tell"}, ASKS_AMOUNT,
+     ("The original purchase cost of the item is unknown.",)),
+    ({**SOLD_AT_A_LOSS, "purchase-cost": 100}, ASKS_AMOUNT,
+     ("The details show this item sold at a gain. A gain goes on Form 8949",)),
+    ({AMOUNT: 1000}, ASKS_AMOUNT, ()),
+    ({AMOUNT: 500}, ASKS_REST, ()),
+    ({AMOUNT: 500, REST: "no"}, ASKS_REST, ()),
 ], ids=["nothing-said", "several-items", "cost-unknown", "a-gain", "more-than-box-1a", "part", "rest-not-reported"])
-def test_an_open_statement_asks_what_settles_it(answers: dict[str, Any], question: str) -> None:
+def test_an_open_statement_asks_what_settles_it(answers: dict[str, Any], question: str, said: tuple[str, ...]) -> None:
     entry, income, asked = _run((900, answers))
     assert (entry, income) == (None, None)
-    assert question in asked
-    assert not {ASKS_AMOUNT, ASKS_REST} - {question} & asked
+    assert asked == {question, *said}
 
 
 def test_statements_add_up_each_by_its_own_answers() -> None:

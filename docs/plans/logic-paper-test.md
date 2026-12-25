@@ -272,8 +272,13 @@ Each item is its own reviewed change, and each gets a logic review.
      - The entered amount wins over the details of the sale. An amount above box 1a is
        asked about again.
      - Neither the amount nor the answer about the rest is ever assumed.
+     - "Yes" to the rest is taken as given. The app doesn't check that a matching
+       sale or other income is on the return.
      - "No" to the rest waits, because the return would leave income out without a
        word. It clears once the rest is entered and the answer changes.
+     - Left open: a personal item sold at a gain, or business income, can't be entered
+       here yet, so "no" can't clear for those. The gain belongs with sales reported
+       without a Form 1099-B, in the investment sales topic.
    - Investment sales, then the rest, most-asked first.
 
 ### Logic reviews
@@ -361,6 +366,10 @@ Each item is its own reviewed change, and each gets a logic review.
     unknown cost each stopped the return for good. *Fixed:* the amount settles each.
   - One personal item sold at a loss needed sixteen answers. *Fixed:* one.
   - Line 10 stopped without naming the statement it waited for. *Fixed.*
+  - The first draft could work with the amount but not save it, and removing a
+    statement would have left its amount behind. *Fixed.*
+  - Details that show a gain, beside an entered amount that says all of it was a loss
+    or an error, aren't questioned: the amount wins. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

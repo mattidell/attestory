@@ -136,11 +136,11 @@
           },
           {
             "const": "unsupported-gain",
-            "description": "The sale resulted in a gain or profit, which cannot be reported as a personal item loss on Schedule 1."
+            "description": "The details show this item sold at a gain. A gain goes on Form 8949, not at the top of Schedule 1."
           },
           {
             "const": "break-even-sale",
-            "description": "The sale broke even with no gain or loss, so no adjustment is reported on Schedule 1."
+            "description": "The details show this item sold for what it cost, so they do not show a loss."
           },
           {
             "const": "investment-purpose-excluded",
@@ -283,8 +283,7 @@
             "description": "The question regarding acquisition by purchase has no current answer."
           },
           {
-            "const": "single-sale-unanswered",
-            "description": "The question regarding single item sale scope has no current answer."
+            "const": "single-sale-unanswered"
           },
           {
             "const": "unexplained-reconciliation-discrepancy",

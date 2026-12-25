@@ -17,7 +17,7 @@ from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import FindingState, package_in_force, project
 from packages.tax import f1099k_box4
 from packages.tax.f1099k_statement_recording import (
-    ALL_CIRCUMSTANCE_QUESTIONS,
+    ALL_STATEMENT_QUESTIONS,
     AMOUNT_QUESTIONS,
     CLOSURE_TYPE,
     F1099KAdoptionResolutionError,
@@ -45,6 +45,20 @@ class F1099KReviewRefused(ValueError):
 
 
 QUESTIONS: dict[str, dict[str, Any]] = {
+    "error-or-personal-loss-amount": {
+        "question": "How much of box 1a on this Form 1099-K was included in error, or was for personal items you sold for less than you paid?",
+        "help": "Money you got as a gift or a reimbursement counts as an error. Enter the whole amount if all of it was, or 0 if none of it was.",
+        "kind": "amount",
+        "offered": [],
+        "labels": {},
+    },
+    "rest-already-reported": {
+        "question": "Is the rest of box 1a on this Form 1099-K already on this return, for example as a sale you recorded?",
+        "help": "Answer no if it is business income, rent, or anything else that isn't on this return yet.",
+        "kind": "categorical",
+        "offered": ["yes", "no"],
+        "labels": {"yes": "Yes", "no": "No"},
+    },
     "covers-only-single-item": {
         "question": "Does this Form 1099-K report payments from only this single item sale?",
         "help": "This route supports one Form 1099-K statement reporting payments from only a single personal item sale.",
@@ -429,7 +443,7 @@ def _prepare_f1099k_statement_review_impl(
 
     # Circumstance answers
     answers: dict[str, dict[str, Any]] = {}
-    for q in sorted(ALL_CIRCUMSTANCE_QUESTIONS):
+    for q in sorted(ALL_STATEMENT_QUESTIONS):
         fact_id = fact_id_for(f"tax.us.2025.f1099k.{q}", tuple(sorted(keys.items())))
         found = [
             (fid, row) for fid, row in state.findings.items()
@@ -993,8 +1007,7 @@ def review_f1099k_statement_with_saved_presentation(
         top_entered = top_disp in ("published_value", "published", "computed_zero") and top_val is not None
         if top_entered:
             top_explain = (
-                ((top_entry_field or {}).get("field") or {}).get("dispositions", {}).get("published_value", {}).get("explain", "")
-                or "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+                "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
             )
         else:
             top_explain = (

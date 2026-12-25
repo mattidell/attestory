@@ -1121,7 +1121,7 @@
       "version": "v2"
     },
     {
-      "checksum": "04bbfdf36c8508152e7c457efe53b23c3baee2db81414efff9742a60691ecdb1",
+      "checksum": "3479a394b9e8ad007582fda7f7b203cba7700236331436ce0637b11e25756b63",
       "id": "tax.us.2025.closure-mapping.f1099k",
       "version": "v3"
     },
@@ -1586,7 +1586,7 @@
       "version": "v1"
     },
     {
-      "checksum": "602faf1013a4d5825f7d18b07f7376e8997042c3a7e597dc54797d42443bfb28",
+      "checksum": "fc5f0d4b7cd692d056a7f8cb4cc82bea785fbc26f32f8b6cea2fd8ab5faf865c",
       "id": "tax.us.2025.f1099k.vocabulary",
       "version": "v3"
     },
@@ -5801,7 +5801,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c059d2ff7ad93e7ee1bc3e8f08578ae3610abd51167fb7b71669703c24bf5137",
+      "checksum": "9afce82801db447452161f632aa694fe87a1f660a653757988cdf0dc2250ddc7",
       "id": "tax.us.2025.rule.schedule1-line10",
       "version": "v3"
     },
@@ -6466,7 +6466,7 @@
       "version": "v2"
     },
     {
-      "checksum": "85d52404e0cc5bae21b135f07ae890d6d145579b7c0d540e7816482002d77ef7",
+      "checksum": "26fa1abf5fe8bffe706d0585f4d2893444444a787283797f8b2e51b96efa0659",
       "id": "tax.us.2025.schedule1.top-entry.form-field",
       "version": "v2"
     },
