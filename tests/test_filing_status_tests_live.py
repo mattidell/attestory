@@ -26,7 +26,7 @@ DEPENDENT = {"over-half-support": "yes", "gross-income-under-limit": "yes"}
 
 def _run(
     status: str, answers: dict[str, Any] | None = None, *, child: dict[str, str] | None = None, second: dict[str, str] | None = None,
-    relative: dict[str, str] | None = None, listed: str = "yes",
+    relative: dict[str, str] | None = None, other: dict[str, str] | None = None, listed: str = "yes",
     benefits: int = 0, wages: int = 20000,
 ) -> tuple[dict[str, dict[str, Any]], set[str]]:
     """The saved lines, and the start of every sentence shown on a blocked one."""
@@ -43,10 +43,12 @@ def _run(
         r.answer("birth-date.child", "2015-03-03", keys)
         for fact, value in facts.items():
             r.answer(fact, value, keys)
-    if relative is not None:
-        keys = {"dependent": r.entity("relative", "odc-dependent", "Demo Parent")}
+    for name, facts in (("Parent", relative), ("Cousin", other)):
+        if facts is None:
+            continue
+        keys = {"dependent": r.entity(name.lower(), "odc-dependent", f"Demo {name}")}
         r.member("odc.relative-roster", "odc.dependent.other-dependent-box", keys, listed)
-        for fact, value in relative.items():
+        for fact, value in facts.items():
             r.answer(f"odc.dependent.{fact}", value, keys)
     if benefits:
         keys = {"statement": r.entity("ssa", "ssa1099-statement", "Demo SSA-1099")}
@@ -108,9 +110,16 @@ def test_someone_listed_but_not_counted_settles_nothing(someone: dict[str, Any])
 @pytest.mark.parametrize("test", sorted(DEPENDENT))
 def test_a_relative_who_fails_a_test_is_named_by_that_test(test: str) -> None:
     lines, _ = _run(HOH, relative={**DEPENDENT, test: "no"})
-    (reason,) = lines["form1040.line-12e"]["reasons"]
-    assert reason["memberLabel"] == "Demo Parent"
-    assert ("over half" in reason["sentence"]) == (test == "over-half-support")
+    (named,) = (reason for reason in lines["form1040.line-24"]["reasons"] if "memberLabel" in reason)
+    assert named["memberLabel"] == "Demo Parent"
+    assert ("over half" in named["sentence"]) == (test == "over-half-support")
+    (asked,) = lines["form1040.line-12e"]["reasons"]
+    assert asked["sentence"].startswith(ASKS[HOH])
+
+
+def test_one_dependent_relative_is_enough_beside_one_who_is_not() -> None:
+    lines, says = _run(HOH, relative=DEPENDENT, other={**DEPENDENT, "over-half-support": "no"})
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and ASKS[HOH] not in says
 
 
 def test_a_dependent_relative_is_enough_beside_a_child_who_lived_elsewhere() -> None:
@@ -123,6 +132,13 @@ def test_a_married_head_of_household_still_answers_the_credits_own_question() ->
     lines, says = _run(HOH, {MARRIED: "yes"}, child={})
     assert "value" not in lines["form1040.line-27a"] and any("separated-spouse rule" in s for s in _sentences(lines))
     assert _run(HOH, {MARRIED: "yes", SEPARATED: "yes"}, child={})[0]["form1040.line-27a"]["value"] > 0
+
+
+@pytest.mark.parametrize("answer", [{MARRIED: "yes"}, {SEPARATED: "no"}], ids=["married", "shared-a-home"])
+def test_without_a_child_a_married_head_of_household_is_asked_before_the_credit(answer: dict[str, str]) -> None:
+    lines, says = _run(HOH, {FACT[HOH]: "yes", **answer}, wages=7000)
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and "value" not in lines["form1040.line-27a"]
+    assert _run(HOH, {FACT[HOH]: "yes"}, wages=7000)[0]["form1040.line-27a"]["value"] == 537
 
 
 def test_a_surviving_spouse_is_not_asked_because_of_the_credits_question() -> None:

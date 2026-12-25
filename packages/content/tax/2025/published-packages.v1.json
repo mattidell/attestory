@@ -1316,7 +1316,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a7b74aca5a1e1384e954dc7c85769a075aff56fddb8a8e62dd499856f64b0a05",
+      "checksum": "c00975ebd0d9277535d3881a29d1da456a36cf8d1ed48d1456959ff521798af3",
       "id": "tax.us.2025.eic-marital-status.vocabulary",
       "version": "v1"
     },
@@ -5146,12 +5146,17 @@
       "version": "v1"
     },
     {
-      "checksum": "aadbe2306a03fd965213d82c10c4fb1efc163cb7dabcb53f50903144fff58819",
+      "checksum": "5be8e10bd50ac62ee34a3d08773656fe01dcfce8e0314164b726f797f8880f66",
+      "id": "tax.us.2025.rule.filing-status.relative-is-dependent",
+      "version": "v1"
+    },
+    {
+      "checksum": "c2ee57ca055ef43d4eece3bdbce822c111ff420e16b35c00e42ba938bc574ad8",
       "id": "tax.us.2025.rule.filing-status.relative-on-record",
       "version": "v1"
     },
     {
-      "checksum": "7eae7648a5bacf721c2305bc67530913aabd647a6046299162adf37cb570e3bf",
+      "checksum": "3ff950bb774b11b453c5b7e8665e42bd8752369e5db63ce9678a2a4de318b093",
       "id": "tax.us.2025.rule.filing-status.someone-qualifies-head-of-household",
       "version": "v1"
     },
@@ -6908,7 +6913,7 @@
   ],
   "packages": [
     {
-      "checksum": "845f4ba09eadba6ed46286408d7e3481728fdad0413863cb3341833acdd49ef7",
+      "checksum": "8da7d5ba6dcadf5219930d6ed4fc9bc9a44a46c52e32428982a33ac25a95791e",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

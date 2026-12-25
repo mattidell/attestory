@@ -3798,6 +3798,10 @@
           {
             "fact_type": "tax.us.2025.eic.married-taxpayer",
             "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.eic.separated-spouse",
+            "value": "no"
           }
         ]
       }
@@ -12037,6 +12041,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.filing-status.relative-is-dependent",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.filing-status.relative-on-record",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -12091,7 +12101,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "845f4ba09eadba6ed46286408d7e3481728fdad0413863cb3341833acdd49ef7",
+  "package_checksum": "8da7d5ba6dcadf5219930d6ed4fc9bc9a44a46c52e32428982a33ac25a95791e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "1 when a relative other than a child is listed.",
+  "notes": "0 when no other relative is listed, 1 when none of them is a dependent, 2 otherwise.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",
@@ -33,11 +33,35 @@
             }
           ]
         },
-        "reads_subject_results": [],
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.filing-status.relative-is-dependent",
+            "subject": {
+              "id": "tax.us.2025.odc.dependent.other-dependent-box",
+              "version": "v1"
+            }
+          }
+        ],
         "requires": [],
         "pins": [],
         "when": true,
-        "value": 1
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.filing-status.relative-is-dependent",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.odc.dependent.other-dependent-box",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          },
+          "then": 1,
+          "else": 2
+        }
       },
       {
         "id": "inert",
