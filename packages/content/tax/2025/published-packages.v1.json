@@ -1121,7 +1121,7 @@
       "version": "v2"
     },
     {
-      "checksum": "3479a394b9e8ad007582fda7f7b203cba7700236331436ce0637b11e25756b63",
+      "checksum": "4f975ca816b2c0642c203846c2ab76f30db1dfc9bb562b2a92adf2bb4286f414",
       "id": "tax.us.2025.closure-mapping.f1099k",
       "version": "v3"
     },
@@ -1566,7 +1566,7 @@
       "version": "v1"
     },
     {
-      "checksum": "10890a56350328765c92f2238194e0599ad5fe56d6b1486a5792cee64023db6d",
+      "checksum": "c0d9b00a8da1148aed71035bc0012e8cb88d8b73c1f83b11fc49414b63965f0f",
       "id": "tax.us.2025.f1099k",
       "version": "v2"
     },
@@ -1586,7 +1586,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fc5f0d4b7cd692d056a7f8cb4cc82bea785fbc26f32f8b6cea2fd8ab5faf865c",
+      "checksum": "46f89989ffb95c774e0ea65f618a06206deb2193382642506b83f538f66685d7",
       "id": "tax.us.2025.f1099k.vocabulary",
       "version": "v3"
     },
@@ -2491,13 +2491,13 @@
       "version": "v1"
     },
     {
-      "checksum": "4c54547eaaacfbc6f3c1104dd1b2bb1cc6f4d4eb2e93208ec512888e01d1d7e9",
-      "id": "tax.us.2025.input-question.f1099k-error-or-personal-loss-amount",
+      "checksum": "c0e5af4329cbdc9e655381b7820700c5684f671ae44e82b4743a3644a30465ee",
+      "id": "tax.us.2025.input-question.f1099k-already-reported-amount",
       "version": "v1"
     },
     {
-      "checksum": "daea224d0f53858149a70537343579049c73ebce5150799bfa1d60f93a35dc25",
-      "id": "tax.us.2025.input-question.f1099k-rest-already-reported",
+      "checksum": "4c54547eaaacfbc6f3c1104dd1b2bb1cc6f4d4eb2e93208ec512888e01d1d7e9",
+      "id": "tax.us.2025.input-question.f1099k-error-or-personal-loss-amount",
       "version": "v1"
     },
     {
@@ -4781,6 +4781,11 @@
       "version": "v1"
     },
     {
+      "checksum": "28a705926109860b246ab22275c4f8fd899600aa12fa87d9d3bf1a112c733bae",
+      "id": "tax.us.2025.rule.f1099k-already-reported-part",
+      "version": "v1"
+    },
+    {
       "checksum": "7645ce7f579e544c7109dd34b5f56f8af0341e6a0fc208ea09bcdc23e36b50a7",
       "id": "tax.us.2025.rule.f1099k-amount-realized",
       "version": "v1"
@@ -4826,7 +4831,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b62bf3ddc4d307933fb235cb80df9695a3b0dc2109b71d5e42ce03c74bf44042",
+      "checksum": "353dff902f9abd01abc22aedd5e84c399bf9a54ee655411361adfccc3abf6869",
       "id": "tax.us.2025.rule.f1099k-top-entry-amount",
       "version": "v1"
     },
@@ -6466,7 +6471,7 @@
       "version": "v2"
     },
     {
-      "checksum": "26fa1abf5fe8bffe706d0585f4d2893444444a787283797f8b2e51b96efa0659",
+      "checksum": "ae4d01355c5838b19d72ffbcb2a63773a0790dcddb6f1b39ce8f60a08add63ad",
       "id": "tax.us.2025.schedule1.top-entry.form-field",
       "version": "v2"
     },
@@ -6638,7 +6643,7 @@
   ],
   "packages": [
     {
-      "checksum": "6fceffb01d1d8a68be02bd655a03a741b1dcfaaa3efa5b96a6252cb084dc1295",
+      "checksum": "bd47ee53144cac0b4b9f0e84713c7b253ef6b1922d3ffe662c664b4de5ec5ff0",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

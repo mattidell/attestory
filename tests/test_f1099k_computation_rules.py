@@ -288,8 +288,8 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         self.assertEqual(comp["comparison"], "net proceeds < adjusted basis")
 
     def test_one_entered_amount_settles_the_statement(self) -> None:
-        """The amount and the rest are saved without the sale details, corrected, and removed with the statement."""
-        amount, rest = "error-or-personal-loss-amount", "rest-already-reported"
+        """The two amounts are saved without the sale details, corrected, and removed with the statement."""
+        amount, rest = "error-or-personal-loss-amount", "already-reported-amount"
         review = self._record_and_review(box1a=880.0, answers={amount: 900.0}, run_id="entered-900")
         self.assertEqual(review["savedState"], "actually-unresolved")
 
@@ -302,7 +302,7 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         review = self._run_review("entered-500", keys)
         self.assertEqual(review["savedState"], "actually-unresolved")
         answer_f1099k_statement_review_question(
-            self.log, self.registry, review, question=rest, answer="yes", submission_id="demo.add.rest",
+            self.log, self.registry, review, question=rest, answer=380.0, submission_id="demo.add.rest",
             evidence_id="demo.add.rest.ev", actor=USER, at="2026-10-16T12:05:00Z",
         )
         review = self._run_review("entered-rest", keys)

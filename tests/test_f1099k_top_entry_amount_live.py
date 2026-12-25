@@ -1,8 +1,7 @@
 """How much of a Form 1099-K goes in the entry at the top of the 2025 Schedule 1.
 
-One amount per statement settles it: what was included in error or was for personal
-items sold at a loss. The person says whether anything left over is already on the
-return; the app takes that answer as given.
+Two amounts settle a statement when they add up to box 1a: what was included in error
+or was for personal items sold at a loss, and what is already on the return.
 Synthetic ``demo.*`` returns only.
 """
 
@@ -17,9 +16,9 @@ from tools.generate_stage3_scenarios import P, Return, _wages
 
 pytestmark = pytest.mark.live
 
-AMOUNT, REST = "error-or-personal-loss-amount", "rest-already-reported"
+AMOUNT, REST = "error-or-personal-loss-amount", "already-reported-amount"
 ASKS_AMOUNT = "How much of box 1a on this Form 1099-K was included in error"
-ASKS_REST = "Is the rest of box 1a on this Form 1099-K already on this return"
+ASKS_REST = "How much of box 1a on this Form 1099-K is for sales or other income already on this return"
 # One item bought for 1,500 and sold for 900: the details that show a personal loss.
 SOLD_AT_A_LOSS = {
     "covers-only-single-item": "yes", "acquired-by-purchase": "yes", "primary-purpose-at-acquisition": "personal-use",
@@ -54,10 +53,10 @@ def _run(*statements: tuple[int, dict[str, Any]]) -> tuple[Any, Any, set[str]]:
 
 @pytest.mark.parametrize(("answers", "entry"), [
     ({AMOUNT: 900}, 900),
-    ({AMOUNT: 500, REST: "yes"}, 500),
-    ({AMOUNT: 0, REST: "yes"}, 0),
+    ({AMOUNT: 500.4, REST: 399.6}, 500.4),
+    ({AMOUNT: 0, REST: 900}, 0),
     (SOLD_AT_A_LOSS, 900),
-    ({**SOLD_AT_A_LOSS, "purchase-cost": 100, AMOUNT: 0, REST: "yes"}, 0),
+    ({**SOLD_AT_A_LOSS, "purchase-cost": 100, AMOUNT: 0, REST: 900}, 0),
 ], ids=["all", "part", "none", "details-of-a-loss", "a-gain-reported-elsewhere"])
 def test_a_settled_statement_fills_the_top_entry_and_asks_nothing(answers: dict[str, Any], entry: int) -> None:
     assert _run((900, answers)) == (entry, 62000, set())
@@ -73,8 +72,9 @@ def test_a_settled_statement_fills_the_top_entry_and_asks_nothing(answers: dict[
      ("The details show this item sold at a gain. A gain goes on Form 8949",)),
     ({AMOUNT: 1000}, ASKS_AMOUNT, ()),
     ({AMOUNT: 500}, ASKS_REST, ()),
-    ({AMOUNT: 500, REST: "no"}, ASKS_REST, ()),
-], ids=["nothing-said", "several-items", "cost-unknown", "a-gain", "more-than-box-1a", "part", "rest-not-reported"])
+    ({AMOUNT: 500, REST: 0}, ASKS_REST, ()),
+    ({AMOUNT: 400, REST: 400}, ASKS_REST, ()),
+], ids=["nothing-said", "several-items", "cost-unknown", "a-gain", "more-than-box-1a", "part", "rest-not-reported", "amounts-that-fall-short"])
 def test_an_open_statement_asks_what_settles_it(answers: dict[str, Any], question: str, said: tuple[str, ...]) -> None:
     entry, income, asked = _run((900, answers))
     assert (entry, income) == (None, None)
@@ -82,6 +82,6 @@ def test_an_open_statement_asks_what_settles_it(answers: dict[str, Any], questio
 
 
 def test_statements_add_up_each_by_its_own_answers() -> None:
-    assert _run((900, SOLD_AT_A_LOSS), (800, {AMOUNT: 300, REST: "yes"})) == (1200, 62000, set())
+    assert _run((900, SOLD_AT_A_LOSS), (800, {AMOUNT: 300, REST: 500})) == (1200, 62000, set())
     entry, _, asked = _run((900, SOLD_AT_A_LOSS), (800, {}))
     assert entry is None and ASKS_AMOUNT in asked

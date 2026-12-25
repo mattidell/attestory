@@ -241,9 +241,9 @@ ALL_CIRCUMSTANCE_QUESTIONS: frozenset[str] = (
 )
 
 
-# The amount that settles a statement, and whether the rest of box 1a is already on the
-# return. Neither needs the circumstance answers, nor do they need it.
-SETTLING_QUESTIONS: frozenset[str] = frozenset({"error-or-personal-loss-amount", "rest-already-reported"})
+# The two amounts that settle a statement when they add up to box 1a. They don't need the
+# circumstance answers.
+SETTLING_QUESTIONS: frozenset[str] = frozenset({"error-or-personal-loss-amount", "already-reported-amount"})
 
 ALL_STATEMENT_QUESTIONS: frozenset[str] = ALL_CIRCUMSTANCE_QUESTIONS | SETTLING_QUESTIONS
 
@@ -379,12 +379,9 @@ def _validate_answer_value(question: str, value: Any) -> None:
             raise F1099KRecordingRefused(
                 f"answer for amount question {question} must be a non-negative number or 'cannot-tell', got {value!r}"
             )
-    elif question == "error-or-personal-loss-amount":
+    elif question in SETTLING_QUESTIONS:
         if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
             raise F1099KRecordingRefused(f"answer for {question} must be a non-negative number, got {value!r}")
-    elif question == "rest-already-reported":
-        if value not in ("yes", "no"):
-            raise F1099KRecordingRefused(f"answer {value!r} is not an offered choice for {question} (offered: ['no', 'yes'])")
     else:
         raise F1099KRecordingRefused(f"question {question!r} is not part of the Form 1099-K circumstance vocabulary")
 

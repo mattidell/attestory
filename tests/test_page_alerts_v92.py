@@ -44,8 +44,7 @@ INAPPLICABLE = (
     "other checked/not-checked state."
 )
 ZERO = (
-    "No Form 1099-K that was wrong or included payments for personal items "
-    "you sold was recorded for 2025."
+    "No Form 1099-K was recorded for 2025."
 )
 LOSS = (
     "The part of box 1a on your Forms 1099-K that was included in error or "

@@ -52,16 +52,16 @@ QUESTIONS: dict[str, dict[str, Any]] = {
         "offered": [],
         "labels": {},
     },
-    "rest-already-reported": {
-        "question": "Is the rest of box 1a on this Form 1099-K already on this return, for example as a sale you recorded?",
-        "help": "Answer no if it is business income, rent, or anything else that isn't on this return yet.",
-        "kind": "categorical",
-        "offered": ["yes", "no"],
-        "labels": {"yes": "Yes", "no": "No"},
+    "already-reported-amount": {
+        "question": "How much of box 1a on this Form 1099-K is for sales or other income already on this return?",
+        "help": "Enter 0 if none of it is on this return yet.",
+        "kind": "amount",
+        "offered": [],
+        "labels": {},
     },
     "covers-only-single-item": {
         "question": "Does this Form 1099-K report payments from only this single item sale?",
-        "help": "This route supports one Form 1099-K statement reporting payments from only a single personal item sale.",
+        "help": "The details below can show a loss on one personal item. If the form covers more, enter the amounts instead.",
         "kind": "categorical",
         "offered": ["yes", "no", "cannot-tell"],
         "labels": {
@@ -961,7 +961,7 @@ def review_f1099k_statement_with_saved_presentation(
             }
 
     # The amount the person entered for the top of Schedule 1 settles the statement,
-    # whatever the details of the sale say, once nothing about the rest is open.
+    # whatever the details of the sale say, once the rest is accounted for.
     own_key_segment = fact_id_for(STATEMENT_BOX1A, tuple(sorted(stmt_keys.items()))).partition("|")[2]
     own_open = any(
         isinstance(reason, dict) and str(reason.get("factId")).partition("|")[2] == own_key_segment for reason in reasons

@@ -265,19 +265,20 @@ Each item is its own reviewed change, and each gets a logic review.
      - The app doesn't work out the Publication 936 limit itself. *Planned.*
    - *Form 1099-K. Built.* The entry at the top of Schedule 1 takes payments that were
      included in error or were for personal items sold at a loss. New: the page asks
-     how much of box 1a that was, and that one amount settles the statement. If it is
-     less than box 1a, the page also asks whether the rest is already on the return.
+     how much of box 1a that was. If it is less than box 1a, the page also asks how
+     much is already on the return, and the two must add up to box 1a.
      The sixteen answers about a single sale still prove the amount, but aren't
      needed. Decided provisionally:
      - The entered amount wins over the details of the sale. An amount above box 1a is
        asked about again.
-     - Neither the amount nor the answer about the rest is ever assumed.
-     - "Yes" to the rest is taken as given. The app doesn't check that a matching
-       sale or other income is on the return.
-     - "No" to the rest waits, because the return would leave income out without a
-       word. It clears once the rest is entered and the answer changes.
+     - Neither amount is ever assumed.
+     - Every Form 1099-K is recorded, including one for a business.
+     - The amount already on the return is taken as given. The app doesn't check that a
+       matching sale or other income is there.
+     - Amounts that fall short of box 1a wait, because the return would leave income
+       out without a word.
      - Left open: a personal item sold at a gain, or business income, can't be entered
-       here yet, so "no" can't clear for those. The gain belongs with sales reported
+       here yet, so a statement with either keeps waiting. The gain belongs with sales reported
        without a Form 1099-B, in the investment sales topic.
    - Investment sales, then the rest, most-asked first.
 
@@ -368,6 +369,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - Line 10 stopped without naming the statement it waited for. *Fixed.*
   - The first draft could work with the amount but not save it, and removing a
     statement would have left its amount behind. *Fixed.*
+  - The second draft asked "is the rest already on the return?" The "yes" stayed after
+    the amount changed, though it was about a different rest. *Fixed:* it is an amount.
   - Details that show a gain, beside an entered amount that says all of it was a loss
     or an error, aren't questioned: the amount wins. *Provisional.*
 

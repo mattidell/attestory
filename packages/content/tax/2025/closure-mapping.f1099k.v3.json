@@ -8,7 +8,7 @@
     "version": "v1"
   },
   "closure_horizon_key": "family-horizon",
-  "closure_question": "Have you recorded the gross payment amount in box 1a of every Form 1099-K you or your spouse received for 2025 that was wrong or included payments for personal items you sold?",
+  "closure_question": "Have you recorded the gross payment amount in box 1a of every Form 1099-K you or your spouse received for 2025?",
   "family": {
     "id": "tax.us.2025.f1099k",
     "version": "v2"

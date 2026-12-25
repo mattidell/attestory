@@ -2550,7 +2550,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099k-rest-already-reported",
+      "id": "tax.us.2025.input-question.f1099k-already-reported-amount",
       "version": "v1"
     }
   ],
@@ -11525,7 +11525,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099k-rest-already-reported",
+      "id": "tax.us.2025.input-question.f1099k-already-reported-amount",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -11541,9 +11541,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099k-already-reported-part",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "6fceffb01d1d8a68be02bd655a03a741b1dcfaaa3efa5b96a6252cb084dc1295",
+  "package_checksum": "bd47ee53144cac0b4b9f0e84713c7b253ef6b1922d3ffe662c664b4de5ec5ff0",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -1049,7 +1049,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         calc = review["savedCalculation"]
         self.assertEqual(calc["status"], "closed-empty-zero")
         self.assertEqual(calc["box1a"], 0.0)
-        self.assertIn("No Form 1099-K that was wrong or included payments for personal items you sold was recorded for 2025.", calc["sentence"])
+        self.assertIn("No Form 1099-K was recorded for 2025.", calc["sentence"])
         # No income warning
         self.assertIsNone(review["savedUnresolvedExplanation"])
 

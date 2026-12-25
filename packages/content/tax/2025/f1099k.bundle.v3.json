@@ -602,9 +602,9 @@
     },
     {
       "schema": "fact-type.v1",
-      "id": "tax.us.2025.f1099k.rest-already-reported",
+      "id": "tax.us.2025.f1099k.already-reported-amount",
       "version": "v1",
-      "title": "The rest of box 1a on one Form 1099-K is already reported on this return.",
+      "title": "How much of box 1a on one Form 1099-K is for sales or other income already reported on this return. Zero means none of it is.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -626,11 +626,41 @@
         }
       ],
       "value_schema": {
-        "type": "string",
-        "enum": [
-          "yes",
-          "no"
-        ]
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1099k.already-reported-part",
+      "version": "v1",
+      "title": "How much of box 1a on one Form 1099-K the person says is already on the return, or 0 when they have not said. Never recorded by the person.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-platform"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1099k-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
       },
       "supersession": {
         "policy": "free"

@@ -111,20 +111,29 @@
                 "members": [
                   {
                     "op": "ref",
-                    "name": "tax.us.2025.f1099k.rest-already-reported"
+                    "name": "tax.us.2025.f1099k.already-reported-part"
                   }
                 ]
               },
               {
-                "op": "collect_categorical_all_equal",
-                "name": "tax.us.2025.f1099k.rest-already-reported",
-                "value": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.f1099k.rest-already-reported",
-                    "version": "v1"
-                  },
-                  "value": "yes"
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099k.already-reported-part"
+                    }
+                  ]
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099k.box1a-gross-amount"
                 }
               }
             ]
@@ -137,7 +146,7 @@
             "op": "block",
             "code": "DEPENDENCY_INVALID",
             "missing": [
-              "tax.us.2025.f1099k.rest-already-reported"
+              "tax.us.2025.f1099k.already-reported-amount"
             ]
           }
         }
@@ -157,6 +166,6 @@
     "missing": []
   },
   "citations": [],
-  "notes": "Per Form 1099-K: the amount for the entry at the top of Schedule 1, which is what was included in error or was for personal items sold at a loss. It is the amount the person enters, or all of box 1a when the details of a single sale show a personal loss. Any other part of box 1a has to be reported elsewhere, so it is asked about before the statement settles.",
+  "notes": "Per Form 1099-K: the amount for the entry at the top of Schedule 1, which is what was included in error or was for personal items sold at a loss. It is the amount the person enters, or all of box 1a when the details of a single sale show a personal loss. Any other part of box 1a has to be on the return already, so the two amounts must add up to box 1a before the statement settles.",
   "wording": "How much of this Form 1099-K was included in error, or was for personal items sold at a loss, isn't known."
 }

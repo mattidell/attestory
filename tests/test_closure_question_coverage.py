@@ -46,7 +46,7 @@ EXPECTED_CLOSURE_QUESTIONS: dict[str, str] = {
     ),
     P + "f1099k": (
         "Have you recorded the gross payment amount in box 1a of every Form 1099-K you or your "
-        "spouse received for 2025 that was wrong or included payments for personal items you sold?"
+        "spouse received for 2025?"
     ),
 }
 
