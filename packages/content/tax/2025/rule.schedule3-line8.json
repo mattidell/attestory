@@ -3,6 +3,10 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule3.line1-direct-ftc",
+      "tax.us.2025.schedule3.line2-child-care-credit",
+      "tax.us.2025.schedule3.line3-education-credit",
+      "tax.us.2025.schedule3.line4-retirement-savings-credit",
+      "tax.us.2025.schedule3.line5b-home-improvement-credit",
       "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
     ]
   },
@@ -13,18 +17,15 @@
     }
   ],
   "id": "tax.us.2025.rule.schedule3-line8",
-  "notes": "Schedule 3 line 8 equals line 1 when no other Part I credit (lines 2 through 6) is claimed. A claimed one is not worked out here, so the line waits and names that answer.",
-  "pins": [
-    {
-      "id": "tax.us.2025.schedule3.line1-direct-ftc",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "notes": "Schedule 3 line 8: lines 1 through 4 and 5b added up. Another Part I credit is not worked out here, so the line waits and names that answer.",
+  "pins": [],
   "publishes": "tax.us.2025.schedule3.line8-total",
   "requires": [
     "tax.us.2025.schedule3.line1-direct-ftc",
+    "tax.us.2025.schedule3.line2-child-care-credit",
+    "tax.us.2025.schedule3.line3-education-credit",
+    "tax.us.2025.schedule3.line4-retirement-savings-credit",
+    "tax.us.2025.schedule3.line5b-home-improvement-credit",
     "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
   ],
   "role": "computation",
@@ -53,8 +54,29 @@
       }
     },
     "then": {
-      "op": "ref",
-      "name": "tax.us.2025.schedule3.line1-direct-ftc"
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line1-direct-ftc"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line2-child-care-credit"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line3-education-credit"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line4-retirement-savings-credit"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line5b-home-improvement-credit"
+        }
+      ]
     },
     "else": {
       "op": "block",

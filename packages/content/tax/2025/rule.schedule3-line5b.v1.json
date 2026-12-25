@@ -1,0 +1,181 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule3-line5b",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule3.credit-home-improvement",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule3.credit-home-improvement"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.tax.total-tax"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line1-direct-ftc"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line2-child-care-credit"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line3-education-credit"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line4-retirement-savings-credit"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lt",
+        "left": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule3.credit-home-improvement"
+          }
+        },
+        "right": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "subtract",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.tax.total-tax"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                    }
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                  }
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule3.line3-education-credit"
+                }
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line4-retirement-savings-credit"
+              }
+            },
+            0
+          ]
+        }
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.credit-home-improvement"
+        }
+      },
+      "else": {
+        "op": "max",
+        "args": [
+          {
+            "op": "subtract",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "subtract",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.tax.total-tax"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                  }
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                }
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line3-education-credit"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line4-retirement-savings-credit"
+            }
+          },
+          0
+        ]
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule3.line5b-home-improvement-credit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule3.credit-home-improvement",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule3.line5b",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 3, line 5b: the credit from Form 5695, line 30, up to the tax left after the credits on the lines above it. The amount before that limit is taken as given."
+}

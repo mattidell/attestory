@@ -1,0 +1,127 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule3-line2",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule3.credit-child-care",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule3.credit-child-care"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.tax.total-tax"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line1-direct-ftc"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lt",
+        "left": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule3.credit-child-care"
+          }
+        },
+        "right": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.tax.total-tax"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line1-direct-ftc"
+              }
+            },
+            0
+          ]
+        }
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.credit-child-care"
+        }
+      },
+      "else": {
+        "op": "max",
+        "args": [
+          {
+            "op": "subtract",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.tax.total-tax"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line1-direct-ftc"
+            }
+          },
+          0
+        ]
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule3.line2-child-care-credit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule3.credit-child-care",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule3.line2",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 3, line 2: the credit from Form 2441, line 9c, up to the tax left after the credits on the lines above it. The amount before that limit is taken as given."
+}

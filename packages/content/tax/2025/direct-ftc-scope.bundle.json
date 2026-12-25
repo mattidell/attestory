@@ -141,7 +141,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "No nonrefundable credit is claimed on Schedule 3 lines 2 through 6 for 2025. yes means none is claimed.",
+      "title": "No credit on Schedule 3, Part I is claimed besides the foreign tax credit, child and dependent care, education, retirement savings and energy efficient home improvement credits (lines 1 through 4 and 5b).",
       "value_schema": {
         "enum": [
           "yes",
@@ -149,6 +149,122 @@
         ]
       },
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.credit-child-care",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The credit for child and dependent care expenses before the limit for tax (Form 2441, line 9c). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule3.credit-education",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The part of the education credits that only reduces tax, before the limit for tax: the American opportunity and lifetime learning credits (Form 8863, line 9 plus line 18). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule3.credit-retirement-savings",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The retirement savings contributions credit before the limit for tax (Form 8880, line 10). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "id": "tax.us.2025.schedule3.credit-home-improvement",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The energy efficient home improvement credit before the limit for tax (Form 5695, line 30). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
     }
   ],
   "id": "tax.us.2025.direct-ftc-scope.vocabulary",
