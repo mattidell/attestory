@@ -1,0 +1,107 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.payments.estimated-tax-expected",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.tax.line24-total-tax",
+    "tax.us.2025.payments.line25d",
+    "tax.us.2025.payments.line32"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gte",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.tax.line24-total-tax"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.payments.line25d"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.payments.line32"
+            }
+          },
+          "right": {
+            "op": "parameter",
+            "key": "owed_threshold",
+            "parameter_id": "tax.us.2025.parameter.estimated-tax-2025"
+          }
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.tax.line24-total-tax"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.payments.line25d"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.payments.line32"
+            }
+          },
+          "right": {
+            "op": "multiply",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.tax.line24-total-tax"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.payments.line32"
+              }
+            },
+            "right": {
+              "op": "parameter",
+              "key": "owed_share_of_tax",
+              "parameter_id": "tax.us.2025.parameter.estimated-tax-2025"
+            }
+          }
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.payments.estimated-tax-expected",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.tax.line24-total-tax",
+      "tax.us.2025.payments.line25d",
+      "tax.us.2025.payments.line32"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when what is owed after withholding and refundable credits, before any estimated tax payments, passes the limits for the estimated tax penalty; 0 otherwise. Withholding counts as paid evenly through the year, so 0 means no penalty can be due. The limits are at least $1,000 and more than 10% of the tax shown on the return (i1040gi-2025, line 38). The tax shown is taken as line 24 minus all of line 32. The instructions subtract only some of those credits, so this can ask when it need not, and never the reverse."
+}

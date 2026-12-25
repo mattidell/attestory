@@ -336,6 +336,11 @@ def build_assumption_tree(
     blocked_nodes_by_symbol: dict[str, list[str]] = {}
     blocked_rows_by_symbol: dict[str, list[Mapping[str, Any]]] = {}
 
+    # A line that waits for a fact asks for it, so its default isn't assumed.
+    asked = {
+        dep for row in dispositions if row.get("disposition") == "blocked" for dep in row.get("missing") or ()
+    }
+
     for row in dispositions:
         if row.get("disposition") == "blocked":
             sym = row.get("symbol")
@@ -356,7 +361,7 @@ def build_assumption_tree(
         param_ref: dict[str, str] | None = None
 
         if is_declared_default:
-            if resolution is None:
+            if resolution is None or finding["symbol"] in asked:
                 continue
             ppin = _pin_with_roles(finding, frozenset({"parameter"}))
             if ppin is None:

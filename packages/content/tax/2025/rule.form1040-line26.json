@@ -9,23 +9,10 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.payments.estimated-and-prior-year-applied",
+    "tax.us.2025.payments.estimated-answered",
     "rounding.convention"
   ],
-  "pins": [
-    {
-      "role": "input",
-      "id": "tax.us.2025.payments.estimated-and-prior-year-applied",
-      "version": "v1",
-      "origin": "assertion"
-    },
-    {
-      "id": "rounding.convention",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "pins": [],
   "when": true,
   "value": {
     "op": "round",
@@ -34,8 +21,70 @@
       "name": "rounding.convention"
     },
     "value": {
-      "op": "ref",
-      "name": "tax.us.2025.payments.estimated-and-prior-year-applied"
+      "op": "choose",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.payments.estimated-answered"
+            },
+            "right": 1
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.payments.estimated-tax-expected"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.payments.estimated-tax-expected"
+                },
+                "right": 0
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.payments.estimated-and-prior-year-applied"
+            }
+          ]
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.payments.estimated-and-prior-year-applied"
+        },
+        "else": 0
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.payments.estimated-and-prior-year-applied"
+        ]
+      }
     }
   },
   "publishes": "tax.us.2025.payments.line26",
@@ -48,9 +97,9 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.payments.estimated-and-prior-year-applied",
+      "tax.us.2025.payments.estimated-answered",
       "rounding.convention"
     ]
   },
-  "notes": "Form 1040 line 26: 'Estimated tax payments and amount applied from 2024 return' (f1040-2025 l.119; i1040gi-2025 l.2536-2545). Taxpayer-entered, not derived from any statement; $0 is a valid, required answer. Its absence blocks DEPENDENCY_ABSENT naming the fact."
+  "notes": "Form 1040 line 26: 'Estimated tax payments and amount applied from 2024 return' (f1040-2025 l.119; i1040gi-2025 l.2536-2545). An amount the person enters settles it. With none entered it is assumed $0 while the withholding and refundable credits cover the tax, or nearly do. Owing enough for the estimated tax penalty is a sign that payments were made, so the amount is asked for then."
 }

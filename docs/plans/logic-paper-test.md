@@ -314,9 +314,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - Estimated payments are the riskiest of these, because forgetting them loses the
        person money. The $0 is on the record like any other assumption.
-     - Left open: owing $1,000 or more after withholding is a sign that estimated
-       payments were made, or that a penalty is due. Both are still assumed away then.
-       The app holds what it needs to ask only in that case. *Planned.*
+     - Owing $1,000 or more after withholding is a sign that payments were made, so the
+       amount is asked for then. See *Estimated tax payments* below.
      - Applying a refund to next year is a choice the person makes by entering an
        amount. Entering nothing isn't taken to leave it open.
    - *State tax refunds. Built.* Saying there was a refund stopped the return. New: the
@@ -352,6 +351,28 @@ Each item is its own reviewed change, and each gets a logic review.
      - A relative who isn't a parent has to live with the person. That isn't checked.
      - A separate return with a spouse 65 or older, or blind, who had no income loses a
        larger standard deduction unless the person says so.
+   - *Estimated tax payments. Built.* No payments and no penalty were assumed even when
+     a lot was owed. New:
+     - The $0 is assumed only while withholding and refundable credits leave less than
+       $1,000 owed, or no more than 10% of the tax. Those are the limits for the
+       penalty. Past them, the page asks for the amount.
+     - When withholding and refundable credits alone leave that little owed, no penalty
+       can be due. Line 38 is then worked out as $0, not assumed.
+     - The penalty is asked about only when the payments still leave more owed than the
+       limits. The question no longer asks whether the person owes $1,000, which the
+       app knows. It adds the $75,000 income limit for married filing separately.
+     - Something being asked for is no longer also on the list of assumptions.
+     Decided provisionally:
+     - When payments bring the amount owed within the limits, they are taken to have
+       been made on time. The assumption says so.
+     - A "yes, I paid less" leaves line 38 blank and says the IRS will figure the
+       penalty. The rest of the return is finished.
+     - All refundable credits are subtracted from the tax before the 10% is taken. The
+       instructions leave some in, so the app can ask when it needn't.
+     - Left open: farmers and people who fish have a lower limit than 90%, and the
+       question doesn't say so.
+     - Left open: a person with a large refund who also made payments isn't asked. The
+       $0 is on the list of assumptions.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -509,6 +530,20 @@ Each item is its own reviewed change, and each gets a logic review.
   - A relative who failed a dependent test stopped the return with no reason. *Fixed.*
   - The age and claim of a listed child aren't checked for the status, nor that a
     surviving spouse's child is a child or stepchild and not a foster child. *Provisional.*
+- **Step 6, estimated tax payments.** Owing was varied across both limits, with the
+  amount and the penalty answer each missing, $0, enough, and reversed.
+  - The penalty answer could contradict what the app knew, such as "I owe less than
+    $1,000" beside $1,635 owed. *Fixed:* the question no longer asks it.
+  - Someone married filing separately could pass the test for last year's tax at the
+    wrong income limit. *Fixed.*
+  - The assumed $0 stayed on the list of assumptions while the page asked for the
+    amount. *Fixed* for every question.
+  - The first draft made line 38 wait for the whole tax even after the person had said
+    no penalty applies. *Fixed:* the answer settles it.
+  - Line 26 now waits for the tax when no payments are entered. The total it goes into
+    needs the tax to mean anything, so nothing useful is lost.
+  - A penalty can be due even with a refund, if withholding was small and payments were
+    late. Only an answer the person gives without being asked can say so. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

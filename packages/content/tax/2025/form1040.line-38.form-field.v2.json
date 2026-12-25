@@ -4,14 +4,14 @@
     "id": "tax.us.2025.citation.form1040.line-38",
     "version": "v1"
   },
-  "description": "Form 1040 line 38: estimated tax penalty; always zero in the supported class (Form 2210 not computed).",
+  "description": "Form 1040 line 38: estimated tax penalty. Zero, or left blank for the IRS to figure (Form 2210 not computed).",
   "dispositions": {
     "published_value": {
-      "explain": "Form 1040 line 38 is zero; no estimated-tax-penalty computation exists in the supported class.",
+      "explain": "Form 1040 line 38 is zero. This return never works out a penalty.",
       "render": "{value}"
     },
     "computed_zero": {
-      "explain": "Your estimated tax penalty is zero because you confirmed that no estimated tax penalty applies.",
+      "explain": "Your estimated tax penalty is zero because your payments left too little owed for one, or because you paid enough on time.",
       "render": "0"
     },
     "closure_backed_zero": {
@@ -27,7 +27,7 @@
       "render": ""
     },
     "guard_inapplicable": {
-      "explain": "No value is published for line 38 because a scope or eligibility component is not satisfied.",
+      "explain": "Line 38 is left blank because you said you paid less on time than both limits, so you may owe a penalty. This return doesn't work it out. If you leave the line blank, the IRS will figure the penalty and send you a bill.",
       "render": ""
     }
   },

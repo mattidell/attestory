@@ -38,7 +38,7 @@ NODES = {
     ],
     "return-level-lines": [
         "schedule2-partii-scope.no-line21-additional-taxes",
-        "lines29-31-scope.no-other-refundable-credits", "line38-scope.no-estimated-tax-penalty",
+        "lines29-31-scope.no-other-refundable-credits",
     ],
 }
 BOX8 = "line2a-scope.no-f1099int-tax-exempt"

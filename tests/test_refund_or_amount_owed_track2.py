@@ -270,7 +270,8 @@ class BottomLine(unittest.TestCase):
         self.assertEqual(rows[0]["code"], "DEPENDENCY_INVALID")
 
     def test_each_new_answer_missing_blocks_naming_the_fact(self) -> None:
-        base = self._withholding_only_acts(wages=50000.0, box2=4500.0, applied_2026=0.0)
+        # Enough is owed here for the penalty question to matter.
+        base = self._withholding_only_acts(wages=50000.0, box2=1000.0, applied_2026=0.0)
 
         def strip(acts: list[dict[str, object]], prefix: str) -> list[dict[str, object]]:
             kept = []
