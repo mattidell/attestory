@@ -397,6 +397,25 @@ Each item is its own reviewed change, and each gets a logic review.
        the box on line 20 for a separate return isn't filled in.
      - Left open: the three answers about self-employment are one question and should be
        one answer.
+   - *Other taxes. Built.* The app assumed no Additional Medicare Tax and no net
+     investment income tax, even on wages or income over the limits. New:
+     - Net investment income tax is worked out from the interest, dividends, capital
+       gains and income already on record. Nothing is asked.
+     - When box 1 wages are over the Additional Medicare Tax limit, or one Form W-2 has
+       more than $200,000 in box 1, the page asks what boxes 5 and 6 add up to. Those
+       two amounts give the tax, and what was already withheld for it on line 25c.
+     - The question about other taxes no longer counts these two.
+     Decided provisionally:
+     - Box 5 can be over the limit while box 1 is not, because pay put into a retirement
+       plan at work is only in box 5. It is taken to be within the limit, and the
+       assumption about other taxes says so. Entering box 5 settles it.
+     - What Form 8960 subtracts, such as investment interest and state income tax, is
+       assumed $0. That can only make the tax too high, never too low.
+     - The page says to attach Schedule 2 and Form 8959 or 8960. The app doesn't produce
+       them.
+     - Left open: boxes 5 and 6 are totals, not part of each Form W-2. *Planned.*
+     - Left open: self-employment, household employees, early withdrawals and the rest
+       still stop the return.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -580,6 +599,17 @@ Each item is its own reviewed change, and each gets a logic review.
   - A joint return can enter $600 of educator expenses when only one spouse is an
     educator. The question gives each spouse's limit; nothing checks it. *Provisional.*
   - An IRA deduction can be entered with no wages to support it. *Provisional.*
+- **Step 6, other taxes.** Wages, investment income and filing status were varied across
+  each limit, with boxes 5 and 6 missing, entered, and entered below the limit.
+  - High wages or investment income gave a total tax that was too low, on an assumption
+    the record contradicted. *Fixed.*
+  - Tax an employer withheld for a couple who don't owe it wasn't given back. *Fixed.*
+  - The first draft made line 25c wait for the filing status on every return. *Fixed:*
+    it is read only when wages are over the lowest limit.
+  - Box 5 entered below box 1 isn't questioned. Some public employees have none.
+    *Provisional.*
+  - A Form 2555 filer has lower limits for net investment income tax. That form already
+    stops the lines it changes, but not this one. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

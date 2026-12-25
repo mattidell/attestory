@@ -1,0 +1,17 @@
+{
+  "schema": "parameter-declaration.v1",
+  "id": "tax.us.2025.parameter.medicare-rates-2025",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax",
+    "effective_from": "2025-01-01"
+  },
+  "values": {
+    "additional_medicare": "0.009",
+    "medicare": "0.0145",
+    "net_investment_income": "0.038",
+    "employer_withholds_over": "200000"
+  }
+}

@@ -112,7 +112,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('qbi.no-qbi-deduction-declared', 'abs', 'base')]),
     ('M4', 'Did you receive qualified tips or qualified overtime pay in 2025, or pay interest on a loan for a new personal vehicle (qualified passenger vehicle loan interest), that could give you a deduction on Schedule 1-A Parts II through IV?',
      [('schedule1a.no-parts-ii-iv-deductions-declared', 'abs', 'base')]),
-    ('M5', 'Do you owe any of the other taxes on Schedule 2 Part II, such as self-employment tax, additional Medicare tax, or net investment income tax?',
+    ('M5', 'Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.',
      [('schedule2-partii-scope.no-line21-additional-taxes', 'abs', 'base')]),
     ('M6', "Besides gambling winnings on a Form W-2G you have recorded, did you have any other income that goes on Schedule 1 lines 8a through 8z (for example gambling winnings not on a W-2G, a Form W-2G in someone else's name, gambling that is a business, prizes and awards, jury duty pay, an Alaska Permanent Fund dividend, or canceled debt)?",
      [('w2g-scope.no-sch1-other-income-except-w2g', 'abs', 'base')]),
@@ -245,7 +245,7 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
         got = lines_with(loaded("withhold:base:filing-status"))
-        self.assertEqual(len(got), 41)
+        self.assertEqual(len(got), 43)
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_keeps_the_generic_text(self) -> None:

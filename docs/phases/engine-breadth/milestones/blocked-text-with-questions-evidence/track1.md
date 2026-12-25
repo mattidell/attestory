@@ -227,6 +227,10 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Line 14 has no value yet. It is waiting for lines 12e, 13a, and 13b.
 
+> Schedule 2 line 12 waits for your income.
+
+> Schedule 2 line 21 waits for the two taxes above it.
+
 > Line 7a has no value yet. Whether you recorded any sale decides its route, so it waits for your answers about each kind of sale. With a sale recorded, line 7a is the Schedule D amount and waits for Schedule D. With none, it waits for your Exception 1 answers and for your box 2a capital gain distributions to be complete.
 
 > Schedule D line 10, column (h), has no value yet. It waits for your answers about sales you received no Form 1099-B for, sales whose basis was not reported, and Form 8949 to agree with the sales you recorded, or for each recorded long-term sale of that kind to have its proceeds and basis and pass its checks.

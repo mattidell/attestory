@@ -1,0 +1,103 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8959.a-slip-over-the-limit",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.form8959.a-slip-over-the-limit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "1 when any Form W-2 has more than $200,000 in box 1.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "on-record",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.w2.box1-wages",
+              "version": "v2"
+            }
+          ]
+        },
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.form8959.slip-within-limit",
+            "subject": {
+              "id": "tax.us.2025.w2.box1-wages",
+              "version": "v2"
+            }
+          }
+        ],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.form8959.slip-within-limit",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          "then": 0,
+          "else": 1
+        }
+      },
+      {
+        "id": "inert",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.f1098.inert-path-unwritten",
+              "version": "v2"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT"
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "form8959-a-slip-over-the-limit-inert-path-conflict"
+      ],
+      "pins": []
+    }
+  }
+}

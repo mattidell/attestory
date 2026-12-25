@@ -3,6 +3,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.gambling.b4-withholding-subtotal",
+      "tax.us.2025.form8959.line24-withheld",
       "rounding.convention"
     ]
   },
@@ -13,24 +14,12 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line25c",
-  "notes": "Form 1040 line 25c: 'Other forms.' The 2025 instructions name Form(s) W-2G box 4 (i1040gi-2025 l.2587-2592); this version sums the closed Form W-2G box 4 family. An unconfirmed family blocks the line (SOURCE_SET_UNCLOSED on the subtotal); a confirmed-empty family publishes zero. v1 published a constant zero because no W-2G route existed and remains historical.",
-  "pins": [
-    {
-      "id": "tax.us.2025.gambling.b4-withholding-subtotal",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "rounding.convention",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "notes": "Form 1040 line 25c: 'Other forms.' Form W-2G box 4, summed over the closed family, plus Additional Medicare Tax withheld (Form 8959, line 24). An unconfirmed Form W-2G family blocks the line.",
+  "pins": [],
   "publishes": "tax.us.2025.payments.line25c",
   "requires": [
     "tax.us.2025.gambling.b4-withholding-subtotal",
+    "tax.us.2025.form8959.line24-withheld",
     "rounding.convention"
   ],
   "role": "computation",
@@ -47,8 +36,17 @@
     },
     "op": "round",
     "value": {
-      "name": "tax.us.2025.gambling.b4-withholding-subtotal",
-      "op": "ref"
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.gambling.b4-withholding-subtotal"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.form8959.line24-withheld"
+        }
+      ]
     }
   },
   "version": "v2",

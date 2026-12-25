@@ -29,12 +29,13 @@
       "fails": [
         "no"
       ],
-      "description": "You owe none of the other taxes on Schedule 2, Part II."
+      "description": "You owe none of the other taxes on Schedule 2, Part II, besides the two worked out here: Additional Medicare Tax on wages and net investment income tax."
     },
     "combine": "all",
     "children": [],
     "left_with_person": [
-      "Self-employment tax, additional Medicare tax and net investment income tax depend on your income."
+      "Self-employment, a household employee and early retirement withdrawals are things only you know about.",
+      "Box 5 of a Form W-2 can be more than box 1. Unless you enter it, it is taken to be within the Additional Medicare Tax limit when box 1 is."
     ],
     "standing_default": {
       "posture": {
