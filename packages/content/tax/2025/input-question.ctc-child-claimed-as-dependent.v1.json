@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ctc-child-claimed-as-dependent",
-  "question": "Do you claim this child as your dependent on your 2025 return? Answer yes if so. Answer no if you do not, for example because the child's other parent claims the child.",
+  "question": "Do you claim this child as your dependent on your 2025 return? Answer yes if so. Answer no if you do not, for example because the child's other parent claims the child. A child who fails the age or residence test may still be a relative you support: answer no here and list the child with your relatives instead.",
   "schema": "input-question.v1",
   "version": "v1"
 }

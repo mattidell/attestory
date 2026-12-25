@@ -424,7 +424,7 @@ class ChildAndRosterCases(unittest.TestCase):
         self.assertEqual(int(value(pubs, LINE28)), 0)
 
     def test_each_missing_child_answer_blocks_with_the_fact_named(self) -> None:
-        dependent = "tax.us.2025.rule.dependents.child-is-dependent"
+        dependent = "tax.us.2025.rule.dependents.claim-stands"
         rules = {U17: "under-17", RES: "lived-with-you", SUP: "no-support", CIT: "citizen"}
         for fid, short in rules.items():
             with self.subTest(fact=fid):
@@ -439,13 +439,13 @@ class ChildAndRosterCases(unittest.TestCase):
     def test_a_claimed_child_who_fails_a_dependent_test_waits_on_the_claim(self) -> None:
         """The claim can't stand as a qualifying child, but the child may qualify another way."""
         kid = kids(1)["demo-child-1"]
-        cases = {"residence": build_acts(wages=62000.0, children={"demo-child-1": {**kid, RES: "no"}}),
-                 "relationship": with_relationship(build_acts(wages=62000.0, children=kids(1)), "no")}
-        for label, acts in cases.items():
+        cases = {"residence": (build_acts(wages=62000.0, children={"demo-child-1": {**kid, RES: "no"}}), RES),
+                 "relationship": (with_relationship(build_acts(wages=62000.0, children=kids(1)), "no"), REL)}
+        for label, (acts, contrary) in cases.items():
             with self.subTest(label):
                 pubs, blocked = run_current(acts, f"fails-{label}")
-                row = _expect(blocked_by(blocked, "tax.us.2025.rule.dependents.child-is-dependent"))
-                self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", [CLAIM]))
+                row = _expect(blocked_by(blocked, "tax.us.2025.rule.dependents.claim-stands"))
+                self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", [CLAIM, contrary]))
                 self.assertNotIn(LINE19, pubs)
 
     def test_a_child_not_on_the_list_is_not_counted(self) -> None:

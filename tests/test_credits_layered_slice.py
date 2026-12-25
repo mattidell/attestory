@@ -434,14 +434,18 @@ def test_one_list_decides_which_credit_a_child_counts_for(answers: dict[str, str
     assert _counts(result) == counts
 
 
-@pytest.mark.parametrize("answers", [
-    {"ctc__child__under_17": "no", "eic__child__age": "no"}, {"ctc__child__lived_with_you": "no"},
-], ids=["grown", "lives-elsewhere"])
-def test_a_child_claimed_against_another_answer_waits_on_the_claim(answers: dict[str, str]) -> None:
-    drop = tuple(name.replace("__", ".").replace("_", "-") for name in answers)
+@pytest.mark.parametrize(("answers", "contrary"), [
+    ({"ctc__child__under_17": "no", "eic__child__age": "no"}, "eic.child.age"),
+    ({"ctc__child__lived_with_you": "no"}, "ctc.child.lived-with-you"),
+    ({"ctc__child__no_over_half_support": "no"}, "ctc.child.no-over-half-support"),
+    ({"eic__child__joint_return": "no"}, "eic.child.joint-return"),
+    ({"eic__child__relationship": "no"}, "eic.child.relationship"),
+], ids=["grown", "lives-elsewhere", "supports-self", "joint-return", "unrelated"])
+def test_a_claim_against_another_answer_waits_and_names_both(answers: dict[str, str], contrary: str) -> None:
+    drop = tuple(name.replace("__", ".").replace("_", "-") for name in answers if name != "eic__child__relationship")
     result = _family(ON, 1, drop=drop, ctc__child__claimed_as_dependent="yes", **answers)
-    row = _row(result, "dependents.child-is-dependent")
-    assert (row["code"], row["missing"]) == ("DEPENDENCY_INVALID", [P + "ctc.child.claimed-as-dependent"])
+    row = _row(result, "dependents.claim-stands")
+    assert (row["code"], row["missing"]) == ("DEPENDENCY_INVALID", [P + "ctc.child.claimed-as-dependent", P + contrary])
     assert _counts(result) == (None, None)
 
 

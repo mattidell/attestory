@@ -131,14 +131,14 @@ def test_a_missing_age_is_asked_as_a_date_of_birth() -> None:
 
 def test_an_older_child_is_asked_about_what_a_birth_date_does_not_say() -> None:
     asked = _asked(_dated({"birth-date.child": "2005-03-01"}), "line-27a")
-    assert asked == {("Demo Child 1", "Does this child meet the age test for the earned income credit")}
+    assert asked == {("Demo Child 1", "Does this child meet the age test for a qualifying child")}
 
 
 def test_an_answer_against_the_birth_date_shows_both_questions() -> None:
     saved = _dated({"birth-date.child": "2015-03-01", "eic.child.age": "no"})
     assert _asked(saved, "line-27a") == {
         ("Demo Child 1", "What is this child's date of birth"),
-        ("Demo Child 1", "Does this child meet the age test for the earned income credit"),
+        ("Demo Child 1", "Does this child meet the age test for a qualifying child"),
     }
     r = Return()
     _wages(r, 20000, 1000)
@@ -148,3 +148,11 @@ def test_an_answer_against_the_birth_date_shows_both_questions() -> None:
     assert _asked(_run(r), "line-12e") == {
         (None, "What is your date of birth"), (None, "Were you born before January 2, 1961"),
     }
+
+
+def test_a_claim_for_a_grown_child_shows_the_claim_and_the_age_answer() -> None:
+    grown = {"birth-date.child": "1995-03-01", "eic.child.age": "no"}
+    asked = _asked(_dated({**grown, "ctc.child.claimed-as-dependent": "yes"}), "line-19")
+    assert asked == {("Demo Child 1", "Do you claim this child as your dependent on your 2025 return"),
+                     ("Demo Child 1", "Does this child meet the age test for a qualifying child")}
+    assert _line(_dated(grown), "line-19")["value"] == 0

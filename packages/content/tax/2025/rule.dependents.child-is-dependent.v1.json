@@ -79,23 +79,7 @@
        "members": [
         {
          "op": "ref",
-         "name": "tax.us.2025.eic.child.relationship-met"
-        },
-        {
-         "op": "ref",
-         "name": "tax.us.2025.ctc.child.joint-return-met"
-        },
-        {
-         "op": "ref",
-         "name": "tax.us.2025.ctc.child.no-support-met"
-        },
-        {
-         "op": "ref",
-         "name": "tax.us.2025.ctc.child.lived-with-you-met"
-        },
-        {
-         "op": "ref",
-         "name": "tax.us.2025.ctc.child.under-17-met"
+         "name": "tax.us.2025.dependents.claim-stands"
         }
        ]
       },
@@ -104,102 +88,14 @@
        "cmp": "eq",
        "left": {
         "op": "ref",
-        "name": "tax.us.2025.eic.child.relationship-met"
-       },
-       "right": 1
-      },
-      {
-       "op": "compare",
-       "cmp": "eq",
-       "left": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.child.joint-return-met"
-       },
-       "right": 1
-      },
-      {
-       "op": "compare",
-       "cmp": "eq",
-       "left": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.child.no-support-met"
-       },
-       "right": 1
-      },
-      {
-       "op": "compare",
-       "cmp": "eq",
-       "left": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.child.lived-with-you-met"
+        "name": "tax.us.2025.dependents.claim-stands"
        },
        "right": 1
       }
      ]
     },
-    "then": {
-     "op": "choose",
-     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-       "op": "ref",
-       "name": "tax.us.2025.ctc.child.under-17-met"
-      },
-      "right": 1
-     },
-     "then": 1,
-     "else": {
-      "op": "choose",
-      "when": {
-       "op": "all",
-       "args": [
-        {
-         "op": "conditional_dependency_set",
-         "condition": {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-           "op": "ref",
-           "name": "tax.us.2025.ctc.child.under-17-met"
-          },
-          "right": 0
-         },
-         "members": [
-          {
-           "op": "ref",
-           "name": "tax.us.2025.eic.child.age-met"
-          }
-         ]
-        },
-        {
-         "op": "compare",
-         "cmp": "eq",
-         "left": {
-          "op": "ref",
-          "name": "tax.us.2025.eic.child.age-met"
-         },
-         "right": 1
-        }
-       ]
-      },
-      "then": 1,
-      "else": {
-       "op": "block",
-       "code": "DEPENDENCY_INVALID",
-       "missing": [
-        "tax.us.2025.ctc.child.claimed-as-dependent"
-       ]
-      }
-     }
-    },
-    "else": {
-     "op": "block",
-     "code": "DEPENDENCY_INVALID",
-     "missing": [
-      "tax.us.2025.ctc.child.claimed-as-dependent"
-     ]
-    }
+    "then": 1,
+    "else": 0
    }
   }
  },
@@ -216,7 +112,7 @@
    "version": "v1"
   }
  ],
- "notes": "Per listed child: 1 when the filer claims the child as a dependent and the child is a qualifying child (26 USC 152(c)): relationship, residence, age, support, joint return and, when someone else could claim the child, the tie-breaker. A child under 17 meets the age test. An older one must be under 19, a student under 24, or disabled. 0 when the child is not claimed or someone else has the better claim. A claimed child who fails a test may still be a qualifying relative, so the claim is asked about. An unclaimed child is asked nothing more.",
+ "notes": "Per listed child: 1 when the filer claims the child as a dependent and the claim stands: the child meets the tests for a qualifying child (26 USC 152(c)) and nobody else has the better claim. 0 when the child is not claimed or someone else has the better claim. An unclaimed child is asked nothing more.",
  "subject": {
   "id": "tax.us.2025.eic.child.relationship",
   "version": "v1"

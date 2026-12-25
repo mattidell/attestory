@@ -2161,7 +2161,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1a5dd6fb33e64a0f800bcd4c33a5c5ca435f37ccbd38370bc506fbd9b9f29ad2",
+      "checksum": "f7f4b6b06efe15c05e55b4cd4a0867fb69087b9014753ad512b898a4403e6721",
       "id": "tax.us.2025.input-question.ctc-child-claimed-as-dependent",
       "version": "v1"
     },
@@ -2371,7 +2371,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fdba1eabbd5cfd696bf92d7ecad009af71cf7586204c309c666afaad88d9ca25",
+      "checksum": "22bd5838d80790b737774e6a9539fd7e684a0bb5012c7616aa8bdc5a87d59f6f",
       "id": "tax.us.2025.input-question.eic-child-age",
       "version": "v1"
     },
@@ -3791,8 +3791,13 @@
       "version": "v1"
     },
     {
-      "checksum": "630e1a90968a4fd838a8c8e3654f89b3c524e2978760ffbc12d27b23b08c32ca",
+      "checksum": "a8bc798440b6ad3eddefd61f3436cd8af5686c1dc3cbffe926315610ee456185",
       "id": "tax.us.2025.rule.dependents.child-is-dependent",
+      "version": "v1"
+    },
+    {
+      "checksum": "70e25de461de0e40d061af67f5928adcea1583ab8e46b0c66a06a77950ab9f6e",
+      "id": "tax.us.2025.rule.dependents.claim-stands",
       "version": "v1"
     },
     {
@@ -6723,7 +6728,7 @@
   ],
   "packages": [
     {
-      "checksum": "afa3a20f818dd122dff973c6942911b8e8f0dcf3c43222e74d3a2ee5e7d60772",
+      "checksum": "69aedeccd6bd0435b7c96468ab9363e98f782abc50ee53e5581f5f8124aacd83",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -11691,9 +11691,15 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.dependents.claim-stands",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "afa3a20f818dd122dff973c6942911b8e8f0dcf3c43222e74d3a2ee5e7d60772",
+  "package_checksum": "69aedeccd6bd0435b7c96468ab9363e98f782abc50ee53e5581f5f8124aacd83",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

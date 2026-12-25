@@ -204,8 +204,9 @@ Each item is its own reviewed change, and each gets a logic review.
      before it leave the answer open, so nothing about age, home or support is
      asked of a child who isn't claimed. Decided provisionally:
      - A child recorded as claimed who fails a dependent test waits, and the page
-       asks about the claim. The child could still be a qualifying relative, or be
-       claimed under a rule the product doesn't work out.
+       shows the claim and the answer it contradicts. Changing either one settles
+       it. A grown child the person supports is listed with relatives instead. A
+       parent who claims a child under a Form 8332 release can't finish here yet.
      - A child with no SSN, ITIN or ATIN gets $0, not a question.
 5. Let a blocked line say what still follows. Done as each topic below is reached.
 6. Pass over every remaining topic for better representation (owner, 2026-12-24).
@@ -244,6 +245,11 @@ Each item is its own reviewed change, and each gets a logic review.
   - A grown child who fails the age test still got the $500 credit, because that
     credit had no age, relationship or residence test of its own. *Fixed.*
   - A child who isn't claimed was asked about age, home and support. *Fixed.*
+  - A claim that failed a test showed only the claim again, with no way to see
+    what it contradicts. *Fixed:* both questions are shown.
+  - A $0 doesn't say which answer ruled the credit out (not a citizen, no taxpayer
+    number, not claimed, lives elsewhere), and a line that rests on the assumed
+    claim doesn't say so. *Planned:* step 5.
 - **Step 4, Social Security numbers.**
   - Yes to the strict test settles the looser one, but only while assumptions are
     on. With them off, the looser one is still asked. *Planned* with refusing a

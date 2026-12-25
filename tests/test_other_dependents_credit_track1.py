@@ -29,6 +29,7 @@ from tests import evidence_loader
 from tests.test_child_tax_credit_track1 import (
     CHILD_TYPES,
     CLAIM,
+    REL,
     RES,
     SSN,
     U17,
@@ -516,14 +517,14 @@ class ChildAndRelativeCases(unittest.TestCase):
                 _expect(blocked_by(blocked, "tax.us.2025.rule.odc-relative.counts"))
 
     def test_child_claimed_who_fails_a_dependent_test_waits_on_the_claim(self) -> None:
-        dependent = "tax.us.2025.rule.dependents.child-is-dependent"
-        cases = {"residence": build(wages=30000.0, children={"demo-child-1": odc_child(**{RES: "no"})}),
-                 "relationship": with_relationship(build(wages=30000.0, children=ONE_ODC), "no"),
-                 "age": _with_eic_age(build(wages=30000.0, children=ONE_ODC), "no")}
-        for label, acts in cases.items():
+        dependent = "tax.us.2025.rule.dependents.claim-stands"
+        cases = {"residence": (build(wages=30000.0, children={"demo-child-1": odc_child(**{RES: "no"})}), RES),
+                 "relationship": (with_relationship(build(wages=30000.0, children=ONE_ODC), "no"), REL),
+                 "age": (_with_eic_age(build(wages=30000.0, children=ONE_ODC), "no"), "tax.us.2025.eic.child.age")}
+        for label, (acts, contrary) in cases.items():
             with self.subTest(label):
                 pubs, blocked = run_v56(acts, f"claim-{label}")
-                self.assertEqual(_expect(blocked_by(blocked, dependent))["missing"], [CLAIM])
+                self.assertEqual(_expect(blocked_by(blocked, dependent))["missing"], [CLAIM, contrary])
                 self.assertNotIn(C_CNT, pubs)
 
     def test_which_credit_follows_from_the_tests(self) -> None:
