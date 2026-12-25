@@ -978,10 +978,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-all-foreign-income-passive",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.direct-ftc-scope-country-recognized-non-terrorism",
       "version": "v1"
     },
@@ -990,79 +986,11 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-legal-liability-and-paid",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-carryback-carryforward",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-excluded-income-association",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-f1099int-foreign-tax",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-form-1116-required",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-form-4972-on-line16",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-k1-k3-foreign-tax",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.direct-ftc-scope-no-line17-schedule2-additional",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-other-foreign-tax-source",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.direct-ftc-scope-no-refund-rebate-subsidy",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line2",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line3",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line4",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line5",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line6",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-schedule-a-deduction-election",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-schedule2-regular-tax-add",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-short-sale-obligation",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-tax-type-creditable",
       "version": "v1"
     },
     {
@@ -2599,6 +2527,10 @@
     },
     {
       "id": "tax.us.2025.input-question.ctc-child-claimed-as-dependent",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-scope-no-other-part1-credits",
       "version": "v1"
     }
   ],
@@ -7883,12 +7815,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-all-foreign-income-passive",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.direct-ftc-scope-country-recognized-non-terrorism",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -7901,115 +7827,13 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-legal-liability-and-paid",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-carryback-carryforward",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-excluded-income-association",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-f1099int-foreign-tax",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-form-1116-required",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-form-4972-on-line16",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-k1-k3-foreign-tax",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.direct-ftc-scope-no-line17-schedule2-additional",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-other-foreign-tax-source",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.direct-ftc-scope-no-refund-rebate-subsidy",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line2",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line3",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line4",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line5",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line6",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-schedule-a-deduction-election",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-schedule2-regular-tax-add",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-short-sale-obligation",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.direct-ftc-scope-tax-type-creditable",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -10847,43 +10671,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.direct-ftc-scope.all-foreign-income-passive-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.direct-ftc-scope.all-foreign-income-on-1099div-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-f1099int-foreign-tax-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-k1-k3-foreign-tax-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-other-foreign-tax-source-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.tax-type-creditable-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.legal-liability-and-paid-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -10895,19 +10683,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-excluded-income-association-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.direct-ftc-scope.holding-period-16-day-met-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-short-sale-obligation-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -10919,67 +10695,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-carryback-carryforward-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-schedule-a-deduction-election-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-form-1116-required-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line2-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line3-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line4-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line5-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line6-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.direct-ftc-scope.no-line17-schedule2-additional-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-schedule2-regular-tax-add-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-form-4972-on-line16-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -11697,9 +11413,27 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.foreign-tax.credit-conditions-met",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-scope.no-other-part1-credits-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-scope-no-other-part1-credits",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "69aedeccd6bd0435b7c96468ab9363e98f782abc50ee53e5581f5f8124aacd83",
+  "package_checksum": "ba065873ae33571a79d80d6e29a5c1c9bb42a473f424a6ccfc79e9bb82092e4e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

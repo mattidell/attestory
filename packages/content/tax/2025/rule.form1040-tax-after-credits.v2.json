@@ -65,56 +65,62 @@
     "tax_year": 2025
   },
   "value": {
-    "mode": {
-      "op": "ref",
-      "name": "rounding.convention"
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
     },
-    "op": "round",
-    "value": {
-      "args": [
-        {
-          "left": {
-            "op": "subtract",
+    "then": {
+      "mode": {
+        "op": "ref",
+        "name": "rounding.convention"
+      },
+      "op": "round",
+      "value": {
+        "args": [
+          {
             "left": {
-              "op": "ref",
-              "name": "tax.us.2025.tax.total-tax"
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.tax.total-tax"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.credits.form1040-line20"
+              }
             },
             "right": {
               "op": "ref",
-              "name": "tax.us.2025.credits.form1040-line20"
-            }
+              "name": "tax.us.2025.ctc.form1040-line19"
+            },
+            "op": "subtract"
           },
-          "right": {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.form1040-line19"
-          },
-          "op": "subtract"
-        },
-        0
-      ],
-      "op": "max"
+          0
+        ],
+        "op": "max"
+      }
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+      ]
     }
   },
   "version": "v2",
-  "when": {
-    "args": [
-      {
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      }
-    ],
-    "op": "all"
-  }
+  "when": true
 }

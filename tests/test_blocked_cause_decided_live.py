@@ -160,15 +160,7 @@ def _questions(saved: dict[str, Any], line: str) -> set[str]:
 
 
 def _ftc_causes() -> list[str]:
-    rule = core_v1.load_content("rule.schedule3-line1-direct-ftc.v6.json")
-    scope = next(
-        node for node in rule["when"]["args"][1]["args"]
-        if node["op"] == "conditional_dependency_set"
-    )
-    causes = [member["name"] for member in scope["members"]]
-    assert len(causes) == 23 and causes[0] == P + "direct-ftc.election-resolved"
-    assert all(name.startswith(P + "direct-ftc-scope.") for name in causes[1:])
-    return causes
+    return [P + "direct-ftc.election-resolved"]
 
 
 def _ftc_questions() -> set[str]:
@@ -182,14 +174,14 @@ def test_dependents_row_and_line_12e_ask_both_taxpayer_questions() -> None:
     assert TAXPAYER_QUESTIONS <= _questions(saved, "form1040.line-12e")
 
 
-def test_positive_box_7_names_the_election_and_scope_in_round_one() -> None:
+def test_positive_box_7_names_the_election_first() -> None:
     saved = _foreign_saved()
     causes = _ftc_causes()
     assert set(causes) <= set(_missing(saved, FTC))
     assert _ftc_questions() <= _questions(saved, "schedule3.line-1")
 
 
-def test_only_positive_box_7_opens_the_election_and_scope_questions() -> None:
+def test_only_positive_box_7_opens_the_election_question() -> None:
     without_box7 = _without_box7_saved()
     assert not set(_ftc_causes()) & set(_missing(without_box7, FTC))
     assert not _ftc_questions() & _questions(without_box7, "schedule3.line-1")

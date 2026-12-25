@@ -275,7 +275,7 @@ The sentence names the records, amounts, or taxes the calculation is waiting on.
 
 > The taxable part of your Social Security benefits cannot be calculated because the Social Security benefit records, required income amounts, or worksheet answers are incomplete.
 
-> Your foreign tax credit cannot be calculated because the required foreign tax records or answers about claiming the credit, eligible taxes and related income, the dollar limit, or the tax calculation are incomplete or do not meet the conditions for this calculation.
+> Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, your tax, or an answer about claiming the credit. Foreign tax above $300 ($600 on a joint return) needs Form 1116, which isn't supported here.
 
 ### KEEP — v117 blocked sentences
 

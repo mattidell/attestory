@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You received no refund, rebate, subsidy or reimbursement for the foreign tax."
+      "description": "None of the foreign tax was, or could be, refunded or reimbursed."
     },
     "combine": "all",
     "children": [],

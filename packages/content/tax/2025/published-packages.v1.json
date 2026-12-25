@@ -1241,7 +1241,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6fd6c23190547452d40d01e64281a4ae4443dc3a2b4c6ea4d570dbc75c853128",
+      "checksum": "7c2204f9fb09a8ef03411098f1cebb3211b14952679aab01ca2c5bbf94263889",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -1961,7 +1961,7 @@
       "version": "v2"
     },
     {
-      "checksum": "d41518fb5a194a946645e190edfe2c4151788740b37d507e05cbc00f6407522c",
+      "checksum": "75e28d178b4dccfdcbb031d38ee73202c7deffc29faf5ae4a433b14be9387f79",
       "id": "tax.us.2025.form1040.line-20",
       "version": "v2"
     },
@@ -2196,7 +2196,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d5e67658ffe8b4614f9b814c5fd4963009a5f8655bfc0046c90d57694dda30fd",
+      "checksum": "c0b7926b07ae9ac460c270539aae88d6789fadbc47cd840871f6893146f0573d",
       "id": "tax.us.2025.input-question.direct-ftc-election",
       "version": "v1"
     },
@@ -2206,53 +2206,13 @@
       "version": "v1"
     },
     {
-      "checksum": "d027c85f5a5d9b96be939a351e24e63bd57bc6dcd4e1d26fe1547f8356b3a097",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-all-foreign-income-passive",
-      "version": "v1"
-    },
-    {
-      "checksum": "4c0511215354e3b51815482f7bf5800f4333c5d51367009f82258185c8cfc1b7",
+      "checksum": "c5db210ced49c21e0e56002b7cc4bee939e3c0d5a3494de7fa77481262efd35b",
       "id": "tax.us.2025.input-question.direct-ftc-scope-country-recognized-non-terrorism",
       "version": "v1"
     },
     {
-      "checksum": "3d8386dee49e71d7c4c5139afa2db9ca67d3ab12d231f85f93897e625197599d",
+      "checksum": "d4c5cb7c1a632c97dd2b262ead57c9085d87daf8a467489211453dd4fec0309d",
       "id": "tax.us.2025.input-question.direct-ftc-scope-holding-period-16-day-met",
-      "version": "v1"
-    },
-    {
-      "checksum": "24816ba9b8af933756633878d501334c93325df790ba4fbe54f2e938efeba7e8",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-legal-liability-and-paid",
-      "version": "v1"
-    },
-    {
-      "checksum": "8566ba8347a9b644c828362b0625cf7e26b2ceb6639a029e53ec4216e72bc1d8",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-carryback-carryforward",
-      "version": "v1"
-    },
-    {
-      "checksum": "ddad79f34fe7d5859d9a836d39bd396cb05e8472df8778f8eb9307a20667b369",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-excluded-income-association",
-      "version": "v1"
-    },
-    {
-      "checksum": "33df0f3fbb4f0745abd578d914c5b0be03e8d61f0ac16776ff3303c7185929d8",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-f1099int-foreign-tax",
-      "version": "v1"
-    },
-    {
-      "checksum": "76bf0159ba0b59076c1d570b1c971fd145819bf38d90bf4cfd6e9e11803a6b9e",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-form-1116-required",
-      "version": "v1"
-    },
-    {
-      "checksum": "39c2a530d1418f79dde3bf4d3398d79061d531546f62e871c5d3ef73f5150994",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-form-4972-on-line16",
-      "version": "v1"
-    },
-    {
-      "checksum": "aeff6dfdbb1ed2fe894da3246b517655db4126db3a3ab9261768b14cc576a293",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-k1-k3-foreign-tax",
       "version": "v1"
     },
     {
@@ -2261,58 +2221,8 @@
       "version": "v1"
     },
     {
-      "checksum": "c775332ab3730337c4f34d79ed5322fff88dd23018f6a654ff7d53bce490f43f",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-other-foreign-tax-source",
-      "version": "v1"
-    },
-    {
-      "checksum": "0b23a40ade4d2aa214d4b6d6d2b86d5f895a6b363f2edfc89390f4c226828a51",
+      "checksum": "bab31a5a161b5409013916b064be0da664efaf3269128319eb7fe8f8109b301e",
       "id": "tax.us.2025.input-question.direct-ftc-scope-no-refund-rebate-subsidy",
-      "version": "v1"
-    },
-    {
-      "checksum": "e7a69b55b5695d6b113a2f5eca7e4ed4ff64905328e9893dcbe8a59bfac4ec15",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line2",
-      "version": "v1"
-    },
-    {
-      "checksum": "d782d22f80a7ff36a2e6d1ad93445560d0750402394b944db9a5a32782337351",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line3",
-      "version": "v1"
-    },
-    {
-      "checksum": "c169623236dd5efe0894f6eebcc6eb5b7650bccecd38f656c1b21021ad6b29df",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line4",
-      "version": "v1"
-    },
-    {
-      "checksum": "915fa4584ccf6644adb8c80d641a9ef22b26349cab10758807d8439c7731ac52",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line5",
-      "version": "v1"
-    },
-    {
-      "checksum": "6bd3b6df42fb47782fe3a6d58b6385fd3d1edf6161191f05d6d9d8c54756e339",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-sch3-line6",
-      "version": "v1"
-    },
-    {
-      "checksum": "614548b4f6900c2f888d16b7fb7a9b39c2aa8cab351278aa2d1b8d6771334983",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-schedule-a-deduction-election",
-      "version": "v1"
-    },
-    {
-      "checksum": "783dc63dac85dcf6e17ef18db7bb6e8dc20748b1e02afe7f576692eaf84287c9",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-schedule2-regular-tax-add",
-      "version": "v1"
-    },
-    {
-      "checksum": "853b75251fe81dd88d2d6ce3788c54addb1868853589fc1a91d37443afc49bce",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-no-short-sale-obligation",
-      "version": "v1"
-    },
-    {
-      "checksum": "f92515512544f5bf425b20f76b47ec66607675eae117862b59fd5a411eed3c96",
-      "id": "tax.us.2025.input-question.direct-ftc-scope-tax-type-creditable",
       "version": "v1"
     },
     {
@@ -2893,6 +2803,11 @@
     {
       "checksum": "a8a00afc700014bdb000096f9fc6ddbf67289c31bd164567c496f4d2189b7183",
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
+      "version": "v1"
+    },
+    {
+      "checksum": "ed3adec403ce2023c6f82bc8e649f9b52af02461503b30c9a47d955cb73aaba9",
+      "id": "tax.us.2025.input-question.schedule3-scope-no-other-part1-credits",
       "version": "v1"
     },
     {
@@ -3686,12 +3601,12 @@
       "version": "v2"
     },
     {
-      "checksum": "8bcbb5df5346fea556eee39dc8d773796918a5565fe2cfa5fd3565c670bc4c79",
+      "checksum": "67fa712473a203ecc5f95af0ac4e35f76e8f039f79b01fed99df4a74482670a1",
       "id": "tax.us.2025.rule.ctc-worksheet-a.line-1",
       "version": "v1"
     },
     {
-      "checksum": "58a177374959515b005ba8f2719b92a5f06c130343453dba256b842dd946ef1d",
+      "checksum": "66dbbec13457be35babf8f6cc32553b37415066d516b905221bd2624578efd4f",
       "id": "tax.us.2025.rule.ctc-worksheet-a.line-2",
       "version": "v1"
     },
@@ -3806,53 +3721,13 @@
       "version": "v1"
     },
     {
-      "checksum": "3ad445d36c32f0cc5fb5f1dc3541f9809a41fe6ce9cd3f243fd2c0a93380f1f7",
-      "id": "tax.us.2025.rule.direct-ftc-scope.all-foreign-income-passive-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "f003b84fa9548123b55a5748317c8c951d05d323ab73695449c9e2731ef9d98a",
+      "checksum": "efd36dedece699fd3f7e0c75396110d3c16366fdd00a71e3d69d2e09e6b04cab",
       "id": "tax.us.2025.rule.direct-ftc-scope.country-recognized-non-terrorism-resolved",
       "version": "v1"
     },
     {
-      "checksum": "204c62524aaab3e8f367c9643d97033cf91f0d8974ba4300c8bc24c59cadf65a",
+      "checksum": "aa4f926e90397083b3676ffb320a403e23dccf86f4a648e1da2036fd9e4a6e65",
       "id": "tax.us.2025.rule.direct-ftc-scope.holding-period-16-day-met-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "4b39b66ab7a73845acbef75f95482b5d5ade7091fe57d7f4d5db04660e75854b",
-      "id": "tax.us.2025.rule.direct-ftc-scope.legal-liability-and-paid-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "db9d8dd4f85b51d1071755d8e93927975917ef7d449c6c01651069c116776fd4",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-carryback-carryforward-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "c9955695194a20ae84c7b99f5eb05814a0f6db2afb53a3e16427e607d6c4324b",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-excluded-income-association-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "4c70e929bc65cb8faa333311f1bdca62558edee3e2704e95dff58c666fef0c5d",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-f1099int-foreign-tax-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "0df22f546a0d76443fe308b3d5ab6324ee1a65194708aaed08d42d3c194e711a",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-form-1116-required-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "494c7c664c385fbe2918322815dd2e9d1f7ca5c0b2dbe3b6d0f09bb29f5edb14",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-form-4972-on-line16-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "ac5cc94ed34889354d55c539efb6f4416a16251b14c6ab626def7e85a9c95290",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-k1-k3-foreign-tax-resolved",
       "version": "v1"
     },
     {
@@ -3861,62 +3736,12 @@
       "version": "v1"
     },
     {
-      "checksum": "9f7505ab73f04856b720650c0f13990163479b85fa52f3c0a5cf9986b34ac2d8",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-other-foreign-tax-source-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "b9857efa031440689d832b6c514cba3677f48fbbc46b633dd342ca31ac044bf7",
+      "checksum": "8f691c7f8b3918d3e83cd1207ffac167ade6310405e3f93f1f6fa5d34094147a",
       "id": "tax.us.2025.rule.direct-ftc-scope.no-refund-rebate-subsidy-resolved",
       "version": "v1"
     },
     {
-      "checksum": "4845ee7736c8f79e8981f750f37691aba1b4c0def6b53a809b641c4b6eef7c46",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line2-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "ebce36fe1aafb6fa5139b48cc7a1c1f5e672845e75c6a9d6dcdab3be7d529fb5",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line3-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "209fc54661b43966e09a3d388d417c5f9163e9379520927194df10e4c61760ce",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line4-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "a63da5c8cc617038e76be839d1a09e33ebc3362e14e9552adc0184e45c0d134f",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line5-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "2846d7670a4f834763fb26396b34118625a350f6bc35497e2aafb3ddc0d15ded",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line6-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "485ba9f75f8311584628459425a8a2db198ed06e1e17718ed0f76b35613adc26",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-schedule-a-deduction-election-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "48ca8185e14c451d62d8abd5fb11def925d9aa1a274b9c3a5b5e0c34ab102ca2",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-schedule2-regular-tax-add-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "76c55f14f1e44bd3b4653e484a00242a4293fda43760707d074ab6f20fb2accc",
-      "id": "tax.us.2025.rule.direct-ftc-scope.no-short-sale-obligation-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "b1fffcde7aa2b319c70da92e315c44e83c383e1902cbbb93f08991e2fa9df684",
-      "id": "tax.us.2025.rule.direct-ftc-scope.tax-type-creditable-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "3549ed5ee97883b7f761ab27794705820c09e5a24093f2e24d580c53d898af07",
+      "checksum": "7cd992ea227d5019e0393337c8c8c85127c9e92ffe73544733b265e26f44559f",
       "id": "tax.us.2025.rule.direct-ftc.election-resolved",
       "version": "v1"
     },
@@ -5056,6 +4881,11 @@
       "version": "v1"
     },
     {
+      "checksum": "1bb6cda283dff9ae6abb2783e9a46a866f9551be034ad31762ec69871572d085",
+      "id": "tax.us.2025.rule.foreign-tax.credit-conditions-met",
+      "version": "v1"
+    },
+    {
       "checksum": "b0847a92cc80e7519dda10a75f75ff01166719cea510ff46d0591258a8a85ec7",
       "id": "tax.us.2025.rule.form1040-line10",
       "version": "v1"
@@ -5301,7 +5131,7 @@
       "version": "v3"
     },
     {
-      "checksum": "0b595f614b7eeed0c4fe031a06dc672a8a86d229f9152db0e5726d3d9f6915cf",
+      "checksum": "cc085da133848fa89cb04baf0b457396f2b4f54edf147478ba5adb6a137ce7af",
       "id": "tax.us.2025.rule.form1040-tax-after-credits",
       "version": "v2"
     },
@@ -6016,13 +5846,18 @@
       "version": "v1"
     },
     {
-      "checksum": "31fd9a00b73757a7a5dbee9b02d9b63ba61b2e0679d451c8fe3f921d19e0c776",
+      "checksum": "54fc5644da7c771f26683adb7302be5421738a5458065a677d1e8785fc9f8aca",
       "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
       "version": "v6"
     },
     {
-      "checksum": "69bc8aa616cd4dd79e378719c8132a13d9ee51e3f6ffe3edb86021c4d8b3f61a",
+      "checksum": "1fd6ae3985cbf87d1923ea5cd61552968ea44cc28b7cc8948e6799ff669aea57",
       "id": "tax.us.2025.rule.schedule3-line8",
+      "version": "v1"
+    },
+    {
+      "checksum": "b05f6b001e2586fec3b4d684d4b93820eb7e25c73c923ac274d27ab743f8af3c",
+      "id": "tax.us.2025.rule.schedule3-scope.no-other-part1-credits-resolved",
       "version": "v1"
     },
     {
@@ -6561,12 +6396,12 @@
       "version": "v2"
     },
     {
-      "checksum": "7061169458465ef2b0b4b862835aa600b1f7e5dee925410dd8947bed64d1ab45",
+      "checksum": "a4b25efb901e7d3b07004b45dae3f61ecaa73c92ea9a1d07f24a9fb28847d93d",
       "id": "tax.us.2025.schedule3.line-1",
       "version": "v3"
     },
     {
-      "checksum": "cc37d466b03f64513242694f642822f06deeb13eb8278d3c6a574aa434f1c5c2",
+      "checksum": "dc9b583aa2d4c81a7a747c3f73a533514d6d0b8bee212d5b4e6fbb06a39e92d5",
       "id": "tax.us.2025.schedule3.line-8",
       "version": "v3"
     },
@@ -6728,7 +6563,7 @@
   ],
   "packages": [
     {
-      "checksum": "69aedeccd6bd0435b7c96468ab9363e98f782abc50ee53e5581f5f8124aacd83",
+      "checksum": "ba065873ae33571a79d80d6e29a5c1c9bb42a473f424a6ccfc79e9bb82092e4e",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

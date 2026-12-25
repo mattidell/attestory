@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.direct-ftc-scope-holding-period-16-day-met",
-  "question": "Did you hold each dividend-paying stock or fund that produced foreign tax for at least 16 days around its ex-dividend date?",
+  "question": "Did you hold each stock or fund that paid foreign tax for at least 16 days of the 31-day period that starts 15 days before its ex-dividend date, without having to pay its dividends to someone else (for example because of a short sale)?",
   "schema": "input-question.v1",
   "version": "v1"
 }

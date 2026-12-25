@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Your foreign tax credit cannot be calculated because the required foreign tax records or answers about claiming the credit, eligible taxes and related income, the dollar limit, or the tax calculation are incomplete or do not meet the conditions for this calculation.",
+      "explain": "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, your tax, or an answer about claiming the credit. Foreign tax above $300 ($600 on a joint return) needs Form 1116, which isn't supported here.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "A current derived finding publishes zero through honest closed-empty or zero-credit authority on the direct-election path.",
+      "explain": "Your foreign tax credit is zero because you confirmed that your Forms 1099-DIV show no foreign tax, you have no tax for it to reduce, or you chose not to claim it.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your foreign tax credit is zero because the smaller of your Form 1099-DIV foreign tax and your tax rounds to zero.",
+      "explain": "Your foreign tax credit is zero because your Forms 1099-DIV show no foreign tax, you have no tax for it to reduce, or you chose not to claim it.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Direct foreign tax credit without Form 1116: published from closed box-7 foreign tax paid, under named creditability and election authority, capped at regular tax (Form 1040 line 16).",
+      "explain": "Your foreign tax credit is the smaller of the foreign tax on your Forms 1099-DIV and your tax on line 16. You claim it without Form 1116.",
       "render": "{value}"
     }
   },

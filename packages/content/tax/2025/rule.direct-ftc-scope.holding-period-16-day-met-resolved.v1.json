@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You met the 16-day holding period for the dividends."
+      "description": "You held each stock or fund long enough and didn't have to pay its dividends to someone else."
     },
     "combine": "all",
     "children": [],
