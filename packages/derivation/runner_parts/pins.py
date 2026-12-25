@@ -223,12 +223,14 @@ def _recorded(
     wanted = set(when.get("fact_types", ()))
     answers = {(row["fact_type"], row["value"]) for row in when.get("answers", ())}
     bound = {binding["symbol"]: binding["fact_type"]["id"] for binding in state.ctx.input_bindings}
+    # An answer only layered rules read is held apart from the other sources.
+    sources = [*state.ctx.sources, *(row for held in state.ctx.layered_sources.values() for row in held)]
     rows = [(source.name, source.value, source.finding_id, str(source.finding_version))
-            for source in state.ctx.sources
+            for source in sources
             if all((about or {}).get(name, value) == value for name, value in source.keys or ())]
     # A bound input is one value for the whole return, so an answer about a
     # person is read only from the rows above, which carry who it is about.
-    keyed = {source.name for source in state.ctx.sources} if about else set()
+    keyed = {source.name for source in sources} if about else set()
     rows += [(name, answer.value, answer.finding_id, "v1") for answer in state.ctx.inputs
              if (name := bound.get(answer.symbol, answer.symbol)) not in keyed]
     return sorted({

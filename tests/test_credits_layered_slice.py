@@ -407,8 +407,18 @@ def test_an_answer_about_one_child_replaces_only_that_childs_assumption() -> Non
     assert _value(result, "ctc.child-count") == "2"
 
 
-def test_one_childs_failed_test_leaves_the_other_childs_credit() -> None:
-    assert _counts(_family(ON, ctc__child__lived_with_you="no")) == ("1", "0")
+@pytest.mark.parametrize("answers", [
+    {"ctc__child__lived_with_you": "no"},
+    {"ctc__child__no_over_half_support": "no"},
+    {"eic__child__joint_return": "no"},
+    {"eic__child__relationship": "no"},
+    {"ctc__child__under_17": "no", "eic__child__age": "no"},
+], ids=["residence", "support", "joint-return", "relationship", "age"])
+@pytest.mark.parametrize("sibling_answered", [False, True])
+def test_one_childs_failed_test_leaves_the_other_childs_credit(answers: dict[str, str], sibling_answered: bool) -> None:
+    """Whether the sibling has the same question answered the other way or left open."""
+    drop: tuple[str, ...] = () if sibling_answered else ("eic.child.age",)
+    assert _counts(_family(ON, drop=drop, **answers)) == ("1", "0")
 
 
 def _counts(result: SliceRun) -> tuple[str | None, str | None]:

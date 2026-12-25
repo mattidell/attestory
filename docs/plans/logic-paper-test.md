@@ -247,6 +247,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - A child who isn't claimed was asked about age, home and support. *Fixed.*
   - A claim that failed a test showed only the claim again, with no way to see
     what it contradicts. *Fixed:* both questions are shown.
+  - One child's age answer could cancel the assumed claim for a brother or sister.
+    *Fixed:* an assumption about a person reads only answers about that person.
   - A $0 doesn't say which answer ruled the credit out (not a citizen, no taxpayer
     number, not claimed, lives elsewhere), and a line that rests on the assumed
     claim doesn't say so. *Planned:* step 5.
