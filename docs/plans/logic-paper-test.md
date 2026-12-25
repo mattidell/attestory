@@ -517,6 +517,22 @@ Each item is its own reviewed change, and each gets a logic review.
      - The 45-day holding rule is left to the person, in the question.
      - Box 5 is a total, not recorded per Form 1099-DIV. *Planned,* with the other boxes.
        It is part of box 1a, so it could then be checked against it.
+   - *Self-employment. Built.* Three yes/no answers covered deductions only a self-employed
+     person has: half of self-employment tax, a retirement plan, and health insurance. Five
+     more covered income on Schedule 1, lines 2a through 6, but shared one question, so a
+     "yes" didn't say to what. Now:
+     - The three are gone. The deductions follow from having no business, no farm, and no
+       share in a partnership or S corporation, which are already on the list.
+     - Schedule 8812, line 22 follows from the answer about other taxes, which covers
+       self-employment tax.
+     - Alimony received, a business, other gains, rental and Schedule K-1 income, and a farm
+       are each their own question, with a sentence saying why a "yes" stops the return.
+     Decided provisionally:
+     - Owning more than 2% of an S corporation counts as a "yes", because it can bring a
+       health insurance deduction with no income on Schedule 1.
+     - A minister paid on a Form W-2 can owe self-employment tax without a business. The
+       question about other taxes now says so, and a "yes" there stops the return.
+     - Self-employment itself still isn't worked out. *Planned.*
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -777,6 +793,15 @@ Each item is its own reviewed change, and each gets a logic review.
     amount with its own sentence.
   - An amount larger than all ordinary dividends can't be right, and nothing says so.
     *Planned,* with box 5 on each form.
+- **Step 6, self-employment.** Each remaining answer was reversed, and the retired ones
+  were checked against it.
+  - Three answers could only repeat, or contradict, the answer about having a business.
+    *Fixed.* They are implied now.
+  - One question set five answers at once, so a farmer and someone with alimony said the
+    same thing. *Fixed.*
+  - The business deduction question also asks about a business, a partnership and a rental.
+    With none on Schedule 1, only a loss left over from an earlier year and dividends passed
+    through an estate or trust remain to ask. *Planned.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

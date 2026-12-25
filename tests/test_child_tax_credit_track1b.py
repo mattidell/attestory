@@ -43,7 +43,6 @@ EIC_RES = "tax.us.2025.eic.child.residency"
 EIC_NOT_QC = "tax.us.2025.eic.not-qualifying-child-of-another"
 EIC_SP_SSN = "tax.us.2025.eic.spouse-valid-ssn"
 L2931 = "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
-SCH1_15 = "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se"
 SCH2_OTHER = "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes"
 BOX4 = "tax.us.2025.w2.box4-social-security"
 BOX6 = "tax.us.2025.w2.box6-medicare"
@@ -84,7 +83,7 @@ def build(
     acts = build_ctc_acts(wages=wages, filing_status=filing_status, children=kids)
     acts = _add_box_bundles(acts)
     acts.append(_act(len(acts), "bundle-adoption", {"bundle": _load("refund-or-amount-owed-questions.bundle.json")}))
-    for fid in (SCH1_15, SCH2_OTHER):
+    for fid in (SCH2_OTHER,):
         acts.append(_act(len(acts), "assertion", {"finding": _attested(
             f"demo.1b.{fid.split('.')[-1]}", f"{fid}|tax-year={YEAR}", "yes")}))
     b4, b6 = base_box

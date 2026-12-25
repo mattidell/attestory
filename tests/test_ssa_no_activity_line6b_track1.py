@@ -318,7 +318,7 @@ MATRIX: tuple[tuple[str, str, dict[str, Any]], ...] = (
      dict(benefits=[(12000.0, 0.0, 12000.0)], ira_amounts=[], wages=90000, close=False)),
     ("4 closed nonempty", "closed-nonempty", dict(CLOSED_NONEMPTY)),
     ("5 closed nonempty, 4 declarations absent", "closed-nonempty-declarations-absent",
-     dict(drop_tokens=("no-form-2555", "no-form-4563", "no-sch1-line16-se-retirement", "no-lump-sum-election"),
+     dict(drop_tokens=("no-form-2555", "no-form-4563", "no-sch1-line19-alimony-paid", "no-lump-sum-election"),
           **CLOSED_NONEMPTY)),
     ("6 R=no, closed empty", "closed-empty-retained-no",
      dict(drop_tokens=WORKSHEET_ONLY_TOKENS, scope={NO_RRB_TOKEN: "no"}, **CLOSED_EMPTY)),
@@ -439,7 +439,7 @@ class TestObligation5CompleteMissingList(unittest.TestCase):
     """
 
     ABSENT = (
-        "no-form-2555", "no-form-4563", "no-sch1-line16-se-retirement",
+        "no-form-2555", "no-form-4563", "no-sch1-line19-alimony-paid",
         "no-lump-sum-election", "no-puerto-rico-or-samoa-income",
     )
 

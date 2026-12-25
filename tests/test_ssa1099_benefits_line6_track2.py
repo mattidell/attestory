@@ -60,9 +60,6 @@ SCOPE_TOKENS = (
     "no-form-8815",
     "no-excluded-adoption-benefits",
     "no-puerto-rico-or-samoa-income",
-    "no-sch1-line15-deductible-se",
-    "no-sch1-line16-se-retirement",
-    "no-sch1-line17-se-health",
     "no-sch1-line19-alimony-paid",
     "no-lump-sum-election",
     "no-rrb-or-foreign-social-benefit",
@@ -84,9 +81,6 @@ _SCOPE_ANSWER: dict[str, str] = {
     "no-form-2555": "tax.us.2025.income-exclusions.no-form-2555",
     "no-form-4563": "tax.us.2025.income-exclusions.no-form-4563",
     "no-puerto-rico-or-samoa-income": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
-    "no-sch1-line15-deductible-se": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
-    "no-sch1-line16-se-retirement": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
-    "no-sch1-line17-se-health": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
     "no-sch1-line19-alimony-paid": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
 }
 
@@ -103,9 +97,6 @@ _SCOPE_PIN: dict[str, str] = {
     "no-puerto-rico-or-samoa-income": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective",
     "no-lump-sum-election": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
     "no-rrb-or-foreign-social-benefit": "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
-    "no-sch1-line15-deductible-se": adjustments.TOTAL,
-    "no-sch1-line16-se-retirement": adjustments.TOTAL,
-    "no-sch1-line17-se-health": adjustments.TOTAL,
     "no-sch1-line19-alimony-paid": adjustments.TOTAL,
 }
 
@@ -1929,11 +1920,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                         scope=scope,
                     )
                 )
-                withhold = (
-                    ("tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",)
-                    if token == "no-sch1-line15-deductible-se" else ()
-                )
-                _, model = _run(acts, run_id=f"demo.ssa.guard.{batch}.{token}", withhold=withhold)
+                _, model = _run(acts, run_id=f"demo.ssa.guard.{batch}.{token}")
                 # A recorded "no" against a still-present proving "yes" is a
                 # layer conflict, so the line blocks rather than going unused.
                 expected = (
@@ -1972,23 +1959,8 @@ class TestSsaVerificationRepair(unittest.TestCase):
             "foreign",
         )
 
-    def test_live_scope_guards_schedule1_part_a_batch(self) -> None:
-        self._assert_scope_tokens_block(
-            (
-                "no-sch1-line15-deductible-se",
-                "no-sch1-line16-se-retirement",
-            ),
-            "sch1a",
-        )
-
-    def test_live_scope_guards_schedule1_part_b_batch(self) -> None:
-        self._assert_scope_tokens_block(
-            (
-                "no-sch1-line17-se-health",
-                "no-sch1-line19-alimony-paid",
-            ),
-            "sch1b",
-        )
+    def test_live_scope_guards_schedule1_batch(self) -> None:
+        self._assert_scope_tokens_block(("no-sch1-line19-alimony-paid",), "sch1")
 
     def test_worksheet_when_names_every_scope_token(self) -> None:
         """Every accepted exception token is required yes in the worksheet when-clause."""

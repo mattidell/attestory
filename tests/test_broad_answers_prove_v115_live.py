@@ -56,7 +56,6 @@ LINE12A = P + "standard-deduction.can-be-claimed-as-dependent"
 CTC_EXCLUSION = P + "ctc.no-puerto-rico-or-4563-exclusion"
 EIC_UNSUPPORTED = P + "eic.no-unsupported-situations"
 AMOUNTS_2555 = P + "ctc.sch8812.no-form-2555-line45-or-line50-amount"
-LINE15 = P + "schedule1-adjustments-scope.no-line15-deductible-se"
 SCHEDULE2_PART_II = P + "schedule2-partii-scope.no-line21-additional-taxes"
 SCH8812_MAGI = (P + "rule.ctc-sch8812-line-2d", P + "rule.ctc-sch8812-line-3")
 
@@ -392,23 +391,17 @@ def test_broad_answer_no_proving_value_provenance_and_lifecycle() -> None:
     assert _asking(res_retract, SLI_CLAIMED, question)
 
 
-def test_part_ii_b_line_22_reads_the_settled_line_15() -> None:
-    """Review B1: on a Part II-B return, Schedule 8812 line 22 is a line 15 consumer."""
-    question = _question(LINE15)
+def test_part_ii_b_line_22_waits_only_for_the_other_taxes() -> None:
+    """No other tax means no self-employment tax, so Schedule 1 line 15 is not asked."""
+    question = _question(SCHEDULE2_PART_II)
     runs = {
-        case: _run("part-ii-b." + case, list(_part_ii_b_template()), {LINE15: None, SCHEDULE2_PART_II: answer})
-        for case, answer in (("neither", None), ("proved", "yes"), ("other", "no"))
+        case: _run("part-ii-b." + case, list(_part_ii_b_template()), {SCHEDULE2_PART_II: answer})
+        for case, answer in (("neither", None), ("none", "yes"), ("other", "no"))
     }
-    saved = runs["proved"]
-    assert not _asking(saved, LINE15)
-    assert "blocked" not in _pages(saved).values()
-    saved = runs["neither"]
-    assert {"line-28", "line-37"} <= set(_asking(saved, LINE15, question))
-    assert _pages(saved)["line-28"] == _pages(saved)["line-37"] == "blocked"
-    # "Yes, other taxes": nothing proves line 15, and line 22 itself is unsupported.
-    saved = runs["other"]
-    assert _asking(saved, LINE15, question)
-    assert _pages(saved)["line-28"] == _pages(saved)["line-37"] == "blocked"
+    assert "blocked" not in _pages(runs["none"]).values()
+    assert {"line-28", "line-37"} <= set(_asking(runs["neither"], SCHEDULE2_PART_II, question))
+    for case in ("neither", "other"):
+        assert _pages(runs[case])["line-28"] == _pages(runs[case])["line-37"] == "blocked"
 
 
 @pytest.mark.parametrize("template", ["ctc", "odc"])
