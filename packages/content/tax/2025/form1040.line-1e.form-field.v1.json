@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.income.line1e-dependent-care-benefits",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line1e",
+    "version": "v1"
+  },
+  "description": "Form 1040 (2025), line 1e: Taxable dependent care benefits.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Form 1040, line 1e waits for the amount.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You have no taxable dependent care benefits.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You have no taxable dependent care benefits.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your taxable dependent care benefits from Form 2441.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form1040.line-1e",
+  "label": "Taxable dependent care benefits",
+  "line": "1e",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

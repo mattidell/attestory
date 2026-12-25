@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.line1.other-earned-income",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.line1-other-earned-income",
+  "question": "How much other earned income did you have in 2025 that goes on Form 1040, line 1h? It covers strike pay, money you put into retirement plans at work above the yearly limit, and disability pensions before retirement age. Don't count a scholarship, or pay you earned in your own business. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

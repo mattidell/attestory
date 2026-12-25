@@ -487,8 +487,22 @@ Each item is its own reviewed change, and each gets a logic review.
        question is answered.
      - Left open: 65 is still long. Many say that a kind of income or form isn't there,
        and could be one sentence that opens. *Planned,* with the page.
-     - Left open: Form 1040 line 1 is taken to be the wages on the Forms W-2, and nothing
-       on the list says so unless there are Social Security benefits. *Planned.*
+   - *Other pay. Built.* Form 1040 line 1 was only the wages on Forms W-2. Whether there
+     was other pay was asked only beside Social Security, so other income was left out
+     without a word. New:
+     - Three amounts are entered, each assumed $0: pay for household work, taxable
+       dependent care benefits, and other earned income such as strike pay.
+     - Line 1z adds them up. Total income, the earned income credit, the child tax credit,
+       Social Security and a dependent's standard deduction all read it.
+     - The question about the rest is asked of everyone it matters to, and assumed "no" on
+       the list: tips not on a Form W-2, Medicaid waiver payments, adoption benefits, and
+       pay without Social Security tax withheld. A "yes" stops the return and says why.
+     Decided provisionally:
+     - Tips not on a Form W-2 stop the return, because they bring Social Security tax
+       (Form 4137) that isn't worked out.
+     - Pay for household work is left out of the test for Additional Medicare Tax.
+     - Box 10 of a Form W-2 isn't recorded, so taxable dependent care benefits rest on the
+       person. *Planned,* with the other boxes.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -733,8 +747,14 @@ Each item is its own reviewed change, and each gets a logic review.
     didn't record it, nor did a rule that took "nothing was entered" as its reason.
     *Fixed.* Every assumption left off the list for a wage earner is now reversed in a
     test, and none changes a line unless a listed one says the same thing.
-  - Other pay on line 1, such as from household work, is assumed away without a word on
-    the list. *Planned.*
+  - Other pay on line 1, such as from household work, was assumed away without a word on
+    the list. *Fixed* as its own topic.
+- **Step 6, other pay.** Each amount was entered alone and together, with and without a
+  child, and the question about the rest was reversed.
+  - Income could be left out, and nothing on the page said so. *Fixed.*
+  - The earned income credit and the child tax credit counted only Forms W-2. *Fixed.*
+  - Someone paid for work in homes as their own business belongs on Schedule C. The
+    question says not to count it here; nothing checks it. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

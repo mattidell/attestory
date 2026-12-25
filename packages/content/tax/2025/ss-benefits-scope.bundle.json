@@ -16,7 +16,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Social Security Benefits Worksheet completeness component: No unsupported Form 1040 line 1 entries beyond closed W-2 wages (line 1a) are present for the bounded Social Security worksheet claim. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks.",
+      "title": "No income on Form 1040 lines 1c, 1d, 1f or 1g: tips not reported on a Form W-2, Medicaid waiver payments, employer adoption benefits, or pay from an employer who should have withheld Social Security tax and did not. yes means none.",
       "value_schema": {
         "enum": [
           "yes",
@@ -285,6 +285,96 @@
         "type": "string"
       },
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.line1.household-wages",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Pay for household work in 2025 that is not on a Form W-2 (Form 1040, line 1b). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You were paid nothing for household work that isn't on a Form W-2. Check this if you cleaned homes, cared for children or did yard work for a family."
+      }
+    },
+    {
+      "id": "tax.us.2025.line1.dependent-care-benefits",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Dependent care benefits that are taxable (Form 2441, line 26; Form 1040, line 1e). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You have no taxable dependent care benefits. Check this if box 10 of a Form W-2 has an amount."
+      }
+    },
+    {
+      "id": "tax.us.2025.line1.other-earned-income",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Other earned income, such as strike benefits, excess elective deferrals and disability pensions (Form 1040, line 1h). An amount the person enters. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You had no other earned income, such as strike pay or a disability pension."
+      }
     }
   ],
   "id": "tax.us.2025.ss-benefits-scope.vocabulary",

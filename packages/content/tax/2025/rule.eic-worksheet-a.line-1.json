@@ -9,12 +9,12 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.wages.total-w2-box1"
+    "tax.us.2025.income.line1z-total-wages"
   ],
   "pins": [
     {
       "role": "input",
-      "id": "tax.us.2025.wages.total-w2-box1",
+      "id": "tax.us.2025.income.line1z-total-wages",
       "version": "v1",
       "origin": "assertion"
     }
@@ -22,13 +22,13 @@
   "when": true,
   "value": {
     "op": "ref",
-    "name": "tax.us.2025.wages.total-w2-box1"
+    "name": "tax.us.2025.income.line1z-total-wages"
   },
   "publishes": "tax.us.2025.eic.worksheet-a.line-1",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.wages.total-w2-box1"
+      "tax.us.2025.income.line1z-total-wages"
     ]
   },
   "citations": [
@@ -37,5 +37,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Worksheet A line 1 for this class: W-2 box 1 wages."
+  "notes": "Worksheet A line 1 for this class: Form 1040, line 1z."
 }

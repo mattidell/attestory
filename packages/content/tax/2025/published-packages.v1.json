@@ -126,6 +126,11 @@
       "version": "v1"
     },
     {
+      "checksum": "47cef62d2ab2d36f552418f6eceb97ae95234234356c0273a159c158067a78b2",
+      "id": "tax.us.2025.answer-explanation.ss-benefits-scope-no-unsupported-line1-entries-no",
+      "version": "v1"
+    },
+    {
       "checksum": "75d05591670bdc79188d1bedb7ebc061a0a6e1b535bd6de1eff5ae1a640ef3b7",
       "id": "tax.us.2025.citation-name.birth-date.child",
       "version": "v1"
@@ -868,6 +873,26 @@
     {
       "checksum": "039eacc255b40283305be80bac1e2d5632766bbfece72567f616a6b27ac7b08d",
       "id": "tax.us.2025.citation.form1040.line-9",
+      "version": "v1"
+    },
+    {
+      "checksum": "e4db49b64068707e525a1567643dc05036ca62fb4f6db1112045dad32a30091c",
+      "id": "tax.us.2025.citation.form1040.line1b",
+      "version": "v1"
+    },
+    {
+      "checksum": "a8c2e0ca752303dec8b5d75deee9e7d3ca787b0599385b280e8f50f8f4dfb9bf",
+      "id": "tax.us.2025.citation.form1040.line1e",
+      "version": "v1"
+    },
+    {
+      "checksum": "551839d8a1cb1fd9617e3964a0579b48ebeed4ad983303cb82e545c7b8df608c",
+      "id": "tax.us.2025.citation.form1040.line1h",
+      "version": "v1"
+    },
+    {
+      "checksum": "7b8c55fa8f27dcc5930201d20b58f249d4a0fe75520d3b4de66348c84d35aff5",
+      "id": "tax.us.2025.citation.form1040.line1z",
       "version": "v1"
     },
     {
@@ -2161,6 +2186,26 @@
       "version": "v2"
     },
     {
+      "checksum": "2ffda66335f97c761ea0f0ceb7f389d3d99684ca9fcdc4db8ff17ca06ef004df",
+      "id": "tax.us.2025.form1040.line-1b",
+      "version": "v1"
+    },
+    {
+      "checksum": "d1108967c4bcc11e986c41684cbbdd50848b45380300a6295eb203c97cfcc50c",
+      "id": "tax.us.2025.form1040.line-1e",
+      "version": "v1"
+    },
+    {
+      "checksum": "589351cd009b955e830de22e9748cc3cabc70c0ada1e4b9bc208a86b7061c573",
+      "id": "tax.us.2025.form1040.line-1h",
+      "version": "v1"
+    },
+    {
+      "checksum": "f9022dec4f41b90adf763e00f83b08e3721a4583239d69143972a030a4c6b77e",
+      "id": "tax.us.2025.form1040.line-1z",
+      "version": "v1"
+    },
+    {
       "checksum": "75e28d178b4dccfdcbb031d38ee73202c7deffc29faf5ae4a433b14be9387f79",
       "id": "tax.us.2025.form1040.line-20",
       "version": "v2"
@@ -2786,6 +2831,21 @@
       "version": "v1"
     },
     {
+      "checksum": "ae20283db2bb44860905b9c0db373081cc189e6660cd05b78f4799a885726d78",
+      "id": "tax.us.2025.input-question.line1-dependent-care-benefits",
+      "version": "v1"
+    },
+    {
+      "checksum": "b0c8f030a2982ae2e62acae21e65681c0f867876fc4846f233fdd844902e1de2",
+      "id": "tax.us.2025.input-question.line1-household-wages",
+      "version": "v1"
+    },
+    {
+      "checksum": "02c1d45db337adfef3cdecd7282a3200090e2aeeb03c16fe59869904036106a0",
+      "id": "tax.us.2025.input-question.line1-other-earned-income",
+      "version": "v1"
+    },
+    {
       "checksum": "f04e6102fbe07f69684e2f466176283bc041597cab8c65cf9bb1a43b901d387a",
       "id": "tax.us.2025.input-question.line26-estimated-payments",
       "version": "v1"
@@ -3221,7 +3281,7 @@
       "version": "v1"
     },
     {
-      "checksum": "588407e8877015d0cfe4844a079f97c3da5c88a8b54bb333e5b37fa3a2303923",
+      "checksum": "2ad7f1e3dcb6ada706bd2e9cdbab868dd3fa6f27a759403a9e4fbd61b07bb099",
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-unsupported-line1-entries",
       "version": "v1"
     },
@@ -3916,7 +3976,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ac229539e7f318e55e92f82b24fdab30675d9a9790c30d4a6822349c7472738a",
+      "checksum": "0b4d8058cc0720e04cb2d89dad9781bb5c611f0deab2aa154b5bf4741448e6c3",
       "id": "tax.us.2025.rule.ctc-sch8812-line-18a",
       "version": "v1"
     },
@@ -4121,7 +4181,7 @@
       "version": "v2"
     },
     {
-      "checksum": "a8988093d5a6b82776f8e8eb0ab1fc8aeaac4891cfa36f3a7439f811264a5cfc",
+      "checksum": "1d12d09860cabe6b7fe12a08dfb58098e0f3757736788938352f67bbb28c96b4",
       "id": "tax.us.2025.rule.dependents-worksheet-line-2",
       "version": "v1"
     },
@@ -4361,7 +4421,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d7d42ebf542715e0b6889452ac9b95dc9f83899d1b51d41156b900896d3db729",
+      "checksum": "5dcfcb56e3708f091c073dccd48d091d3ce9cb28caf53cb06a1b9265f329e780",
       "id": "tax.us.2025.rule.eic-worksheet-a.line-1",
       "version": "v1"
     },
@@ -5526,6 +5586,26 @@
       "version": "v9"
     },
     {
+      "checksum": "d877c8eab0d866ed69286f776a18cd23e52d8d40ef13ab24349508ff459488cd",
+      "id": "tax.us.2025.rule.form1040-line1b",
+      "version": "v1"
+    },
+    {
+      "checksum": "e67fa60614803fa0571439ca9d02a783188e917ce5e08eeb4cf6958de837ccdd",
+      "id": "tax.us.2025.rule.form1040-line1e",
+      "version": "v1"
+    },
+    {
+      "checksum": "0f1e05ebce57e562c93e642d8c163393cf69b5a18c489c5448dd0f3c26852a01",
+      "id": "tax.us.2025.rule.form1040-line1h",
+      "version": "v1"
+    },
+    {
+      "checksum": "51702a62caa5e6843010589e6439274adb0b920c1ef602bb91ef432f2a660001",
+      "id": "tax.us.2025.rule.form1040-line1z",
+      "version": "v1"
+    },
+    {
       "checksum": "3655f484b325f75014bf8e4bd24409d6e2d2ef8ed11285df308872a5bafc3b34",
       "id": "tax.us.2025.rule.form1040-line20",
       "version": "v1"
@@ -5676,7 +5756,7 @@
       "version": "v1"
     },
     {
-      "checksum": "53f087c1351f50fd68a04fb8d1bf3481e356be626c759856953336a3b9dc08d3",
+      "checksum": "5723785badd080740dbbe4ef85eb26cc27cf31a91e4256ba331fd3c0309c260d",
       "id": "tax.us.2025.rule.form1040-line9",
       "version": "v8"
     },
@@ -6931,12 +7011,12 @@
       "version": "v1"
     },
     {
-      "checksum": "a2c17a4c0c0f571e069c22ec13d71755de208a7a4b6f6bd91e1a8ae03578a236",
+      "checksum": "f6a223c0557c3ed6fb37c5be953cd695bff5049cfdc6e765a8b6c6384b769749",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-unsupported-line1-entries-resolved",
       "version": "v1"
     },
     {
-      "checksum": "ae1cd140a8d8a933449be7dcc779a9f4104218948ba41f95252f4d2eb21567f0",
+      "checksum": "2b72423ed9aa9d1f1f71d694ba4b83206a5366fb7d1ae4f35c9b3f34b1e7914f",
       "id": "tax.us.2025.rule.ss-benefits-worksheet",
       "version": "v5"
     },
@@ -7361,7 +7441,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a466dd71990316ed053cb041de9f969940e343cf5215c8b0b8e046ee15fda533",
+      "checksum": "60b267075f80b43c789aa13736efad83121ef1b52bdf6aa4c7b8fdde44154220",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },
@@ -7458,7 +7538,7 @@
   ],
   "packages": [
     {
-      "checksum": "b6ce462756b67ace2ba858d16668785ea5fc09d281034a73f14937b96ed33ce7",
+      "checksum": "1e94b2699cbcd003ec3fc7502557724f8b752789129b5cf2b59099c12c2216af",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

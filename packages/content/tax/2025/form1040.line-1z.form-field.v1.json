@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.income.line1z-total-wages",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line1z",
+    "version": "v1"
+  },
+  "description": "Form 1040 (2025), line 1z: Total of lines 1a through 1h.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Form 1040, line 1z waits for your pay, or whether you had other pay this return does not work out.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You had no pay on lines 1a through 1h.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You had no pay on lines 1a through 1h.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Lines 1a, 1b, 1e and 1h added up.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form1040.line-1z",
+  "label": "Total of lines 1a through 1h",
+  "line": "1z",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

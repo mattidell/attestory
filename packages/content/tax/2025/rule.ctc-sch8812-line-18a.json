@@ -13,7 +13,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ctc-sch8812-line-18a",
-  "notes": "Line 18a earned income when Schedule 8812 Part II-A line 16b is positive (at least one qualifying child under 17 with a valid SSN): stops at line 16a == 0 (publishing 0 without reading eic.no-unsupported-situations or wages) and reads eic.no-unsupported-situations and W-2 box 1 wages only when both line 16b and line 16a are positive. Companion to rule.ctc-sch8812-line-18a-zero-16b, which handles line 16b == 0 without requiring line 16a. It reads the effective answer: the recorded one, or the ordinary default.",
+  "notes": "Line 18a earned income when Schedule 8812 Part II-A line 16b is positive (at least one qualifying child under 17 with a valid SSN): stops at line 16a == 0 (publishing 0 without reading eic.no-unsupported-situations or wages) and reads eic.no-unsupported-situations and Form 1040 line 1z only when both line 16b and line 16a are positive. Companion to rule.ctc-sch8812-line-18a-zero-16b, which handles line 16b == 0 without requiring line 16a. It reads the effective answer: the recorded one, or the ordinary default.",
   "pins": [
     {
       "id": "tax.us.2025.ctc.sch8812.line-16b",
@@ -50,7 +50,7 @@
       },
       "op": "choose",
       "then": {
-        "name": "tax.us.2025.wages.total-w2-box1",
+        "name": "tax.us.2025.income.line1z-total-wages",
         "op": "ref"
       },
       "when": {
@@ -71,7 +71,7 @@
                 "op": "ref"
               },
               {
-                "name": "tax.us.2025.wages.total-w2-box1",
+                "name": "tax.us.2025.income.line1z-total-wages",
                 "op": "ref"
               }
             ],

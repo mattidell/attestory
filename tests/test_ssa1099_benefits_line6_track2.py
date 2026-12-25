@@ -49,6 +49,8 @@ LINE6D = "tax.us.2025.social-security.line6d-indicator"
 TOTAL_INCOME = "tax.us.2025.income.total-income"
 LINE2A = "tax.us.2025.tax-exempt-interest.line2a-total"
 
+# Total pay, which waits for the answer about pay this return does not work out.
+LINE_1Z = "tax.us.2025.income.line1z-total-wages"
 SCOPE_TOKENS = (
     "no-unsupported-line1-entries",
     "no-pension-annuity-line5b",
@@ -91,7 +93,7 @@ _SCOPE_ANSWER: dict[str, str] = {
 # What the current worksheet pins. Social Security answers are read through
 # resolved symbols, and Schedule 1 answers through the total of the adjustments.
 _SCOPE_PIN: dict[str, str] = {
-    "no-unsupported-line1-entries": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved",
+    "no-unsupported-line1-entries": LINE_1Z,
     "no-pension-annuity-line5b": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
     "no-traditional-ira-deduction": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
     "no-form-2555": "tax.us.2025.income-exclusions.no-form-2555-effective",
@@ -894,7 +896,7 @@ class TestSsaWorksheetLive(unittest.TestCase):
         self.assertNotIn("tax.us.2025.agi", pin_ids)
         # required components present once
         for symbol in (
-            "tax.us.2025.wages.total-w2-box1",
+            LINE_1Z,
             "tax.us.2025.interest.line-2b",
             "tax.us.2025.dividends.ordinary-total",
             "tax.us.2025.ira.distributions.line4b",
@@ -1218,7 +1220,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         worksheet = _load("rule.ss-benefits-worksheet.json")
         pin_ids = [p["id"] for p in worksheet["pins"]]
         required = [
-            "tax.us.2025.wages.total-w2-box1",
+            LINE_1Z,
             "tax.us.2025.interest.line-2b",
             "tax.us.2025.dividends.ordinary-total",
             "tax.us.2025.ira.distributions.line4b",
@@ -1237,7 +1239,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         self.assertEqual(args.count(LINE6B), 1)
         self.assertNotIn(LINE2A, args)
         for symbol in (
-            "tax.us.2025.wages.total-w2-box1",
+            LINE_1Z,
             "tax.us.2025.interest.line-2b",
             "tax.us.2025.dividends.ordinary-total",
             "tax.us.2025.ira.distributions.line4b",
@@ -1940,7 +1942,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                         "no-traditional-ira-deduction", "no-form-2555", "no-form-4563",
                         "no-puerto-rico-or-samoa-income",
                     }
-                    or _scope_pin(token) == adjustments.TOTAL
+                    or _scope_pin(token) in {adjustments.TOTAL, LINE_1Z}
                     else "guard_inapplicable"
                 )
                 self.assertEqual(_disposition(model, "line-6b"), expected, token)
@@ -1991,7 +1993,8 @@ class TestSsaVerificationRepair(unittest.TestCase):
     def test_worksheet_when_names_every_scope_token(self) -> None:
         """Every accepted exception token is required yes in the worksheet when-clause."""
         worksheet = _load("rule.ss-benefits-worksheet.json")
-        blob = json.dumps(worksheet["when"])
+        # Total pay is required outright, because the worksheet always adds it.
+        blob = json.dumps([worksheet["when"], worksheet["requires"]])
         for token in SCOPE_TOKENS:
             self.assertIn(_scope_pin(token), blob, token)
             self.assertEqual(
