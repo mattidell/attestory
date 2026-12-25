@@ -183,7 +183,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.form8960.deductions",
       "version": "v1",
-      "title": "The part of investment interest, state income tax and other expenses that Form 8960 subtracts from investment income (Form 8960, line 9d). Zero means none.",
+      "title": "The investment interest, state income tax and other expenses deducted on Schedule A that go with investment income (Form 8960, line 9d). Zero with the standard deduction.",
       "nature": "determinable",
       "identity_keys": [
         {

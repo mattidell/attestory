@@ -400,7 +400,7 @@ Each item is its own reviewed change, and each gets a logic review.
    - *Other taxes. Built.* The app assumed no Additional Medicare Tax and no net
      investment income tax, even on wages or income over the limits. New:
      - Net investment income tax is worked out from the interest, dividends, capital
-       gains and income already on record. Nothing is asked.
+       gains and income already on record. Nothing is asked while assumptions are on.
      - When box 1 wages are over the Additional Medicare Tax limit, or one Form W-2 has
        more than $200,000 in box 1, the page asks what boxes 5 and 6 add up to. Those
        two amounts give the tax, and what was already withheld for it on line 25c.
@@ -608,8 +608,11 @@ Each item is its own reviewed change, and each gets a logic review.
     it is read only when wages are over the lowest limit.
   - Box 5 entered below box 1 isn't questioned. Some public employees have none.
     *Provisional.*
-  - A Form 2555 filer has lower limits for net investment income tax. That form already
-    stops the lines it changes, but not this one. *Provisional.*
+  - Income left out on Form 2555 is added back for the net investment income tax. The app
+    doesn't know that amount, so the tax can be too low. *Provisional.*
+  - What Form 8960 subtracts was asked for by its line number. *Fixed:* the question asks
+    about amounts deducted on Schedule A. With the standard deduction it is always $0,
+    which the app could work out. *Planned.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

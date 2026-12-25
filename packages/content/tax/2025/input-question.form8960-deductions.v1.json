@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.form8960-deductions",
-  "question": "How much does Form 8960, line 9d, let you subtract from your investment income for investment interest, state income tax and similar expenses? Enter $0 if nothing.",
+  "question": "Of the investment interest and state income tax you deduct on Schedule A for 2025, how much goes with your interest, dividends and capital gains? Enter $0 if you take the standard deduction.",
   "schema": "input-question.v1",
   "version": "v1"
 }
