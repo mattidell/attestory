@@ -61,6 +61,17 @@ def _run(acts: list[dict[str, object]], name: str) -> c.CurrentRun:
     return c.run_current_core(acts, f"demo.gl.{name}")
 
 
+class EnteredTotalBesideAForm1098(unittest.TestCase):
+    """The entered figure is a total, so the gambling losses are already in it."""
+
+    def test_a_total_that_cannot_beat_the_standard_deduction_is_not_asked_about(self) -> None:
+        # Interest of 5,000 and losses of 8,000 come to 13,000; the standard deduction is 15,750.
+        for entered, line12e in ((13000.0, "15750"), (10000.0, "15750"), (15750.0, "15750"), (0.0, "15750"), (16000.0, None)):
+            with self.subTest(entered=entered):
+                run = _run(_w2g([(8000.0, 1920.0)], [8000.0], itemizer=5000.0, assertion=entered), f"entered-{int(entered)}")
+                self.assertEqual(_num(run, LINE12E), line12e)
+
+
 class GamblingLossesCases(unittest.TestCase):
     def test_w2g_with_no_losses_uses_the_standard_deduction(self) -> None:
         run = _run(_w2g([(6000.0, 1440.0)], []), "c0")

@@ -32,7 +32,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
         "issue_count": 0,
         "codes": {},
         "issues_sha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "members_sha": "f9ebbeb17038e61dc85d43c424d0f4739956b4f03e8c916941690bf40744f0c8",
+        "members_sha": "760c11728c5370891879cac3d4f17b6c7e9c05e0921204af66b76b6144e6e183",
         "owners_sha": "462b96209685e115e93aa7ae2422addd72e085f35bba4b99b45f61748202529e",
     },
     "mutation_remove_source_families": {
@@ -54,7 +54,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "RULE_SELECTION_DEPENDENCIES_INVALID": 10,
         },
         "issues_sha": "b3fa632eab7d8a8a9b4dc61b56d4a9a1c0e2bb216af53153e0b186c285df2d8f",
-        "members_sha": "a59433cae573321881a5b9618a06270c70d75d2f90082786f8905218705002bc",
+        "members_sha": "9c3ed2df7ab2e0a952d5a10e60ccaf9a0c9e2fbd8335947f133c70342b8900b9",
         "owners_sha": "462b96209685e115e93aa7ae2422addd72e085f35bba4b99b45f61748202529e",
     },
     "mutation_drop_every_seventh": {
@@ -117,7 +117,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "826cd6ec0df077b4907d2dd8544eb4ee4b8ced5925b3bc6db9e40c73f4b7ab22",
-        "members_sha": "678a52f2a99196dfa8db53f5416121210b5634ebfa7325b86d9891802f646d25",
+        "members_sha": "1b62545029e5dc0c8302d87a06ac0808cfd3d69b5bda1277f9805050982475db",
         "owners_sha": "63d24357fafd04f0dfb681b6c9bf450ba3433594c10102e4235dc781bb283fdd",
     },
     "mutation_tampered_citizens": {
@@ -131,7 +131,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "865f55e9c29615e6073b9aa8b662ec8402300d40913e33ce9e84dda464401146",
-        "members_sha": "1c01df381abc78af3f38f138037a1fb6599b1868e6137328d7baec0e13086cf0",
+        "members_sha": "c986d8d3e06b656420b2cc6ffb5f2527d334f8d275b71226917e1c92dfc19af4",
         "owners_sha": "462b96209685e115e93aa7ae2422addd72e085f35bba4b99b45f61748202529e",
     },
 }

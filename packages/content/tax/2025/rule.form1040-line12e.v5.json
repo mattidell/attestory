@@ -101,17 +101,8 @@
             "op": "compare",
             "cmp": "lte",
             "left": {
-              "op": "add",
-              "args": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.deductions.itemized"
-                },
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule-a.line16"
-                }
-              ]
+              "op": "ref",
+              "name": "tax.us.2025.deductions.itemized"
             },
             "right": {
               "op": "ref",
