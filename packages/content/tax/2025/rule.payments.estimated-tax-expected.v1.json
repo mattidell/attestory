@@ -11,7 +11,8 @@
   "requires": [
     "tax.us.2025.tax.line24-total-tax",
     "tax.us.2025.payments.line25d",
-    "tax.us.2025.payments.line32"
+    "tax.us.2025.payments.line32",
+    "tax.us.2025.schedule3.line10-paid-with-extension"
   ],
   "pins": [],
   "when": true,
@@ -37,8 +38,15 @@
               }
             },
             "right": {
-              "op": "ref",
-              "name": "tax.us.2025.payments.line32"
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.payments.line32"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line10-paid-with-extension"
+              }
             }
           },
           "right": {
@@ -64,8 +72,15 @@
               }
             },
             "right": {
-              "op": "ref",
-              "name": "tax.us.2025.payments.line32"
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.payments.line32"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line10-paid-with-extension"
+              }
             }
           },
           "right": {
@@ -77,8 +92,15 @@
                 "name": "tax.us.2025.tax.line24-total-tax"
               },
               "right": {
-                "op": "ref",
-                "name": "tax.us.2025.payments.line32"
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.payments.line32"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule3.line10-paid-with-extension"
+                }
               }
             },
             "right": {
@@ -99,9 +121,10 @@
     "missing": [
       "tax.us.2025.tax.line24-total-tax",
       "tax.us.2025.payments.line25d",
-      "tax.us.2025.payments.line32"
+      "tax.us.2025.payments.line32",
+      "tax.us.2025.schedule3.line10-paid-with-extension"
     ]
   },
   "citations": [],
-  "notes": "1 when what is owed after withholding and refundable credits, before any estimated tax payments, passes the limits for the estimated tax penalty; 0 otherwise. Withholding counts as paid evenly through the year, so 0 means no penalty can be due. The limits are at least $1,000 and more than 10% of the tax shown on the return (i1040gi-2025, line 38). The tax shown is taken as line 24 minus all of line 32. The instructions subtract only some of those credits, so this can ask when it need not, and never the reverse."
+  "notes": "1 when what is owed after withholding and refundable credits, before any estimated tax payments, passes the limits for the estimated tax penalty; 0 otherwise. Withholding counts as paid evenly through the year, so 0 means no penalty can be due. The limits are at least $1,000 and more than 10% of the tax shown on the return (i1040gi-2025, line 38). The tax shown is taken as line 24 minus all of line 32. The instructions subtract only some of those credits, so this can ask when it need not, and never the reverse. A payment made with a request for more time to file is left out of line 32 here, because it is made after the year ends."
 }

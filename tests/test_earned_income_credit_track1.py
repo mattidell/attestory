@@ -629,6 +629,6 @@ class Credit(unittest.TestCase):
         answers = {fact: "yes" for fact in EIC_FACTS}
         pubs, blocked, _raw = _credit("missing-lines-28-31", wages=5000, answers=answers)
         self.assertEqual(_value(pubs, LINE27A), Decimal("384"))
-        row = _row(blocked, "tax.us.2025.rule.form1040-lines28-31")
+        row = _row(blocked, "tax.us.2025.rule.schedule3-line15")
         self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [L2831_FACT + "-resolved"])
+        self.assertIn(L2831_FACT + "-resolved", row["missing"])

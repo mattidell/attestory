@@ -29,13 +29,11 @@
       "fails": [
         "no"
       ],
-      "description": "You claim no American opportunity credit, refundable adoption credit or Schedule 3, Part II credit."
+      "description": "You claim no refundable adoption credit, and nothing on Schedule 3, lines 12 or 13."
     },
     "combine": "all",
     "children": [],
-    "left_with_person": [
-      "Students and their families may qualify for the American opportunity credit."
-    ],
+    "left_with_person": [],
     "standing_default": {
       "posture": {
         "id": "tax.us.2025.posture.ordinary-defaults",

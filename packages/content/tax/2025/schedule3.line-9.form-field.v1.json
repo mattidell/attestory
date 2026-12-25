@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule3.line9-net-premium-tax-credit",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule3.line9",
+    "version": "v1"
+  },
+  "description": "Schedule 3, line 9 (2025): Net premium tax credit.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 3, line 9 waits for the amount.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You have no net premium tax credit.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You have no net premium tax credit.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your net premium tax credit from Form 8962. Attach that form.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-Schedule-3",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule3.line-9",
+  "label": "Net premium tax credit",
+  "line": "Sch3-9",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

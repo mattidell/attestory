@@ -1,0 +1,43 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form1040-line29",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.payments.american-opportunity-credit",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "round",
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
+    },
+    "value": {
+      "op": "ref",
+      "name": "tax.us.2025.payments.american-opportunity-credit"
+    }
+  },
+  "publishes": "tax.us.2025.payments.line29-american-opportunity-credit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.payments.american-opportunity-credit",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form1040.line29",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 1040, line 29: the amount the person enters, or $0 while none is assumed. It is taken as given."
+}

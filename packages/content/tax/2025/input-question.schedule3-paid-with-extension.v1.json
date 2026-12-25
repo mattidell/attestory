@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule3.paid-with-extension",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule3-paid-with-extension",
+  "question": "How much did you pay when you asked for more time to file your 2025 return? Don't count a card processing fee. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

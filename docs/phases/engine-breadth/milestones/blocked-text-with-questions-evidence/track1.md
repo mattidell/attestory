@@ -229,6 +229,8 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Schedule 1-A line 38 waits for the deductions above it.
 
+> Form 1040 line 32 waits for one of lines 27a through 31, or for whether you claim another refundable credit.
+
 > Schedule 2 line 12 waits for your income.
 
 > Schedule 3 line 8 waits for a credit above it, your tax, or whether you claim another credit.

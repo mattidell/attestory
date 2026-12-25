@@ -232,7 +232,8 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
             frozen[f"schedule1.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         for line in ("13", "21", "30", "38"):
             frozen[f"schedule1a.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
-        for line in ("2", "3", "4", "5b"):
+        frozen["form1040.line-29"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
+        for line in ("2", "3", "4", "5b", "9", "10", "11", "15"):
             frozen[f"schedule3.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         # Two other taxes are worked out.
         for line in ("11", "12", "21"):

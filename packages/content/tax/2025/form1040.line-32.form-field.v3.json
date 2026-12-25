@@ -11,7 +11,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Form 1040 line 32 has no value yet. It is waiting for line 27a, for line 28 (the additional child tax credit), and for whether you claim the American opportunity credit, the refundable adoption credit, or any Schedule 3 Part II credit (Form 1040 lines 29 through 31).",
+      "explain": "Form 1040 line 32 waits for one of lines 27a through 31, or for whether you claim another refundable credit.",
       "render": ""
     },
     "closure_backed_zero": {

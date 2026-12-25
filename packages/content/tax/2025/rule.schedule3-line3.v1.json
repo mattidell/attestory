@@ -9,7 +9,8 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule3.credit-education",
+    "tax.us.2025.schedule3.credit-education-entered",
+    "tax.us.2025.payments.american-opportunity-credit",
     "rounding.convention"
   ],
   "pins": [],
@@ -21,117 +22,165 @@
       "args": [
         {
           "op": "compare",
-          "cmp": "gt",
+          "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.schedule3.credit-education"
+            "name": "tax.us.2025.schedule3.credit-education-entered"
           },
           "right": 0
         },
         {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
-            {
-              "op": "ref",
-              "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line1-direct-ftc"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line2-child-care-credit"
-            }
-          ]
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.payments.american-opportunity-credit"
+          },
+          "right": 0
         }
       ]
     },
     "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.schedule3.credit-education"
+      ]
+    },
+    "else": {
       "op": "choose",
       "when": {
-        "op": "compare",
-        "cmp": "lt",
-        "left": {
-          "op": "round",
-          "mode": {
-            "op": "ref",
-            "name": "rounding.convention"
-          },
-          "value": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
             "op": "ref",
             "name": "tax.us.2025.schedule3.credit-education"
           }
-        },
-        "right": {
-          "op": "max",
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
           "args": [
             {
-              "op": "subtract",
+              "op": "compare",
+              "cmp": "gt",
               "left": {
-                "op": "subtract",
-                "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.credit-education"
+              },
+              "right": 0
+            },
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
                   "op": "ref",
                   "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
                 },
-                "right": {
+                {
                   "op": "ref",
                   "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule3.line2-child-care-credit"
                 }
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.schedule3.line2-child-care-credit"
-              }
-            },
-            0
+              ]
+            }
           ]
-        }
-      },
-      "then": {
-        "op": "round",
-        "mode": {
-          "op": "ref",
-          "name": "rounding.convention"
         },
-        "value": {
-          "op": "ref",
-          "name": "tax.us.2025.schedule3.credit-education"
-        }
-      },
-      "else": {
-        "op": "max",
-        "args": [
-          {
-            "op": "subtract",
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lt",
             "left": {
-              "op": "subtract",
-              "left": {
+              "op": "round",
+              "mode": {
                 "op": "ref",
-                "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                "name": "rounding.convention"
               },
-              "right": {
+              "value": {
                 "op": "ref",
-                "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                "name": "tax.us.2025.schedule3.credit-education"
               }
             },
             "right": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line2-child-care-credit"
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                    }
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                  }
+                },
+                0
+              ]
             }
           },
-          0
-        ]
-      }
-    },
-    "else": 0
+          "then": {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.credit-education"
+            }
+          },
+          "else": {
+            "op": "max",
+            "args": [
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                  }
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                }
+              },
+              0
+            ]
+          }
+        },
+        "else": 0
+      },
+      "else": 0
+    }
   },
   "publishes": "tax.us.2025.schedule3.line3-education-credit",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule3.credit-education",
+      "tax.us.2025.schedule3.credit-education-entered",
+      "tax.us.2025.payments.american-opportunity-credit",
       "rounding.convention"
     ]
   },
@@ -141,5 +190,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 3, line 3: the credit from Form 8863, lines 9 and 18, up to the tax on Form 1040, line 18, left after the credits on the lines above it. The amount before that limit is taken as given."
+  "notes": "Schedule 3, line 3: the credit from Form 8863, lines 9 and 18, up to the tax on Form 1040, line 18, left after the credits on the lines above it. The amount before that limit is taken as given. A refundable American opportunity credit always comes with a part that only reduces tax, so when only the refundable part is entered this one is asked for."
 }

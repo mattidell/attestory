@@ -312,6 +312,8 @@ class DataSafety(unittest.TestCase):
         "tax.us.2025.parameter.additional-medicare-threshold-2025",
         "tax.us.2025.parameter.niit-threshold-2025",
         "tax.us.2025.parameter.medicare-rates-2025",
+        # Wages the 2025 Social Security tax stops at ($176,100).
+        "tax.us.2025.parameter.social-security-wage-base-2025",
         # Schedule 1-A income thresholds for tips and overtime ($150,000,
         # $300,000 MFJ) and car loan interest ($100,000, $200,000 MFJ).
         "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025",

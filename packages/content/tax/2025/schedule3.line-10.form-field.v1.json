@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule3.line10-paid-with-extension",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule3.line10",
+    "version": "v1"
+  },
+  "description": "Schedule 3, line 10 (2025): Amount paid with request for extension to file.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 3, line 10 waits for the amount.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You paid nothing with a request for more time to file.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You paid nothing with a request for more time to file.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "What you paid with your request for more time to file.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-Schedule-3",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule3.line-10",
+  "label": "Amount paid with request for extension to file",
+  "line": "Sch3-10",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

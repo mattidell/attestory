@@ -10,59 +10,35 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.ctc.form1040-line28",
-    "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
+    "tax.us.2025.payments.line29-american-opportunity-credit",
+    "tax.us.2025.schedule3.line15-other-payments"
   ],
-  "pins": [
-    {
-      "id": "tax.us.2025.ctc.form1040-line28",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "pins": [],
   "when": true,
   "value": {
-    "op": "choose",
-    "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
+    "op": "add",
+    "args": [
+      {
         "op": "ref",
-        "name": "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
+        "name": "tax.us.2025.ctc.form1040-line28"
       },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.lines29-31-scope.no-other-refundable-credits",
-          "version": "v1"
-        },
-        "value": "yes"
+      {
+        "op": "ref",
+        "name": "tax.us.2025.payments.line29-american-opportunity-credit"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule3.line15-other-payments"
       }
-    },
-    "then": {
-      "op": "ref",
-      "name": "tax.us.2025.ctc.form1040-line28"
-    },
-    "else": {
-      "op": "block",
-      "code": "DEPENDENCY_ABSENT",
-      "missing": [
-        "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
-      ]
-    }
+    ]
   },
   "publishes": "tax.us.2025.payments.lines28-31",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.ctc.form1040-line28",
-      "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
+      "tax.us.2025.payments.line29-american-opportunity-credit",
+      "tax.us.2025.schedule3.line15-other-payments"
     ]
   },
   "citations": [
@@ -71,5 +47,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040 lines 28 through 31, v2: line 28 is the additional child tax credit; lines 29-31 must be declared absent by the successor answer (yes publishes them as zero within this total; no blocks)."
+  "notes": "Form 1040 lines 28 through 31 added up: the additional child tax credit, the refundable American opportunity credit, and Schedule 3, line 15. The refundable adoption credit on line 30 is not worked out here, and the answer about other refundable credits stops Schedule 3, line 15."
 }
