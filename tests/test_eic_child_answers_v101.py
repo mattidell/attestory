@@ -58,13 +58,17 @@ def _question(fact: str) -> str:
     return str(body["question"])
 
 
+# An age test with no answer is asked as the child's date of birth, which settles it.
+ASKED_AS = {P + "eic.child.age": P + "birth-date.child", P + "ctc.child.under-17": P + "birth-date.child"}
+
+
 def _expected(case: str) -> list[list[str]]:
     """[member label, question] for each answer the case leaves out, independent of order."""
     probe = _probe()
     out = []
     for part in case.rsplit("/", 1)[1].split("+"):
         short, where = part.split("@")
-        out.append([probe.label(probe.member_name(where)), _question(probe.ANSWERS[short][0])])
+        out.append([probe.label(probe.member_name(where)), _question(ASKED_AS.get(probe.ANSWERS[short][0], probe.ANSWERS[short][0]))])
     return sorted(out)
 
 

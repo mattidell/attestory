@@ -9,7 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.ctc.child.under-17"
+    "tax.us.2025.ctc.child.under-17-effective"
   ],
   "pins": [],
   "when": true,
@@ -20,7 +20,7 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.ctc.child.under-17"
+        "name": "tax.us.2025.ctc.child.under-17-effective"
       },
       "right": {
         "op": "category_literal",
@@ -38,7 +38,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.ctc.child.under-17"
+      "tax.us.2025.ctc.child.under-17-effective"
     ]
   },
   "citations": [],

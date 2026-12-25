@@ -1,0 +1,103 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.birth-date.age-25-under-65",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status",
+    "tax.us.2025.birth-date.taxpayer-25-under-65",
+    "tax.us.2025.birth-date.spouse-25-under-65"
+  ],
+  "pins": [],
+  "when": {
+    "op": "compare",
+    "cmp": "ne",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.birth-date.taxpayer-25-under-65"
+    },
+    "right": 2
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.birth-date.taxpayer-25-under-65"
+      },
+      "right": 1
+    },
+    "then": "yes",
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "filing_status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "value": "married_filing_jointly"
+        }
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.birth-date.spouse-25-under-65"
+          },
+          "right": 2
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.birth-date.spouse"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.birth-date.spouse-25-under-65"
+            },
+            "right": 1
+          },
+          "then": "yes",
+          "else": "no"
+        }
+      },
+      "else": "no"
+    }
+  },
+  "publishes": "tax.us.2025.birth-date.age-25-under-65",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status",
+      "tax.us.2025.birth-date.taxpayer-25-under-65",
+      "tax.us.2025.birth-date.spouse-25-under-65"
+    ]
+  },
+  "citations": [],
+  "notes": "Applies once the filer's birth date is on record. On a joint return either spouse can meet the test, so the spouse's date matters only when the filer does not."
+}

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.birth-date.taxpayer",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.birth-date-taxpayer",
+  "question": "What is your date of birth?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

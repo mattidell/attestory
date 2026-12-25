@@ -595,7 +595,8 @@ class Credit(unittest.TestCase):
             rule = "tax.us.2025.rule.eic-answer." + fact_id.rsplit(".", 1)[-1]
             row = _row(blocked, rule)
             self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-            self.assertEqual(row["missing"], [UNSUP_EFFECTIVE if fact_id == UNSUP else fact_id])
+            read = {UNSUP: UNSUP_EFFECTIVE, AGE: AGE + "-effective"}.get(fact_id, fact_id)
+            self.assertEqual(row["missing"], [read])
         self.assertEqual(_value(pubs, "tax.us.2025.eic.answer.spouse-valid-ssn"), Decimal("1"))
 
     def test_joint_requires_the_spouse_ssn_and_not_the_nonjoint_facts(self) -> None:

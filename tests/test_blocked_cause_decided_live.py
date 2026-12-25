@@ -34,9 +34,11 @@ pytestmark = pytest.mark.live
 P = "tax.us.2025."
 DEPENDENTS = "rule.dependents-worksheet-line-1"
 FTC = "rule.schedule3-line1-direct-ftc"
-TAXPAYER = ["taxpayer_over_65", "taxpayer_blind"]
+TAXPAYER = ["tax.us.2025.taxpayer-over-65-effective", "taxpayer_blind"]
 TAXPAYER_FACTS = (P + "taxpayer-over-65", P + "taxpayer-blind")
-SPOUSE_QUESTIONS = {P + "spouse-over-65", P + "spouse-blind"}
+# The age box is asked as a date of birth.
+TAXPAYER_QUESTIONS = {P + "birth-date.taxpayer", P + "taxpayer-blind"}
+SPOUSE_QUESTIONS = {P + "birth-date.spouse", P + "spouse-blind"}
 FTC_PREFIX = P + "direct-ftc"
 
 
@@ -177,7 +179,7 @@ def _ftc_questions() -> set[str]:
 def test_dependents_row_and_line_12e_ask_both_taxpayer_questions() -> None:
     saved = _base_saved()
     assert set(TAXPAYER) <= set(_missing(saved, DEPENDENTS))
-    assert set(TAXPAYER_FACTS) <= _questions(saved, "form1040.line-12e")
+    assert TAXPAYER_QUESTIONS <= _questions(saved, "form1040.line-12e")
 
 
 def test_positive_box_7_names_the_election_and_scope_in_round_one() -> None:
@@ -196,5 +198,5 @@ def test_only_positive_box_7_opens_the_election_and_scope_questions() -> None:
 def test_empty_dependents_start_asks_taxpayer_questions_without_spouse_questions() -> None:
     saved = _base_saved()
     assert set(TAXPAYER) <= set(_missing(saved, DEPENDENTS))
-    assert set(TAXPAYER_FACTS) <= _questions(saved, "form1040.line-12e")
+    assert TAXPAYER_QUESTIONS <= _questions(saved, "form1040.line-12e")
     assert not SPOUSE_QUESTIONS & _questions(saved, "form1040.line-12e")

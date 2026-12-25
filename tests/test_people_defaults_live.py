@@ -97,3 +97,56 @@ def test_a_filer_someone_can_claim_is_told_that_is_why_there_is_no_credit() -> N
     line = _line(_run(r), "line-19")
     assert line["disposition"] == "blocked"
     assert any("claim you" in reason["sentence"] for reason in line["reasons"]), line["reasons"]
+
+
+def _asked(saved: dict[str, Any], *lines: str) -> set[tuple[str | None, str]]:
+    return {(reason.get("memberLabel"), reason["sentence"].partition("?")[0])
+            for line in lines for reason in _line(saved, line).get("reasons", ())}
+
+
+def _dated(child_facts: dict[str, str], *, born: str | None = "1985-06-15", status: str = "single") -> dict[str, Any]:
+    r = Return()
+    _wages(r, 20000, 1000)
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", status)
+    if born is not None:
+        r.answer("birth-date.taxpayer", born)
+    child = {"child": r.entity("child-1", "eic-child", "Demo Child 1")}
+    r.member("ctc.child-roster", "ctc.child.claimed-as-dependent", child, "yes")
+    r.member("eic.child-roster", "eic.child.relationship", child, "yes")
+    for fact, value in child_facts.items():
+        r.answer(fact, value, child)
+    return _run(r)
+
+
+def test_two_birth_dates_are_enough_for_both_child_credits() -> None:
+    saved = _dated({"birth-date.child": "2015-03-01"})
+    assert [_line(saved, line)["value"] for line in ("line-19", "line-27a", "line-28")] == [428, 4328, 1700]
+
+
+def test_a_missing_age_is_asked_as_a_date_of_birth() -> None:
+    assert _asked(_dated({}), "line-19", "line-27a") == {("Demo Child 1", "What is this child's date of birth")}
+    assert _asked(_dated({"birth-date.child": "2015-03-01"}, born=None), "line-12e") == {(None, "What is your date of birth")}
+    joint = _dated({"birth-date.child": "2015-03-01"}, status="married_filing_jointly")
+    assert _asked(joint, "line-12e") == {(None, "What is your spouse's date of birth")}
+
+
+def test_an_older_child_is_asked_about_what_a_birth_date_does_not_say() -> None:
+    asked = _asked(_dated({"birth-date.child": "2005-03-01"}), "line-27a")
+    assert asked == {("Demo Child 1", "Does this child meet the age test for the earned income credit")}
+
+
+def test_an_answer_against_the_birth_date_shows_both_questions() -> None:
+    saved = _dated({"birth-date.child": "2015-03-01", "eic.child.age": "no"})
+    assert _asked(saved, "line-27a") == {
+        ("Demo Child 1", "What is this child's date of birth"),
+        ("Demo Child 1", "Does this child meet the age test for the earned income credit"),
+    }
+    r = Return()
+    _wages(r, 20000, 1000)
+    for fact, value in (("filing-status", "single"), ("birth-date.taxpayer", "1985-06-15"), ("taxpayer-over-65", True)):
+        r.answer(fact, value)
+    r.answer("rounding.convention", "half_up", prefix="")
+    assert _asked(_run(r), "line-12e") == {
+        (None, "What is your date of birth"), (None, "Were you born before January 2, 1961"),
+    }

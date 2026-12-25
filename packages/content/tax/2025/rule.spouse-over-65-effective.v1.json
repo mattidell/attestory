@@ -1,0 +1,100 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.spouse-over-65-effective",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status"
+  ],
+  "pins": [],
+  "when": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "filing_status"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.filing-status",
+          "version": "v1"
+        },
+        "value": "married_filing_jointly"
+      }
+    },
+    "then": true,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "filing_status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "value": "married_filing_separately"
+        }
+      },
+      "then": {
+        "op": "ref",
+        "name": "spouse_separate_condition"
+      },
+      "else": false
+    }
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.spouse-over-65",
+        "version": "v1"
+      },
+      "qualifies": [
+        true
+      ],
+      "fails": [
+        false
+      ],
+      "description": "Your spouse was born before January 2, 1961."
+    },
+    "combine": "same",
+    "children": [
+      {
+        "symbol": "tax.us.2025.birth-date.spouse-over-65",
+        "qualifies": [
+          true
+        ],
+        "fails": [
+          false
+        ],
+        "description": "What the recorded date of birth says.",
+        "asks_first": "tax.us.2025.birth-date.spouse"
+      }
+    ],
+    "left_with_person": [
+      "Your spouse did not die in 2025 before reaching age 65."
+    ]
+  },
+  "publishes": "tax.us.2025.spouse-over-65-effective",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status"
+    ]
+  },
+  "citations": [],
+  "notes": "The birth date settles this. A recorded answer is used when no birth date is on record, and one that disagrees with the birth date is a conflict."
+}

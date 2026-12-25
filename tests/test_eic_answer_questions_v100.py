@@ -36,7 +36,7 @@ BLOCKED_LINES = (EIC, "form1040.line-33", REFUND, "form1040.line-35a", "form1040
 
 # short name -> (fact id, question file, polarity: how the filer's yes is recorded)
 ANSWERS = {
-    "age": ("tax.us.2025.eic.age-25-under-65", "input-question.eic-age-25-under-65.v1.json"),
+    "age": ("tax.us.2025.eic.age-25-under-65", "input-question.birth-date-taxpayer.v1.json"),
     "home": ("tax.us.2025.eic.main-home-in-us", "input-question.eic-main-home-in-us.v1.json"),
     "notdep": ("tax.us.2025.eic.not-claimable-as-dependent", "input-question.eic-not-claimable-as-dependent.v1.json"),
     "spssn": ("tax.us.2025.eic.spouse-valid-ssn", "input-question.eic-spouse-valid-ssn.v1.json"),

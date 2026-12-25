@@ -1,0 +1,38 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.birth-date.eic-child-under-19",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.birth-date.child"
+  ],
+  "pins": [],
+  "when": {
+    "op": "date_compare",
+    "cmp": "gt",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.birth-date.child"
+    },
+    "date": "2006-12-31"
+  },
+  "value": "yes",
+  "publishes": "tax.us.2025.birth-date.eic-child-under-19",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.birth-date.child"
+    ]
+  },
+  "citations": [],
+  "notes": "Under age 19 at the end of 2025: born after December 31, 2006. An older child can still qualify as a student or because of a disability, which a birth date does not say, so this rule does not apply to one and the question is asked.",
+  "subject": {
+    "id": "tax.us.2025.birth-date.child",
+    "version": "v1"
+  }
+}

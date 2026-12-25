@@ -50,5 +50,5 @@ def test_age_box_explanation_targets_the_missing_answer() -> None:
 
     ref, = section["resolved"]["questionRefs"]
     group, = (g for g in model["questionGroups"] if g["id"] == ref["groupId"])
-    assert group["answerTarget"]["factTypeId"] == AGE
+    assert group["answerTarget"]["factTypeId"] == "tax.us.2025.birth-date.taxpayer"
     assert OLD not in [reason["sentence"] for reason in section["resolved"]["reasons"]]

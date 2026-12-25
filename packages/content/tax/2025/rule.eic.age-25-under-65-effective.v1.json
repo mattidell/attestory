@@ -1,0 +1,128 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.eic.age-25-under-65-effective",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.eic.questions-required",
+    "tax.us.2025.eic.column-count",
+    "tax.us.2025.eic.answer.not-married",
+    "tax.us.2025.eic.qualifying-child-present"
+  ],
+  "pins": [
+    {
+      "role": "input",
+      "id": "tax.us.2025.eic.questions-required",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.eic.column-count",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.eic.answer.not-married",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.eic.qualifying-child-present",
+      "version": "v1",
+      "origin": "assertion"
+    }
+  ],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.eic.questions-required"
+        },
+        "right": 1
+      },
+      {
+        "op": "compare",
+        "cmp": "lte",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.eic.column-count"
+        },
+        "right": 0
+      },
+      {
+        "op": "compare",
+        "cmp": "ne",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.eic.answer.not-married"
+        },
+        "right": 0
+      },
+      {
+        "op": "compare",
+        "cmp": "lte",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.eic.qualifying-child-present"
+        },
+        "right": 0
+      }
+    ]
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.eic.age-25-under-65",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "You, or your spouse if filing jointly, were at least age 25 but under age 65 at the end of 2025."
+    },
+    "combine": "same",
+    "children": [
+      {
+        "symbol": "tax.us.2025.birth-date.age-25-under-65",
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "What the recorded dates of birth say.",
+        "asks_first": "tax.us.2025.birth-date.taxpayer"
+      }
+    ],
+    "left_with_person": [
+      "Neither of you died in 2025 at an age outside that range."
+    ]
+  },
+  "publishes": "tax.us.2025.eic.age-25-under-65-effective",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.eic.questions-required",
+      "tax.us.2025.eic.column-count",
+      "tax.us.2025.eic.answer.not-married",
+      "tax.us.2025.eic.qualifying-child-present"
+    ]
+  },
+  "citations": [],
+  "notes": "The birth date settles this. A recorded answer is used when no birth date is on record, and one that disagrees with the birth date is a conflict."
+}

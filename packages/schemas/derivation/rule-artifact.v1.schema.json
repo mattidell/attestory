@@ -1613,6 +1613,11 @@
               "type": "string",
               "minLength": 1,
               "pattern": "\\S"
+            },
+            "asks_first": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The fact type this child's rule reads, such as a birth date. While it is not on record, or that rule is waiting for something else, the page asks for it and not the node's question. The node's question is asked once the fact is on record and does not settle the node."
             }
           },
           "required": [

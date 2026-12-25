@@ -1,0 +1,53 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.taxpayer-over-65-effective",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.taxpayer-over-65",
+        "version": "v1"
+      },
+      "qualifies": [
+        true
+      ],
+      "fails": [
+        false
+      ],
+      "description": "You were born before January 2, 1961."
+    },
+    "combine": "same",
+    "children": [
+      {
+        "symbol": "tax.us.2025.birth-date.taxpayer-over-65",
+        "qualifies": [
+          true
+        ],
+        "fails": [
+          false
+        ],
+        "description": "What the recorded date of birth says.",
+        "asks_first": "tax.us.2025.birth-date.taxpayer"
+      }
+    ],
+    "left_with_person": [
+      "You did not die in 2025 before reaching age 65."
+    ]
+  },
+  "publishes": "tax.us.2025.taxpayer-over-65-effective",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "The birth date settles this. A recorded answer is used when no birth date is on record, and one that disagrees with the birth date is a conflict."
+}

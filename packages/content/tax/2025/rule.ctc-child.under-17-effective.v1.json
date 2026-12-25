@@ -1,0 +1,55 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ctc-child.under-17-effective",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.ctc.child.under-17",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "The child was under age 17 at the end of 2025."
+    },
+    "combine": "same",
+    "children": [
+      {
+        "symbol": "tax.us.2025.birth-date.child-under-17",
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "What the child's recorded date of birth says.",
+        "asks_first": "tax.us.2025.birth-date.child"
+      }
+    ],
+    "left_with_person": []
+  },
+  "publishes": "tax.us.2025.ctc.child.under-17-effective",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "The birth date settles this. A recorded answer is used when no birth date is on record, and one that disagrees with the birth date is a conflict.",
+  "subject": {
+    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+    "version": "v1"
+  }
+}

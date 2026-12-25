@@ -10,7 +10,7 @@
   "role": "computation",
   "requires": [
     "filing_status",
-    "taxpayer_over_65",
+    "tax.us.2025.taxpayer-over-65-effective",
     "tax.us.2025.schedule1a.line35-per-person-amount"
   ],
   "pins": [
@@ -29,7 +29,7 @@
           "condition": {
             "op": "all",
             "args": [
-              { "op": "ref", "name": "taxpayer_over_65" },
+              { "op": "ref", "name": "tax.us.2025.taxpayer-over-65-effective" },
               {
                 "op": "categorical_compare",
                 "cmp": "ne",
@@ -46,7 +46,7 @@
             { "op": "ref", "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn" }
           ]
         },
-        { "op": "ref", "name": "taxpayer_over_65" },
+        { "op": "ref", "name": "tax.us.2025.taxpayer-over-65-effective" },
         {
           "op": "categorical_compare",
           "cmp": "ne",
@@ -77,7 +77,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "filing_status",
-      "taxpayer_over_65",
+      "tax.us.2025.taxpayer-over-65-effective",
       "tax.us.2025.schedule1a.line35-per-person-amount",
       "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
     ]
