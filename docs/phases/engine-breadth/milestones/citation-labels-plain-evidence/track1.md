@@ -98,7 +98,7 @@ recorded buttons that keep their existing labels.
 | `tax.us.2025.line2a-scope.no-unreported-tax-exempt@v1` | Whether you had no unreported tax-exempt interest or tax-exempt interest from outside a tax form |
 | `tax.us.2025.line38-scope.no-estimated-tax-penalty@v1` | Whether you reported no estimated tax penalty on Form 1040 line 38 |
 | `tax.us.2025.payments.estimated-and-prior-year-applied@v1` | 2025 estimated tax payments and 2024 overpayment applied to 2025 |
-| `tax.us.2025.qbi.no-qbi-deduction-declared@v1` | Whether you had no business or partnership income that could give a deduction |
+| `tax.us.2025.qbi.no-qbi-deduction-declared@v1` | Whether you had no business or partnership income, or leftover loss, that could affect the deduction |
 | `tax.us.2025.schedule-d-boundary.form8949-code-b-in-class@v1` | Whether your Form 8949 sales were limited to broker-reported sales with basis reported to the IRS and only wash-sale or basis corrections, or stocks or other securities in boxes B, C, E and F with the correct basis you supplied, net proceeds you supplied for boxes C and F, and at most a wash-sale adjustment, with each sale recorded once in its proper box |
 | `tax.us.2025.schedule-d-boundary.form8949-in-class@v1` | Whether your Form 8949 sales beyond covered sales and code W were limited to stocks or other securities recorded once in the proper box B, C, E, or F, with basis you supplied, net proceeds you supplied for boxes C and F, and at most a wash-sale adjustment |
 | `tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments@v1` | Whether Form 8949 has no codes other than W, no rows with multiple codes, and no sales with basis unreported to the IRS |
@@ -143,7 +143,7 @@ clause at the same citation site.
 
 | Demo | Button | Appearances | Exact text on v124 |
 | --- | --- | ---: | --- |
-| Wages | Qualified business income deduction answer | 1 | Whether you had no business or partnership income that could give a deduction |
+| Wages | Qualified business income deduction answer | 1 | Whether you had no business or partnership income, or leftover loss, that could affect the deduction |
 | Wages | Rounding convention | 18 | How amounts were rounded for 2025 federal income tax |
 | Tax-exempt interest | Form 1099-INT box 8 | 1 | The tax-exempt interest amount in Form 1099-INT box 8 |
 | Tax-exempt interest | Blank Form 1099-INT box 9 | 1 | Whether Form 1099-INT box 9 was blank or zero |

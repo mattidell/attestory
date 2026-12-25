@@ -431,7 +431,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2fdc9c1fc4b1ce9ce4b65aec3792d428df031077edc767cf294fcc3dcecfbbeb",
+      "checksum": "9f6bf5d52440a46c385dce0b4478b6d04120352ae3b7828683429eee558d2190",
       "id": "tax.us.2025.citation-name.qbi.no-qbi-deduction-declared",
       "version": "v1"
     },
@@ -2156,7 +2156,7 @@
       "version": "v2"
     },
     {
-      "checksum": "1d49d9076c0d9c52e87815b5c970686ad35ca2276a478a1f4e83c046d2ebfda2",
+      "checksum": "0efe807cb68df92f1294a0e3d8a6dd15848bdad3ebf39de9b3595f5ea308e1f9",
       "id": "tax.us.2025.form1040.line-13a",
       "version": "v2"
     },
@@ -3001,7 +3001,7 @@
       "version": "v1"
     },
     {
-      "checksum": "33bf9010a66fb7b41404e415c5cc131b6c351e3c31dcc31bb899a233f4100a57",
+      "checksum": "887afacc3a1df5bf0b75720b495ae89c687a2ebca9bccbeaa744dd236d15dcd4",
       "id": "tax.us.2025.input-question.qbi-no-qbi-deduction-declared",
       "version": "v1"
     },
@@ -6136,7 +6136,7 @@
       "version": "v1"
     },
     {
-      "checksum": "05146434b2f0a1b5ff133db9df6360381499bb9ed3cba88ffeaa8079a69de65f",
+      "checksum": "198e4d39b6e0094372261b01a7a5863e85960309d9bf4efb2e9b5c5ef8a3bf1d",
       "id": "tax.us.2025.rule.qbi.no-qbi-deduction-declared-resolved",
       "version": "v1"
     },

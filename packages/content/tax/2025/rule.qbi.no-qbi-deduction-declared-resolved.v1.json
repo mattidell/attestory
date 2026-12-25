@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You have no qualified business income or publicly traded partnership income."
+      "description": "You have no qualified business income, no publicly traded partnership income, and no loss of either left over from an earlier year."
     },
     "combine": "all",
     "children": [],

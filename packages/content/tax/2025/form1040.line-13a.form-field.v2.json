@@ -19,19 +19,19 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "20% of the dividends in box 5 of your Forms 1099-DIV, limited by your taxable income. Attach Form 8995, or Form 8995-A if your taxable income before this deduction is over $197,300 ($394,600 on a joint return)."
+      "explain": "20% of the dividends in box 5 of your Forms 1099-DIV, or, if less, 20% of your taxable income before this deduction, not counting qualified dividends and net capital gain. Attach Form 8995, or Form 8995-A if your taxable income before this deduction is over $197,300 ($394,600 on a joint return)."
     },
     "computed_zero": {
       "render": "0",
-      "explain": "You entered no dividends from box 5 of Form 1099-DIV, or you have no taxable income left for the deduction to reduce."
+      "explain": "There are no dividends from box 5 of Form 1099-DIV, or no taxable income left after qualified dividends and net capital gain to base the deduction on."
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "You entered no dividends from box 5 of Form 1099-DIV, or you have no taxable income left for the deduction to reduce."
+      "explain": "There are no dividends from box 5 of Form 1099-DIV, or no taxable income left after qualified dividends and net capital gain to base the deduction on."
     },
     "blocked": {
       "render": "",
-      "explain": "Your qualified business income deduction has no value yet. It is waiting for whether you have business or partnership income, or for your income.",
+      "explain": "Your qualified business income deduction has no value yet. It is waiting for whether you have business or partnership income, for the total of box 5 on your Forms 1099-DIV, or for your income.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
