@@ -749,8 +749,9 @@ Each item is its own reviewed change, and each gets a logic review.
     test, and none changes a line unless a listed one says the same thing.
   - Other pay on line 1, such as from household work, was assumed away without a word on
     the list. *Fixed* as its own topic.
-- **Step 6, other pay.** Each amount was entered alone and together, with and without a
-  child, and the question about the rest was reversed.
+- **Step 6, other pay.** Each amount was entered alone beside a child, all were entered
+  together, household pay was entered with no Form W-2, and the question about the rest was
+  reversed.
   - Income could be left out, and nothing on the page said so. *Fixed.*
   - The earned income credit and the child tax credit counted only Forms W-2. *Fixed.*
   - Someone paid for work in homes as their own business belongs on Schedule C. The

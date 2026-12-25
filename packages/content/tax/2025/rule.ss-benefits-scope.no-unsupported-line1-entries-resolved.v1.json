@@ -34,7 +34,7 @@
     "combine": "all",
     "children": [],
     "left_with_person": [
-      "Check this if you work for tips, or if box 8 of a Form W-2 has an amount."
+      "Check this if you work for tips, box 8 of a Form W-2 has an amount, Medicaid pays you to care for someone, or an employer helped pay for an adoption or paid you as a contractor when you were an employee."
     ],
     "standing_default": {
       "posture": {

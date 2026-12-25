@@ -541,7 +541,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c4fab59e795f0cc4ca8fdd6c162d52813756a932049c9b277b532e46c8458d53",
+      "checksum": "20e2629c8cd3710f05b4102b5d517795b7539a22db2148e614348b735edce360",
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-unsupported-line1-entries",
       "version": "v1"
     },
@@ -2841,7 +2841,7 @@
       "version": "v1"
     },
     {
-      "checksum": "02c1d45db337adfef3cdecd7282a3200090e2aeeb03c16fe59869904036106a0",
+      "checksum": "9f636700aa581225ac75f5f9460a4fdad21cb4e15b0744e0ff21fdacdb5c8bed",
       "id": "tax.us.2025.input-question.line1-other-earned-income",
       "version": "v1"
     },
@@ -7011,7 +7011,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f6a223c0557c3ed6fb37c5be953cd695bff5049cfdc6e765a8b6c6384b769749",
+      "checksum": "2d19955560de4c80cd0f821b8e03556aaa28fd6619839030590295bd3e82f500",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-unsupported-line1-entries-resolved",
       "version": "v1"
     },
@@ -7441,7 +7441,7 @@
       "version": "v1"
     },
     {
-      "checksum": "60b267075f80b43c789aa13736efad83121ef1b52bdf6aa4c7b8fdde44154220",
+      "checksum": "88c7256d1155e18759253c40290671b750881f9bc17c003ff0369a5261c8111d",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },

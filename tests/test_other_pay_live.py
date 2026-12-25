@@ -20,7 +20,8 @@ OTHER = "ss-benefits-scope.no-unsupported-line1-entries"
 
 def _run(wages: int, answers: dict[str, Any], *, child: bool = False) -> tuple[dict[str, Any], set[str]]:
     r = Return()
-    _wages(r, wages, wages // 10)
+    if wages:
+        _wages(r, wages, wages // 10)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", "single")
     r.answer("birth-date.taxpayer", "1985-06-15")
@@ -51,11 +52,18 @@ def test_other_pay_adds_to_income() -> None:
     assert not {HOUSEHOLD, CARE, EARNED} & assumed
 
 
-def test_other_pay_is_earned_income_for_the_credits() -> None:
-    low, more = (_run(5000, answers, child=True)[0] for answers in ({}, {HOUSEHOLD: 1000}))
+@pytest.mark.parametrize("pay", [HOUSEHOLD, CARE, EARNED])
+def test_other_pay_is_earned_income_for_the_credits(pay: str) -> None:
+    low, more = (_run(5000, answers, child=True)[0] for answers in ({}, {pay: 1000}))
     assert more["form1040.line-27a"]["value"] > low["form1040.line-27a"]["value"]
     # 15% of earned income above $2,500.
     assert [lines["form1040.line-28"]["value"] for lines in (low, more)] == [375, 525]
+
+
+def test_household_pay_counts_with_no_form_w2() -> None:
+    lines, _ = _run(0, {HOUSEHOLD: 2000})
+    assert [lines[f"form1040.line-{line}"]["value"] for line in ("1a", "1z", "9")] == [0, 2000, 2000]
+    assert lines["form1040.line-27a"]["value"] > 0
 
 
 def test_pay_that_can_bring_other_taxes_stops_the_return_and_says_why() -> None:
