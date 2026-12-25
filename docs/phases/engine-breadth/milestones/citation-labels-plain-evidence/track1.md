@@ -108,7 +108,7 @@ recorded buttons that keep their existing labels.
 | `tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds@v1` | Whether you had no taxable state or local income tax refund, credit, or offset on Schedule 1 line 1 |
 | `tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony@v1` | Whether you received no alimony on Schedule 1 line 2a |
 | `tax.us.2025.schedule1-part1-scope.no-sch1-line3-business@v1` | Whether you had no income from a business of your own or pay treated as self-employment |
-| `tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains@v1` | Whether you had no gain or loss on business or rental property on Schedule 1 line 4 |
+| `tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains@v1` | Whether you had no other gain or loss on Schedule 1 line 4 |
 | `tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental@v1` | Whether you had no rental, royalty, partnership, S corporation, estate or trust income, and owned no more than 2% of an S corporation |
 | `tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm@v1` | Whether you had no farm income or loss on Schedule 1 line 6 |
 | `tax.us.2025.schedule1-part1-scope.no-unemployment-repayment@v1` | Whether you repaid no overpaid unemployment benefits from this year or an earlier year |

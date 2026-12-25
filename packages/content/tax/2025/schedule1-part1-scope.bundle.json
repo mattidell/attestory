@@ -66,7 +66,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "No self-employment in 2025: no income or loss from a business of the person's own (Schedule 1, line 3), which includes freelance or gig work, bartering and pay as a statutory employee, and no pay taxed as self-employment, as a minister, a member of a religious order or an employee of a church that does not pay Social Security tax. yes means none.",
+      "title": "No self-employment in 2025: no income or loss from a business of the person's own (Schedule 1, line 3), which includes freelance or gig work, bartering and pay as a statutory employee, and no pay taxed as self-employment, as a minister, a member of a religious order, a Christian Science practitioner or an employee of a church that does not pay Social Security tax. yes means none.",
       "value_schema": {
         "enum": [
           "yes",

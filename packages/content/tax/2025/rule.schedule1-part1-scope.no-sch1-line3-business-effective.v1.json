@@ -10,7 +10,7 @@
     "combine": "any_proves",
     "left_with_person": [],
     "node": {
-      "description": "You had no income or loss from a business of your own, including freelance work, gig work and bartering. You weren't paid as a minister, a member of a religious order, an employee of a church that doesn't pay Social Security tax, or a statutory employee.",
+      "description": "You had no income or loss from a business of your own, including freelance work, gig work and bartering. You weren't paid as a minister, a member of a religious order, a Christian Science practitioner, an employee of a church that doesn't pay Social Security tax, or a statutory employee.",
       "fact_type": {
         "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
         "version": "v1"

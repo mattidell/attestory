@@ -121,7 +121,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e9fdad0ca2c65e87e407e45bf1b60572470ce88d6aa118dc868144a1ce8440d1",
+      "checksum": "877ab261a8d99eb2d976139ecf19d6f53793d9668a0992212b0b9832f628bde6",
       "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line4-other-gains-no",
       "version": "v1"
     },
@@ -496,7 +496,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8800c06e3f5294f2d94f7912722172048934474f64cd2c8a0d368e2b3d481757",
+      "checksum": "fe1da563775c1af48ee57676194d52c649c6708330c2ca1a0531275090512180",
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line4-other-gains",
       "version": "v1"
     },
@@ -3136,12 +3136,12 @@
       "version": "v2"
     },
     {
-      "checksum": "631deebcf2e6dbbc3bf2197a6eaf02de618af7d260ca1de1e155ebe8a3d6f0e5",
+      "checksum": "4b83c536ca916eb84eb5e3c0096eb9499b435794185ba3281026c2c902a2493d",
       "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line3-business",
       "version": "v2"
     },
     {
-      "checksum": "ec8effbf0e7fddf1785bdb79844a87432f5363bc89ad9bdf1129958a03a8162a",
+      "checksum": "b21984be2eadf95003666ab31ac466acd8047963e7cc6b529f7dbc3fe65bba81",
       "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line4-other-gains",
       "version": "v2"
     },
@@ -6521,12 +6521,12 @@
       "version": "v1"
     },
     {
-      "checksum": "7f6b6e9513675f5bddc8d3c41dcdcbf2d51123275a1d954836e145e0756c03fb",
+      "checksum": "dc855edfb37b222bd107d3ef7b3366421307a07b9fae07af20867d52541f1ede",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line3-business-effective",
       "version": "v1"
     },
     {
-      "checksum": "26a9a85539aa3bf18313dc9036036ebf127ce4a82a973ec96dc6bd35951ea575",
+      "checksum": "e76077c4fc3efe825a425f0fa92ee7ab5259c572ff88c1da5db14e69a660d3ca",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
       "version": "v1"
     },
@@ -7216,7 +7216,7 @@
       "version": "v1"
     },
     {
-      "checksum": "33819d0364c5d83fe50f983ab18c702775633aa04aa3b4ab80d51922a35db91d",
+      "checksum": "bb092635e9a124f50e7f3d0e4f33eaf5cdee7915352bd2bd612a10591ad97694",
       "id": "tax.us.2025.schedule1-part1-scope.vocabulary",
       "version": "v1"
     },

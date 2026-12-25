@@ -2,7 +2,7 @@
 
 The predecessor id is what remains of the milestone's thirteen. Nine others
 asked whether an adjustment is absent, and the person now enters its amount
-instead. Three were about self-employment, and follow from having no business,
+instead. Three were deductions that follow from having no self-employment,
 farm or partnership. The successor id is the Schedule-1-native replacement. This
 module is the shared table for package admission, content generation, and
 tests. It is not a lattice mechanism and not an individuation map.

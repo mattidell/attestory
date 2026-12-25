@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line4-other-gains",
-  "question": "In 2025, did you have a gain or loss from selling property you used in a business or rented out (Form 4797), or from a casualty or theft of such property (Form 4684)?",
+  "question": "In 2025, did you have a gain or loss that goes on Form 4797, such as from selling or trading property you used in a business or rented out, or a gain or loss on such property from a casualty or theft (Form 4684)?",
   "schema": "input-question.v1",
   "version": "v2"
 }

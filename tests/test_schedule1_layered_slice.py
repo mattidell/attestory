@@ -162,7 +162,7 @@ def test_readers_require_every_effective_symbol() -> None:
     assert {line1["publishes"], *PART1_EFFECTIVE} <= _requires(line10)
     total = json.loads((CONTENT / "rule.schedule1-adjustments-except-student-loan-interest.v1.json").read_text())
     assert total["publishes"] == adjustments.TOTAL
-    # The self-employment deductions follow from having no business, share or farm.
+    # The self-employment deductions follow from having no self-employment, share or farm.
     follows_from = {PART1_EFFECTIVE[i] for i in (1, 3, 4)}
     assert {*ADJUST_EFFECTIVE, *follows_from} <= set(total["requires"])
     assert adjustments.TOTAL in line26["requires"]
