@@ -108,7 +108,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('f1098-scope.no-mortgage-statement', 'abs', 'base')]),
     ('M2', 'Did you pay less on time for 2025, through withholding and estimated tax payments, than both 90% of your 2025 tax and 100% of your 2024 tax (110% of your 2024 tax if your 2024 adjusted gross income was more than $150,000, or more than $75,000 if you are married filing separately for 2025)?',
      [('line38-scope.no-estimated-tax-penalty', 'abs', 'base')]),
-    ('M3', 'In 2025, did you have qualified business income, qualified REIT dividends (Form 1099-DIV box 5), or publicly traded partnership income that could give you a qualified business income deduction?',
+    ('M3', "In 2025, did you have income from a business of your own, rental property run as a business, a partnership (including a publicly traded one), an S corporation, or an estate or trust that could give you a qualified business income deduction, or a loss of that kind left over from an earlier year? Don't count dividends in box 5 of Form 1099-DIV.",
      [('qbi.no-qbi-deduction-declared', 'abs', 'base')]),
     ('M5', 'Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.',
      [('schedule2-partii-scope.no-line21-additional-taxes', 'abs', 'base')]),
@@ -298,7 +298,7 @@ class Declaration(unittest.TestCase):
             with self.subTest(gid=gid):
                 self.assertIn("?", text)
                 # These end with a guidance sentence.
-                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B", "FTC1", "FTC3", "M5"))
+                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B", "FTC1", "FTC3", "M3", "M5"))
                 self.assertNotRegex(text, r"(?i)\b(none of|not present|absent)\b")
                 self.assertFalse(text.lower().startswith(("do you not", "did you not", "have you no")))
 

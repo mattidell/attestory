@@ -503,6 +503,20 @@ Each item is its own reviewed change, and each gets a logic review.
      - Pay for household work is left out of the test for Additional Medicare Tax.
      - Box 10 of a Form W-2 isn't recorded, so taxable dependent care benefits rest on the
        person. *Planned,* with the other boxes.
+   - *REIT dividends. Built.* One question covered every reason for the qualified business
+     income deduction, assumed "none", and a "yes" stopped the return. Many ordinary index
+     funds pay a few REIT dividends, so the assumption cost money. New:
+     - Box 5 of the Forms 1099-DIV is entered as one amount, assumed $0 on the list.
+     - Line 13a is 20% of it, limited to 20% of taxable income without capital gain and
+       qualified dividends (Form 8995).
+     - The question about the rest covers only business and partnership income. Income of
+       that kind still stops the return and says why.
+     Decided provisionally:
+     - Having dividends doesn't make the app ask about box 5. The amounts are usually small,
+       and the list says to check.
+     - The 45-day holding rule is left to the person, in the question.
+     - Box 5 is a total, not recorded per Form 1099-DIV. *Planned,* with the other boxes.
+       It is part of box 1a, so it could then be checked against it.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -756,6 +770,13 @@ Each item is its own reviewed change, and each gets a logic review.
   - The earned income credit and the child tax credit counted only Forms W-2. *Fixed.*
   - Someone paid for work in homes as their own business belongs on Schedule C. The
     question says not to count it here; nothing checks it. *Provisional.*
+- **Step 6, REIT dividends.** An amount was entered with taxable income below, near and
+  above the limit, with qualified dividends and capital gain distributions, and with
+  business income.
+  - The assumed "none" hid a deduction from people with index funds. *Fixed.* It is now an
+    amount with its own sentence.
+  - An amount larger than all ordinary dividends can't be right, and nothing says so.
+    *Planned,* with box 5 on each form.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

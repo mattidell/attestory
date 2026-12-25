@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.citation-name.qbi.no-qbi-deduction-declared",
-  "name": "Whether you claimed no qualified business income deduction",
+  "name": "Whether you had no business or partnership income, or leftover loss, that could affect the deduction",
   "schema": "citation-name.v1",
   "version": "v1"
 }

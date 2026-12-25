@@ -35,6 +35,7 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.payments.estimated-and-prior-year-applied",
     "tax.us.2025.payments.overpayment-applied-to-2026",
     "tax.us.2025.form8960.deductions",
+    "tax.us.2025.form8995.reit-dividends",
     "tax.us.2025.line1.household-wages",
     "tax.us.2025.line1.dependent-care-benefits",
     "tax.us.2025.line1.other-earned-income",

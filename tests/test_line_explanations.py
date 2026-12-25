@@ -29,12 +29,8 @@ LINE_7 = "tax.us.2025.schedule-d.line-7"
 QBI = "tax.us.2025.qbi.no-qbi-deduction-declared"
 NEW = {
     LINE_9: "Your total income: lines 1a, 2b, 3b, 4b, 6b, 7, and 8 added together.",
-    LINE_13A + ":blocked": "Your qualified business income deduction has no value yet. It is waiting for whether you have a qualified business income deduction.",
-    LINE_13A + ":guard": (
-        "This line is computed only when you have no qualified business income, "
-        "qualified REIT dividends, or publicly traded partnership income. "
-        "You have not answered that question, or you said you have one."
-    ),
+    LINE_13A + ":blocked": "Your qualified business income deduction has no value yet. It is waiting for whether you have business or partnership income, for the total of box 5 on your Forms 1099-DIV, or for your income.",
+    LINE_13A + ":guard": "This line isn't worked out for business, partnership, estate or trust income, or for a loss of that kind left over from an earlier year, and you said you have some.",
     LINE_1A_H: "You said you have no short-term sales reported directly on Schedule D, so line 1a, column (h), is zero.",
     LINE_7: "Schedule D line 7 is zero because lines 1a, 1b, 2, 3, and 6 add to zero.",
 }
