@@ -2841,7 +2841,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9f636700aa581225ac75f5f9460a4fdad21cb4e15b0744e0ff21fdacdb5c8bed",
+      "checksum": "da8c60b47958e9726351f920116a13d6a35eaebf8f193127c6d7291929088cf4",
       "id": "tax.us.2025.input-question.line1-other-earned-income",
       "version": "v1"
     },
@@ -7441,7 +7441,7 @@
       "version": "v1"
     },
     {
-      "checksum": "88c7256d1155e18759253c40290671b750881f9bc17c003ff0369a5261c8111d",
+      "checksum": "792e0629eb2e8a7978fc16ca9b1d9d6403f11b48e91c60756338a116cd347762",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },

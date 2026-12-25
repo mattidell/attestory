@@ -373,7 +373,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You had no other earned income. Check this if you got strike pay, a disability pension, or money back from a retirement plan because you put in too much."
+        "description": "You had no other earned income. Check this if you got strike pay, put more than the yearly limit into retirement plans at work or got some of it back, or get a disability pension before retirement age."
       }
     }
   ],
