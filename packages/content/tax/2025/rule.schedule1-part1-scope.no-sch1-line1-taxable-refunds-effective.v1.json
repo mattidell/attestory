@@ -10,7 +10,7 @@
     "combine": "any_proves",
     "left_with_person": [],
     "node": {
-      "description": "No taxable state or local income tax refund is on this return.",
+      "description": "You had no refund, credit or offset of state or local income tax in 2025.",
       "fact_type": {
         "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
         "version": "v1"

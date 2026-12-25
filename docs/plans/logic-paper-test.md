@@ -464,6 +464,8 @@ Each item is its own reviewed change, and each gets a logic review.
     *Fixed.*
   - Volunteering "I deducted it" with nothing said about a refund changed nothing.
     *Fixed:* it asks for the amount.
+  - An entered amount doesn't remove the assumption that there was no refund, so the
+    assumptions list still shows it. *Planned,* with merging the two answers.
   - An amount entered beside "I didn't deduct it" isn't questioned: the amount wins.
     *Provisional.*
 

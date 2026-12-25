@@ -13,7 +13,7 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 1 line 10 is blocked because a Form 1099-K statement is unresolved or the Form 1099-K statements are not confirmed complete, the Form W-2G box 1 family is not confirmed complete, a recorded Form W-2G is held by the gambling/other Schedule A declaration, absence authority (including the 'no other income except Form W-2G' answer) is incomplete, an excluded class is present, or unemployment is unclosed.",
+      "explain": "Schedule 1 line 10 is blocked because a state or local tax refund is unsettled, a Form 1099-K statement is unresolved or the Form 1099-K statements are not confirmed complete, the Form W-2G box 1 family is not confirmed complete, a recorded Form W-2G is held by the gambling/other Schedule A declaration, absence authority (including the 'no other income except Form W-2G' answer) is incomplete, an excluded class is present, or unemployment is unclosed.",
       "render": ""
     },
     "closure_backed_zero": {

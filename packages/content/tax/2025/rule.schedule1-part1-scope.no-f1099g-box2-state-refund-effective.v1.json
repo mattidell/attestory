@@ -10,7 +10,7 @@
     "combine": "any_proves",
     "left_with_person": [],
     "node": {
-      "description": "No Form 1099-G box 2 state or local tax refund is on this return.",
+      "description": "You received no Form 1099-G showing a state or local tax refund, credit or offset in box 2.",
       "fact_type": {
         "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
         "version": "v1"
