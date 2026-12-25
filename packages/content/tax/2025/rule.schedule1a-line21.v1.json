@@ -1,0 +1,257 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1a-line21",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule1a.qualified-overtime",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1a.qualified-overtime"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "filing_status"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.income.agi"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "parameter",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              },
+              "parameter_id": "tax.us.2025.parameter.schedule1a-overtime-limit-2025"
+            },
+            "right": 0
+          },
+          {
+            "op": "any",
+            "args": [
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "parameter",
+                      "key": {
+                        "op": "ref",
+                        "name": "filing_status"
+                      },
+                      "parameter_id": "tax.us.2025.parameter.schedule1a-spouse-counts-2025"
+                    },
+                    "right": 1
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "op": "max",
+        "args": [
+          {
+            "op": "subtract",
+            "left": {
+              "op": "round",
+              "mode": {
+                "op": "ref",
+                "name": "rounding.convention"
+              },
+              "value": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1a.qualified-overtime"
+                  },
+                  "right": {
+                    "op": "parameter",
+                    "key": {
+                      "op": "ref",
+                      "name": "filing_status"
+                    },
+                    "parameter_id": "tax.us.2025.parameter.schedule1a-overtime-limit-2025"
+                  }
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule1a.qualified-overtime"
+                },
+                "else": {
+                  "op": "parameter",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  },
+                  "parameter_id": "tax.us.2025.parameter.schedule1a-overtime-limit-2025"
+                }
+              }
+            },
+            "right": {
+              "op": "multiply",
+              "left": {
+                "op": "divide",
+                "left": {
+                  "op": "max",
+                  "args": [
+                    {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.income.agi"
+                      },
+                      "right": {
+                        "op": "parameter",
+                        "key": {
+                          "op": "ref",
+                          "name": "filing_status"
+                        },
+                        "parameter_id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025"
+                      }
+                    },
+                    0
+                  ]
+                },
+                "right": {
+                  "op": "parameter",
+                  "key": "income_step",
+                  "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                },
+                "rounding": "down",
+                "min_decimal_places": 0
+              },
+              "right": {
+                "op": "parameter",
+                "key": "tips_overtime_per_step",
+                "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+              }
+            }
+          },
+          0
+        ]
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule1a.line21-overtime-deduction",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule1a.qualified-overtime",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule1a.line-21",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 1-A (Form 1040) 2025, line 21: the amount entered, up to the limit, less $100 for each full $1,000 of adjusted gross income over the threshold for the filing status. The limit is $0 for married filing separately. It is $0 when nobody on the return has a Social Security number valid for work. On a joint return one spouse's is enough here, because the amount entered leaves out a spouse without one. Income, filing status and that number are read only when an amount is entered."
+}

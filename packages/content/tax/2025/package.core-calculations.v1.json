@@ -1142,10 +1142,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1a-no-parts-ii-iv-deductions-declared",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
       "version": "v1"
     },
@@ -2700,6 +2696,18 @@
     {
       "id": "tax.us.2025.input-question.form8960-deductions",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-qualified-tips",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-qualified-overtime",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-vehicle-loan-interest",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -3910,6 +3918,33 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.form8960.deductions"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1a.qualified-tips",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "additional-deductions",
+      "symbol": "tax.us.2025.schedule1a.qualified-tips"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1a.qualified-overtime",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "additional-deductions",
+      "symbol": "tax.us.2025.schedule1a.qualified-overtime"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1a.vehicle-loan-interest",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "additional-deductions",
+      "symbol": "tax.us.2025.schedule1a.vehicle-loan-interest"
     }
   ],
   "members": [
@@ -8408,12 +8443,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1a-no-parts-ii-iv-deductions-declared",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -11102,12 +11131,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule1a.no-parts-ii-iv-deductions-declared-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -12498,9 +12521,141 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule1a-tips-limit-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule1a-overtime-limit-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule1a-vehicle-loan-interest-limit-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule1a-vehicle-loan-interest-threshold-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule1a-reductions-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-qualified-tips",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1a.line-13",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1a-line13",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-qualified-overtime",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1a.line-21",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1a-line21",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-vehicle-loan-interest",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1a.line-30",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1a-line30",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1a.line-38",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1a-line38",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1a.line-13",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1a.line-21",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1a.line-30",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1a.line-38",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule1a-spouse-counts-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "8ff8d09ed8ffc5271fab0c3706568b634e8197c19cf19873bf8960d5e57a70b3",
+  "package_checksum": "0349dae30a2a359b96ff6419723f008cf0048c9403cf24144915f280a444a6c1",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

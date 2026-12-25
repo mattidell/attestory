@@ -138,7 +138,9 @@ def _add_line12e_base_answers(acts: list[dict[str, Any]], *, missing_boundary: s
     }
     base_answers = (
         ("standard-deduction.can-be-claimed-as-dependent", "no"),
-        ("schedule1a.no-parts-ii-iv-deductions-declared", "yes"),
+        ("schedule1a.qualified-tips", 0),
+        ("schedule1a.qualified-overtime", 0),
+        ("schedule1a.vehicle-loan-interest", 0),
     )
     for name, value in base_answers:
         fact_id = f"tax.us.2025.{name}|tax-year=2025"

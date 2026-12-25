@@ -10,7 +10,7 @@
   },
   "line": "13b",
   "label": "Schedule 1-A deductions",
-  "description": "Form 1040 Line 13b Schedule 1-A deductions; explicitly closed-absent for this milestone's bounded supported class.",
+  "description": "Form 1040 line 13b: additional deductions from Schedule 1-A, line 38.",
   "binds_symbol": "tax.us.2025.deductions.schedule-1a",
   "citation": {
     "id": "tax.us.2025.citation.form1040.line-13b",
@@ -19,19 +19,19 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "published Schedule 1-A deductions (closed-absent, always 0 for this bounded class)"
+      "explain": "Your deductions for tips, overtime, car loan interest and being 65 or older. Attach Schedule 1-A."
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Schedule 1-A line 37 is zero, so line 13b is zero."
+      "explain": "None of the additional deductions on Schedule 1-A applies to you, or your income, filing status or Social Security number rules them out."
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "closure zero"
+      "explain": "None of the additional deductions on Schedule 1-A applies to you, or your income, filing status or Social Security number rules them out."
     },
     "blocked": {
       "render": "",
-      "explain": "Line 13b has no value yet. It is waiting for your Schedule 1-A deduction and for whether you have tips, overtime, or car-loan interest to deduct.",
+      "explain": "Line 13b waits for your additional deductions on Schedule 1-A.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
@@ -39,7 +39,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "This line is computed only when you have no qualified tips, overtime, or new-car-loan interest to deduct. You have not answered that question, or you said you have one."
+      "explain": "Line 13b doesn't apply to this return."
     }
   }
 }

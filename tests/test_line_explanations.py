@@ -146,14 +146,12 @@ def test_qbi_guard_that_does_not_apply_shows_the_sentence() -> None:
 
 LINE_1A = "tax.us.2025.form1040.line-1a"
 LINE_16 = "tax.us.2025.form1040.line-16"
-LINE_13B = "tax.us.2025.form1040.line-13b"
 LINE_22 = "tax.us.2025.form1040.tax-after-credits"
 SCH1_7 = "tax.us.2025.schedule1.line-7"
 SCH1_8B = "tax.us.2025.schedule1.line-8b"
 SCHD_16 = "tax.us.2025.schedule-d.line-16"
 SCH3_1 = "tax.us.2025.schedule3.line-1"
 SCH3_8 = "tax.us.2025.schedule3.line-8"
-PARTS = "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared"
 LINE17 = "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
 SCH3_OTHER = "tax.us.2025.schedule3-scope.no-other-part1-credits"
 ROUND_1A = "Line 1a is zero because your Form W-2 box 1 amounts round to zero."
@@ -182,10 +180,6 @@ BLOCKED_9 = (
 )
 BLOCKED_D7 = (
     "Schedule D line 7 has no value yet. It is waiting for whichever of lines 1a, 1b, 2, 3, and 6 is still open."
-)
-GUARD_13B = (
-    "This line is computed only when you have no qualified tips, overtime, or new-car-loan interest "
-    "to deduct. You have not answered that question, or you said you have one."
 )
 OVER_LIMIT = (
     "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, "
@@ -273,12 +267,6 @@ def test_open_covered_sales_show_the_blocked_sentences() -> None:
     short_term = _one(model, LINE_7)
     assert short_term["disposition"] == "blocked"
     assert short_term["explain"] == BLOCKED_D7
-
-
-def test_tips_guard_shows_what_the_filer_said() -> None:
-    row = _one(_present(_guard(PARTS), "guard-13b"), LINE_13B)
-    assert row["disposition"] == "guard_inapplicable"
-    assert row["explain"] == GUARD_13B
 
 
 def _said(model: dict[str, Any], field: str) -> set[str]:

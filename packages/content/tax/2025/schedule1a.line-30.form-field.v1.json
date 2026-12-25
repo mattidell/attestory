@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule1a.line30-vehicle-loan-interest-deduction",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule1a.line-30",
+    "version": "v1"
+  },
+  "description": "Schedule 1-A (Form 1040) 2025, line 30: Car loan interest deduction.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 1-A line 30 waits for your car loan interest, income or filing status.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "No car loan interest was entered, or your income rules the deduction out.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "No car loan interest was entered, or your income rules the deduction out.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your car loan interest, up to $10,000, less any reduction for income. Attach Schedule 1-A and write the vehicle identification number on line 22.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-1A",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule1a.line-30",
+  "label": "Car loan interest deduction",
+  "line": "sch1a-30",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

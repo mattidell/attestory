@@ -66,7 +66,6 @@ def _acts_joint() -> list[dict[str, object]]:
             spouse_over_65=True,
             taxpayer_ssn="yes",
             spouse_ssn="yes",
-            parts_ii_iv="yes",
             can_be_claimed="no",
         ),
         note="synthetic golden: joint, both 65+, valid SSNs, AGI $160,000",
@@ -80,7 +79,6 @@ def _acts_dependent() -> list[dict[str, object]]:
         taxpayer_over_65=True,
         taxpayer_blind=True,
         taxpayer_ssn="yes",
-        parts_ii_iv="yes",
         can_be_claimed="yes",
     )
     # The filer can be claimed as a dependent, so the earned income credit's own

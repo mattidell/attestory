@@ -2,7 +2,7 @@
   "schema": "bundle.v1",
   "id": "tax.us.2025.senior-and-dependent-deductions.vocabulary",
   "version": "v1",
-  "label": "Senior deduction (Schedule 1-A Part V), dependent standard deduction, and Schedule 1-A Parts II-IV absence-declaration vocabulary",
+  "label": "Age, blindness and dependent answers for the standard deduction, and the amounts and answers for Schedule 1-A.",
   "fact_types": [
     {
       "schema": "fact-type.v1",
@@ -99,9 +99,9 @@
     },
     {
       "schema": "fact-type.v1",
-      "id": "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared",
+      "id": "tax.us.2025.schedule1a.qualified-tips",
       "version": "v1",
-      "title": "Taxpayer assertion: the return claims no deduction for qualified tips, qualified overtime compensation or qualified passenger vehicle loan interest (Schedule 1-A Parts II-IV). Successor to tax.us.2025.schedule1a.no-additional-deductions-declared, narrowed to Parts II-IV now that Part V (the enhanced deduction for seniors) is computed separately.",
+      "title": "Tips received in 2025 that count for the deduction on Schedule 1-A, Part II: cash or card tips customers chose to pay, in a job where tips were usual before 2025. An amount the person enters. $0 means none.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -113,13 +113,75 @@
         }
       ],
       "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
+        "type": "number",
+        "minimum": 0
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.schedule1a.qualified-overtime",
+      "version": "v1",
+      "title": "The extra part of overtime pay in 2025 that counts for the deduction on Schedule 1-A, Part III: the half in time-and-a-half that federal law requires. An amount the person enters. $0 means none.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.schedule1a.vehicle-loan-interest",
+      "version": "v1",
+      "title": "Interest paid in 2025 that counts for the deduction on Schedule 1-A, Part IV: on a loan taken out after 2024 to buy a new vehicle assembled in the United States, for personal use. An amount the person enters. $0 means none.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
       }
     }
   ]

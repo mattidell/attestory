@@ -33,9 +33,7 @@ NODES = {
         "line2a-scope.no-credit-using-tax-exempt", "line2a-scope.no-deduction-using-tax-exempt",
     ],
     "gambling-winnings": ["w2g-scope.no-sch1-other-income-except-w2g"],
-    "additional-deductions": [
-        "schedule1a.no-parts-ii-iv-deductions-declared", "qbi.no-qbi-deduction-declared",
-    ],
+    "additional-deductions": ["qbi.no-qbi-deduction-declared"],
     "return-level-lines": [
         "schedule2-partii-scope.no-line21-additional-taxes",
         "lines29-31-scope.no-other-refundable-credits",

@@ -1,0 +1,18 @@
+{
+  "schema": "parameter-declaration.v1",
+  "id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax",
+    "effective_from": "2025-01-01"
+  },
+  "values": {
+    "single": "150000",
+    "married_filing_jointly": "300000",
+    "married_filing_separately": "150000",
+    "head_of_household": "150000",
+    "qualifying_surviving_spouse": "150000"
+  }
+}

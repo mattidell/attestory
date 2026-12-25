@@ -1,0 +1,150 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1a-line30",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule1a.vehicle-loan-interest",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1a.vehicle-loan-interest"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "filing_status"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.income.agi"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "max",
+      "args": [
+        {
+          "op": "subtract",
+          "left": {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "lt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule1a.vehicle-loan-interest"
+                },
+                "right": {
+                  "op": "parameter",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  },
+                  "parameter_id": "tax.us.2025.parameter.schedule1a-vehicle-loan-interest-limit-2025"
+                }
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule1a.vehicle-loan-interest"
+              },
+              "else": {
+                "op": "parameter",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                },
+                "parameter_id": "tax.us.2025.parameter.schedule1a-vehicle-loan-interest-limit-2025"
+              }
+            }
+          },
+          "right": {
+            "op": "multiply",
+            "left": {
+              "op": "divide",
+              "left": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.income.agi"
+                    },
+                    "right": {
+                      "op": "parameter",
+                      "key": {
+                        "op": "ref",
+                        "name": "filing_status"
+                      },
+                      "parameter_id": "tax.us.2025.parameter.schedule1a-vehicle-loan-interest-threshold-2025"
+                    }
+                  },
+                  0
+                ]
+              },
+              "right": {
+                "op": "parameter",
+                "key": "income_step",
+                "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+              },
+              "rounding": "up",
+              "min_decimal_places": 0
+            },
+            "right": {
+              "op": "parameter",
+              "key": "vehicle_loan_interest_per_step",
+              "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+            }
+          }
+        },
+        0
+      ]
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule1a.line30-vehicle-loan-interest-deduction",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule1a.vehicle-loan-interest",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule1a.line-30",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 1-A (Form 1040) 2025, line 30: the amount entered, up to the limit, less $200 for each $1,000 or part of $1,000 of adjusted gross income over the threshold for the filing status. Income and filing status are read only when an amount is entered."
+}

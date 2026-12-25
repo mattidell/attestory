@@ -230,6 +230,8 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         # these adjustments since the person enters their amounts.
         for line in ("1", "11", "12", "13", "14", "18", "20", "23", "25"):
             frozen[f"schedule1.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
+        for line in ("13", "21", "30", "38"):
+            frozen[f"schedule1a.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         # Two other taxes are worked out.
         for line in ("11", "12", "21"):
             frozen[f"schedule2.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}

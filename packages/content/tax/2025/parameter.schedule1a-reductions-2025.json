@@ -1,0 +1,16 @@
+{
+  "schema": "parameter-declaration.v1",
+  "id": "tax.us.2025.parameter.schedule1a-reductions-2025",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax",
+    "effective_from": "2025-01-01"
+  },
+  "values": {
+    "income_step": "1000",
+    "tips_overtime_per_step": "100",
+    "vehicle_loan_interest_per_step": "200"
+  }
+}

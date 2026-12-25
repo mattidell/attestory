@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule1a.line21-overtime-deduction",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule1a.line-21",
+    "version": "v1"
+  },
+  "description": "Schedule 1-A (Form 1040) 2025, line 21: Qualified overtime compensation deduction.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 1-A line 21 waits for your qualified overtime, income or filing status.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "No overtime was entered, or your income, filing status or Social Security number rules the deduction out.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "No overtime was entered, or your income, filing status or Social Security number rules the deduction out.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your qualified overtime, up to $12,500 or $25,000 on a joint return, less any reduction for income. Attach Schedule 1-A.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-1A",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule1a.line-21",
+  "label": "Qualified overtime compensation deduction",
+  "line": "sch1a-21",
+  "schema": "form-field.v1",
+  "version": "v1"
+}
