@@ -295,6 +295,9 @@ Each item is its own reviewed change, and each gets a logic review.
      - Entering only one of the two amounts asks for the other, or for the 2024 lines
        still missing if some are on record. It isn't assumed to be 0.
      - Box 4 of a Form 1099-B is assumed blank, as it already is for a Form 1099-K.
+     - Left open: three overlapping questions ask whether every Form 8949 sale is of a
+       kind this return handles. A "no" to one that no recorded sale needs is ignored.
+       They should become one answer about each sale. *Planned.*
      - Left open: market discount, box 7 losses, other Form 8949 adjustments,
        special-rate gains and digital assets aren't worked out. *Planned.*
    - The rest, most-asked first.

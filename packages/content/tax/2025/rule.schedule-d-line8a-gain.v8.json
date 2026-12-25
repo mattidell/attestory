@@ -4,7 +4,11 @@
     "missing": [
       "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
       "tax.us.2025.f1099b.covered-lt-basis-subtotal",
-      "tax.us.2025.f1099b.covered-lt.closure-check"
+      "tax.us.2025.f1099b.covered-lt.closure-check",
+      "tax.us.2025.f1099b.covered-lt-txn.admission-check",
+      "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
+      "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
+      "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
     ]
   },
   "citations": [
@@ -20,7 +24,10 @@
     "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
     "tax.us.2025.f1099b.covered-lt-basis-subtotal",
     "tax.us.2025.f1099b.covered-lt.closure-check",
-    "tax.us.2025.f1099b.covered-lt-txn.admission-check"
+    "tax.us.2025.f1099b.covered-lt-txn.admission-check",
+    "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
+    "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
+    "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -206,8 +213,65 @@
         }
       },
       "else": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT"
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-d-boundary.form8949-in-class-refused"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.schedule-d-boundary.form8949-in-class"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused"
+            },
+            "right": 1
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.schedule-d-boundary.noncovered-in-class"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+              },
+              "right": 1
+            },
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+              ]
+            },
+            "else": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT"
+            }
+          }
+        }
       }
     }
   },

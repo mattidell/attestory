@@ -5836,7 +5836,7 @@
       "version": "v4"
     },
     {
-      "checksum": "389887eac55402159660e11b0daf12a03b439ec52d2b2f8f9a52220bea16bd6e",
+      "checksum": "e58cd42ee2f27e885ff9ffbd7b14e2a76023e4fcd664a3a16181ede651073d46",
       "id": "tax.us.2025.rule.schedule-d-line1a-gain",
       "version": "v7"
     },
@@ -5871,7 +5871,7 @@
       "version": "v5"
     },
     {
-      "checksum": "a50695227624ef585c56dfd9ded20b45078acf71000e2457f87dd1ad840ad8e1",
+      "checksum": "b2f7f90d72df85a12348861740ab71a9255589a212c19ef6c2c1e33783ce8c38",
       "id": "tax.us.2025.rule.schedule-d-line8a-gain",
       "version": "v8"
     },
@@ -6106,7 +6106,7 @@
       "version": "v3"
     },
     {
-      "checksum": "08aa08a2168f98c00542a5f25d2e56a50fd9770410b5e9b7ddf0047060e8b513",
+      "checksum": "7413a9df4ec231bfb3b8920395d7d217fe609d2b21a0b900aa054f9d6083ef72",
       "id": "tax.us.2025.rule.selected-preferential-base",
       "version": "v12"
     },

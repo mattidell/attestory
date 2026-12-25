@@ -25,8 +25,8 @@ GAIN = _covered(9400, 6100, "yes")
 UNCOVERED = {"proceeds": 5000, "basis": 3200, "basis_reported_to_irs": "no", "long_term": "yes", "wash_disallowed": 0}
 
 
-def _run(answers: dict[str, Any], *sales: tuple[str, dict[str, Any]], box4: str | None = None) -> dict[str, Any]:
-    """The saved lines of a single person with $62,000 of wages. Every sale is the same transaction."""
+def _run(answers: dict[str, Any], *sales: tuple[str, dict[str, Any]], box4: str | None = None, same: bool = False) -> dict[str, Any]:
+    """The saved lines of a single person with $62,000 of wages. ``same`` records one transaction twice."""
     r = Return()
     _wages(r, 62000, 6100)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -34,10 +34,14 @@ def _run(answers: dict[str, Any], *sales: tuple[str, dict[str, Any]], box4: str 
     r.answer("birth-date.taxpayer", "1985-06-15")
     if sales:
         statement = r.entity("1099b", "f1099b-statement", "Demo Brokerage 1099-B")
-        keys = {"broker": r.entity("broker", "f1099b-broker", "Demo Brokerage"), "statement": statement,
-                "transaction": r.entity("sale", "f1099b-transaction", "Demo fund")}
-        for family, value in sales:
-            own = {"sale": r.entity("item", "f8949-sale", "Demo guitar")} if family.startswith("f8949") else keys
+        broker = r.entity("broker", "f1099b-broker", "Demo Brokerage")
+        for i, (family, value) in enumerate(sales):
+            if family.startswith("f8949"):
+                own = {"sale": r.entity("item", "f8949-sale", "Demo guitar")}
+            else:
+                if i == 0 or not same:
+                    transaction = r.entity(f"sale-{i}", "f1099b-transaction", "Demo fund" if i == 0 else "Demo stock")
+                own = {"broker": broker, "statement": statement, "transaction": transaction}
             r.member(family, f"{family}-txn", own, value)
         if box4 is not None:
             r.answer("f1099b.statement-box4-withholding-reported", box4, {"statement": statement})
@@ -111,7 +115,7 @@ def test_a_blank_box_4_means_nothing_was_withheld() -> None:
 def test_a_sale_that_stops_the_return_is_named_and_says_why(
     sales: list[tuple[str, dict[str, Any]]], label: str, says: str,
 ) -> None:
-    (named, sentence), = _says(_run({}, *sales))
+    (named, sentence), = _says(_run({}, *sales, same=True))
     assert named == label and sentence.startswith(says)
 
 
@@ -134,8 +138,12 @@ CORRECTED = {"proceeds": 5000, "basis": 3000, "corrected_basis": 3200, "long_ter
     (("f1099b.code-b-lt", CORRECTED), "form8949-code-b-in-class", "no"),
     (("f1099b.noncovered-lt", UNCOVERED), "no-form8949-sources", "yes"),
 ], ids=["uncovered", "no-1099-b", "corrected-basis", "nothing-on-8949"])
-def test_an_answer_that_stops_form_8949_is_named(sale: tuple[str, dict[str, Any]], fact: str, answer: str) -> None:
-    lines = _run({f"schedule-d-boundary.{fact}": answer}, sale)
+@pytest.mark.parametrize("beside", [(), (("f1099b.covered-lt", GAIN),), (("f1099b.covered-st", {**GAIN, "long_term": "no"}),)],
+                         ids=["alone", "beside-long-term", "beside-short-term"])
+def test_an_answer_that_stops_form_8949_is_named(
+    sale: tuple[str, dict[str, Any]], fact: str, answer: str, beside: tuple[tuple[str, dict[str, Any]], ...],
+) -> None:
+    lines = _run({f"schedule-d-boundary.{fact}": answer}, sale, *beside)
     assert not lines["attached"] & {"f8949", "schedule-d"}
     says = _says(lines)
     assert len(says) == 2 and says[1][1].startswith("You said")
