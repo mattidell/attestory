@@ -1306,7 +1306,7 @@
       "version": "v2"
     },
     {
-      "checksum": "a6a0749a0e781230544a93e3efd4902b064015f748872626cf5896ffd878f2e6",
+      "checksum": "03bee6d8cf726819a955a6b0a32175c413c0a548ca9f9290499e9f98843a98ac",
       "id": "tax.us.2025.f1098.interest-claim.vocabulary",
       "version": "v1"
     },
@@ -2196,6 +2196,11 @@
       "version": "v1"
     },
     {
+      "checksum": "bd256f6df6838b0af82eb35e510228148e633d29fcbbb09c37fc841618d619ef",
+      "id": "tax.us.2025.input-question.deductions-itemized",
+      "version": "v1"
+    },
+    {
       "checksum": "c0b7926b07ae9ac460c270539aae88d6789fadbc47cd840871f6893146f0573d",
       "id": "tax.us.2025.input-question.direct-ftc-election",
       "version": "v1"
@@ -2378,6 +2383,11 @@
     {
       "checksum": "d8a3e0784f470d054fc772b6734866f7f8de7b52a1addd3b97fd182275592cf2",
       "id": "tax.us.2025.input-question.f1098-interest-qualifies",
+      "version": "v1"
+    },
+    {
+      "checksum": "96fa732e422ed9324c8466e3b238499bba677b675cdfffd10b792a26f78ca539",
+      "id": "tax.us.2025.input-question.f1098-interest-that-qualifies",
       "version": "v1"
     },
     {
@@ -3681,6 +3691,11 @@
       "version": "v1"
     },
     {
+      "checksum": "6829b1a4639f1bda289c0daac308dc484dfac00313ea73454b3bb6c7901369d6",
+      "id": "tax.us.2025.rule.deductions-itemized-total-entered",
+      "version": "v1"
+    },
+    {
       "checksum": "cc9b37b38dabe8d8e26a8519300d0549a74f3ffbab45458aecf4262c199969e3",
       "id": "tax.us.2025.rule.dependents-worksheet-line-1",
       "version": "v2"
@@ -4021,17 +4036,12 @@
       "version": "v1"
     },
     {
-      "checksum": "842dacc4e2890df282c2c0fdac74769d7d393e56110e516e4214b7a0856433ee",
+      "checksum": "172cfd4d9d247d48ea2b9dad168779f7309c29f1af86da8d2af16aee4b59945b",
       "id": "tax.us.2025.rule.f1098-interest-open-condition",
       "version": "v1"
     },
     {
-      "checksum": "594dc44bd160808a2a1bdcfbc6f30e5dae3942d076d7d756440c10d76db39da3",
-      "id": "tax.us.2025.rule.f1098-interest-outcome",
-      "version": "v1"
-    },
-    {
-      "checksum": "10ba3739fb78373f80ec73360c2ed58cd9cc27e247ae391b1ef32038fdcabcfc",
+      "checksum": "a170459e0bd336ccf414d2e70d8f89476cff4d187bb07b1451b0740c0a333243",
       "id": "tax.us.2025.rule.f1098-interest-qualifies-effective",
       "version": "v1"
     },
@@ -4041,13 +4051,23 @@
       "version": "v1"
     },
     {
-      "checksum": "9245eaf3e3da8266bd1a2d9fb127417d8b87f629639e83acb46010e5518812d5",
+      "checksum": "8660b922d23432bf868aa0d4c4b611affd4fc53ab72cf117aecbce1cb7933a9e",
       "id": "tax.us.2025.rule.f1098-line8a",
       "version": "v6"
     },
     {
       "checksum": "161b560a473c0de9a4d91eeca830daf99d18e307ee1706cbe26fe1e9060fbbc0",
       "id": "tax.us.2025.rule.f1098-loan-interest-status",
+      "version": "v1"
+    },
+    {
+      "checksum": "4fa7163951aab1a08711d32f7d68f175d20c2f1c235ebc032c702c0bbe12646a",
+      "id": "tax.us.2025.rule.f1098-most-interest-total",
+      "version": "v1"
+    },
+    {
+      "checksum": "8a1efe8d13eb475a5b9401b77be215be9e9cb74e2650acf361f2389d2944f3ef",
+      "id": "tax.us.2025.rule.f1098-qualified-interest-total",
       "version": "v1"
     },
     {
@@ -4101,12 +4121,17 @@
       "version": "v1"
     },
     {
+      "checksum": "256ffdfe900b2f35f848354290eb6607be6ce14eb1cb26cecf372d6f7237ad09",
+      "id": "tax.us.2025.rule.f1098-reported-principal-total",
+      "version": "v1"
+    },
+    {
       "checksum": "793e44144efe82142ed201ab91fa46a64c84d2a23d6440961dcbc19c7e61637b",
       "id": "tax.us.2025.rule.f1098-residence-interest-reason",
       "version": "v6"
     },
     {
-      "checksum": "432dc98da57b071c5150a4fb5792a7f5683de3f47be5bd7d523a731f535b842b",
+      "checksum": "2a74880fc454d65017237c0f652bd4955487d1ce7ebb8bc1b2c3829666ec521e",
       "id": "tax.us.2025.rule.f1098-residence-interest-unresolved",
       "version": "v2"
     },
@@ -4118,6 +4143,21 @@
     {
       "checksum": "b2e93d46e0dfdb2a27f76b06ec3e3b713119a8867a97c89b312523eae1762718",
       "id": "tax.us.2025.rule.f1098-scope.statement-recorded",
+      "version": "v1"
+    },
+    {
+      "checksum": "9cf6dd2664d2853f9af9596f9531eb4c25a34aa0b3a42f0a0d18dde416bc8575",
+      "id": "tax.us.2025.rule.f1098-statement-count",
+      "version": "v1"
+    },
+    {
+      "checksum": "61a1f68ef43583eaf677d3c52d222f8be8be49ef64e75b3dd282de6c26281aa9",
+      "id": "tax.us.2025.rule.f1098-statement-most-interest",
+      "version": "v1"
+    },
+    {
+      "checksum": "2eac02256bdf18de10139f51bd5420bdca961f6387a3b289a5ff73917bb069fe",
+      "id": "tax.us.2025.rule.f1098-statement-qualified-interest",
       "version": "v1"
     },
     {
@@ -4941,7 +4981,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2e63c2261cc408bb4bb2be76d5e37932b88c33ed485b72db401c9153bf74ee06",
+      "checksum": "248068cbcbaf24aea42bdae35b4791eaf4aa675ffe6082eeea872e5513c2944f",
       "id": "tax.us.2025.rule.form1040-line12e",
       "version": "v5"
     },
@@ -5561,7 +5601,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bff0e69642a71867efcb6c6b5e827fd6e42877ca412691554b2b6d6acefbdcee",
+      "checksum": "af8db1966203c14c8054600f8afdc9f41ea908fa1cd8e3c326018bbb5f06e7dd",
       "id": "tax.us.2025.rule.schedule-a-excess-over-standard",
       "version": "v1"
     },
@@ -5579,6 +5619,11 @@
       "checksum": "6e921617241c3d3c5059832b7452c4b2827e352511a86c50377600029445f219",
       "id": "tax.us.2025.rule.schedule-a-total-closed-empty",
       "version": "v2"
+    },
+    {
+      "checksum": "6b33e1ea2bfa9a98ac78cd64921a2aa8fff2746b00f47eeb6974e680a64be0b8",
+      "id": "tax.us.2025.rule.schedule-a.could-exceed-standard",
+      "version": "v1"
     },
     {
       "checksum": "70129cd6b405e56bb6ae8c0809955eebe5b4c9fa933dbb753740c417715d5f04",
@@ -6573,7 +6618,7 @@
   ],
   "packages": [
     {
-      "checksum": "bce72ad88141e8a89803034bc32051c2a67a451d46f611bdd807c3b8e4beed59",
+      "checksum": "98aaad033aaa74b7a1d2779955b6a7732f1a4b950ab7c965a056347788071052",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

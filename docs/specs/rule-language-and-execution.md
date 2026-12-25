@@ -430,7 +430,9 @@ and no form identifiers; applicability and bridges are rules.
 - A rule that reads another rule's result only through a
   `conditional_dependency_set` does not list it in `requires`. Both runners
   hold such a rule back while a member it would block on may still arrive, so
-  the outcome does not depend on the order of package members.
+  the outcome does not depend on the order of package members. A per-subject
+  rule reads a conditional member about its own subject, or a rule's result for
+  the whole return. A recorded answer without the subject's keys is not bound.
 
 Every rule ends the run with one disposition: `published`, `inapplicable`
 (false guard, or an unselected conflict loser), or `blocked`. A dependency gap

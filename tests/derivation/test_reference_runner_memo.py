@@ -27,6 +27,7 @@ import pytest
 from packages.derivation import reference_runner
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import RunContext
+from packages.derivation.runner_parts import scheduling
 from tests.derivation import frozen_reference_runner
 from tests.derivation.frozen_reference_runner import frozen_run_reference
 from tests.derivation.test_portability import _findings_blob
@@ -170,6 +171,10 @@ def _sample_param(prefix: str) -> Any:
     )
 
 
+def _eligible_and_not_waiting(state: Any, rule: Rule) -> bool:
+    return scheduling.is_eligible(state, rule) and not scheduling.awaits_conditional_member(state, rule)
+
+
 # The lists the Stage 2A oracle samples, one per recorded set and demo source. Each is a
 # witness that the real marshalled context, not just a made-up graph, keeps its order.
 @pytest.mark.live
@@ -186,7 +191,10 @@ def test_oracle_sample_attempts_rules_in_the_unmemoized_order(prefix: str) -> No
     schemas = DerivationSchemas()
     frozen: list[str] = []
     live: list[str] = []
-    frozen_result = frozen_run_reference(context, schemas, on_attempt=frozen.append)
+    # The frozen copy predates holding a rule back for a conditional member. That is a rule of
+    # eligibility, not of the memo, so both traversals get it.
+    with mock.patch.object(frozen_reference_runner, "is_eligible", _eligible_and_not_waiting):
+        frozen_result = frozen_run_reference(context, schemas, on_attempt=frozen.append)
     live_result = reference_runner.run_reference(context, schemas, on_attempt=live.append)
     assert frozen, key
     assert live == frozen, key

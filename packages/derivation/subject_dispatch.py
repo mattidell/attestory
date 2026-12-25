@@ -887,6 +887,12 @@ def evaluate_subject_scoped_rule(
                 local_symbols[cond] = _decode(chosen.value)
                 symbol_pin[cond] = (chosen.finding_id, chosen.finding_version, "input", "assertion")
                 fact_types[cond] = _fact_type_of(run, cond)
+            elif cond in run.symbol_pin and cond in run.symbols and run.producers_by_symbol.get(cond):
+                # A rule's result for the whole return, read the way a required one is.
+                # A recorded answer is not: without the subject's keys it says nothing about it.
+                local_symbols[cond] = run.symbols[cond]
+                symbol_pin[cond] = run.symbol_pin[cond]
+                fact_types[cond] = _fact_type_of(run, cond)
 
         if invalid:
             blocked.append(SubjectBlocked(

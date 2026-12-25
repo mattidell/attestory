@@ -27,20 +27,13 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
+      "op": "compare",
+      "cmp": "gt",
       "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1098.borrowing-current-link-status"
+        "op": "link_count",
+        "links": "tax.us.2025.f1098.qualified-interest"
       },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.f1098.borrowing-current-link-status",
-          "version": "v1"
-        },
-        "value": "conflict"
-      }
+      "right": 0
     },
     "then": {
       "op": "category_literal",
@@ -48,54 +41,319 @@
         "id": "tax.us.2025.f1098.interest-open-condition",
         "version": "v1"
       },
-      "value": "link-conflict"
+      "value": "settled"
     },
     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "shared_key_count",
-              "fact_type": "tax.us.2025.f1098.box1-mortgage-interest",
-              "key": "tax-year"
-            },
-            "right": 1
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "link_count",
+          "links": "tax.us.2025.f1098.interest-that-qualifies"
+        },
+        "right": 0
+      },
+      "then": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.f1098.interest-open-condition",
+          "version": "v1"
+        },
+        "value": "amount-above-box-1"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1098.borrowing-current-link-status"
           },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1098.borrowing-current-link-status"
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1098.borrowing-current-link-status",
+              "version": "v1"
             },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1098.borrowing-current-link-status",
-                "version": "v1"
-              },
-              "value": "none"
-            }
+            "value": "conflict"
+          }
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1098.interest-open-condition",
+            "version": "v1"
           },
-          {
-            "op": "any",
+          "value": "link-conflict"
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
             "args": [
               {
-                "op": "all",
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "shared_key_count",
+                  "fact_type": "tax.us.2025.f1098.box1-mortgage-interest",
+                  "key": "tax-year"
+                },
+                "right": 1
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1098.borrowing-current-link-status"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1098.borrowing-current-link-status",
+                    "version": "v1"
+                  },
+                  "value": "none"
+                }
+              },
+              {
+                "op": "any",
                 "args": [
                   {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
-                      "op": "link_count",
-                      "links": "tax.us.2025.f1098.interest-qualifies"
-                    },
-                    "right": 0
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "link_count",
+                          "links": "tax.us.2025.f1098.interest-qualifies"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "collect_categorical_all_equal",
+                            "name": "tax.us.2025.f1098.interest-qualifies",
+                            "value": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.interest-qualifies",
+                                "version": "v1"
+                              },
+                              "value": "all"
+                            }
+                          },
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "categorical_compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.f1098.recorded-interest-status"
+                                },
+                                "right": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.recorded-interest-status",
+                                    "version": "v1"
+                                  },
+                                  "value": "all"
+                                }
+                              },
+                              {
+                                "op": "categorical_compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.f1098.recorded-interest-status"
+                                },
+                                "right": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.recorded-interest-status",
+                                    "version": "v1"
+                                  },
+                                  "value": "unsettled"
+                                }
+                              },
+                              {
+                                "op": "categorical_compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.f1098.recorded-interest-status"
+                                },
+                                "right": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.recorded-interest-status",
+                                    "version": "v1"
+                                  },
+                                  "value": "incomplete"
+                                }
+                              },
+                              {
+                                "op": "categorical_compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.f1098.recorded-interest-status"
+                                },
+                                "right": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.recorded-interest-status",
+                                    "version": "v1"
+                                  },
+                                  "value": "box-9-blank"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "not",
+                        "value": {
+                          "op": "compare",
+                          "cmp": "gt",
+                          "left": {
+                            "op": "link_count",
+                            "links": "tax.us.2025.f1098.interest-qualifies"
+                          },
+                          "right": 0
+                        }
+                      },
+                      {
+                        "op": "any",
+                        "args": [
+                          {
+                            "op": "categorical_compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.f1098.recorded-interest-status"
+                            },
+                            "right": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.recorded-interest-status",
+                                "version": "v1"
+                              },
+                              "value": "all"
+                            }
+                          },
+                          {
+                            "op": "all",
+                            "args": [
+                              {
+                                "op": "categorical_compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.f1098.recorded-interest-status"
+                                },
+                                "right": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.recorded-interest-status",
+                                    "version": "v1"
+                                  },
+                                  "value": "incomplete"
+                                }
+                              },
+                              {
+                                "op": "collect_categorical_all_equal",
+                                "name": "tax.us.2025.f1098.interest-qualifies-effective",
+                                "value": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.interest-qualifies",
+                                    "version": "v1"
+                                  },
+                                  "value": "all"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "op": "all",
+                            "args": [
+                              {
+                                "op": "categorical_compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.f1098.recorded-interest-status"
+                                },
+                                "right": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.recorded-interest-status",
+                                    "version": "v1"
+                                  },
+                                  "value": "box-9-blank"
+                                }
+                              },
+                              {
+                                "op": "collect_categorical_all_equal",
+                                "name": "tax.us.2025.f1098.residence-interest-reason",
+                                "value": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.residence-interest-reason",
+                                    "version": "v2"
+                                  },
+                                  "value": "qualified"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1098.interest-open-condition",
+              "version": "v1"
+            },
+            "value": "several-statements"
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "link_count",
+                "links": "tax.us.2025.f1098.interest-qualifies"
+              },
+              "right": 0
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "any",
+                "args": [
                   {
                     "op": "all",
                     "args": [
@@ -181,46 +439,57 @@
                         ]
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "not",
-                    "value": {
-                      "op": "compare",
-                      "cmp": "gt",
-                      "left": {
-                        "op": "link_count",
-                        "links": "tax.us.2025.f1098.interest-qualifies"
-                      },
-                      "right": 0
-                    }
                   },
                   {
-                    "op": "any",
+                    "op": "all",
                     "args": [
                       {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1098.interest-qualifies",
+                        "value": {
                           "op": "category_literal",
                           "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
+                            "id": "tax.us.2025.f1098.interest-qualifies",
                             "version": "v1"
                           },
-                          "value": "all"
+                          "value": "none"
                         }
                       },
                       {
-                        "op": "all",
+                        "op": "any",
                         "args": [
+                          {
+                            "op": "categorical_compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.f1098.recorded-interest-status"
+                            },
+                            "right": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.recorded-interest-status",
+                                "version": "v1"
+                              },
+                              "value": "none"
+                            }
+                          },
+                          {
+                            "op": "categorical_compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.f1098.recorded-interest-status"
+                            },
+                            "right": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.recorded-interest-status",
+                                "version": "v1"
+                              },
+                              "value": "unsettled"
+                            }
+                          },
                           {
                             "op": "categorical_compare",
                             "cmp": "eq",
@@ -238,23 +507,6 @@
                             }
                           },
                           {
-                            "op": "collect_categorical_all_equal",
-                            "name": "tax.us.2025.f1098.interest-qualifies-effective",
-                            "value": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.f1098.interest-qualifies",
-                                "version": "v1"
-                              },
-                              "value": "all"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "op": "all",
-                        "args": [
-                          {
                             "op": "categorical_compare",
                             "cmp": "eq",
                             "left": {
@@ -269,526 +521,10 @@
                               },
                               "value": "box-9-blank"
                             }
-                          },
-                          {
-                            "op": "collect_categorical_all_equal",
-                            "name": "tax.us.2025.f1098.residence-interest-reason",
-                            "value": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.f1098.residence-interest-reason",
-                                "version": "v2"
-                              },
-                              "value": "qualified"
-                            }
                           }
                         ]
                       }
                     ]
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "then": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.f1098.interest-open-condition",
-          "version": "v1"
-        },
-        "value": "several-statements"
-      },
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "link_count",
-            "links": "tax.us.2025.f1098.interest-qualifies"
-          },
-          "right": 0
-        },
-        "then": {
-          "op": "choose",
-          "when": {
-            "op": "any",
-            "args": [
-              {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.interest-qualifies",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.interest-qualifies",
-                        "version": "v1"
-                      },
-                      "value": "all"
-                    }
-                  },
-                  {
-                    "op": "any",
-                    "args": [
-                      {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
-                            "version": "v1"
-                          },
-                          "value": "all"
-                        }
-                      },
-                      {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
-                            "version": "v1"
-                          },
-                          "value": "unsettled"
-                        }
-                      },
-                      {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
-                            "version": "v1"
-                          },
-                          "value": "incomplete"
-                        }
-                      },
-                      {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
-                            "version": "v1"
-                          },
-                          "value": "box-9-blank"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.interest-qualifies",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.interest-qualifies",
-                        "version": "v1"
-                      },
-                      "value": "none"
-                    }
-                  },
-                  {
-                    "op": "any",
-                    "args": [
-                      {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
-                            "version": "v1"
-                          },
-                          "value": "none"
-                        }
-                      },
-                      {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
-                            "version": "v1"
-                          },
-                          "value": "unsettled"
-                        }
-                      },
-                      {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
-                            "version": "v1"
-                          },
-                          "value": "incomplete"
-                        }
-                      },
-                      {
-                        "op": "categorical_compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.recorded-interest-status"
-                        },
-                        "right": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.recorded-interest-status",
-                            "version": "v1"
-                          },
-                          "value": "box-9-blank"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.interest-open-condition",
-              "version": "v1"
-            },
-            "value": "settled"
-          },
-          "else": {
-            "op": "choose",
-            "when": {
-              "op": "any",
-              "args": [
-                {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "collect_categorical_all_equal",
-                      "name": "tax.us.2025.f1098.interest-qualifies",
-                      "value": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.f1098.interest-qualifies",
-                          "version": "v1"
-                        },
-                        "value": "some"
-                      }
-                    },
-                    {
-                      "op": "any",
-                      "args": [
-                        {
-                          "op": "categorical_compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.f1098.recorded-interest-status"
-                          },
-                          "right": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.recorded-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "some"
-                          }
-                        },
-                        {
-                          "op": "categorical_compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.f1098.recorded-interest-status"
-                          },
-                          "right": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.recorded-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "unsettled"
-                          }
-                        },
-                        {
-                          "op": "categorical_compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.f1098.recorded-interest-status"
-                          },
-                          "right": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.recorded-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "incomplete"
-                          }
-                        },
-                        {
-                          "op": "categorical_compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.f1098.recorded-interest-status"
-                          },
-                          "right": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.recorded-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "box-9-blank"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            "then": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1098.interest-open-condition",
-                "version": "v1"
-              },
-              "value": "answered-some"
-            },
-            "else": {
-              "op": "choose",
-              "when": {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.interest-qualifies",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.interest-qualifies",
-                        "version": "v1"
-                      },
-                      "value": "not-sure"
-                    }
-                  },
-                  {
-                    "op": "not",
-                    "value": {
-                      "op": "any",
-                      "args": [
-                        {
-                          "op": "categorical_compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.f1098.recorded-interest-status"
-                          },
-                          "right": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.recorded-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "all"
-                          }
-                        },
-                        {
-                          "op": "categorical_compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.f1098.recorded-interest-status"
-                          },
-                          "right": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.recorded-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "some"
-                          }
-                        },
-                        {
-                          "op": "categorical_compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.f1098.recorded-interest-status"
-                          },
-                          "right": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.recorded-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "none"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              "then": {
-                "op": "category_literal",
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.interest-open-condition",
-                  "version": "v1"
-                },
-                "value": "answered-not-sure"
-              },
-              "else": {
-                "op": "category_literal",
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.interest-open-condition",
-                  "version": "v1"
-                },
-                "value": "conflict"
-              }
-            }
-          }
-        },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1098.recorded-interest-status"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1098.recorded-interest-status",
-                "version": "v1"
-              },
-              "value": "none"
-            }
-          },
-          "then": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.interest-open-condition",
-              "version": "v1"
-            },
-            "value": "settled"
-          },
-          "else": {
-            "op": "choose",
-            "when": {
-              "op": "categorical_compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1098.interest-claim-applies"
-              },
-              "right": {
-                "op": "category_literal",
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.interest-claim-applies",
-                  "version": "v1"
-                },
-                "value": "no"
-              }
-            },
-            "then": {
-              "op": "choose",
-              "when": {
-                "op": "any",
-                "args": [
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.residence-interest-reason",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                        "version": "v2"
-                      },
-                      "value": "qualified"
-                    }
-                  },
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.residence-interest-reason",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                        "version": "v2"
-                      },
-                      "value": "not-paid"
-                    }
-                  },
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.residence-interest-reason",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                        "version": "v2"
-                      },
-                      "value": "not-collateral"
-                    }
-                  },
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.residence-interest-reason",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                        "version": "v2"
-                      },
-                      "value": "use-unrelated-personal-expense"
-                    }
                   }
                 ]
               },
@@ -803,537 +539,194 @@
               "else": {
                 "op": "choose",
                 "when": {
-                  "op": "collect_categorical_all_equal",
-                  "name": "tax.us.2025.f1098.residence-interest-reason",
-                  "value": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.f1098.residence-interest-reason",
-                      "version": "v2"
-                    },
-                    "value": "owner-not-on-note"
-                  }
+                  "op": "any",
+                  "args": [
+                    {
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "collect_categorical_all_equal",
+                          "name": "tax.us.2025.f1098.interest-qualifies",
+                          "value": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.f1098.interest-qualifies",
+                              "version": "v1"
+                            },
+                            "value": "some"
+                          }
+                        },
+                        {
+                          "op": "any",
+                          "args": [
+                            {
+                              "op": "categorical_compare",
+                              "cmp": "eq",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.f1098.recorded-interest-status"
+                              },
+                              "right": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.recorded-interest-status",
+                                  "version": "v1"
+                                },
+                                "value": "some"
+                              }
+                            },
+                            {
+                              "op": "categorical_compare",
+                              "cmp": "eq",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.f1098.recorded-interest-status"
+                              },
+                              "right": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.recorded-interest-status",
+                                  "version": "v1"
+                                },
+                                "value": "unsettled"
+                              }
+                            },
+                            {
+                              "op": "categorical_compare",
+                              "cmp": "eq",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.f1098.recorded-interest-status"
+                              },
+                              "right": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.recorded-interest-status",
+                                  "version": "v1"
+                                },
+                                "value": "incomplete"
+                              }
+                            },
+                            {
+                              "op": "categorical_compare",
+                              "cmp": "eq",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.f1098.recorded-interest-status"
+                              },
+                              "right": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.recorded-interest-status",
+                                  "version": "v1"
+                                },
+                                "value": "box-9-blank"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 },
                 "then": {
                   "op": "category_literal",
                   "fact_type": {
-                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                    "version": "v2"
+                    "id": "tax.us.2025.f1098.interest-open-condition",
+                    "version": "v1"
                   },
-                  "value": "owner-not-on-note"
+                  "value": "answered-some"
                 },
                 "else": {
                   "op": "choose",
                   "when": {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.residence-interest-reason",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                        "version": "v2"
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1098.interest-qualifies",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1098.interest-qualifies",
+                            "version": "v1"
+                          },
+                          "value": "not-sure"
+                        }
                       },
-                      "value": "timing-exception-possible"
-                    }
+                      {
+                        "op": "not",
+                        "value": {
+                          "op": "any",
+                          "args": [
+                            {
+                              "op": "categorical_compare",
+                              "cmp": "eq",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.f1098.recorded-interest-status"
+                              },
+                              "right": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.recorded-interest-status",
+                                  "version": "v1"
+                                },
+                                "value": "all"
+                              }
+                            },
+                            {
+                              "op": "categorical_compare",
+                              "cmp": "eq",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.f1098.recorded-interest-status"
+                              },
+                              "right": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.recorded-interest-status",
+                                  "version": "v1"
+                                },
+                                "value": "some"
+                              }
+                            },
+                            {
+                              "op": "categorical_compare",
+                              "cmp": "eq",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.f1098.recorded-interest-status"
+                              },
+                              "right": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.recorded-interest-status",
+                                  "version": "v1"
+                                },
+                                "value": "none"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   },
                   "then": {
                     "op": "category_literal",
                     "fact_type": {
-                      "id": "tax.us.2025.f1098.residence-interest-reason",
-                      "version": "v2"
+                      "id": "tax.us.2025.f1098.interest-open-condition",
+                      "version": "v1"
                     },
-                    "value": "timing-exception-possible"
+                    "value": "answered-not-sure"
                   },
                   "else": {
-                    "op": "choose",
-                    "when": {
-                      "op": "collect_categorical_all_equal",
-                      "name": "tax.us.2025.f1098.residence-interest-reason",
-                      "value": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.f1098.residence-interest-reason",
-                          "version": "v2"
-                        },
-                        "value": "cannot-tell-timing"
-                      }
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.interest-open-condition",
+                      "version": "v1"
                     },
-                    "then": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                        "version": "v2"
-                      },
-                      "value": "cannot-tell-timing"
-                    },
-                    "else": {
-                      "op": "choose",
-                      "when": {
-                        "op": "collect_categorical_all_equal",
-                        "name": "tax.us.2025.f1098.residence-interest-reason",
-                        "value": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.residence-interest-reason",
-                            "version": "v2"
-                          },
-                          "value": "timing-not-established"
-                        }
-                      },
-                      "then": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.f1098.residence-interest-reason",
-                          "version": "v2"
-                        },
-                        "value": "timing-not-established"
-                      },
-                      "else": {
-                        "op": "choose",
-                        "when": {
-                          "op": "collect_categorical_all_equal",
-                          "name": "tax.us.2025.f1098.residence-interest-reason",
-                          "value": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.residence-interest-reason",
-                              "version": "v2"
-                            },
-                            "value": "possible-grandfathered-debt"
-                          }
-                        },
-                        "then": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.residence-interest-reason",
-                            "version": "v2"
-                          },
-                          "value": "possible-grandfathered-debt"
-                        },
-                        "else": {
-                          "op": "choose",
-                          "when": {
-                            "op": "collect_categorical_all_equal",
-                            "name": "tax.us.2025.f1098.residence-interest-reason",
-                            "value": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.f1098.residence-interest-reason",
-                                "version": "v2"
-                              },
-                              "value": "cannot-tell-use"
-                            }
-                          },
-                          "then": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.residence-interest-reason",
-                              "version": "v2"
-                            },
-                            "value": "cannot-tell-use"
-                          },
-                          "else": {
-                            "op": "choose",
-                            "when": {
-                              "op": "collect_categorical_all_equal",
-                              "name": "tax.us.2025.f1098.residence-interest-reason",
-                              "value": {
-                                "op": "category_literal",
-                                "fact_type": {
-                                  "id": "tax.us.2025.f1098.residence-interest-reason",
-                                  "version": "v2"
-                                },
-                                "value": "cannot-tell-ownership"
-                              }
-                            },
-                            "then": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.f1098.residence-interest-reason",
-                                "version": "v2"
-                              },
-                              "value": "cannot-tell-ownership"
-                            },
-                            "else": {
-                              "op": "choose",
-                              "when": {
-                                "op": "collect_categorical_all_equal",
-                                "name": "tax.us.2025.f1098.residence-interest-reason",
-                                "value": {
-                                  "op": "category_literal",
-                                  "fact_type": {
-                                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                                    "version": "v2"
-                                  },
-                                  "value": "cannot-tell-residence"
-                                }
-                              },
-                              "then": {
-                                "op": "category_literal",
-                                "fact_type": {
-                                  "id": "tax.us.2025.f1098.residence-interest-reason",
-                                  "version": "v2"
-                                },
-                                "value": "cannot-tell-residence"
-                              },
-                              "else": {
-                                "op": "choose",
-                                "when": {
-                                  "op": "collect_categorical_all_equal",
-                                  "name": "tax.us.2025.f1098.residence-interest-reason",
-                                  "value": {
-                                    "op": "category_literal",
-                                    "fact_type": {
-                                      "id": "tax.us.2025.f1098.residence-interest-reason",
-                                      "version": "v2"
-                                    },
-                                    "value": "cannot-tell-share"
-                                  }
-                                },
-                                "then": {
-                                  "op": "category_literal",
-                                  "fact_type": {
-                                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                                    "version": "v2"
-                                  },
-                                  "value": "cannot-tell-share"
-                                },
-                                "else": {
-                                  "op": "choose",
-                                  "when": {
-                                    "op": "collect_categorical_all_equal",
-                                    "name": "tax.us.2025.f1098.residence-interest-reason",
-                                    "value": {
-                                      "op": "category_literal",
-                                      "fact_type": {
-                                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                                        "version": "v2"
-                                      },
-                                      "value": "cannot-tell-collateral"
-                                    }
-                                  },
-                                  "then": {
-                                    "op": "category_literal",
-                                    "fact_type": {
-                                      "id": "tax.us.2025.f1098.residence-interest-reason",
-                                      "version": "v2"
-                                    },
-                                    "value": "cannot-tell-collateral"
-                                  },
-                                  "else": {
-                                    "op": "choose",
-                                    "when": {
-                                      "op": "collect_categorical_all_equal",
-                                      "name": "tax.us.2025.f1098.residence-interest-reason",
-                                      "value": {
-                                        "op": "category_literal",
-                                        "fact_type": {
-                                          "id": "tax.us.2025.f1098.residence-interest-reason",
-                                          "version": "v2"
-                                        },
-                                        "value": "cannot-tell-payment"
-                                      }
-                                    },
-                                    "then": {
-                                      "op": "category_literal",
-                                      "fact_type": {
-                                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                                        "version": "v2"
-                                      },
-                                      "value": "cannot-tell-payment"
-                                    },
-                                    "else": {
-                                      "op": "choose",
-                                      "when": {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.f1098.residence-interest-reason",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.f1098.residence-interest-reason",
-                                            "version": "v2"
-                                          },
-                                          "value": "payment-outside-coverage"
-                                        }
-                                      },
-                                      "then": {
-                                        "op": "category_literal",
-                                        "fact_type": {
-                                          "id": "tax.us.2025.f1098.residence-interest-reason",
-                                          "version": "v2"
-                                        },
-                                        "value": "payment-outside-coverage"
-                                      },
-                                      "else": {
-                                        "op": "choose",
-                                        "when": {
-                                          "op": "collect_categorical_all_equal",
-                                          "name": "tax.us.2025.f1098.residence-interest-reason",
-                                          "value": {
-                                            "op": "category_literal",
-                                            "fact_type": {
-                                              "id": "tax.us.2025.f1098.residence-interest-reason",
-                                              "version": "v2"
-                                            },
-                                            "value": "certificate-received"
-                                          }
-                                        },
-                                        "then": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.f1098.residence-interest-reason",
-                                            "version": "v2"
-                                          },
-                                          "value": "certificate-received"
-                                        },
-                                        "else": {
-                                          "op": "choose",
-                                          "when": {
-                                            "op": "collect_categorical_all_equal",
-                                            "name": "tax.us.2025.f1098.residence-interest-reason",
-                                            "value": {
-                                              "op": "category_literal",
-                                              "fact_type": {
-                                                "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                "version": "v2"
-                                              },
-                                              "value": "debt-limit-over"
-                                            }
-                                          },
-                                          "then": {
-                                            "op": "category_literal",
-                                            "fact_type": {
-                                              "id": "tax.us.2025.f1098.residence-interest-reason",
-                                              "version": "v2"
-                                            },
-                                            "value": "debt-limit-over"
-                                          },
-                                          "else": {
-                                            "op": "choose",
-                                            "when": {
-                                              "op": "collect_categorical_all_equal",
-                                              "name": "tax.us.2025.f1098.residence-interest-reason",
-                                              "value": {
-                                                "op": "category_literal",
-                                                "fact_type": {
-                                                  "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                  "version": "v2"
-                                                },
-                                                "value": "cannot-tell-liability"
-                                              }
-                                            },
-                                            "then": {
-                                              "op": "category_literal",
-                                              "fact_type": {
-                                                "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                "version": "v2"
-                                              },
-                                              "value": "cannot-tell-liability"
-                                            },
-                                            "else": {
-                                              "op": "choose",
-                                              "when": {
-                                                "op": "collect_categorical_all_equal",
-                                                "name": "tax.us.2025.f1098.residence-interest-reason",
-                                                "value": {
-                                                  "op": "category_literal",
-                                                  "fact_type": {
-                                                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                    "version": "v2"
-                                                  },
-                                                  "value": "cannot-tell-certificate"
-                                                }
-                                              },
-                                              "then": {
-                                                "op": "category_literal",
-                                                "fact_type": {
-                                                  "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                  "version": "v2"
-                                                },
-                                                "value": "cannot-tell-certificate"
-                                              },
-                                              "else": {
-                                                "op": "choose",
-                                                "when": {
-                                                  "op": "collect_categorical_all_equal",
-                                                  "name": "tax.us.2025.f1098.residence-interest-reason",
-                                                  "value": {
-                                                    "op": "category_literal",
-                                                    "fact_type": {
-                                                      "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                      "version": "v2"
-                                                    },
-                                                    "value": "cannot-tell-original-loan"
-                                                  }
-                                                },
-                                                "then": {
-                                                  "op": "category_literal",
-                                                  "fact_type": {
-                                                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                    "version": "v2"
-                                                  },
-                                                  "value": "cannot-tell-original-loan"
-                                                },
-                                                "else": {
-                                                  "op": "choose",
-                                                  "when": {
-                                                    "op": "collect_categorical_all_equal",
-                                                    "name": "tax.us.2025.f1098.residence-interest-reason",
-                                                    "value": {
-                                                      "op": "category_literal",
-                                                      "fact_type": {
-                                                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                        "version": "v2"
-                                                      },
-                                                      "value": "refinance"
-                                                    }
-                                                  },
-                                                  "then": {
-                                                    "op": "category_literal",
-                                                    "fact_type": {
-                                                      "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                      "version": "v2"
-                                                    },
-                                                    "value": "refinance"
-                                                  },
-                                                  "else": {
-                                                    "op": "choose",
-                                                    "when": {
-                                                      "op": "collect_categorical_all_equal",
-                                                      "name": "tax.us.2025.f1098.residence-interest-reason",
-                                                      "value": {
-                                                        "op": "category_literal",
-                                                        "fact_type": {
-                                                          "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                          "version": "v2"
-                                                        },
-                                                        "value": "property-count-outside-coverage"
-                                                      }
-                                                    },
-                                                    "then": {
-                                                      "op": "category_literal",
-                                                      "fact_type": {
-                                                        "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                        "version": "v2"
-                                                      },
-                                                      "value": "property-count-outside-coverage"
-                                                    },
-                                                    "else": {
-                                                      "op": "choose",
-                                                      "when": {
-                                                        "op": "collect_categorical_all_equal",
-                                                        "name": "tax.us.2025.f1098.residence-interest-reason",
-                                                        "value": {
-                                                          "op": "category_literal",
-                                                          "fact_type": {
-                                                            "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                            "version": "v2"
-                                                          },
-                                                          "value": "other-use-outside-coverage"
-                                                        }
-                                                      },
-                                                      "then": {
-                                                        "op": "category_literal",
-                                                        "fact_type": {
-                                                          "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                          "version": "v2"
-                                                        },
-                                                        "value": "other-use-outside-coverage"
-                                                      },
-                                                      "else": {
-                                                        "op": "choose",
-                                                        "when": {
-                                                          "op": "collect_categorical_all_equal",
-                                                          "name": "tax.us.2025.f1098.residence-interest-reason",
-                                                          "value": {
-                                                            "op": "category_literal",
-                                                            "fact_type": {
-                                                              "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                              "version": "v2"
-                                                            },
-                                                            "value": "non-owner-outside-coverage"
-                                                          }
-                                                        },
-                                                        "then": {
-                                                          "op": "category_literal",
-                                                          "fact_type": {
-                                                            "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                            "version": "v2"
-                                                          },
-                                                          "value": "non-owner-outside-coverage"
-                                                        },
-                                                        "else": {
-                                                          "op": "choose",
-                                                          "when": {
-                                                            "op": "collect_categorical_all_equal",
-                                                            "name": "tax.us.2025.f1098.residence-interest-reason",
-                                                            "value": {
-                                                              "op": "category_literal",
-                                                              "fact_type": {
-                                                                "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                                "version": "v2"
-                                                              },
-                                                              "value": "non-main-home-outside-coverage"
-                                                            }
-                                                          },
-                                                          "then": {
-                                                            "op": "category_literal",
-                                                            "fact_type": {
-                                                              "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                              "version": "v2"
-                                                            },
-                                                            "value": "non-main-home-outside-coverage"
-                                                          },
-                                                          "else": {
-                                                            "op": "choose",
-                                                            "when": {
-                                                              "op": "collect_categorical_all_equal",
-                                                              "name": "tax.us.2025.f1098.residence-interest-reason",
-                                                              "value": {
-                                                                "op": "category_literal",
-                                                                "fact_type": {
-                                                                  "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                                  "version": "v2"
-                                                                },
-                                                                "value": "outside-co-obligor"
-                                                              }
-                                                            },
-                                                            "then": {
-                                                              "op": "category_literal",
-                                                              "fact_type": {
-                                                                "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                                "version": "v2"
-                                                              },
-                                                              "value": "outside-co-obligor"
-                                                            },
-                                                            "else": {
-                                                              "op": "category_literal",
-                                                              "fact_type": {
-                                                                "id": "tax.us.2025.f1098.residence-interest-reason",
-                                                                "version": "v2"
-                                                              },
-                                                              "value": "outside-coverage"
-                                                            }
-                                                          }
-                                                        }
-                                                      }
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
+                    "value": "conflict"
                   }
                 }
               }
@@ -1353,7 +746,7 @@
                     "id": "tax.us.2025.f1098.recorded-interest-status",
                     "version": "v1"
                   },
-                  "value": "all"
+                  "value": "none"
                 }
               },
               "then": {
@@ -1371,45 +764,18 @@
                   "cmp": "eq",
                   "left": {
                     "op": "ref",
-                    "name": "tax.us.2025.f1098.recorded-interest-status"
+                    "name": "tax.us.2025.f1098.interest-claim-applies"
                   },
                   "right": {
                     "op": "category_literal",
                     "fact_type": {
-                      "id": "tax.us.2025.f1098.recorded-interest-status",
+                      "id": "tax.us.2025.f1098.interest-claim-applies",
                       "version": "v1"
                     },
-                    "value": "incomplete"
+                    "value": "no"
                   }
                 },
                 "then": {
-                  "op": "choose",
-                  "when": {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1098.interest-qualifies-effective",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.interest-qualifies",
-                        "version": "v1"
-                      },
-                      "value": "all"
-                    }
-                  },
-                  "then": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.f1098.interest-open-condition",
-                      "version": "v1"
-                    },
-                    "value": "settled"
-                  },
-                  "else": {
-                    "op": "block",
-                    "code": "DEPENDENCY_ABSENT"
-                  }
-                },
-                "else": {
                   "op": "choose",
                   "when": {
                     "op": "any",
@@ -1985,6 +1351,680 @@
                                                                     "version": "v2"
                                                                   },
                                                                   "value": "outside-coverage"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1098.recorded-interest-status"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f1098.recorded-interest-status",
+                        "version": "v1"
+                      },
+                      "value": "all"
+                    }
+                  },
+                  "then": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.interest-open-condition",
+                      "version": "v1"
+                    },
+                    "value": "settled"
+                  },
+                  "else": {
+                    "op": "choose",
+                    "when": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1098.recorded-interest-status"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1098.recorded-interest-status",
+                          "version": "v1"
+                        },
+                        "value": "incomplete"
+                      }
+                    },
+                    "then": {
+                      "op": "choose",
+                      "when": {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1098.interest-qualifies-effective",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1098.interest-qualifies",
+                            "version": "v1"
+                          },
+                          "value": "all"
+                        }
+                      },
+                      "then": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1098.interest-open-condition",
+                          "version": "v1"
+                        },
+                        "value": "settled"
+                      },
+                      "else": {
+                        "op": "block",
+                        "code": "DEPENDENCY_ABSENT"
+                      }
+                    },
+                    "else": {
+                      "op": "choose",
+                      "when": {
+                        "op": "any",
+                        "args": [
+                          {
+                            "op": "collect_categorical_all_equal",
+                            "name": "tax.us.2025.f1098.residence-interest-reason",
+                            "value": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                "version": "v2"
+                              },
+                              "value": "qualified"
+                            }
+                          },
+                          {
+                            "op": "collect_categorical_all_equal",
+                            "name": "tax.us.2025.f1098.residence-interest-reason",
+                            "value": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                "version": "v2"
+                              },
+                              "value": "not-paid"
+                            }
+                          },
+                          {
+                            "op": "collect_categorical_all_equal",
+                            "name": "tax.us.2025.f1098.residence-interest-reason",
+                            "value": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                "version": "v2"
+                              },
+                              "value": "not-collateral"
+                            }
+                          },
+                          {
+                            "op": "collect_categorical_all_equal",
+                            "name": "tax.us.2025.f1098.residence-interest-reason",
+                            "value": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                "version": "v2"
+                              },
+                              "value": "use-unrelated-personal-expense"
+                            }
+                          }
+                        ]
+                      },
+                      "then": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1098.interest-open-condition",
+                          "version": "v1"
+                        },
+                        "value": "settled"
+                      },
+                      "else": {
+                        "op": "choose",
+                        "when": {
+                          "op": "collect_categorical_all_equal",
+                          "name": "tax.us.2025.f1098.residence-interest-reason",
+                          "value": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.f1098.residence-interest-reason",
+                              "version": "v2"
+                            },
+                            "value": "owner-not-on-note"
+                          }
+                        },
+                        "then": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1098.residence-interest-reason",
+                            "version": "v2"
+                          },
+                          "value": "owner-not-on-note"
+                        },
+                        "else": {
+                          "op": "choose",
+                          "when": {
+                            "op": "collect_categorical_all_equal",
+                            "name": "tax.us.2025.f1098.residence-interest-reason",
+                            "value": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                "version": "v2"
+                              },
+                              "value": "timing-exception-possible"
+                            }
+                          },
+                          "then": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.f1098.residence-interest-reason",
+                              "version": "v2"
+                            },
+                            "value": "timing-exception-possible"
+                          },
+                          "else": {
+                            "op": "choose",
+                            "when": {
+                              "op": "collect_categorical_all_equal",
+                              "name": "tax.us.2025.f1098.residence-interest-reason",
+                              "value": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.residence-interest-reason",
+                                  "version": "v2"
+                                },
+                                "value": "cannot-tell-timing"
+                              }
+                            },
+                            "then": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                "version": "v2"
+                              },
+                              "value": "cannot-tell-timing"
+                            },
+                            "else": {
+                              "op": "choose",
+                              "when": {
+                                "op": "collect_categorical_all_equal",
+                                "name": "tax.us.2025.f1098.residence-interest-reason",
+                                "value": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.residence-interest-reason",
+                                    "version": "v2"
+                                  },
+                                  "value": "timing-not-established"
+                                }
+                              },
+                              "then": {
+                                "op": "category_literal",
+                                "fact_type": {
+                                  "id": "tax.us.2025.f1098.residence-interest-reason",
+                                  "version": "v2"
+                                },
+                                "value": "timing-not-established"
+                              },
+                              "else": {
+                                "op": "choose",
+                                "when": {
+                                  "op": "collect_categorical_all_equal",
+                                  "name": "tax.us.2025.f1098.residence-interest-reason",
+                                  "value": {
+                                    "op": "category_literal",
+                                    "fact_type": {
+                                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                                      "version": "v2"
+                                    },
+                                    "value": "possible-grandfathered-debt"
+                                  }
+                                },
+                                "then": {
+                                  "op": "category_literal",
+                                  "fact_type": {
+                                    "id": "tax.us.2025.f1098.residence-interest-reason",
+                                    "version": "v2"
+                                  },
+                                  "value": "possible-grandfathered-debt"
+                                },
+                                "else": {
+                                  "op": "choose",
+                                  "when": {
+                                    "op": "collect_categorical_all_equal",
+                                    "name": "tax.us.2025.f1098.residence-interest-reason",
+                                    "value": {
+                                      "op": "category_literal",
+                                      "fact_type": {
+                                        "id": "tax.us.2025.f1098.residence-interest-reason",
+                                        "version": "v2"
+                                      },
+                                      "value": "cannot-tell-use"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "category_literal",
+                                    "fact_type": {
+                                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                                      "version": "v2"
+                                    },
+                                    "value": "cannot-tell-use"
+                                  },
+                                  "else": {
+                                    "op": "choose",
+                                    "when": {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.f1098.residence-interest-reason",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.f1098.residence-interest-reason",
+                                          "version": "v2"
+                                        },
+                                        "value": "cannot-tell-ownership"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "category_literal",
+                                      "fact_type": {
+                                        "id": "tax.us.2025.f1098.residence-interest-reason",
+                                        "version": "v2"
+                                      },
+                                      "value": "cannot-tell-ownership"
+                                    },
+                                    "else": {
+                                      "op": "choose",
+                                      "when": {
+                                        "op": "collect_categorical_all_equal",
+                                        "name": "tax.us.2025.f1098.residence-interest-reason",
+                                        "value": {
+                                          "op": "category_literal",
+                                          "fact_type": {
+                                            "id": "tax.us.2025.f1098.residence-interest-reason",
+                                            "version": "v2"
+                                          },
+                                          "value": "cannot-tell-residence"
+                                        }
+                                      },
+                                      "then": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.f1098.residence-interest-reason",
+                                          "version": "v2"
+                                        },
+                                        "value": "cannot-tell-residence"
+                                      },
+                                      "else": {
+                                        "op": "choose",
+                                        "when": {
+                                          "op": "collect_categorical_all_equal",
+                                          "name": "tax.us.2025.f1098.residence-interest-reason",
+                                          "value": {
+                                            "op": "category_literal",
+                                            "fact_type": {
+                                              "id": "tax.us.2025.f1098.residence-interest-reason",
+                                              "version": "v2"
+                                            },
+                                            "value": "cannot-tell-share"
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "category_literal",
+                                          "fact_type": {
+                                            "id": "tax.us.2025.f1098.residence-interest-reason",
+                                            "version": "v2"
+                                          },
+                                          "value": "cannot-tell-share"
+                                        },
+                                        "else": {
+                                          "op": "choose",
+                                          "when": {
+                                            "op": "collect_categorical_all_equal",
+                                            "name": "tax.us.2025.f1098.residence-interest-reason",
+                                            "value": {
+                                              "op": "category_literal",
+                                              "fact_type": {
+                                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                "version": "v2"
+                                              },
+                                              "value": "cannot-tell-collateral"
+                                            }
+                                          },
+                                          "then": {
+                                            "op": "category_literal",
+                                            "fact_type": {
+                                              "id": "tax.us.2025.f1098.residence-interest-reason",
+                                              "version": "v2"
+                                            },
+                                            "value": "cannot-tell-collateral"
+                                          },
+                                          "else": {
+                                            "op": "choose",
+                                            "when": {
+                                              "op": "collect_categorical_all_equal",
+                                              "name": "tax.us.2025.f1098.residence-interest-reason",
+                                              "value": {
+                                                "op": "category_literal",
+                                                "fact_type": {
+                                                  "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                  "version": "v2"
+                                                },
+                                                "value": "cannot-tell-payment"
+                                              }
+                                            },
+                                            "then": {
+                                              "op": "category_literal",
+                                              "fact_type": {
+                                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                "version": "v2"
+                                              },
+                                              "value": "cannot-tell-payment"
+                                            },
+                                            "else": {
+                                              "op": "choose",
+                                              "when": {
+                                                "op": "collect_categorical_all_equal",
+                                                "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                "value": {
+                                                  "op": "category_literal",
+                                                  "fact_type": {
+                                                    "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                    "version": "v2"
+                                                  },
+                                                  "value": "payment-outside-coverage"
+                                                }
+                                              },
+                                              "then": {
+                                                "op": "category_literal",
+                                                "fact_type": {
+                                                  "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                  "version": "v2"
+                                                },
+                                                "value": "payment-outside-coverage"
+                                              },
+                                              "else": {
+                                                "op": "choose",
+                                                "when": {
+                                                  "op": "collect_categorical_all_equal",
+                                                  "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                  "value": {
+                                                    "op": "category_literal",
+                                                    "fact_type": {
+                                                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                      "version": "v2"
+                                                    },
+                                                    "value": "certificate-received"
+                                                  }
+                                                },
+                                                "then": {
+                                                  "op": "category_literal",
+                                                  "fact_type": {
+                                                    "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                    "version": "v2"
+                                                  },
+                                                  "value": "certificate-received"
+                                                },
+                                                "else": {
+                                                  "op": "choose",
+                                                  "when": {
+                                                    "op": "collect_categorical_all_equal",
+                                                    "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                    "value": {
+                                                      "op": "category_literal",
+                                                      "fact_type": {
+                                                        "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                        "version": "v2"
+                                                      },
+                                                      "value": "debt-limit-over"
+                                                    }
+                                                  },
+                                                  "then": {
+                                                    "op": "category_literal",
+                                                    "fact_type": {
+                                                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                      "version": "v2"
+                                                    },
+                                                    "value": "debt-limit-over"
+                                                  },
+                                                  "else": {
+                                                    "op": "choose",
+                                                    "when": {
+                                                      "op": "collect_categorical_all_equal",
+                                                      "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                      "value": {
+                                                        "op": "category_literal",
+                                                        "fact_type": {
+                                                          "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                          "version": "v2"
+                                                        },
+                                                        "value": "cannot-tell-liability"
+                                                      }
+                                                    },
+                                                    "then": {
+                                                      "op": "category_literal",
+                                                      "fact_type": {
+                                                        "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                        "version": "v2"
+                                                      },
+                                                      "value": "cannot-tell-liability"
+                                                    },
+                                                    "else": {
+                                                      "op": "choose",
+                                                      "when": {
+                                                        "op": "collect_categorical_all_equal",
+                                                        "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                        "value": {
+                                                          "op": "category_literal",
+                                                          "fact_type": {
+                                                            "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                            "version": "v2"
+                                                          },
+                                                          "value": "cannot-tell-certificate"
+                                                        }
+                                                      },
+                                                      "then": {
+                                                        "op": "category_literal",
+                                                        "fact_type": {
+                                                          "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                          "version": "v2"
+                                                        },
+                                                        "value": "cannot-tell-certificate"
+                                                      },
+                                                      "else": {
+                                                        "op": "choose",
+                                                        "when": {
+                                                          "op": "collect_categorical_all_equal",
+                                                          "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                          "value": {
+                                                            "op": "category_literal",
+                                                            "fact_type": {
+                                                              "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                              "version": "v2"
+                                                            },
+                                                            "value": "cannot-tell-original-loan"
+                                                          }
+                                                        },
+                                                        "then": {
+                                                          "op": "category_literal",
+                                                          "fact_type": {
+                                                            "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                            "version": "v2"
+                                                          },
+                                                          "value": "cannot-tell-original-loan"
+                                                        },
+                                                        "else": {
+                                                          "op": "choose",
+                                                          "when": {
+                                                            "op": "collect_categorical_all_equal",
+                                                            "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                            "value": {
+                                                              "op": "category_literal",
+                                                              "fact_type": {
+                                                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                "version": "v2"
+                                                              },
+                                                              "value": "refinance"
+                                                            }
+                                                          },
+                                                          "then": {
+                                                            "op": "category_literal",
+                                                            "fact_type": {
+                                                              "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                              "version": "v2"
+                                                            },
+                                                            "value": "refinance"
+                                                          },
+                                                          "else": {
+                                                            "op": "choose",
+                                                            "when": {
+                                                              "op": "collect_categorical_all_equal",
+                                                              "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                              "value": {
+                                                                "op": "category_literal",
+                                                                "fact_type": {
+                                                                  "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                  "version": "v2"
+                                                                },
+                                                                "value": "property-count-outside-coverage"
+                                                              }
+                                                            },
+                                                            "then": {
+                                                              "op": "category_literal",
+                                                              "fact_type": {
+                                                                "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                "version": "v2"
+                                                              },
+                                                              "value": "property-count-outside-coverage"
+                                                            },
+                                                            "else": {
+                                                              "op": "choose",
+                                                              "when": {
+                                                                "op": "collect_categorical_all_equal",
+                                                                "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                                "value": {
+                                                                  "op": "category_literal",
+                                                                  "fact_type": {
+                                                                    "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                    "version": "v2"
+                                                                  },
+                                                                  "value": "other-use-outside-coverage"
+                                                                }
+                                                              },
+                                                              "then": {
+                                                                "op": "category_literal",
+                                                                "fact_type": {
+                                                                  "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                  "version": "v2"
+                                                                },
+                                                                "value": "other-use-outside-coverage"
+                                                              },
+                                                              "else": {
+                                                                "op": "choose",
+                                                                "when": {
+                                                                  "op": "collect_categorical_all_equal",
+                                                                  "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                                  "value": {
+                                                                    "op": "category_literal",
+                                                                    "fact_type": {
+                                                                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                      "version": "v2"
+                                                                    },
+                                                                    "value": "non-owner-outside-coverage"
+                                                                  }
+                                                                },
+                                                                "then": {
+                                                                  "op": "category_literal",
+                                                                  "fact_type": {
+                                                                    "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                    "version": "v2"
+                                                                  },
+                                                                  "value": "non-owner-outside-coverage"
+                                                                },
+                                                                "else": {
+                                                                  "op": "choose",
+                                                                  "when": {
+                                                                    "op": "collect_categorical_all_equal",
+                                                                    "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                                    "value": {
+                                                                      "op": "category_literal",
+                                                                      "fact_type": {
+                                                                        "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                        "version": "v2"
+                                                                      },
+                                                                      "value": "non-main-home-outside-coverage"
+                                                                    }
+                                                                  },
+                                                                  "then": {
+                                                                    "op": "category_literal",
+                                                                    "fact_type": {
+                                                                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                      "version": "v2"
+                                                                    },
+                                                                    "value": "non-main-home-outside-coverage"
+                                                                  },
+                                                                  "else": {
+                                                                    "op": "choose",
+                                                                    "when": {
+                                                                      "op": "collect_categorical_all_equal",
+                                                                      "name": "tax.us.2025.f1098.residence-interest-reason",
+                                                                      "value": {
+                                                                        "op": "category_literal",
+                                                                        "fact_type": {
+                                                                          "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                          "version": "v2"
+                                                                        },
+                                                                        "value": "outside-co-obligor"
+                                                                      }
+                                                                    },
+                                                                    "then": {
+                                                                      "op": "category_literal",
+                                                                      "fact_type": {
+                                                                        "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                        "version": "v2"
+                                                                      },
+                                                                      "value": "outside-co-obligor"
+                                                                    },
+                                                                    "else": {
+                                                                      "op": "category_literal",
+                                                                      "fact_type": {
+                                                                        "id": "tax.us.2025.f1098.residence-interest-reason",
+                                                                        "version": "v2"
+                                                                      },
+                                                                      "value": "outside-coverage"
+                                                                    }
+                                                                  }
                                                                 }
                                                               }
                                                             }

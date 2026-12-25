@@ -4,6 +4,7 @@ from __future__ import annotations
 
 
 _MORTGAGE_BOX1_FACT_TYPE = "tax.us.2025.f1098.box1-mortgage-interest"
+_MORTGAGE_ENTERED_FACT_TYPE = "tax.us.2025.f1098.interest-that-qualifies"
 _MORTGAGE_BOX_NUMBERS = {
     _MORTGAGE_BOX1_FACT_TYPE: 1,
     "tax.us.2025.f1098.box2-outstanding-principal": 2,

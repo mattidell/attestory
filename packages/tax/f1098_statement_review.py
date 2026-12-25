@@ -391,7 +391,7 @@ def review_f1098_statement_with_saved_presentation(
             reasons = field["resolved"].get("reasons", [])
             matching = [reason for reason in reasons if isinstance(reason, dict)
                         and reason.get("factId") == expected_fact]
-            if len(matching) == 1:
+            if matching:
                 unresolved = {"statementFactId": expected_fact,
                               "statementLabel": review["statement"]["statementLabel"],
                               "reasons": copy.deepcopy(matching)}

@@ -571,11 +571,9 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
         self.assertEqual(_reason(result), "timing-not-established")
         self.assertEqual(_published(result, LINE8A), [])
 
-    def test_multiple_statement_and_unclosed_family_do_not_publish_single_amount(self) -> None:
+    def test_several_statements_add_up_and_an_unclosed_family_waits(self) -> None:
         report, _model, result = _run("multiple-statements", 20000.0, second_interest=1000.0)
-        self.assertEqual(_rows(report)[LINE8A_RULE]["disposition"], "blocked")
-        self.assertEqual(_rows(report)[LINE8A_RULE]["code"], "DEPENDENCY_INVALID")
-        self.assertEqual(_published(result, LINE8A), [])
+        self.assertEqual(_published(result, LINE8A), ["21000.0"])
         report, _model, result = _run("unclosed-family", 20000.0, unclosed_family=True)
         self.assertEqual(_rows(report)[LINE8A_RULE]["disposition"], "blocked")
         self.assertEqual(_rows(report)[LINE8A_RULE]["code"], "SOURCE_SET_UNCLOSED")

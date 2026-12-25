@@ -556,10 +556,14 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
                 shown_at="2026-10-15T12:31:00Z",
             )
             self.assertEqual(partial_review["questions"]["paid-the-interest"]["answer"], "paid-by-others-or-partial")
-            self.assertEqual(partial_review["savedCalculationState"], "current-unresolved-explanation")
             self.assertIsNone(partial_review["savedCalculation"])
-            self.assertTrue(partial_review["savedUnresolvedExplanation"]["reasons"])
-            self.assertEqual(partial_review["savedUnresolvedExplanation"]["statementLabel"], "Synthetic Form 1098")
+            # The standard deduction is larger than all of the interest on this joint return, so
+            # what part of it qualifies holds nothing back.
+            line12e = next(row for row in partial_presentation["sections"]
+                           if row["field"]["id"] == "tax.us.2025.form1040.line-12e")
+            self.assertEqual(line12e["resolved"]["value"], 31500)
+            self.assertIsNone(partial_review["savedUnresolvedExplanation"])
+            self.assertEqual(partial_review["savedCalculationState"], "current-run-without-completed-mortgage-explanation")
             updated = _review(log, registry)
             correct_f1098_statement_review_answer(
                 log, registry, updated, question="paid-the-interest", answer="yes",

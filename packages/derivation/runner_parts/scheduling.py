@@ -189,10 +189,11 @@ def _subject_scheduling_predecessor_names(state: _Run, rule: dict[str, Any]) -> 
             names.append(node.reductions)
     # A collection of same-run rows can be empty. Wait for the producer
     # before deciding absence, without requiring a row for every subject.
-    # A conditional member's result is likewise read as it stands, and a block
-    # recorded before its producer ran is final.
+    # A conditional member's result and a counted one are likewise read as they
+    # stand, and a block recorded before their producer ran is final.
     for key in ("when", "value"):
-        for name in (*state.parsed.categorical_reads(rule.get(key)), *state.parsed.cds_member_names(rule.get(key))):
+        counted = (node.links for node in state.parsed.link_operator_nodes(rule.get(key)))
+        for name in (*state.parsed.categorical_reads(rule.get(key)), *state.parsed.cds_member_names(rule.get(key)), *counted):
             if name in state.producers_by_symbol and name not in names:
                 names.append(name)
     return names
