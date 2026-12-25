@@ -1316,12 +1316,12 @@
       "version": "v1"
     },
     {
-      "checksum": "faf08f05899de27f373134b50d512c7b43e1e8973d3f7caabf16d23882d16b0c",
+      "checksum": "a7b74aca5a1e1384e954dc7c85769a075aff56fddb8a8e62dd499856f64b0a05",
       "id": "tax.us.2025.eic-marital-status.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "5214e29a85e59b4daad088ce92ab2e520c8b7ae34efb15578e1a6fdee5f4f7aa",
+      "checksum": "f1d88cf06c9b6d4526480d075a7beabacaad88e4ce979ed2d9ccbcfbf5030133",
       "id": "tax.us.2025.eic-married-taxpayer.vocabulary",
       "version": "v1"
     },
@@ -3851,7 +3851,7 @@
       "version": "v1"
     },
     {
-      "checksum": "02caab1a04ea913207e1d3f40092c50535f915ba73f02e79f6e6f03dc2c0703d",
+      "checksum": "cafda151f78fa1b107dcd172a50e273f27979d9c09d699ef33c272dffe268b75",
       "id": "tax.us.2025.rule.dependents-worksheet-line-3",
       "version": "v2"
     },
@@ -3931,7 +3931,7 @@
       "version": "v4"
     },
     {
-      "checksum": "18266c68cc232c5c9dec0ba8681f893e98e3b6dffedfe405f456c0c3f06c4069",
+      "checksum": "0c0afb3aa80fe7d2daac3ad5583ee67a7b3e68b768d7b43f00fc8185d8a03716",
       "id": "tax.us.2025.rule.eic-answer.married-taxpayer",
       "version": "v1"
     },
@@ -5136,7 +5136,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f4b9a16009d957e130ab215d211311d0b7da95007ee5d9b5904b7583f453a62b",
+      "checksum": "431430dd0565878fe4432d8db8bcc1489912ab6fea515e52cffa2eaaae150918",
       "id": "tax.us.2025.rule.filing-status.child-residency",
       "version": "v1"
     },
@@ -5148,6 +5148,11 @@
     {
       "checksum": "aadbe2306a03fd965213d82c10c4fb1efc163cb7dabcb53f50903144fff58819",
       "id": "tax.us.2025.rule.filing-status.relative-on-record",
+      "version": "v1"
+    },
+    {
+      "checksum": "7eae7648a5bacf721c2305bc67530913aabd647a6046299162adf37cb570e3bf",
+      "id": "tax.us.2025.rule.filing-status.someone-qualifies-head-of-household",
       "version": "v1"
     },
     {
@@ -5416,7 +5421,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fb481193584912869dfdc50ca0f6335fafacb9ef5206384f86f7ffa6e3345c52",
+      "checksum": "2edd3c9f1e1d4f089ab513a283aff4aa80cc160ff5e9cad591994e92c8f40476",
       "id": "tax.us.2025.rule.hoh.tests-met-effective",
       "version": "v1"
     },
@@ -5631,13 +5636,23 @@
       "version": "v1"
     },
     {
-      "checksum": "b49f25462177ca9531de6020bf0a6ab43b7fd48c92375715637a5646862726c4",
+      "checksum": "8aa18d73be9ec4113b6af39627274100bec5043b9508c1e02c025db8fc447f22",
       "id": "tax.us.2025.rule.odc-relative.counts",
+      "version": "v1"
+    },
+    {
+      "checksum": "441a0be5b2375242f7e1637d6739ef96541804e23c923ca5dd7cd750d9efc991",
+      "id": "tax.us.2025.rule.odc-relative.tests-a-failed",
       "version": "v1"
     },
     {
       "checksum": "34bc6bde2fd1361ae0df6725cd63dc5a69ade161f701b9fec46aec765b2fb810",
       "id": "tax.us.2025.rule.odc-relative.tests-a-met",
+      "version": "v1"
+    },
+    {
+      "checksum": "e39568d1e8847c2b2137a69c23f87a3bebad721611bec5631472e4b2282fd039",
+      "id": "tax.us.2025.rule.odc-relative.tests-b-failed",
       "version": "v1"
     },
     {
@@ -5696,7 +5711,7 @@
       "version": "v1"
     },
     {
-      "checksum": "faa212c7d2d73e26bb3c786cabae972e590faa3394fedaded52f8e3a69ff2e98",
+      "checksum": "1d72c3144abd410b545454a6b59ff6ef26b437165abe1fdc067052c48b0be36e",
       "id": "tax.us.2025.rule.qdcg-worksheet.line-13",
       "version": "v2"
     },
@@ -5771,7 +5786,7 @@
       "version": "v1"
     },
     {
-      "checksum": "098540d3ea69cccc7d064b3c29bf554d33ed0fe76141b709689d698a9277b028",
+      "checksum": "1484b48ebdfb35395c1f037ae21a826e8f41f801718bcb99504865859b066792",
       "id": "tax.us.2025.rule.qdcg-worksheet.line-6",
       "version": "v2"
     },
@@ -5791,7 +5806,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7aee2d624ff41ef4812f7717ac6a8671cb8e674c613ac619d6540334e6e8b3ba",
+      "checksum": "2396d5882e8fcfdc06092b15800c787974d71dbd8ada63211298ac5835dd5611",
       "id": "tax.us.2025.rule.qss.tests-met-effective",
       "version": "v1"
     },
@@ -6893,7 +6908,7 @@
   ],
   "packages": [
     {
-      "checksum": "42656f6fcbf2f9c461345756d86bb364afe8f65dc96914d3e4b659baebe3fc8d",
+      "checksum": "845f4ba09eadba6ed46286408d7e3481728fdad0413863cb3341833acdd49ef7",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -3,8 +3,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "filing_status",
-      "tax.us.2025.filing-status.children-on-record",
-      "tax.us.2025.filing-status.relative-on-record",
+      "tax.us.2025.filing-status.someone-qualifies-head-of-household",
       "tax.us.2025.eic.separated-spouse-answered-no"
     ]
   },
@@ -27,8 +26,7 @@
   "publishes": "tax.us.2025.hoh.tests-met-effective",
   "requires": [
     "filing_status",
-    "tax.us.2025.filing-status.children-on-record",
-    "tax.us.2025.filing-status.relative-on-record",
+    "tax.us.2025.filing-status.someone-qualifies-head-of-household",
     "tax.us.2025.eic.separated-spouse-answered-no"
   ],
   "role": "computation",
@@ -65,41 +63,13 @@
             "op": "all",
             "args": [
               {
-                "op": "any",
-                "args": [
-                  {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.filing-status.children-on-record"
-                    },
-                    "right": 2
-                  },
-                  {
-                    "op": "all",
-                    "args": [
-                      {
-                        "op": "compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.filing-status.relative-on-record"
-                        },
-                        "right": 1
-                      },
-                      {
-                        "op": "compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.filing-status.children-on-record"
-                        },
-                        "right": 0
-                      }
-                    ]
-                  }
-                ]
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.filing-status.someone-qualifies-head-of-household"
+                },
+                "right": 1
               },
               {
                 "op": "compare",

@@ -23,7 +23,13 @@
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.eic.married-taxpayer-inert",

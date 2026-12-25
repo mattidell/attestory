@@ -41,13 +41,7 @@ def test_credit_and_asked_flags_match_the_hand(key: str) -> None:
     assert live_coordinate_run is probe.live_coordinate_run
     row = probe.observe(_core(), key)
     assert "error" not in row and "refusal" not in row, row.get("error") or row.get("refusal")
-    expected = hand.expect(key)
-    if key.split("/")[0] in ("q3-no", "q3-yes"):
-        # Stage 2C: a head of household whose tests are met is unmarried or lived apart from the
-        # spouse for the last 6 months, so question 3 is not reached unless question 5 was answered no.
-        expected = {**expected, "credit": hand.lookup(expected["column"]), "blocked": False,
-                    "ask_married": False, "ask_separated": False}
-    _matches(row, expected)
+    _matches(row, hand.expect(key))
 
 
 def _row(key: str) -> dict[str, Any]:
@@ -72,11 +66,11 @@ def test_interlocutory_decree_answers_yes_and_the_credit_stops() -> None:
     assert row["asked"]["separated-spouse"] is True
 
 
-def test_final_decree_shared_household_keeps_the_table() -> None:
-    """The head of household tests already say not married, so question 3 is not reached either."""
+def test_final_decree_shared_household_answers_no_and_keeps_the_table() -> None:
+    """A final decree means not married for question 3, so questions 4 and 5 are not reached."""
     row = _row("q3-no/ssn")
     assert row["credit"] == hand.lookup(1) == 2389
-    assert row["asked"]["married-taxpayer"] is False
+    assert row["asked"]["married-taxpayer"] is True
     assert row["asked"]["separated-spouse"] is False
 
 

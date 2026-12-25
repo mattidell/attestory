@@ -3,8 +3,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "filing_status",
-      "tax.us.2025.filing-status.children-on-record",
-      "tax.us.2025.eic.separated-spouse-answered-no"
+      "tax.us.2025.filing-status.children-on-record"
     ]
   },
   "citations": [],
@@ -26,8 +25,7 @@
   "publishes": "tax.us.2025.qss.tests-met-effective",
   "requires": [
     "filing_status",
-    "tax.us.2025.filing-status.children-on-record",
-    "tax.us.2025.eic.separated-spouse-answered-no"
+    "tax.us.2025.filing-status.children-on-record"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -70,15 +68,6 @@
                   "name": "tax.us.2025.filing-status.children-on-record"
                 },
                 "right": 2
-              },
-              {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.eic.separated-spouse-answered-no"
-                },
-                "right": 0
               }
             ]
           },

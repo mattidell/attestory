@@ -3,8 +3,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.eic.married-taxpayer-from-separated",
-      "filing_status",
-      "tax.us.2025.eic.separated-spouse-answered-no"
+      "tax.us.2025.eic.married-taxpayer"
     ]
   },
   "citations": [
@@ -14,7 +13,7 @@
     }
   ],
   "id": "tax.us.2025.rule.eic-answer.married-taxpayer",
-  "notes": "Step 3 question 3. Publishes the recorded-path value when that value is not 2. When it is 2, reads tax.us.2025.eic.married-taxpayer: no publishes 1 (skip questions 4 and 5) and yes publishes 0 (the separated-spouse question is required). A missing fact blocks with this fact named. A recorded separated yes publishes 0 and this rule does not read the new fact. Head of household with its tests met publishes 1 without asking: a married person meets them only by living apart from the spouse for the last 6 months of 2025, which is the separated-spouse rule.",
+  "notes": "Step 3 question 3. Publishes the recorded-path value when that value is not 2. When it is 2, reads tax.us.2025.eic.married-taxpayer: no publishes 1 (skip questions 4 and 5) and yes publishes 0 (the separated-spouse question is required). A missing fact blocks with this fact named. A recorded separated yes publishes 0 and this rule does not read the new fact.",
   "pins": [
     {
       "id": "tax.us.2025.eic.married-taxpayer-from-separated",
@@ -25,9 +24,7 @@
   ],
   "publishes": "tax.us.2025.eic.answer.married-taxpayer",
   "requires": [
-    "tax.us.2025.eic.married-taxpayer-from-separated",
-    "filing_status",
-    "tax.us.2025.eic.separated-spouse-answered-no"
+    "tax.us.2025.eic.married-taxpayer-from-separated"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -38,99 +35,39 @@
   },
   "value": {
     "else": {
+      "else": 0,
       "op": "choose",
+      "then": 1,
       "when": {
-        "op": "all",
         "args": [
           {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "filing_status"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.filing-status",
-                "version": "v1"
-              },
-              "value": "head_of_household"
-            }
-          },
-          {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.eic.separated-spouse-answered-no"
-            },
-            "right": 0
-          },
-          {
-            "op": "conditional_dependency_set",
             "condition": true,
             "members": [
               {
-                "op": "ref",
-                "name": "tax.us.2025.hoh.tests-met-effective"
-              }
-            ]
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.hoh.tests-met-effective"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.hoh.tests-met",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
-          }
-        ]
-      },
-      "then": 1,
-      "else": {
-        "else": 0,
-        "op": "choose",
-        "then": 1,
-        "when": {
-          "args": [
-            {
-              "condition": true,
-              "members": [
-                {
-                  "name": "tax.us.2025.eic.married-taxpayer",
-                  "op": "ref"
-                }
-              ],
-              "op": "conditional_dependency_set"
-            },
-            {
-              "cmp": "eq",
-              "left": {
                 "name": "tax.us.2025.eic.married-taxpayer",
                 "op": "ref"
-              },
-              "op": "categorical_compare",
-              "right": {
-                "fact_type": {
-                  "id": "tax.us.2025.eic.married-taxpayer",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "no"
               }
+            ],
+            "op": "conditional_dependency_set"
+          },
+          {
+            "cmp": "eq",
+            "left": {
+              "name": "tax.us.2025.eic.married-taxpayer",
+              "op": "ref"
+            },
+            "op": "categorical_compare",
+            "right": {
+              "fact_type": {
+                "id": "tax.us.2025.eic.married-taxpayer",
+                "version": "v1"
+              },
+              "op": "category_literal",
+              "value": "no"
             }
-          ],
-          "op": "all"
-        }
+          }
+        ],
+        "op": "all"
       }
     },
     "op": "choose",

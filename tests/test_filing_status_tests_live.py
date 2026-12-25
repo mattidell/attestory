@@ -20,12 +20,13 @@ HOH, QSS, MFS = "head_of_household", "qualifying_surviving_spouse", "married_fil
 ASKS = {HOH: "You chose head of household.", QSS: "You chose qualifying surviving spouse."}
 FACT = {HOH: "hoh.tests-met", QSS: "qss.tests-met"}
 DEDUCTION = {HOH: 23625, QSS: 31500, MFS: 15750}
-SEPARATED = "eic.separated-spouse"
+SEPARATED, MARRIED = "eic.separated-spouse", "eic.married-taxpayer"
+DEPENDENT = {"over-half-support": "yes", "gross-income-under-limit": "yes"}
 
 
 def _run(
     status: str, answers: dict[str, Any] | None = None, *, child: dict[str, str] | None = None, second: dict[str, str] | None = None,
-    relative: bool = False,
+    relative: dict[str, str] | None = None, listed: str = "yes",
     benefits: int = 0, wages: int = 20000,
 ) -> tuple[dict[str, dict[str, Any]], set[str]]:
     """The saved lines, and the start of every sentence shown on a blocked one."""
@@ -38,13 +39,15 @@ def _run(
         if facts is None:
             continue
         keys = {"child": r.entity(name.replace(" ", "-").lower(), "eic-child", f"Demo {name}")}
-        r.member("eic.child-roster", "eic.child.relationship", keys, "yes")
+        r.member("eic.child-roster", "eic.child.relationship", keys, listed)
         r.answer("birth-date.child", "2015-03-03", keys)
         for fact, value in facts.items():
             r.answer(fact, value, keys)
-    if relative:
+    if relative is not None:
         keys = {"dependent": r.entity("relative", "odc-dependent", "Demo Parent")}
-        r.member("odc.relative-roster", "odc.dependent.other-dependent-box", keys, "yes")
+        r.member("odc.relative-roster", "odc.dependent.other-dependent-box", keys, listed)
+        for fact, value in relative.items():
+            r.answer(f"odc.dependent.{fact}", value, keys)
     if benefits:
         keys = {"statement": r.entity("ssa", "ssa1099-statement", "Demo SSA-1099")}
         boxes = {"box3-benefits-paid": benefits, "box4-repayment": 0, "box6-withholding": 0,
@@ -61,18 +64,23 @@ def _run(
                    for reason in resolved.get("reasons", ())}
 
 
+def _sentences(lines: dict[str, dict[str, Any]]) -> set[str]:
+    return {reason["sentence"] for resolved in lines.values() for reason in resolved.get("reasons", ())}
+
+
 @pytest.mark.parametrize("status", [HOH, QSS])
 def test_a_listed_child_settles_the_status(status: str) -> None:
     lines, says = _run(status, child={})
     assert says == set()
     assert lines["form1040.line-12e"].get("value") == DEDUCTION[status]
-    # The earned income credit's own question about a separated spouse follows too.
+    # The earned income credit doesn't ask whether they are married; it is assumed they aren't.
     assert lines["form1040.line-27a"]["value"] > 0
 
 
-def test_a_listed_relative_settles_head_of_household_only() -> None:
-    assert _run(HOH, relative=True)[0]["form1040.line-12e"].get("value") == DEDUCTION[HOH]
-    lines, says = _run(QSS, relative=True)
+def test_a_dependent_relative_settles_head_of_household_only() -> None:
+    lines, says = _run(HOH, relative=DEPENDENT)
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and says == set()
+    lines, says = _run(QSS, relative=DEPENDENT)
     assert "value" not in lines["form1040.line-12e"] and ASKS[QSS] in says
 
 
@@ -89,6 +97,37 @@ def test_with_nobody_listed_the_tests_are_asked(status: str) -> None:
 def test_a_child_who_lived_somewhere_else_brings_the_question_back(status: str, away: str) -> None:
     lines, says = _run(status, child={away: "no"})
     assert "value" not in lines["form1040.line-12e"] and ASKS[status] in says
+
+
+@pytest.mark.parametrize("someone", [{"child": {}}, {"relative": DEPENDENT}], ids=["child", "relative"])
+def test_someone_listed_but_not_counted_settles_nothing(someone: dict[str, Any]) -> None:
+    lines, says = _run(HOH, listed="no", **someone)
+    assert "value" not in lines["form1040.line-12e"] and ASKS[HOH] in says
+
+
+@pytest.mark.parametrize("test", sorted(DEPENDENT))
+def test_a_relative_who_fails_a_test_is_named_by_that_test(test: str) -> None:
+    lines, _ = _run(HOH, relative={**DEPENDENT, test: "no"})
+    (reason,) = lines["form1040.line-12e"]["reasons"]
+    assert reason["memberLabel"] == "Demo Parent"
+    assert ("over half" in reason["sentence"]) == (test == "over-half-support")
+
+
+def test_a_dependent_relative_is_enough_beside_a_child_who_lived_elsewhere() -> None:
+    lines, says = _run(HOH, child={"ctc.child.lived-with-you": "no"}, relative=DEPENDENT)
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and ASKS[HOH] not in says
+
+
+def test_a_married_head_of_household_still_answers_the_credits_own_question() -> None:
+    """Head of household can treat a married person as unmarried; the earned income credit doesn't."""
+    lines, says = _run(HOH, {MARRIED: "yes"}, child={})
+    assert "value" not in lines["form1040.line-27a"] and any("separated-spouse rule" in s for s in _sentences(lines))
+    assert _run(HOH, {MARRIED: "yes", SEPARATED: "yes"}, child={})[0]["form1040.line-27a"]["value"] > 0
+
+
+def test_a_surviving_spouse_is_not_asked_because_of_the_credits_question() -> None:
+    lines, says = _run(QSS, {SEPARATED: "no"}, child={})
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[QSS] and says == set()
 
 
 def test_one_child_at_home_is_enough() -> None:
@@ -121,6 +160,8 @@ def test_a_separate_return_is_asked_about_the_spouse_only_when_it_matters() -> N
     assert lines["form1040.line-6d"]["disposition"].startswith("published")
 
 
-def test_a_spouse_with_no_income_still_adds_their_boxes_on_a_separate_return() -> None:
-    answers = {"standard-deduction.spouse-separate-condition": True, "birth-date.spouse": "1950-01-01"}
-    assert _run(MFS, answers)[0]["form1040.line-12e"].get("value") == DEDUCTION[MFS] + 1600
+def test_a_separate_return_counts_the_spouses_boxes_only_when_the_person_says_so() -> None:
+    born: dict[str, Any] = {"birth-date.spouse": "1950-01-01"}
+    assert _run(MFS, born)[0]["form1040.line-12e"].get("value") == DEDUCTION[MFS]
+    said = {**born, "standard-deduction.spouse-separate-condition": True}
+    assert _run(MFS, said)[0]["form1040.line-12e"].get("value") == DEDUCTION[MFS] + 1600

@@ -3767,6 +3767,40 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.ssa1099.box6-voluntary-withholding"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.married-taxpayer",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "symbol": "tax.us.2025.eic.married-taxpayer",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.separated-spouse",
+            "value": "no"
+          }
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.not-married",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "symbol": "tax.us.2025.eic.not-married",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.married-taxpayer",
+            "value": "yes"
+          }
+        ]
+      }
     }
   ],
   "members": [
@@ -12015,6 +12049,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.filing-status.someone-qualifies-head-of-household",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.hoh.tests-met-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -12037,9 +12077,21 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.odc-relative.tests-a-failed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.odc-relative.tests-b-failed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "42656f6fcbf2f9c461345756d86bb364afe8f65dc96914d3e4b659baebe3fc8d",
+  "package_checksum": "845f4ba09eadba6ed46286408d7e3481728fdad0413863cb3341833acdd49ef7",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

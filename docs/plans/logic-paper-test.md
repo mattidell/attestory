@@ -334,13 +334,15 @@ Each item is its own reviewed change, and each gets a logic review.
    - *Filing status. Built.* Choosing head of household or qualifying surviving spouse
      asked a question holding three or five tests. New:
      - Choosing the status says the person meets its tests. That is taken as given when
-       someone listed could qualify them: a child for either status, or another relative
-       for head of household. It is on the record as an assumption.
+       someone listed could qualify them: a child for either status, or a dependent
+       relative for head of household. It is on the record as an assumption.
      - The question comes back when nobody is listed, when every listed child
        lived somewhere else, or when the person says they shared a home with their spouse
        in the last 6 months of 2025. "No" stops the status and says so.
-     - Head of household also answers the earned income credit's question about a
-       separated spouse, because a married person meets those tests only by living apart.
+     - A head of household is assumed to be unmarried, so the earned income credit
+       doesn't ask. "I am married" brings back its question about a separated spouse,
+       because being treated as unmarried for the status doesn't carry over to it.
+     - A listed relative who fails a dependent test is named with the answer that fails.
      - Married filing separately is no longer asked whether the spouse had no income and
        isn't filing. The ordinary answer is no.
      - Whether they lived apart all year is asked only with Social Security benefits on
@@ -490,8 +492,14 @@ Each item is its own reviewed change, and each gets a logic review.
   and a child who lived elsewhere, and each answer was reversed.
   - "No" to a status's tests left only the question. *Fixed:* it says the status can't be
     used.
-  - After that "no", the earned income credit still asks a head of household whether they
-    are married. The status has to change anyway. *Provisional.*
+  - The first draft took head of household as proof that a married person lived apart
+    from their spouse. It isn't: a spouse who is a nonresident alien can live in the home.
+    *Fixed:* being unmarried is an assumption, and any answer about it replaces it.
+  - The first draft counted anyone on a list, even when the answers said they don't
+    qualify. *Fixed.*
+  - A relative who failed a dependent test stopped the return with no reason. *Fixed.*
+  - The age and claim of a listed child aren't checked for the status, nor that a
+    surviving spouse's child is a child or stepchild and not a foster child. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
