@@ -217,7 +217,8 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
 
 
 for _gid, _text, _members in GROUPS:
-    _add_group_test(_gid, _members[0][0], _members[0][2])
+    if _gid != "SS1":  # never waited for: nothing on record can have a lump-sum election
+        _add_group_test(_gid, _members[0][0], _members[0][2])
 
 
 class SeveralFactsOfOneGroup(unittest.TestCase):

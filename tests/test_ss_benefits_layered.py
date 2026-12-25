@@ -260,21 +260,15 @@ def test_a_shortcut_against_an_explicit_proof_conflicts(token: str) -> None:
 @pytest.mark.live
 def test_an_ssa1099_return_computes_line_6b_on_assumptions() -> None:
     """Coordinator witness: recorded SSA-1099 benefits reach line 6b on assumptions."""
-    unanswered = _live_run(_acts(drop=ASSUMPTION_DROP), "demo.run.ss.line6b.election", withhold_proofs=True)
-    [blocked] = [s["resolved"] for s in unanswered["sections"] if s["field"]["id"] == LINE_6B]
-    assert blocked["disposition"] == "blocked"
-    nodes = {n["node"]: n for n in unanswered["assumptionTree"]["nodes"].values() if "node" in n}
-    assert nodes[_fact(ELECTION)]["missing"]
-    model = _live_run(
-        _acts(drop=ASSUMPTION_DROP, answers={ELECTION: "yes"}), "demo.run.ss.line6b", withhold_proofs=True,
-    )
+    model = _live_run(_acts(drop=ASSUMPTION_DROP), "demo.run.ss.line6b", withhold_proofs=True)
     [line] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == LINE_6B]
     assert line["disposition"] == "published_value"
     assert line["value"] == 10200
     nodes = {n["node"]: n for n in model["assumptionTree"]["nodes"].values() if "node" in n}
     for token in PLAIN + SHARED:
         assert nodes[_fact(token)]["assumed"]
-    assert not nodes[_fact(ELECTION)]["assumed"]
+    # The election follows from what is on record; it is neither assumed nor asked.
+    assert not nodes[_fact(ELECTION)]["assumed"] and not nodes[_fact(ELECTION)]["missing"]
     ira = nodes[_fact("no-traditional-ira-deduction")]
     assert ira["value"] == "yes"
 

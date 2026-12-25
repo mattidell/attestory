@@ -2656,6 +2656,10 @@
     {
       "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-yes",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.lines29-31-scope-no-other-refundable-credits-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -3683,6 +3687,69 @@
       "mode": "optional_default",
       "posture_scope": "capital-gains",
       "symbol": "tax.us.2025.f1099b.statement-box4-withholding-reported"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.payments.estimated-and-prior-year-applied",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.payments.estimated-and-prior-year-applied"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.payments.overpayment-applied-to-2026",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.payments.overpayment-applied-to-2026"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099int.box4-withholding",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.f1099int.box4-withholding"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099div.box4-withholding",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.f1099div.box4-withholding"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099r.ira-box4-withholding",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.f1099r.ira-box4-withholding"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099g.box4-withholding",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.f1099g.box4-withholding"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ssa1099.box6-voluntary-withholding",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.ssa1099.box6-voluntary-withholding"
     }
   ],
   "members": [
@@ -11845,9 +11912,21 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-lump-sum-election-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.lines29-31-scope-no-other-refundable-credits-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "2326604143f4264b2450b02d15b1b9f11226738c6b9f308bf162f33cab5b4763",
+  "package_checksum": "711b31f3b8da747b98138b0e0e5784729a9749c8e7355a402c261b5e5a5dccb1",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
