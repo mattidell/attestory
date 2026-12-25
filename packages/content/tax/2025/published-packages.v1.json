@@ -2686,7 +2686,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d7203054d28e2f84bca7a139e4e07fdad360f9635a9485d07a41f675082f563a",
+      "checksum": "7b492956f217aeeab3de2ead9afb9e001b940b04812edd51518f15e586b6feb1",
       "id": "tax.us.2025.input-question.form8960-deductions",
       "version": "v1"
     },
@@ -3496,7 +3496,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6929961622eb830c404720fe3462d86684155299d3871c9cf547178e6be21597",
+      "checksum": "4ab2c8de45bc536637db2f4f224f9858b9bfa471a17801926b84afbb48262ecb",
       "id": "tax.us.2025.refund-or-amount-owed-questions.vocabulary",
       "version": "v1"
     },
