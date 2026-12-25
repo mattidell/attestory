@@ -32,7 +32,7 @@ P = "tax.us.2025."
 
 # Pinned plain-English mortgage calculation-chain notes (non-tautological).
 EXPECTED_MORTGAGE_NOTES: tuple[str, ...] = (
-    "Counts the interest in box 1 in full when all of it qualifies or the recorded loan's own checks pass, and $0 when none of it qualifies. Otherwise the line waits. Several statements with no recorded loan also wait, because the debt limit covers them together.",
+    "Home mortgage interest and points reported on Form 1098: the interest that counts on every statement.",
     "For each recorded borrowing and tax year, the principal must fit the applicable limit and each form must be connected to that borrowing. When two forms are used, both need current confirmation that they report different payments, tied to the forms and the answers that include them and identify the borrowing. A borrowing with one form does not need a two-form comparison.",
     "This check gives 1 when the interest on this linked Form 1098 qualifies and the outstanding principal in box 2 fits within the annual limit used for the borrowing; otherwise it gives 0.",
     "For each recorded borrowing and tax year, every linked Form 1098 must be connected to that borrowing and the shared answers about the loan must be complete. Each linked form is checked on its own; if a form-level answer disagrees with the shared answer, the line is blocked.",

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098.interest-that-qualifies",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1098-interest-that-qualifies",
+  "question": "How much of the interest in box 1 of this Form 1098 can you deduct? Count interest you paid on money used to buy, build, or substantially improve your main home or second home. Leave out interest someone else paid and interest you claim as a credit on Form 8396. If your home loans add up to more than $750,000 ($375,000 if you are married filing separately), the worksheet in Publication 936 works out the part that counts. Enter 0 if none of it does.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

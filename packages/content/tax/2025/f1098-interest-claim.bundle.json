@@ -356,7 +356,8 @@
           "non-owner-outside-coverage",
           "non-main-home-outside-coverage",
           "outside-co-obligor",
-          "outside-coverage"
+          "outside-coverage",
+          "amount-above-box-1"
         ],
         "oneOf": [
           {
@@ -365,11 +366,11 @@
           },
           {
             "const": "answered-some",
-            "description": "You said that only some of the interest on this statement qualifies. Record the loan behind it so the limit can be shown; this route does not work out a partial amount."
+            "description": "You said that only some of the interest on this statement qualifies."
           },
           {
             "const": "answered-not-sure",
-            "description": "You said you are not sure how much of the interest on this statement qualifies. Record the loan behind it to work through what decides it."
+            "description": "You said you are not sure how much of the interest on this statement qualifies."
           },
           {
             "const": "link-conflict",
@@ -377,7 +378,7 @@
           },
           {
             "const": "several-statements",
-            "description": "This return has more than one mortgage statement, and this one has no recorded loan. The debt limit covers the loans together, so record the loan behind each statement."
+            "description": "This return has more than one mortgage statement, and the debt limit covers the loans together. The balances in box 2 are missing or add up to more than the limit."
           },
           {
             "const": "conflict",
@@ -454,6 +455,10 @@
           },
           {
             "const": "outside-coverage"
+          },
+          {
+            "const": "amount-above-box-1",
+            "description": "The amount you entered is more than the interest in box 1."
           }
         ]
       },
@@ -501,16 +506,14 @@
             "description": "All of the interest counts."
           },
           {
-            "const": "some",
-            "description": "Only some of the interest counts. The amount is not worked out."
+            "const": "some"
           },
           {
             "const": "none",
             "description": "None of the interest counts."
           },
           {
-            "const": "not-sure",
-            "description": "How much of the interest counts is not known."
+            "const": "not-sure"
           },
           {
             "const": "per-loan",
@@ -524,11 +527,21 @@
     },
     {
       "schema": "fact-type.v1",
-      "id": "tax.us.2025.f1098.interest-outcome",
+      "id": "tax.us.2025.f1098.interest-that-qualifies",
       "version": "v1",
-      "title": "How the home mortgage interest line treats the recorded statements",
+      "title": "How much of the interest in box 1 of one Form 1098 can be deducted. Recorded only when not all of it can. Zero means none can.",
       "nature": "determinable",
       "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
         {
           "name": "tax-year",
           "kind": "literal",
@@ -538,26 +551,41 @@
         }
       ],
       "value_schema": {
-        "type": "string",
-        "enum": [
-          "all",
-          "none",
-          "per-loan"
-        ],
-        "oneOf": [
-          {
-            "const": "all",
-            "description": "The interest on the statement counts in full."
-          },
-          {
-            "const": "none",
-            "description": "None of the interest counts."
-          },
-          {
-            "const": "per-loan",
-            "description": "The interest counts once the recorded loan's own checks are complete."
-          }
-        ]
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.qualified-interest",
+      "version": "v1",
+      "title": "The interest on one Form 1098 that counts, worked out from the answers about it. Never recorded by the person.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
       },
       "supersession": {
         "policy": "free"

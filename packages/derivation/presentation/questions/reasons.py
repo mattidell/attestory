@@ -139,8 +139,6 @@ def _selection_blocked_reasons(
     questions = {
         str(member["fact_type"]["id"]): str(member["question"]) for member in resolved_members
         if member.get("schema") == "input-question.v1"
-        # A workspace that has not adopted the fact type can't record the answer.
-        and member["fact_type"]["id"] in state.fact_state.fact_types
     }
     paths = [path for path in selection.get("paths") or [] if isinstance(path, Mapping)]
     active = [path for path in paths

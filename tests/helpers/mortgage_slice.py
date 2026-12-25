@@ -69,7 +69,7 @@ def _topic(text: str) -> bool:
     # Line 12e reads the age boxes, which a rule now settles from a birth date or an answer.
     if text.endswith(("-over-65", "-over-65-effective")) and ".rule." in text:
         return True
-    if "schedule-a-total" in text or text.endswith("form1040-line12e"):
+    if "schedule-a-total" in text or "could-exceed-standard" in text or text.endswith("form1040-line12e"):
         return True
     return text.endswith("attachment.schedule-a")
 

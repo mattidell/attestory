@@ -246,8 +246,23 @@ Each item is its own reviewed change, and each gets a logic review.
        more exact statement. An amount above box 1 is asked about again.
      - Left open: a person someone else can claim is asked whether anyone did, even
        when the deduction is $0 anyway.
-   - Mortgage interest, Form 1099-K and investment sales, then the rest, most-asked
-     first.
+   - *Mortgage interest. Built.* How much of the interest qualifies was already one
+     assumed answer per Form 1098. New:
+     - When all of the interest on every Form 1098, with gambling losses, comes to no
+       more than the standard deduction, the standard deduction follows and nothing
+       about the loans is waited for or asked.
+     - When only some of the interest qualifies, or the answers about a statement are
+       missing or disagree, the page asks how much can be deducted, and that amount
+       settles the statement.
+     - Several statements count together when their balances in box 2 add up to no
+       more than the debt limit. The app added nothing up before and always waited.
+     Decided provisionally:
+     - Two statements are taken to report different payments, not a copy or a
+       correction of the same ones. The node says so.
+     - An itemized total the person enters beside a Form 1098 is asked about, unless
+       it equals the total worked out here. It was ignored without a word.
+     - The app doesn't work out the Publication 936 limit itself. *Planned.*
+   - Form 1099-K and investment sales, then the rest, most-asked first.
 
 ### Logic reviews
 
@@ -318,6 +333,16 @@ Each item is its own reviewed change, and each gets a logic review.
     deduction is $0. *Fixed.*
   - Filing Form 2555, or excluding territory income, stopped it with no reason.
     *Fixed:* the answer is named.
+- **Step 6, mortgage interest.** Every answer was reversed on one and two statements,
+  below and above the standard deduction.
+  - "Some of it qualifies", a debt over the limit, a shared loan, a refinance and
+    five other answers stopped the return for good. *Fixed:* an amount settles each.
+  - All of them stopped the return even when the standard deduction was larger
+    whatever the answer. *Fixed.*
+  - A per-statement rule that read a whole-return result conditionally treated it as
+    missing. *Fixed* in the engine.
+  - Saying no Form 1098 was received beside a recorded one still shows only the
+    general sentence. *Planned:* step 5.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -492,7 +492,7 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             report, _, saved, _ = _run_and_reload(root, registry, log, "legacy-personal-answers")
             line8a = _dispositions(report)[AMOUNT_RULE]
             self.assertEqual(line8a["disposition"], "blocked")
-            self.assertIn(FACT_PREFIX + "interest-outcome", [str(item) for item in line8a.get("missing", [])])
+            self.assertIn(FACT_PREFIX + "qualified-interest-total", [str(item) for item in line8a.get("missing", [])])
             state = saved["questions"]
             for question in ("filing-unit-owns-home", "shared-main-home"):
                 self.assertEqual(state[question]["state"], "absent")
@@ -545,4 +545,4 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertEqual(dispositions[AMOUNT_RULE]["disposition"], "blocked")
             # Line 8a waits on how much of the interest qualifies, and the review
             # still shows the shared-home question unanswered above.
-            self.assertIn(FACT_PREFIX + "interest-outcome", dispositions[AMOUNT_RULE].get("missing", []))
+            self.assertIn(FACT_PREFIX + "qualified-interest-total", dispositions[AMOUNT_RULE].get("missing", []))

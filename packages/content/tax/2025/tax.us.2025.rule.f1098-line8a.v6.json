@@ -9,12 +9,10 @@
     "version": "v1"
   },
   "id": "tax.us.2025.rule.f1098-line8a",
-  "notes": "Counts the interest in box 1 in full when all of it qualifies or the recorded loan's own checks pass, and $0 when none of it qualifies. Otherwise the line waits. Several statements with no recorded loan also wait, because the debt limit covers them together.",
+  "notes": "Home mortgage interest and points reported on Form 1098: the interest that counts on every statement.",
   "pins": [],
   "publishes": "tax.us.2025.schedule-a.line8a",
-  "requires": [
-    "tax.us.2025.f1098.interest-outcome"
-  ],
+  "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -23,91 +21,8 @@
     "tax_year": 2025
   },
   "value": {
-    "op": "choose",
-    "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1098.interest-outcome"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.f1098.interest-outcome",
-          "version": "v1"
-        },
-        "value": "none"
-      }
-    },
-    "then": 0,
-    "else": {
-      "op": "choose",
-      "when": {
-        "op": "categorical_compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.f1098.interest-outcome"
-        },
-        "right": {
-          "op": "category_literal",
-          "fact_type": {
-            "id": "tax.us.2025.f1098.interest-outcome",
-            "version": "v1"
-          },
-          "value": "per-loan"
-        }
-      },
-      "then": {
-        "op": "choose",
-        "when": {
-          "op": "ref",
-          "name": "tax.us.2025.mortgage.same-borrowing-ready"
-        },
-        "then": {
-          "op": "add",
-          "args": [
-            {
-              "op": "collect",
-              "name": "tax.us.2025.f1098.box1-mortgage-interest",
-              "source_set": "tax.us.2025.f1098"
-            }
-          ]
-        },
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_INVALID"
-        }
-      },
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "count",
-            "name": "tax.us.2025.f1098.box1-mortgage-interest",
-            "source_set": "tax.us.2025.f1098"
-          },
-          "right": 1
-        },
-        "then": {
-          "op": "add",
-          "args": [
-            {
-              "op": "collect",
-              "name": "tax.us.2025.f1098.box1-mortgage-interest",
-              "source_set": "tax.us.2025.f1098"
-            }
-          ]
-        },
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_INVALID"
-        }
-      }
-    }
+    "op": "ref",
+    "name": "tax.us.2025.f1098.qualified-interest-total"
   },
   "version": "v6",
   "when": {
@@ -118,37 +33,22 @@
         "source_set": "tax.us.2025.f1098"
       },
       {
+        "op": "compare",
         "cmp": "gt",
         "left": {
-          "name": "tax.us.2025.f1098.box1-mortgage-interest",
           "op": "count",
+          "name": "tax.us.2025.f1098.box1-mortgage-interest",
           "source_set": "tax.us.2025.f1098"
         },
-        "op": "compare",
         "right": 0
       },
       {
         "op": "conditional_dependency_set",
-        "condition": {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.f1098.interest-outcome"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.interest-outcome",
-              "version": "v1"
-            },
-            "value": "per-loan"
-          }
-        },
+        "condition": true,
         "members": [
           {
             "op": "ref",
-            "name": "tax.us.2025.mortgage.same-borrowing-ready"
+            "name": "tax.us.2025.f1098.qualified-interest-total"
           }
         ]
       }

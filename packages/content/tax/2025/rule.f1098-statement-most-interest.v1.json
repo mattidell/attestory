@@ -1,0 +1,60 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1098-statement-most-interest",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "link_count",
+            "links": "tax.us.2025.f1098.qualified-interest"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1098.qualified-interest"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.f1098.qualified-interest"
+    },
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.f1098.box1-mortgage-interest"
+    }
+  },
+  "publishes": "tax.us.2025.f1098.most-interest",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "The most one Form 1098 could add to itemized deductions: the interest that counts once it is worked out, and all of box 1 until then.",
+  "subject": {
+    "id": "tax.us.2025.f1098.box1-mortgage-interest",
+    "version": "v1"
+  }
+}

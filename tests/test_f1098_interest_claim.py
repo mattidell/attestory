@@ -20,6 +20,8 @@ LINE8A_RULE = "tax.us.2025.rule.f1098-line8a"
 CLAIM = f"{F1098}.interest-qualifies"
 CLAIM_RULE = "tax.us.2025.rule.f1098-interest-qualifies-effective"
 OPEN = f"{F1098}.interest-open-condition"
+AMOUNT = f"{F1098}.interest-that-qualifies"
+QUALIFIED_RULE = "tax.us.2025.rule.f1098-statement-qualified-interest"
 RECORDED = f"{F1098}.recorded-interest-result"
 BORROWING = (("borrowing", "demo.mortgage.borrowing.a"),)
 INTEREST = 18000.0
@@ -210,12 +212,28 @@ def test_a_linked_loans_own_answer_contradicts_the_answer_for_the_statement() ->
     assert _row(run, CLAIM_RULE)["code"] == "LAYER_CONFLICT"
 
 
-def test_several_unlinked_statements_wait_even_when_each_is_answered() -> None:
-    for claims in ({}, {"claim": "all", "second_claim": "all"}, {"claim": "all", "second_claim": "none"}):
-        run = _run(statements=("a", "b"), **claims)
-        assert _line(run) is None
-        assert _published(run, OPEN)[0]["value"] == "several-statements"
-    assert _line(_run(statements=("a", "b"), claim="none", second_claim="none")) == 0.0
+def test_several_unlinked_statements_count_while_their_balances_fit_the_limit() -> None:
+    for claims, expected in (({}, 36000.0), ({"claim": "all", "second_claim": "all"}, 36000.0),
+                             ({"claim": "all", "second_claim": "none"}, 18000.0),
+                             ({"claim": "none", "second_claim": "none"}, 0.0)):
+        assert _line(_run(statements=("a", "b"), **claims)) == expected
+
+
+def test_several_unlinked_statements_over_the_limit_wait_for_an_amount() -> None:
+    over = {**BOXES, "box2-outstanding-principal": 400000}
+    run = _run(statements=("a", "b"), boxes=over)
+    assert _line(run) is None
+    assert _published(run, OPEN)[0]["value"] == "several-statements"
+    assert {tuple(row["missing"]) for row in run.forward.dispositions if row["artifact_id"] == QUALIFIED_RULE} == {(AMOUNT,)}
+    assert _line(_run(statements=("a", "b"), boxes=over, extra=tuple(("interest-that-qualifies", _keys(name), 9000) for name in ("a", "b")))) == 18000.0
+
+
+@pytest.mark.parametrize(("amount", "expected"), [(12000, 12000.0), (0, 0.0), (18000, 18000.0), (18001, None)])
+@pytest.mark.parametrize("claim", [None, "some", "not-sure"])
+def test_an_entered_amount_settles_the_statement(claim: str | None, amount: int, expected: float | None) -> None:
+    run = _run(claim=claim, extra=(("interest-that-qualifies", _keys("a"), amount),))
+    assert _line(run) == expected
+    assert _published(run, OPEN)[0]["value"] == ("settled" if expected is not None else "amount-above-box-1")
 
 
 @pytest.mark.parametrize("answer", ["home-is-collateral", "paid-the-interest"])

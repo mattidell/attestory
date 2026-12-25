@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.deductions.itemized",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.deductions-itemized",
+  "question": "What are your total itemized deductions for 2025? With a Form 1098 on record, the total is worked out from it here, and other itemized deductions can't be added to it yet. Enter 0 to use the total worked out here.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

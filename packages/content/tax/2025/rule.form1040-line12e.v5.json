@@ -3,9 +3,10 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "demo.form1040.standard_deduction",
+      "tax.us.2025.f1098-inclusion-integrity",
       "tax.us.2025.f1098-scope.mortgage-statement-effective",
       "tax.us.2025.schedule-a.line16",
-      "tax.us.2025.schedule-a.total"
+      "tax.us.2025.deductions.itemized-total-entered"
     ]
   },
   "citations": [
@@ -15,7 +16,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line12e",
-  "notes": "Core v67 (gambling-losses) successor: Schedule A line 16 (gambling losses limited to winnings) joins the itemized side on every route. With a Form 1098 statement the itemized figure is line 8a plus line 16. With no statement it is the hand-entered itemized total plus line 16; when the hand-entered total and line 16 are both nonzero the rule blocks by name (ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES) so losses cannot be counted twice (the block's own code is not in the closed blocked-code set, so the row reads DEPENDENCY_INVALID on this rule and this note is the reason), and a filer with no hand-entered total itemizes on line 16 alone when it exceeds the standard deduction. Successor adds the derived Schedule A total as an explicit completion dependency. Existing empty, no-statement, and line8a selection behavior is otherwise unchanged; a blocked connected line8a cannot be bypassed through raw itemized deductions. v5 (answers-record-proves): the predecessor's expression; it is the v3 expression reading the Form 1098 effective answer where v3 read the answer, so an answer contradicting a recorded statement blocks LAYER_CONFLICT on that effective answer and this rule waits for it.",
+  "notes": "Core v67 (gambling-losses) successor: Schedule A line 16 (gambling losses limited to winnings) joins the itemized side on every route. With a Form 1098 statement the itemized figure is line 8a plus line 16. With no statement it is the hand-entered itemized total plus line 16; when the hand-entered total and line 16 are both nonzero the rule blocks by name (ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES) so losses cannot be counted twice (the block's own code is not in the closed blocked-code set, so the row reads DEPENDENCY_INVALID on this rule and this note is the reason), and a filer with no hand-entered total itemizes on line 16 alone when it exceeds the standard deduction. Successor adds the derived Schedule A total as an explicit completion dependency. Existing empty, no-statement, and line8a selection behavior is otherwise unchanged; a blocked connected line8a cannot be bypassed through raw itemized deductions. v5 (answers-record-proves): the predecessor's expression; it is the v3 expression reading the Form 1098 effective answer where v3 read the answer, so an answer contradicting a recorded statement blocks LAYER_CONFLICT on that effective answer and this rule waits for it. When a Form 1098 is on record and all of its interest together with line 16 would not exceed the standard deduction, the standard deduction follows and the interest is not waited for.",
   "pins": [
     {
       "id": "demo.form1040.standard_deduction",
@@ -25,12 +26,6 @@
     },
     {
       "id": "tax.us.2025.f1098-scope.mortgage-statement-effective",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule-a.total",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -48,7 +43,7 @@
     "tax.us.2025.f1098-inclusion-integrity",
     "tax.us.2025.f1098-scope.mortgage-statement-effective",
     "tax.us.2025.schedule-a.line16",
-    "tax.us.2025.schedule-a.total"
+    "tax.us.2025.deductions.itemized-total-entered"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -64,147 +59,255 @@
     },
     "op": "choose",
     "then": {
-      "args": [
-        {
-          "name": "demo.form1040.standard_deduction",
-          "op": "ref"
-        },
-        {
-          "else": {
-            "else": {
-              "op": "add",
-              "args": [
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "count",
+              "name": "tax.us.2025.f1098.box1-mortgage-interest",
+              "source_set": "tax.us.2025.f1098"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.deductions.itemized-total-entered"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.schedule-a.line8a"
-                },
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule-a.line16"
+                  "name": "tax.us.2025.schedule-a.total"
                 }
               ]
             },
-            "op": "choose",
-            "then": {
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.total"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.deductions.itemized"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "max",
+          "args": [
+            {
+              "op": "ref",
+              "name": "demo.form1040.standard_deduction"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.deductions.itemized"
+            }
+          ]
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.deductions.itemized"
+          ]
+        }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "count",
+                "name": "tax.us.2025.f1098.box1-mortgage-interest",
+                "source_set": "tax.us.2025.f1098"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.could-exceed-standard"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": {
+          "op": "ref",
+          "name": "demo.form1040.standard_deduction"
+        },
+        "else": {
+          "args": [
+            {
+              "name": "demo.form1040.standard_deduction",
+              "op": "ref"
+            },
+            {
+              "else": {
+                "else": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-a.line8a"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-a.line16"
+                    }
+                  ]
+                },
+                "op": "choose",
+                "then": {
+                  "op": "choose",
+                  "when": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "ne",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.deductions.itemized"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "ne",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule-a.line16"
+                        },
+                        "right": 0
+                      }
+                    ]
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES"
+                  },
+                  "else": {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.deductions.itemized"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-a.line16"
+                      }
+                    ]
+                  }
+                },
+                "when": {
+                  "cmp": "eq",
+                  "left": {
+                    "name": "tax.us.2025.f1098.box1-mortgage-interest",
+                    "op": "count",
+                    "source_set": "tax.us.2025.f1098"
+                  },
+                  "op": "compare",
+                  "right": 0
+                }
+              },
               "op": "choose",
-              "when": {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "compare",
-                    "cmp": "ne",
-                    "left": {
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "ne",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.deductions.itemized"
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "ne",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-a.line16"
+                      },
+                      "right": 0
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "block",
+                  "code": "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES"
+                },
+                "else": {
+                  "op": "add",
+                  "args": [
+                    {
                       "op": "ref",
                       "name": "tax.us.2025.deductions.itemized"
                     },
-                    "right": 0
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "ne",
-                    "left": {
+                    {
                       "op": "ref",
                       "name": "tax.us.2025.schedule-a.line16"
-                    },
-                    "right": 0
-                  }
-                ]
+                    }
+                  ]
+                }
               },
-              "then": {
-                "op": "block",
-                "code": "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES"
-              },
-              "else": {
-                "op": "add",
+              "when": {
                 "args": [
                   {
-                    "op": "ref",
-                    "name": "tax.us.2025.deductions.itemized"
+                    "name": "tax.us.2025.f1098-scope.mortgage-statement-effective",
+                    "op": "ref"
                   },
                   {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-a.line16"
+                    "cmp": "eq",
+                    "left": {
+                      "name": "tax.us.2025.f1098.box1-mortgage-interest",
+                      "op": "count",
+                      "source_set": "tax.us.2025.f1098"
+                    },
+                    "op": "compare",
+                    "right": 0
                   }
-                ]
+                ],
+                "op": "all"
               }
-            },
-            "when": {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.f1098.box1-mortgage-interest",
-                "op": "count",
-                "source_set": "tax.us.2025.f1098"
-              },
-              "op": "compare",
-              "right": 0
             }
-          },
-          "op": "choose",
-          "then": {
-            "op": "choose",
-            "when": {
-              "op": "all",
-              "args": [
-                {
-                  "op": "compare",
-                  "cmp": "ne",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.deductions.itemized"
-                  },
-                  "right": 0
-                },
-                {
-                  "op": "compare",
-                  "cmp": "ne",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-a.line16"
-                  },
-                  "right": 0
-                }
-              ]
-            },
-            "then": {
-              "op": "block",
-              "code": "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES"
-            },
-            "else": {
-              "op": "add",
-              "args": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.deductions.itemized"
-                },
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule-a.line16"
-                }
-              ]
-            }
-          },
-          "when": {
-            "args": [
-              {
-                "name": "tax.us.2025.f1098-scope.mortgage-statement-effective",
-                "op": "ref"
-              },
-              {
-                "cmp": "eq",
-                "left": {
-                  "name": "tax.us.2025.f1098.box1-mortgage-interest",
-                  "op": "count",
-                  "source_set": "tax.us.2025.f1098"
-                },
-                "op": "compare",
-                "right": 0
-              }
-            ],
-            "op": "all"
-          }
+          ],
+          "op": "max"
         }
-      ],
-      "op": "max"
+      }
     },
     "when": {
       "name": "tax.us.2025.f1098-inclusion-integrity",
@@ -213,13 +316,60 @@
   },
   "version": "v5",
   "when": {
-    "condition": true,
-    "members": [
+    "op": "all",
+    "args": [
       {
-        "name": "tax.us.2025.schedule-a.total",
-        "op": "ref"
+        "op": "conditional_dependency_set",
+        "condition": {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "count",
+            "name": "tax.us.2025.f1098.box1-mortgage-interest",
+            "source_set": "tax.us.2025.f1098"
+          },
+          "right": 0
+        },
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.could-exceed-standard"
+          }
+        ]
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": {
+          "op": "any",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "count",
+                "name": "tax.us.2025.f1098.box1-mortgage-interest",
+                "source_set": "tax.us.2025.f1098"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.could-exceed-standard"
+              },
+              "right": 1
+            }
+          ]
+        },
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.total"
+          }
+        ]
       }
-    ],
-    "op": "conditional_dependency_set"
+    ]
   }
 }

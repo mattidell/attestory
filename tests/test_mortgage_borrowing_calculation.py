@@ -1377,8 +1377,9 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         ):
             self.assertLess(resolved_reason, resolved_order.index(mapping))
         line12e = corpus[("tax.us.2025.rule.form1040-line12e", "v5")]
-        self.assertIn("tax.us.2025.schedule-a.total", line12e["requires"])
-        self.assertIn("tax.us.2025.schedule-a.total", {pin["id"] for pin in line12e["pins"]})
+        # Read only when the itemized deductions could exceed the standard deduction.
+        self.assertNotIn("tax.us.2025.schedule-a.total", line12e["requires"])
+        self.assertIn("tax.us.2025.schedule-a.total", json.dumps(line12e["when"]))
         attachment = corpus[("tax.us.2025.rule.attachment.schedule-a", "v5")]
         required = attachment["completeness"]["required_answers"]
         self.assertEqual(len(required), 7)
@@ -1527,13 +1528,12 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertEqual(explanation["line8aFindings"], [])
         self.assertEqual(explanation["line8aDispositions"][0]["disposition"], "blocked")
 
-    def test_reviewed_clear_keeps_other_debt_and_two_reports_do_not_become_singleton(self) -> None:
+    def test_reviewed_clear_keeps_other_debt_and_counts_both_reports(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, through_reviews=True, clear_account=True, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["reports"]), 2)
-        self.assertEqual(explanation["line8aFindings"], [])
-        self.assertEqual(explanation["line8aDispositions"][0]["disposition"], "blocked")
+        self.assertEqual([row["value"] for row in explanation["line8aFindings"]], [25500.0])
         claims = explanation["groups"][0]["recordedApplicableClaims"]
         self.assertEqual(claims["tax.us.2025.mortgage.other-secured-home-debt"]["value"], "no")
         self.assertNotIn("tax.us.2025.mortgage.continuing-borrowing", claims)
@@ -1689,8 +1689,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                                   if row.get("symbol") == "tax.us.2025.schedule-a.total")
         self.assertEqual(schedule_total_row["disposition"], "published")
         line12e_rule = _load(CONTENT / "rule.form1040-line12e.v5.json")
-        self.assertIn("tax.us.2025.schedule-a.total", line12e_rule["requires"])
-        self.assertIn("tax.us.2025.schedule-a.total", {pin["id"] for pin in line12e_rule["pins"]})
+        self.assertIn("tax.us.2025.schedule-a.total", json.dumps(line12e_rule["when"]))
         attachment = next(row for row in model["attachments"]
                           if row["id"] == "tax.us.2025.rule.attachment.schedule-a")
         self.assertEqual(attachment["resolved"]["disposition"], "published")
@@ -2307,14 +2306,13 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertEqual(explanation["line8aFindings"][0]["value"], 22000.0)
         self.assertEqual(explanation["reports"][0]["reasonChain"]["value"], "qualified")
 
-    def test_explicit_clear_two_reports_blocks_subset_amount(self) -> None:
+    def test_explicit_clear_two_reports_counts_both_within_the_debt_limit(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, clear_account=True, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["reports"]), 2)
-        self.assertEqual(explanation["line8aFindings"], [])
-        self.assertEqual(explanation["line8aDispositions"][0]["disposition"], "blocked")
+        self.assertEqual([row["value"] for row in explanation["line8aFindings"]], [25500.0])
 
     def test_explicit_clear_single_report_unpaid_interest_is_known_zero(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(

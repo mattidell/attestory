@@ -33,24 +33,54 @@
               "id": "tax.us.2025.f1098.box1-mortgage-interest",
               "version": "v1"
             }
-          }
-        ],
-        "requires": [],
-        "pins": [],
-        "when": {
-          "op": "not",
-          "value": {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1098.interest-open-condition",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1098.interest-open-condition",
-                "version": "v1"
-              },
-              "value": "settled"
+          },
+          {
+            "symbol": "tax.us.2025.f1098.qualified-interest",
+            "subject": {
+              "id": "tax.us.2025.f1098.box1-mortgage-interest",
+              "version": "v1"
             }
           }
+        ],
+        "requires": [
+          "tax.us.2025.schedule-a.could-exceed-standard"
+        ],
+        "pins": [
+          {
+            "id": "tax.us.2025.schedule-a.could-exceed-standard",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          }
+        ],
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.could-exceed-standard"
+              },
+              "right": 1
+            },
+            {
+              "op": "not",
+              "value": {
+                "op": "collect_categorical_all_equal",
+                "name": "tax.us.2025.f1098.interest-open-condition",
+                "value": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1098.interest-open-condition",
+                    "version": "v1"
+                  },
+                  "value": "settled"
+                }
+              }
+            }
+          ]
         },
         "value": {
           "op": "block",
@@ -100,5 +130,5 @@
     "missing": []
   },
   "citations": [],
-  "notes": "Marks a statement whose interest is still unsettled. It is inactive once all or none of the interest counts, or the recorded loan's own checks decide."
+  "notes": "Marks a statement whose interest is still open. It is inactive once the interest is worked out, or when the standard deduction is larger whatever the interest comes to."
 }

@@ -20,6 +20,7 @@ from packages.derivation.presentation.topics.mortgage.constants import (
     _MORTGAGE_AMOUNT_RULE_ID,
     _MORTGAGE_AMOUNT_SYMBOL,
     _MORTGAGE_BOX1_FACT_TYPE,
+    _MORTGAGE_ENTERED_FACT_TYPE,
     _MORTGAGE_COMPLETED_ZERO_REASONS,
     _MORTGAGE_REASON_RULE_ID,
     _MORTGAGE_REASON_SYMBOL,
@@ -125,7 +126,7 @@ def _mortgage_interest_explanation(
         if isinstance(pub.finding, Mapping) and pub.finding.get("symbol") == _MORTGAGE_AMOUNT_SYMBOL
     ]
 
-    def identity_from_pins(finding: Mapping[str, Any]) -> tuple[str, str, str] | None:
+    def identities_from_pins(finding: Mapping[str, Any]) -> set[tuple[str, str, str]]:
         found: set[tuple[str, str, str]] = set()
         for pin in finding.get("pins", []) or []:
             if not isinstance(pin, Mapping) or pin.get("role") != "input":
@@ -138,28 +139,30 @@ def _mortgage_interest_explanation(
             values = (keys.get("payer"), keys.get("statement"), keys.get("tax-year"))
             if all(isinstance(value, str) and value for value in values):
                 found.add((str(values[0]), str(values[1]), str(values[2])))
-        if len(found) > 1:
-            raise PresentationModelError("mortgage result pins more than one statement")
-        return next(iter(found)) if found else None
-
-    reason_rows = [(finding, identity_from_pins(finding)) for finding in reason_publications]
-    amount_rows = [(finding, identity_from_pins(finding)) for finding in amount_publications]
+        return found
 
     # No completed pair and multiple statements remain outside this singleton
     # account. Once both completed publications exist, identity must join exactly.
-    if len(reason_rows) > 1 or len(amount_rows) > 1:
+    if len(reason_publications) > 1 or len(amount_publications) > 1:
         return None
-    if not reason_rows or not amount_rows:
+    if not reason_publications or not amount_publications:
         return None
-    reason_publication, reason_identity = reason_rows[0]
-    amount_publication, amount_identity = amount_rows[0]
-    if reason_identity is None or reason_identity != amount_identity:
+    [reason_publication], [amount_publication] = reason_publications, amount_publications
+    reason_identities = identities_from_pins(reason_publication)
+    amount_identities = identities_from_pins(amount_publication)
+    if len(amount_identities) > 1:
+        return None
+    if len(reason_identities) != 1 or reason_identities != amount_identities:
         raise PresentationModelError("completed mortgage reason and amount do not share one recorded statement identity")
-    ident = reason_identity
+    [ident] = reason_identities
     reason_finding = reason_publication
     amount_finding = amount_publication
     reason = str(reason_finding.get("value"))
     if reason not in {"qualified", *_MORTGAGE_COMPLETED_ZERO_REASONS}:
+        return None
+    # An amount the person entered is the answer, whatever the reason would have given.
+    if any(str(state.findings[finding_id].get("fact_id")).startswith(_MORTGAGE_ENTERED_FACT_TYPE + "|")
+           for finding_id in current if finding_id in state.findings):
         return None
 
     reason_rule, reason_pin = _exact_producing_rule(
