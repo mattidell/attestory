@@ -73,7 +73,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-false",
           "version": "v1"
-        }
+        },
+        "description": "You aren't blind."
       },
       "schema": "fact-type.v1",
       "supersession": {
@@ -177,7 +178,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-false",
           "version": "v1"
-        }
+        },
+        "description": "Your spouse isn't blind."
       },
       "schema": "fact-type.v1",
       "supersession": {
@@ -205,7 +207,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-false",
           "version": "v1"
-        }
+        },
+        "description": "Your spouse had income, is filing a return, or can be claimed as a dependent, so their age and blindness don't raise your standard deduction."
       },
       "schema": "fact-type.v1",
       "supersession": {
@@ -233,7 +236,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You take the standard deduction. Check this if you gave to charity, paid state or property tax, or had large medical bills."
       },
       "schema": "fact-type.v1",
       "supersession": {

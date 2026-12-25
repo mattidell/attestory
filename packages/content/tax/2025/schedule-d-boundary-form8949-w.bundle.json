@@ -32,7 +32,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "None of your sales needs an adjustment besides a wash sale."
       }
     }
   ]

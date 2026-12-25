@@ -122,7 +122,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This child lived with you in the United States for more than half of 2025."
       }
     },
     {
@@ -158,7 +159,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This child isn't filing a joint return."
       }
     },
     {
@@ -194,7 +196,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This child has a Social Security number valid for work."
       }
     },
     {

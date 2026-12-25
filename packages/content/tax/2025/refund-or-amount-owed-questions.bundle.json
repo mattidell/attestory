@@ -101,7 +101,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You made no estimated tax payments for 2025 and applied no 2024 refund to 2025."
       }
     },
     {
@@ -130,7 +131,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You want your whole refund, and none of it applied to 2026."
       }
     },
     {
@@ -205,7 +207,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no investment interest or state income tax to take off your investment income."
       }
     }
   ],

@@ -1426,22 +1426,22 @@
       "version": "v2"
     },
     {
-      "checksum": "aad00eddf386a342262d7ce19d25f01b7f5b26bdce5ef4ed407a5317530e6f0c",
+      "checksum": "4a76313874e670467fc64d4c004576765b6a55789cd80c0bf6878929f937540b",
       "id": "tax.us.2025.core_calculations.vocabulary",
       "version": "v4"
     },
     {
-      "checksum": "31760c06edbc758d5103fd5ac8474dc825eda66c1f6e168e6da948815465bcd5",
+      "checksum": "ad8cb3e30e2ec426fb0fc2b42a0f54dd3e4a610778600050c91e5813797e93f9",
       "id": "tax.us.2025.ctc-child-roster.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "f5e98ad83281b9f36aef1a57c0a8b2f06afb435f30fc02cb35d1e822b279b86c",
+      "checksum": "dd566db09e1eb1613a00d8e9f7d0d87b5fd523137ecafb230a0e58ae5d4c16f1",
       "id": "tax.us.2025.ctc-return-questions.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "8cac19fce20ddad302be9646c67de799ab7d3a1f97090f14985d4b0e2a994efe",
+      "checksum": "35485c1d77ef63eed904e2daae96aa73cfae17de6c47215d61d9baa857976fd1",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -1451,27 +1451,27 @@
       "version": "v4"
     },
     {
-      "checksum": "4ea2161df41d99dbfe61e6aa2e3914e125fa23f865cfde96d58039d975a650d2",
+      "checksum": "ac8b97b7c6c7b3562e8d7639921ad083eeab855979f3c6289dab933bf9951dd4",
       "id": "tax.us.2025.dtb-questions",
       "version": "v1"
     },
     {
-      "checksum": "b0b280bb310f59143e558fa274596cf1f3e0495f1634adb57f7eb0e63b7b28c9",
+      "checksum": "32312097b7a7261f06601ecfa945851672a746de6b36fe2526b483b1dd305870",
       "id": "tax.us.2025.eic-child-roster.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "c00975ebd0d9277535d3881a29d1da456a36cf8d1ed48d1456959ff521798af3",
+      "checksum": "eb45be3d6cefa384d94385bce718320e3d86d905c6e3ed1826befb7a88b7e398",
       "id": "tax.us.2025.eic-marital-status.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "f1d88cf06c9b6d4526480d075a7beabacaad88e4ce979ed2d9ccbcfbf5030133",
+      "checksum": "a29f31db60176faa9697e3bf93ac47719c7830689658e148e49634ccd227a93d",
       "id": "tax.us.2025.eic-married-taxpayer.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "4839aec68a3fc9ca28de59ba05ff60863034145cc3458f7dcb455347107d22bb",
+      "checksum": "29373f583b1de5dc25b5095cc94951783351363c8e1aeb46b8037aae8245689c",
       "id": "tax.us.2025.eic-questions.vocabulary",
       "version": "v1"
     },
@@ -1481,7 +1481,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b12923ef165147fef255e49df442cc6d2c74ae4b6f2e309ae59bf2ca1204a888",
+      "checksum": "613272dc0a61a723d5bb65d79708d29aac209313ebbe8381a691ebf8bf891edb",
       "id": "tax.us.2025.exception1.vocabulary",
       "version": "v2"
     },
@@ -1501,7 +1501,7 @@
       "version": "v1"
     },
     {
-      "checksum": "98c57d96ca7b17b189ca77a5adfa8bb0d6bd5fbd8a3ad5c209d72a83b307e1ef",
+      "checksum": "684e5bd2e0551fa70258c43e5471bd663a87579cb5dc278a9f193c68e27a91c3",
       "id": "tax.us.2025.f1098-successor.vocabulary",
       "version": "v2"
     },
@@ -1641,7 +1641,7 @@
       "version": "v2"
     },
     {
-      "checksum": "dd5c64d2f2d3624c340459afb605f5bb02badd5da5e427f68ef74dfcca5f2b93",
+      "checksum": "c804992efcd67fa312ed78bcfd0f854002f9420469fd2e6fa98697384947a3ab",
       "id": "tax.us.2025.f1099b.statement-boxes.vocabulary",
       "version": "v1"
     },
@@ -1686,7 +1686,7 @@
       "version": "v2"
     },
     {
-      "checksum": "8f6fccd11c41fde4a49e520b2b7e50d6aff4af57c3c2c5acd2d8f97314e6e20a",
+      "checksum": "3e6f35ddc8053b743f2740292de9e1dd3fc738bfc79198ef9836a1ab2fa46928",
       "id": "tax.us.2025.f1099div.box4.vocabulary",
       "version": "v1"
     },
@@ -1716,7 +1716,7 @@
       "version": "v1"
     },
     {
-      "checksum": "56caac6c03a0bc5c01699695285565e75ed19fd7146cbd4bc52c97c10e2453dc",
+      "checksum": "53a81412175d6abc94fdf800bb1baf657c860c863b34f1359a301aafa12be54c",
       "id": "tax.us.2025.f1099g.box4.vocabulary",
       "version": "v1"
     },
@@ -1751,7 +1751,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a5a77836ebe9b425b5ef80fdd087706a37374df14dac5e9bcad5bc0c4cf2370b",
+      "checksum": "c7434e80f409be47b3bda065077369c73844cd4789b9f657001799ac4536be98",
       "id": "tax.us.2025.f1099int.box4.vocabulary",
       "version": "v1"
     },
@@ -1786,7 +1786,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bf43fcdd7dd7a5242319fe010b57d5f870e1da97a1b69bd2739d556be715217f",
+      "checksum": "088e72eb8568c5dd9dfe570a1b53b3042ab3ae7c95dfc6e24feb30e52a177096",
       "id": "tax.us.2025.f1099k.vocabulary",
       "version": "v3"
     },
@@ -1816,7 +1816,7 @@
       "version": "v2"
     },
     {
-      "checksum": "de5d3e550733e10341bbec385e90cbcf76d0af41bd02e88731f447b269edbf27",
+      "checksum": "3737bc7962d3442727a99dbedf363a3303a0c528f3fcf6ed375851f10d863fce",
       "id": "tax.us.2025.f1099r.ira.vocabulary",
       "version": "v3"
     },
@@ -3311,12 +3311,12 @@
       "version": "v1"
     },
     {
-      "checksum": "ace20a74fbea46b79f03745be3614f03f5d564346dc95fcc32399f6327761ade",
+      "checksum": "2f2805574218e58eee2e38e8796fc49950cd7f3a9f13f82946f23b7b26e649b7",
       "id": "tax.us.2025.odc-child-roster.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "15ca1382ddc6dafaa72198e1bc1e2b5ea61945788c3b89a2678b1954627b5e69",
+      "checksum": "3338fea5b7e07ea8f0ab3c83c9503d36abb4110684956c681e27bbb1b6458372",
       "id": "tax.us.2025.odc-relative-roster.vocabulary",
       "version": "v1"
     },
@@ -3661,7 +3661,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4ab2c8de45bc536637db2f4f224f9858b9bfa471a17801926b84afbb48262ecb",
+      "checksum": "5ea60811edd098363c7552738ceab70d6e5e84beae09acdfc9580bd7f3225dec",
       "id": "tax.us.2025.refund-or-amount-owed-questions.vocabulary",
       "version": "v1"
     },
@@ -7026,27 +7026,27 @@
       "version": "v1"
     },
     {
-      "checksum": "676db3ed09ac2997a6d75108ee28400c106acb966bfdfd3577ff5bcc48c7e005",
+      "checksum": "fe5f2ceb97f6dc746a2d7d39d799a16c1389c5aa11b35054735bd64e12a7c93f",
       "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "8974e162aa630c84b4d9b00456b19d7aa8eac70cf3e5ce65401ff70f341d306d",
+      "checksum": "790c1dd315be3e0eb44c57040ce03a385669107d5deb4f818c1c35f0210991db",
       "id": "tax.us.2025.schedule-d-boundary.form8949-in-class.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "1e8255b117ab056b8563c929a3602efc88b714a0508d41fbc5dce4d9e9e27a60",
+      "checksum": "678377b97925bea7531ac68cd3a5ac098e1ffcb09298dca66fe16de6a4391df4",
       "id": "tax.us.2025.schedule-d-boundary.form8949-w.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "8bfab4d0b5bae4634543acfa3ea7b0beb517286549a1d2529e3c61af96a98cd2",
+      "checksum": "1b56b6b704f7651786c446bf2fb8ee1e02804bd058f3b97c96af47546f378dc1",
       "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "0628e0e32f61a25e498c5169a220df05765ac137e85f4e9b795fd2d7eed41d94",
+      "checksum": "8e37a746f63f0fac5981374fed7fcadd4626c91ddeb2c75fd4b632eea7062c57",
       "id": "tax.us.2025.schedule-d-boundary.vocabulary",
       "version": "v1"
     },
@@ -7136,7 +7136,7 @@
       "version": "v1"
     },
     {
-      "checksum": "601d5ef94f664410b4dd8fa60343aa1c817da3f3654cd187ed9e6804080344f4",
+      "checksum": "f1aff8cb47893b497cf2d5e9caef9fced793c90a6f17ec957618a732a3fed675",
       "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
       "version": "v1"
     },
@@ -7331,7 +7331,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0ee243715d6a32e82b0ada71594c94d47cef707550f4c41b0a613476515828bd",
+      "checksum": "5b269644d65d8a4ada0675b343aba430c15dc9f0a3cac144d9305c2e675fd033",
       "id": "tax.us.2025.senior-and-dependent-deductions.vocabulary",
       "version": "v1"
     },
@@ -7376,7 +7376,7 @@
       "version": "v2"
     },
     {
-      "checksum": "1241509172a4525e6ae2bb0f7f8a0d87de53339a8d451f2ea58fcc1723fe623c",
+      "checksum": "99a1c573bff6ce46ef8d881c496f1126a6ad83c526ba4fe0b51524e4b4b79744",
       "id": "tax.us.2025.ssa1099.box6.vocabulary",
       "version": "v1"
     },

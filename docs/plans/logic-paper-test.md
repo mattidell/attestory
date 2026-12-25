@@ -472,6 +472,16 @@ Each item is its own reviewed change, and each gets a logic review.
        plan. Within the limit by box 1, none is assumed.
      - Paying back too much premium tax credit is on Schedule 2, and still stops the
        return through the question about line 17.
+   - *What an assumption says. Built.* About eighty assumed answers and amounts were on
+     the list by their internal names only. New:
+     - Each has a plain sentence, such as "You received no tips you can deduct." Where
+       forgetting it would lose the person money, the sentence says who should check it.
+     - A test fails when something can be assumed without a sentence.
+     - When another answer changes what is assumed, the usual sentence isn't shown.
+     Decided provisionally:
+     - Left open: the list shows everything that could be assumed, not only what the
+       return rests on. A single person with wages sees 127 entries, one of them about a
+       spouse. *Planned next.*
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -703,6 +713,11 @@ Each item is its own reviewed change, and each gets a logic review.
     *Provisional.*
   - Someone with a Marketplace plan and advance payments, but no net credit, isn't told
     they still have to file Form 8962. *Provisional.*
+- **Step 6, what an assumption says.** The list was read for a single person with only
+  wages.
+  - An assumed $0 for tips, child care or college said nothing a person would recognize.
+    *Fixed.*
+  - The list has entries that can't matter to the return. *Planned next.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

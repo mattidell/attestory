@@ -28,7 +28,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-no",
           "version": "v1"
-        }
+        },
+        "description": "You count as unmarried for the earned income credit."
       }
     },
     {

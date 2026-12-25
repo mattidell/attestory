@@ -330,6 +330,10 @@ def build_assumption_tree(
 
     fact_map = facts_of(state.fact_state)
     member_types = member_fact_types(resolved_members)
+    declared_defaults = {
+        str(fact["id"]): fact["optional_default"]
+        for member in resolved_members for fact in member.get("fact_types") or () if "optional_default" in fact
+    }
     nodes: dict[str, dict[str, Any]] = {}
     published_node_ids: list[str] = []
     blocked_node_rows: dict[str, Mapping[str, Any]] = {}
@@ -359,6 +363,7 @@ def build_assumption_tree(
         rule: Mapping[str, Any] | None = None
         rule_ref: dict[str, str] | None = None
         param_ref: dict[str, str] | None = None
+        default_descriptions: dict[str, str] = {}
 
         if is_declared_default:
             if resolution is None or finding["symbol"] in asked:
@@ -369,6 +374,11 @@ def build_assumption_tree(
                     f"declared default finding {finding_id!r} with resolution is missing its parameter pin"
                 )
             param_ref = {"id": str(ppin["id"]), "version": str(ppin["version"])}
+            default_type = str(resolution.get("node"))
+            default = declared_defaults.get(default_type, {})
+            # An answer elsewhere can swap in another value, and the sentence is about the usual one.
+            if default.get("description") and default.get("parameter") == param_ref:
+                default_descriptions = {default_type: str(default["description"])}
         else:
             rpin = _pin_with_roles(finding, _PRODUCER_ROLES)
             if rpin is not None:
@@ -387,7 +397,7 @@ def build_assumption_tree(
                 )
 
         symbol = str(finding["symbol"])
-        descriptions = _descriptions_for_rule(rule)
+        descriptions = _descriptions_for_rule(rule) or default_descriptions
         layered = rule.get("layered") if isinstance(rule, Mapping) and isinstance(rule.get("layered"), Mapping) else None
         basis_block = _rule_basis(rule)
         entry: dict[str, Any] = {

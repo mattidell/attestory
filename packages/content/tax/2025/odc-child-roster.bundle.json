@@ -33,7 +33,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
-        }
+        },
+        "description": "This child has a Social Security number, ITIN or ATIN issued in time."
       }
     },
     {

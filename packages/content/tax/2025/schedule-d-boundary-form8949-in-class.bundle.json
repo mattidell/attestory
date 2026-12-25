@@ -32,7 +32,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "Every sale you have is of a kind this return works out."
       }
     },
     {
@@ -63,7 +64,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-no",
           "version": "v1"
-        }
+        },
+        "description": "You sold no stocks or other securities without a Form 1099-B, and no personal item for more than you paid."
       }
     }
   ]

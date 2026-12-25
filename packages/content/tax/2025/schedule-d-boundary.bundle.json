@@ -82,7 +82,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You have no capital loss left over from 2024."
       }
     },
     {
@@ -113,7 +114,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You have no sale that goes on Form 8949."
       }
     },
     {
@@ -144,7 +146,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You have no other capital gain or loss, such as from a Schedule K-1 or an installment sale."
       }
     },
     {
@@ -175,7 +178,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "None of your gain is from collectibles, small business stock or depreciated real estate."
       }
     },
     {
@@ -206,7 +210,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "You sold no digital assets and have no qualified opportunity fund."
       }
     }
   ]

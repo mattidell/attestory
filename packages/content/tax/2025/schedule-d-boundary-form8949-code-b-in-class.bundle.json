@@ -32,7 +32,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
-        }
+        },
+        "description": "Every sale you have with a corrected basis is of a kind this return works out."
       }
     },
     {
@@ -63,7 +64,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-no",
           "version": "v1"
-        }
+        },
+        "description": "No Form 1099-B shows a wrong basis."
       }
     }
   ]

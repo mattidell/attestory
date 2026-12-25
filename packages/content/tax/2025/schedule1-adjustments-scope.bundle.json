@@ -130,7 +130,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no educator expenses to deduct. Check this if you or your spouse worked in a school."
       }
     },
     {
@@ -159,7 +160,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no expenses as a military reservist, performing artist or fee-basis official to deduct."
       }
     },
     {
@@ -188,7 +190,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You put no money into a health savings account yourself. Money from your paycheck doesn't count here."
       }
     },
     {
@@ -217,7 +220,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no expenses for a move under military orders to deduct."
       }
     },
     {
@@ -246,7 +250,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "No bank charged you a penalty for taking savings out early."
       }
     },
     {
@@ -275,7 +280,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no traditional IRA contribution to deduct."
       }
     },
     {
@@ -304,7 +310,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no Archer MSA contribution to deduct."
       }
     },
     {
@@ -333,7 +340,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
-        }
+        },
+        "description": "You have no other adjustment to income, on Schedule 1 lines 24a through 24k."
       }
     }
   ],

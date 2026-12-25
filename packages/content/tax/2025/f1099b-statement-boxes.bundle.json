@@ -37,7 +37,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-no",
           "version": "v1"
-        }
+        },
+        "description": "No federal income tax was withheld on this Form 1099-B (box 4)."
       }
     },
     {
@@ -73,7 +74,8 @@
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-no",
           "version": "v1"
-        }
+        },
+        "description": "Box 7 isn't checked for any sale on this Form 1099-B."
       }
     }
   ]
