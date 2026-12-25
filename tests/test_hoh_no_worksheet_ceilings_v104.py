@@ -33,10 +33,10 @@ trace = evidence_loader.load(EVIDENCE / "trace.py", "hnw_t1_live_trace")
 CASES = (
     ("hoh/none", "yes", "published", 64750, 566700, None, None),
     ("hoh/none", "no", "blocked", None, None, "DEPENDENCY_INVALID", "hoh.tests-met"),
-    ("hoh/none", "none", "blocked", None, None, "DEPENDENCY_ABSENT", "hoh.tests-met"),
+    ("hoh/none", "none", "blocked", None, None, "DEPENDENCY_ABSENT", "hoh.tests-met-effective"),
     ("qss/none", "yes", "published", 96700, 600050, None, None),
     ("qss/none", "no", "blocked", None, None, "DEPENDENCY_INVALID", "qss.tests-met"),
-    ("qss/none", "none", "blocked", None, None, "DEPENDENCY_ABSENT", "qss.tests-met"),
+    ("qss/none", "none", "blocked", None, None, "DEPENDENCY_ABSENT", "qss.tests-met-effective"),
     ("single/none", "none", "published", 48350, 533400, None, None),
     ("mfj/none", "none", "published", 96700, 600050, None, None),
     ("mfs/none", "none", "published", 48350, 300000, None, None),

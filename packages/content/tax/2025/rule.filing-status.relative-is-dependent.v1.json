@@ -1,0 +1,139 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.filing-status.relative-is-dependent",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.odc.dependent.other-dependent-box",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "not",
+          "value": {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.odc.dependent.other-dependent-box"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.odc.dependent.other-dependent-box",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "link_count",
+                "links": "tax.us.2025.odc.dependent.tests-a-met"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "link_count",
+                "links": "tax.us.2025.odc.dependent.tests-b-met"
+              },
+              "right": 0
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.odc.dependent.tests-a-met"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.odc.dependent.tests-b-met"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.odc.dependent.tests-a-met"
+            },
+            "right": 1
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.odc.dependent.tests-b-met"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.odc.dependent.other-dependent-box",
+          "version": "v1"
+        },
+        "value": "yes"
+      },
+      "else": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.odc.dependent.other-dependent-box",
+          "version": "v1"
+        },
+        "value": "no"
+      }
+    },
+    "else": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.other-dependent-box",
+        "version": "v1"
+      },
+      "value": "no"
+    }
+  },
+  "publishes": "tax.us.2025.filing-status.relative-is-dependent",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "Whether this relative is known to be the person's dependent: on the list as one, with every dependent test met. A failed test, or one that waits for an answer, makes it no; the credit for other dependents names the test."
+}

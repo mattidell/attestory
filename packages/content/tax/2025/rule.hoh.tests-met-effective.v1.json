@@ -1,0 +1,211 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status",
+      "tax.us.2025.filing-status.someone-qualifies-head-of-household",
+      "tax.us.2025.eic.separated-spouse-answered-no",
+      "tax.us.2025.hoh.tests-met-answered"
+    ]
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.hoh.tests-met-effective",
+  "pins": [
+    {
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-current-no",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
+  "publishes": "tax.us.2025.hoh.tests-met-effective",
+  "requires": [
+    "filing_status",
+    "tax.us.2025.filing-status.someone-qualifies-head-of-household",
+    "tax.us.2025.eic.separated-spouse-answered-no",
+    "tax.us.2025.hoh.tests-met-answered"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "filing_status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "value": "head_of_household"
+        }
+      },
+      {
+        "op": "any",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.filing-status.someone-qualifies-head-of-household"
+                },
+                "right": 1
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.eic.separated-spouse-answered-no"
+                },
+                "right": 0
+              }
+            ]
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.hoh.tests-met-answered"
+                },
+                "right": 1
+              },
+              {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.hoh.tests-met"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.hoh.tests-met",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.hoh.tests-met"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.hoh.tests-met",
+                        "version": "v1"
+                      },
+                      "value": "no"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.filing-status.someone-qualifies-head-of-household"
+                },
+                "right": 2
+              },
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.odc.relative-count"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.hoh.tests-met"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.hoh.tests-met",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.hoh.tests-met",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "You meet the head of household tests: you were unmarried or considered unmarried, paid more than half the cost of the home, and a qualifying person lived there."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [
+      "You chose head of household and listed someone who could qualify you."
+    ],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "about-you",
+      "value": "yes"
+    }
+  },
+  "notes": "The answer about the tests for this filing status, or yes when someone on record could qualify the person and nothing says otherwise. With nobody on record, or nobody who qualifies, the question is asked. While a listed relative could still qualify, the questions about them come first."
+}

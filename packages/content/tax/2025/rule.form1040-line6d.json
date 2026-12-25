@@ -3,7 +3,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "filing_status",
-      "tax.us.2025.mfs-lived-apart-all-year"
+      "tax.us.2025.social-security.line6a"
     ]
   },
   "citations": [
@@ -13,7 +13,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line6d",
-  "notes": "Line 6d MFS lived-apart-all-year checkbox. Publishes the affirmative checked disposition only when filing status is MFS and lived-apart-all-year=yes. MFS lived-with (no) and non-MFS statuses are guard_inapplicable rather than false blanks; MFS always requires the lived-apart authority via conditional dependency set.",
+  "notes": "Line 6d MFS lived-apart-all-year checkbox. Publishes the affirmative checked disposition only when filing status is MFS and lived-apart-all-year=yes. MFS lived-with (no) and non-MFS statuses are guard_inapplicable rather than false blanks; MFS always requires the lived-apart authority via conditional dependency set. It is read only with Social Security benefits on record, the only thing it changes.",
   "pins": [
     {
       "id": "tax.us.2025.filing-status",
@@ -24,7 +24,8 @@
   ],
   "publishes": "tax.us.2025.social-security.line6d-indicator",
   "requires": [
-    "filing_status"
+    "filing_status",
+    "tax.us.2025.social-security.line6a"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -39,20 +40,34 @@
     "args": [
       {
         "condition": {
-          "cmp": "eq",
-          "left": {
-            "name": "filing_status",
-            "op": "ref"
-          },
-          "op": "categorical_compare",
-          "right": {
-            "fact_type": {
-              "id": "tax.us.2025.filing-status",
-              "version": "v1"
+          "op": "all",
+          "args": [
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "filing_status",
+                "op": "ref"
+              },
+              "op": "categorical_compare",
+              "right": {
+                "fact_type": {
+                  "id": "tax.us.2025.filing-status",
+                  "version": "v1"
+                },
+                "op": "category_literal",
+                "value": "married_filing_separately"
+              }
             },
-            "op": "category_literal",
-            "value": "married_filing_separately"
-          }
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.social-security.line6a"
+              },
+              "right": 0
+            }
+          ]
         },
         "members": [
           {
@@ -61,6 +76,15 @@
           }
         ],
         "op": "conditional_dependency_set"
+      },
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.social-security.line6a"
+        },
+        "right": 0
       },
       {
         "cmp": "eq",

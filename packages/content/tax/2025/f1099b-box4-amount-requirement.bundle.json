@@ -690,11 +690,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "enum": [
-          0,
-          1
-        ]
+        "not": {}
       },
       "supersession": {
         "policy": "free"
@@ -731,11 +727,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "enum": [
-          0,
-          1
-        ]
+        "not": {}
       },
       "supersession": {
         "policy": "free"
@@ -772,11 +764,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "enum": [
-          0,
-          1
-        ]
+        "not": {}
       },
       "supersession": {
         "policy": "free"
@@ -813,11 +801,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "enum": [
-          0,
-          1
-        ]
+        "not": {}
       },
       "supersession": {
         "policy": "free"
@@ -854,11 +838,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "enum": [
-          0,
-          1
-        ]
+        "not": {}
       },
       "supersession": {
         "policy": "free"
@@ -895,11 +875,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "enum": [
-          0,
-          1
-        ]
+        "not": {}
       },
       "supersession": {
         "policy": "free"
@@ -936,11 +912,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "enum": [
-          0,
-          1
-        ]
+        "not": {}
       },
       "supersession": {
         "policy": "free"
@@ -977,11 +949,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "enum": [
-          0,
-          1
-        ]
+        "not": {}
       },
       "supersession": {
         "policy": "free"

@@ -16,14 +16,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "You were not married at the end of 2025: on December 31, 2025 you had never married, your spouse had died before 2025 and you had not remarried, your divorce or annulment was final, or you were legally separated from your spouse under a decree of divorce or separate maintenance. No means you were married at the end of 2025, including if you lived apart from your spouse and file as head of household because you are considered unmarried, or your divorce was not final (an interlocutory decree). A married taxpayer whose filing status is head of household cannot take the earned income credit without a qualifying child, so no means the credit is $0 (2025 Form 1040 instructions, line 27a Step 4 question 1; Pub. 596, Rule 3 and EIC Eligibility Checklist question 3; Pub. 501, Marital Status). Asked only on a head of household return with no qualifying child counted for the credit, when the credit could otherwise be more than $0. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "You were not married at the end of 2025: on December 31, 2025 you had never married, your spouse had died before 2025 and you had not remarried, your divorce or annulment was final, or you were legally separated from your spouse under a decree of divorce or separate maintenance. No means you were married at the end of 2025, including if you lived apart from your spouse and file as head of household because you are considered unmarried, or your divorce was not final (an interlocutory decree). A married taxpayer whose filing status is head of household cannot take the earned income credit without a qualifying child, so no means the credit is $0 (2025 Form 1040 instructions, line 27a Step 4 question 1; Pub. 596, Rule 3 and EIC Eligibility Checklist question 3; Pub. 501, Marital Status). Asked only on a head of household return with no qualifying child counted for the credit, when the credit could otherwise be more than $0. Contributed categorical assertion, domain {yes, no}, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     }
   ],
   "id": "tax.us.2025.eic-marital-status.vocabulary",

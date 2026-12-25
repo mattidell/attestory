@@ -199,7 +199,8 @@ def test_required_cases_once(case: str, tmp_path: Path) -> None:
         refund = _field(model, "form1040.line-34")["resolved"]
         # Hand-checked computing neighbour refunds 625.
         assert (refund["disposition"], refund["value"]) == ("published_value", 625)
-        _blocked(_field(model, "form1040.line-6d"), {questions[LIVING]})
+        # With no benefits there is nothing for line 6d to change, so nothing is asked.
+        assert _field(model, "form1040.line-6d")["resolved"]["disposition"] == "guard_inapplicable"
     elif case == "mfs-pair":
         _blocked(line6b, {questions[SCOPE]})
         _blocked(_field(model, "form1040.line-6d"), {questions[LIVING]})

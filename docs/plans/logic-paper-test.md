@@ -331,6 +331,27 @@ Each item is its own reviewed change, and each gets a logic review.
        be one. *Planned.*
      - The app doesn't work out the worksheet itself, because it needs six figures from
        the 2024 return.
+   - *Filing status. Built.* Choosing head of household or qualifying surviving spouse
+     asked a question holding three or five tests. New:
+     - Choosing the status says the person meets its tests. That is taken as given when
+       someone listed could qualify them: a child for either status, or a dependent
+       relative for head of household. It is on the record as an assumption.
+     - The question comes back when nobody is listed, when every listed child
+       lived somewhere else, or when the person says they shared a home with their spouse
+       in the last 6 months of 2025. "No" stops the status and says so.
+     - A head of household is assumed to be unmarried, so the earned income credit
+       doesn't ask. "I am married" brings back its questions: about a separated spouse
+       with a counted child, and about being unmarried without one. Being treated as
+       unmarried for the status doesn't carry over to the credit.
+     - A listed relative who fails a dependent test is named with the answer that fails.
+     - Married filing separately is no longer asked whether the spouse had no income and
+       isn't filing. The ordinary answer is no.
+     - Whether they lived apart all year is asked only with Social Security benefits on
+       record, the only thing it changes.
+     Decided provisionally:
+     - A relative who isn't a parent has to live with the person. That isn't checked.
+     - A separate return with a spouse 65 or older, or blind, who had no income loses a
+       larger standard deduction unless the person says so.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -468,6 +489,27 @@ Each item is its own reviewed change, and each gets a logic review.
     assumptions list still shows it. *Planned,* with merging the two answers.
   - An amount entered beside "I didn't deduct it" isn't questioned: the amount wins.
     *Provisional.*
+- **Step 6, filing status.** Each status was run with nobody listed, a child, a relative
+  and a child who lived elsewhere, and each answer was reversed.
+  - "No" to a status's tests left only the question. *Fixed:* it says the status can't be
+    used.
+  - The first draft took head of household as proof that a married person lived apart
+    from their spouse. It isn't: a spouse who is a nonresident alien can live in the home.
+    *Fixed:* being unmarried is an assumption, and any answer about it replaces it.
+  - The first draft counted anyone on a list, even when the answers said they don't
+    qualify. *Fixed.*
+  - One relative with a question still open held up the status when another already
+    qualified. *Fixed.*
+  - A relative who already fails one test still has the status wait for the other
+    question about them, which the credit asks anyway. *Provisional.*
+  - Results the app works out for itself could be recorded as if they were answers.
+    *Fixed* for a relative's test results and for the amounts worked out from Forms
+    1099-K, 1098 and 1099-B in this stage. Worked-out categories, such as whether a
+    Form 1098's interest applies, and older results still can be, and one can stop a
+    line. The recording step should refuse anything a rule publishes. *Planned,* next.
+  - A relative who failed a dependent test stopped the return with no reason. *Fixed.*
+  - The age and claim of a listed child aren't checked for the status, nor that a
+    surviving spouse's child is a child or stepchild and not a foster child. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

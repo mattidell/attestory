@@ -1,0 +1,89 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.filing-status.someone-qualifies-head-of-household",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status",
+    "tax.us.2025.filing-status.children-on-record",
+    "tax.us.2025.filing-status.relative-on-record"
+  ],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.filing-status.someone-qualifies-head-of-household",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status",
+      "tax.us.2025.filing-status.children-on-record",
+      "tax.us.2025.filing-status.relative-on-record"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when a head of household lists a child who lived with them, or a relative who is their dependent; 2 when that waits for an answer about a relative; 0 otherwise, and for any other status.",
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "filing_status"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.filing-status",
+          "version": "v1"
+        },
+        "value": "head_of_household"
+      }
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.filing-status.children-on-record"
+        },
+        "right": 2
+      },
+      "then": 1,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.filing-status.relative-on-record"
+          },
+          "right": 2
+        },
+        "then": 1,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.filing-status.relative-on-record"
+            },
+            "right": 3
+          },
+          "then": 2,
+          "else": 0
+        }
+      }
+    },
+    "else": 0
+  }
+}

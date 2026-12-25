@@ -61,8 +61,43 @@
       },
       "then": 1,
       "else": {
-        "op": "block",
-        "code": "DEPENDENCY_INVALID"
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.odc.dependent.tests-a-failed"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.odc.dependent.tests-b-failed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.odc.dependent.tests-a-failed"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID"
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID"
+        }
       }
     }
   },
@@ -77,7 +112,7 @@
       "version": "v1"
     }
   ],
-  "notes": "Per relative on the other-dependent roster. 0 when the box is no; 1 when every relative test passes; a failed test blocks as outside the class.",
+  "notes": "Per relative on the other-dependent roster. 0 when the box is no; 1 when every relative test passes; a failed test blocks, and the rule for its answers names the one that fails it.",
   "subject": {
     "id": "tax.us.2025.odc.dependent.other-dependent-box",
     "version": "v1"

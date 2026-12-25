@@ -1,0 +1,94 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.filing-status.relative-answered",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.odc.dependent.other-dependent-box",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.odc.dependent.other-dependent-box"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.odc.dependent.other-dependent-box",
+          "version": "v1"
+        },
+        "value": "no"
+      }
+    },
+    "then": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.other-dependent-box",
+        "version": "v1"
+      },
+      "value": "yes"
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "link_count",
+              "links": "tax.us.2025.odc.dependent.tests-a-met"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "link_count",
+              "links": "tax.us.2025.odc.dependent.tests-b-met"
+            },
+            "right": 0
+          }
+        ]
+      },
+      "then": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.odc.dependent.other-dependent-box",
+          "version": "v1"
+        },
+        "value": "yes"
+      },
+      "else": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.odc.dependent.other-dependent-box",
+          "version": "v1"
+        },
+        "value": "no"
+      }
+    }
+  },
+  "publishes": "tax.us.2025.filing-status.relative-answered",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "Whether every dependent test for this relative is worked out, or does not matter because they are not on the list as a dependent."
+}

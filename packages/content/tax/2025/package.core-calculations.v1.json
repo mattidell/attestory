@@ -2668,6 +2668,14 @@
     {
       "id": "tax.us.2025.input-question.state-refund-taxable-amount",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.hoh-tests-met-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.qss-tests-met-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -2808,8 +2816,9 @@
         "id": "tax.us.2025.standard-deduction.spouse-separate-condition",
         "version": "v1"
       },
-      "mode": "required",
-      "symbol": "spouse_separate_condition"
+      "mode": "optional_default",
+      "symbol": "spouse_separate_condition",
+      "posture_scope": "about-you"
     },
     {
       "fact_type": {
@@ -3758,6 +3767,44 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.ssa1099.box6-voluntary-withholding"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.married-taxpayer",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "symbol": "tax.us.2025.eic.married-taxpayer",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.separated-spouse",
+            "value": "no"
+          }
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.not-married",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "symbol": "tax.us.2025.eic.not-married",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.married-taxpayer",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.eic.separated-spouse",
+            "value": "no"
+          }
+        ]
+      }
     }
   ],
   "members": [
@@ -11974,9 +12021,105 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.child-residency",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.child-home",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.children-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.relative-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.relative-is-dependent",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.relative-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.separated-spouse-answered-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.someone-qualifies-head-of-household",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.hoh.tests-met-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.qss.tests-met-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.hoh.tests-met-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.hoh-tests-met-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.qss.tests-met-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.qss-tests-met-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.odc-relative.tests-a-failed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.odc-relative.tests-b-failed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "94c785084dbf4a5a56c84e5fd4e6e265297dfc9b0eb8de9800c346ff3304809e",
+  "package_checksum": "0832d58ef834934536d477cd696c36ec37f8cb8f7262ed07fb56470db117b5fa",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

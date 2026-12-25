@@ -584,8 +584,7 @@
         }
       ],
       "value_schema": {
-        "type": "number",
-        "minimum": 0
+        "not": {}
       },
       "supersession": {
         "policy": "free"
