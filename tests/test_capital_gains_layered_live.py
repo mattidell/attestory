@@ -106,9 +106,10 @@ def test_covered_sale_reaches_schedule_d_on_assumptions(tmp_path: Path) -> None:
     rows = {row["artifact_id"]: row for row in report["dispositions"]}
     for rule in ("schedule-d-line1a-gain", "schedule-d-line16", "form1040-line7a", "form1040-line16"):
         assert rows[f"{P}rule.{rule}"]["disposition"] == "published", rule
-    # Box 4 is an amount the statement carries, so it is still asked.
-    assert _asked(report) & {P + "f1099b.statement-box4-withholding"}
-    assert _asked(report).isdisjoint({*ASKED, P + "f1099b.statement-box7-loss-not-allowed"})
+    # A blank box 4 is assumed to mean nothing was withheld.
+    assert _asked(report).isdisjoint({
+        *ASKED, P + "f1099b.statement-box7-loss-not-allowed", P + "f1099b.statement-box4-withholding",
+    })
 
 
 
@@ -152,12 +153,14 @@ def _with_recorded(tmp_path: Path, run_id: str, fact_id: str, value: object, bun
 
 
 @pytest.mark.parametrize("line", ["7", "15", "16", "21"])
-def test_a_recorded_2024_schedule_d_line_leaves_the_loss_questions_to_the_person(line: str, tmp_path: Path) -> None:
+def test_a_recorded_2024_schedule_d_line_waits_for_the_other_lines(line: str, tmp_path: Path) -> None:
     report = _with_recorded(
         tmp_path, "demo.cg.prior" + line, f"{P}prior-return.schedule-d.line-{line}|tax-year=2025,source-tax-year=2024",
         -3000, "prior-return.bundle.json",
     )
-    assert {P + "schedule-d-boundary.no-inbound-capital-loss-carryovers", C2} <= _asked(report)
+    others = {f"{P}prior-return.schedule-d.line-{other}" for other in ("7", "15", "16", "21") if other != line}
+    assert others <= _asked(report)
+    assert _asked(report).isdisjoint({P + "schedule-d-boundary.no-inbound-capital-loss-carryovers", C2})
 
 
 @pytest.mark.parametrize(("fact", "bundle"), [

@@ -18,11 +18,6 @@
   ],
   "pins": [],
   "when": true,
-  "joined": {
-    "id": "tax.us.2025.f1099b.statement-box4-withholding-reported",
-    "version": "v1"
-  },
-  "direction": "subject_contains_joined",
   "value": {
     "op": "choose",
     "when": {
@@ -39,32 +34,15 @@
       "op": "choose",
       "when": {
         "op": "compare",
+        "cmp": "gt",
         "left": {
-          "op": "shared_key_count",
-          "fact_type": "tax.us.2025.f1099b.statement-box4-withholding-reported",
-          "key": "statement"
+          "op": "link_count",
+          "links": "tax.us.2025.f1099b.covered-w-lt-txn.box4-none-withheld"
         },
-        "cmp": "eq",
         "right": 0
       },
-      "then": 1,
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "collect_categorical_all_equal",
-          "name": "tax.us.2025.f1099b.statement-box4-withholding-reported",
-          "value": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1099b.statement-box4-withholding-reported",
-              "version": "v1"
-            },
-            "value": "no"
-          }
-        },
-        "then": 0,
-        "else": 1
-      }
+      "then": 0,
+      "else": 1
     }
   },
   "publishes": "tax.us.2025.f1099b.covered-w-lt-txn.box4-amount-needed",

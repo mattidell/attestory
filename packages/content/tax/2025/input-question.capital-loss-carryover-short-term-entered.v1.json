@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.capital-loss-carryover.short-term-entered",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.capital-loss-carryover-short-term-entered",
+  "question": "How much short-term capital loss do you carry over from 2024 to 2025? Enter it as a positive amount, or 0 if none of it is short-term. It is line 8 of the Capital Loss Carryover Worksheet in the 2025 Schedule D instructions, and last year's tax software usually shows it.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

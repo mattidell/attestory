@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule-d-boundary-no-other-schedule-d-sources",
+  "question": "Did you have any other capital gain or loss in 2025, such as one from a Schedule K-1, an installment sale, a casualty or theft, a sale of business property or a like-kind exchange (Forms 2439, 4684, 4797, 6252, 6781 or 8824)?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

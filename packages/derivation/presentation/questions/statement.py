@@ -12,11 +12,13 @@ from packages.derivation.presentation.shared import (
     _activity_fact_type_ids,
     _favorable_values,
     _statement_label,
+    _value_descriptions,
 )
 from packages.derivation.shapes import takes_subject_selection
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import Fact, FactTypeDeclaration, fact_id_for, facts_of
 from packages.kernel.findings import FindingState
+from packages.presentation.labels import has_sale_label_text
 from packages.tax.loader import (
     STATEMENT_BROKER_ANCHOR,
     STATEMENT_BROKER_ENTITIES,
@@ -25,6 +27,8 @@ from packages.tax.loader import (
     STATEMENT_BROKER_SALE_ENTITIES,
     STATEMENT_PAYER_INCOME,
 )
+
+_SALE_ENTITY_KINDS = (STATEMENT_BROKER_SALE_ENTITIES["transaction"], "tax.us.f8949-sale")
 
 
 class _StatementQuestions:
@@ -62,6 +66,7 @@ class _StatementQuestions:
         self._withholding_entities = withholding_entities or {}
         self._current_finding_ids = current_finding_ids
         self._adopted_package = adopted_package
+        self._descriptions = _value_descriptions(resolved_members)
         self._f1099k_coverage: list[tuple[str, str, tuple[tuple[str, str], ...]]] | None = None
         self._fact_map: dict[str, Fact] | None = None
         self._identity: dict[str, list[str]] = {}
@@ -426,6 +431,42 @@ class _StatementQuestions:
                 if group_key is not None:
                     reason["box7LossGroup"] = group_key
                 reasons[wording, broker, statement, year] = reason
+        return reasons
+
+    def rejected_sales(self, row: Mapping[str, Any]) -> dict[tuple[str, str, str, str], dict[str, Any]]:
+        """Name each sale whose own check stops a total, and say why.
+
+        The reason is the description its check's value declares, or the total's
+        own ``wording`` when the check only counts.
+        """
+        rule = self._rules.get(str(row.get("artifact_id")))
+        if row.get("disposition") != "blocked" or row.get("code") != "DEPENDENCY_INVALID" or rule is None:
+            return {}
+        selection = rule.get("selection")
+        if not takes_subject_selection(rule) or not isinstance(selection, Mapping):
+            return {}
+        sources = self._current_sources_by_type()
+        reasons: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+        for path in selection.get("paths") or ():
+            for read in path.get("reads_subject_results") or ():
+                symbol = str(read["symbol"])
+                favorable = _favorable_values(path, symbol)
+                for subject in sources.get(str(read["subject"]["id"]), {}).values():
+                    keys = dict(subject.keys)
+                    sale = keys.get("transaction") or keys.get("sale")
+                    results = self._by_symbol.get(f"{symbol}|{subject.fact_id}", ())
+                    if not sale or len(results) != 1 or results[0].get("disposition") != "published":
+                        continue
+                    value = (self._publications.get(str(results[0].get("finding_id"))) or {}).get("value")
+                    if value in favorable or (not favorable and value == 0):
+                        continue
+                    sentence = self._descriptions.get(symbol, {}).get(str(value)) or rule.get("wording")
+                    if not isinstance(sentence, str):
+                        continue
+                    label = next((name for kind in _SALE_ENTITY_KINDS if (name := self._current_label(sale, kind))), None)
+                    reasons[sentence, "", sale, keys.get("tax-year", "")] = {
+                        "sentence": sentence, **({"saleLabel": label} if has_sale_label_text(label) else {}),
+                    }
         return reasons
 
     def _current_label(self, entity_id: str, kind: str) -> str | None:

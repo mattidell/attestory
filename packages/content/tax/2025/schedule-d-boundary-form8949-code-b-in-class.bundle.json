@@ -8,7 +8,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
       "version": "v1",
-      "title": "Whether this return's Form 8949 work is only (1) sales your broker reported to the IRS with their basis, with no adjustment other than a wash-sale loss or a correction of a wrong reported basis (code B, column (e) the basis shown and column (g) the correction), and (2) sales of stocks or other securities in boxes B, C, E and F, each recorded once under the one box its statement gives it, with a basis you supply that is the correct basis even where a Form 1099-B showed another (and, on boxes C and F, net proceeds you supply), and an optional wash-sale adjustment. yes or no.",
+      "title": "Whether this return's Form 8949 work is only (1) sales your broker reported to the IRS with their basis, with no adjustment other than a wash-sale loss or a correction of a wrong reported basis (code B, column (e) the basis shown and column (g) the correction), and (2) sales of stocks, other securities or personal items sold at a gain in boxes B, C, E and F, each recorded once under the one box its statement gives it, with a basis you supply that is the correct basis even where a Form 1099-B showed another (and, on boxes C and F, net proceeds you supply), and an optional wash-sale adjustment. yes or no.",
       "nature": "determinable",
       "identity_keys": [
         {

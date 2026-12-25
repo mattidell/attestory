@@ -2552,6 +2552,90 @@
     {
       "id": "tax.us.2025.input-question.f1099k-already-reported-amount",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.capital-loss-carryover-short-term-entered",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.capital-loss-carryover-long-term-entered",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-form1040-line-15",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-schedule-d-line-7",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-schedule-d-line-15",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-schedule-d-line-16",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-schedule-d-line-21",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-d-boundary-no-other-schedule-d-sources",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-other-schedule-d-sources-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-d-boundary-no-lines-18-19-sources",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-lines-18-19-sources-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-d-boundary-no-1099da-or-qof",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-1099da-or-qof-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-lt-txn.box4-none-withheld",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-st-txn.box4-none-withheld",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-lt-txn.box4-none-withheld",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-st-txn.box4-none-withheld",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-w-lt-txn.box4-none-withheld",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-w-st-txn.box4-none-withheld",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-lt-txn.box4-none-withheld",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.box4-none-withheld",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -3063,21 +3147,7 @@
       },
       "mode": "optional_default",
       "posture_scope": "capital-gains",
-      "symbol": "tax.us.2025.exception1.no-capital-losses",
-      "when_recorded": {
-        "answers": [
-          {
-            "fact_type": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
-            "value": "no"
-          }
-        ],
-        "fact_types": [
-          "tax.us.2025.prior-return.schedule-d.line-15",
-          "tax.us.2025.prior-return.schedule-d.line-16",
-          "tax.us.2025.prior-return.schedule-d.line-21",
-          "tax.us.2025.prior-return.schedule-d.line-7"
-        ]
-      }
+      "symbol": "tax.us.2025.exception1.no-capital-losses"
     },
     {
       "fact_type": {
@@ -3128,11 +3198,17 @@
       "symbol": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
       "when_recorded": {
         "fact_types": [
+          "tax.us.2025.capital-loss-carryover.long-term-entered",
+          "tax.us.2025.capital-loss-carryover.short-term-entered",
           "tax.us.2025.prior-return.schedule-d.line-15",
           "tax.us.2025.prior-return.schedule-d.line-16",
           "tax.us.2025.prior-return.schedule-d.line-21",
           "tax.us.2025.prior-return.schedule-d.line-7"
-        ]
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-no",
+          "version": "v1"
+        }
       }
     },
     {
@@ -3577,6 +3653,15 @@
           "version": "v1"
         }
       }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099b.statement-box4-withholding-reported",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.f1099b.statement-box4-withholding-reported"
     }
   ],
   "members": [
@@ -11547,9 +11632,153 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.capital-loss-carryover.prior-return-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.capital-loss-carryover.short-term-entered-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.capital-loss-carryover-short-term-entered",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.capital-loss-carryover.long-term-entered-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.capital-loss-carryover-long-term-entered",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-form1040-line-15",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-schedule-d-line-7",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-schedule-d-line-15",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-schedule-d-line-16",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.prior-return-schedule-d-line-21",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-d-boundary-no-other-schedule-d-sources",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-other-schedule-d-sources-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-d-boundary-no-lines-18-19-sources",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-lines-18-19-sources-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-d-boundary-no-1099da-or-qof",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-1099da-or-qof-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-lt-txn.box4-none-withheld",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-st-txn.box4-none-withheld",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-lt-txn.box4-none-withheld",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-st-txn.box4-none-withheld",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-w-lt-txn.box4-none-withheld",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-w-st-txn.box4-none-withheld",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-lt-txn.box4-none-withheld",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.box4-none-withheld",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "bd47ee53144cac0b4b9f0e84713c7b253ef6b1922d3ffe662c664b4de5ec5ff0",
+  "package_checksum": "fec29663e4c8895c324864c45b60ee579c8d62a9e37b8bd9b911a0716a087ca3",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

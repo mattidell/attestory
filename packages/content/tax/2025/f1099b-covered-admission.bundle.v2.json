@@ -42,27 +42,27 @@
           },
           {
             "const": "taxpayer-side-adjustment",
-            "description": "The sale is flagged with an adjustment you make yourself, which this return does not compute."
+            "description": "This sale is marked as needing an adjustment you make yourself. This return doesn't work those out. If that is wrong, change it on the sale."
           },
           {
             "const": "recorded-twice",
-            "description": "The same transaction is also recorded as a sale of the other term."
+            "description": "This sale is recorded twice, once as long-term and once as short-term. Remove the one that doesn't match box 2 of the Form 1099-B."
           },
           {
             "const": "flagged-outside-class",
-            "description": "The sale is flagged as ordinary income, market discount, a qualified opportunity fund investment, or a collectibles or other special-rate gain, which this return does not compute."
+            "description": "This sale is marked as ordinary income, market discount, a qualified opportunity fund investment, or a collectible or other special-rate gain. This return doesn't work those out. If that is wrong, change it on the sale."
           },
           {
             "const": "term-mismatch",
-            "description": "The sale says it is of the other term (box 2), so it is recorded on the wrong line."
+            "description": "This sale is recorded in the wrong group: box 2 of the Form 1099-B says whether it is long-term or short-term. Record it with the sales of that kind."
           },
           {
             "const": "needs-form-8949",
-            "description": "The sale shows a wash-sale loss disallowed (box 1g), so it is reported on Form 8949 with code W, not directly on Schedule D."
+            "description": "This sale shows a wash-sale loss disallowed in box 1g. Record it with the wash sales, so it goes on Form 8949."
           },
           {
             "const": "amounts-disagree",
-            "description": "A proceeds, basis or wash-sale row differs from the amount on the sale."
+            "description": "The amounts entered for this sale don't match each other. Check the proceeds, basis and wash-sale loss against the Form 1099-B."
           }
         ]
       },
@@ -130,27 +130,27 @@
           },
           {
             "const": "taxpayer-side-adjustment",
-            "description": "The sale is flagged with an adjustment you make yourself, which this return does not compute."
+            "description": "This sale is marked as needing an adjustment you make yourself. This return doesn't work those out. If that is wrong, change it on the sale."
           },
           {
             "const": "recorded-twice",
-            "description": "The same transaction is also recorded as a sale of the other term."
+            "description": "This sale is recorded twice, once as long-term and once as short-term. Remove the one that doesn't match box 2 of the Form 1099-B."
           },
           {
             "const": "flagged-outside-class",
-            "description": "The sale is flagged as ordinary income, market discount, a qualified opportunity fund investment, or a collectibles or other special-rate gain, which this return does not compute."
+            "description": "This sale is marked as ordinary income, market discount, a qualified opportunity fund investment, or a collectible or other special-rate gain. This return doesn't work those out. If that is wrong, change it on the sale."
           },
           {
             "const": "term-mismatch",
-            "description": "The sale says it is of the other term (box 2), so it is recorded on the wrong line."
+            "description": "This sale is recorded in the wrong group: box 2 of the Form 1099-B says whether it is long-term or short-term. Record it with the sales of that kind."
           },
           {
             "const": "needs-form-8949",
-            "description": "The sale shows a wash-sale loss disallowed (box 1g), so it is reported on Form 8949 with code W, not directly on Schedule D."
+            "description": "This sale shows a wash-sale loss disallowed in box 1g. Record it with the wash sales, so it goes on Form 8949."
           },
           {
             "const": "amounts-disagree",
-            "description": "A proceeds, basis or wash-sale row differs from the amount on the sale."
+            "description": "The amounts entered for this sale don't match each other. Check the proceeds, basis and wash-sale loss against the Form 1099-B."
           }
         ]
       },
@@ -218,27 +218,27 @@
           },
           {
             "const": "taxpayer-side-adjustment",
-            "description": "The sale is flagged with an adjustment you make yourself, which this return does not compute."
+            "description": "This sale is marked as needing an adjustment you make yourself. This return doesn't work those out. If that is wrong, change it on the sale."
           },
           {
             "const": "recorded-twice",
-            "description": "The same transaction is also recorded as a sale of the other term."
+            "description": "This sale is recorded twice, once as long-term and once as short-term. Remove the one that doesn't match box 2 of the Form 1099-B."
           },
           {
             "const": "flagged-outside-class",
-            "description": "The sale is flagged as ordinary income, market discount, a qualified opportunity fund investment, or a collectibles or other special-rate gain, which this return does not compute."
+            "description": "This sale is marked as ordinary income, market discount, a qualified opportunity fund investment, or a collectible or other special-rate gain. This return doesn't work those out. If that is wrong, change it on the sale."
           },
           {
             "const": "term-mismatch",
-            "description": "The sale says it is of the other term (box 2), so it is recorded on the wrong line."
+            "description": "This sale is recorded in the wrong group: box 2 of the Form 1099-B says whether it is long-term or short-term. Record it with the sales of that kind."
           },
           {
             "const": "needs-form-8949",
-            "description": "The sale shows a wash-sale loss disallowed (box 1g), so it is reported on Form 8949 with code W, not directly on Schedule D."
+            "description": "This sale shows a wash-sale loss disallowed in box 1g. Record it with the wash sales, so it goes on Form 8949."
           },
           {
             "const": "amounts-disagree",
-            "description": "A proceeds, basis or wash-sale row differs from the amount on the sale."
+            "description": "The amounts entered for this sale don't match each other. Check the proceeds, basis and wash-sale loss against the Form 1099-B."
           }
         ]
       },
@@ -306,27 +306,27 @@
           },
           {
             "const": "taxpayer-side-adjustment",
-            "description": "The sale is flagged with an adjustment you make yourself, which this return does not compute."
+            "description": "This sale is marked as needing an adjustment you make yourself. This return doesn't work those out. If that is wrong, change it on the sale."
           },
           {
             "const": "recorded-twice",
-            "description": "The same transaction is also recorded as a sale of the other term."
+            "description": "This sale is recorded twice, once as long-term and once as short-term. Remove the one that doesn't match box 2 of the Form 1099-B."
           },
           {
             "const": "flagged-outside-class",
-            "description": "The sale is flagged as ordinary income, market discount, a qualified opportunity fund investment, or a collectibles or other special-rate gain, which this return does not compute."
+            "description": "This sale is marked as ordinary income, market discount, a qualified opportunity fund investment, or a collectible or other special-rate gain. This return doesn't work those out. If that is wrong, change it on the sale."
           },
           {
             "const": "term-mismatch",
-            "description": "The sale says it is of the other term (box 2), so it is recorded on the wrong line."
+            "description": "This sale is recorded in the wrong group: box 2 of the Form 1099-B says whether it is long-term or short-term. Record it with the sales of that kind."
           },
           {
             "const": "needs-form-8949",
-            "description": "The sale shows a wash-sale loss disallowed (box 1g), so it is reported on Form 8949 with code W, not directly on Schedule D."
+            "description": "This sale shows a wash-sale loss disallowed in box 1g. Record it with the wash sales, so it goes on Form 8949."
           },
           {
             "const": "amounts-disagree",
-            "description": "A proceeds, basis or wash-sale row differs from the amount on the sale."
+            "description": "The amounts entered for this sale don't match each other. Check the proceeds, basis and wash-sale loss against the Form 1099-B."
           }
         ]
       },

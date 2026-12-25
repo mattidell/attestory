@@ -8,7 +8,7 @@
     "jurisdiction": "US-federal",
     "family": "individual-income-tax"
   },
-  "closure_claim": "Every long-term sale of securities you received no Form 1099-B for is recorded as of the keyed horizon.",
+  "closure_claim": "Every long-term sale of securities you received no Form 1099-B for, or of a personal item sold at a gain, is recorded as of the keyed horizon.",
   "member_predicate": {
     "fact_type": "tax.us.2025.f8949.no1099b-lt-txn"
   },

@@ -30,11 +30,11 @@ REPAIRS = {
 }
 Q2_QUESTION = (
     "Did you sell any stocks or other securities for which you did not receive a Form 1099-B "
-    "or substitute statement?"
+    "or substitute statement, or any personal items for more than you paid?"
 )
 IN_CLASS_QUESTION = (
     "Is every sale on your Form 8949 either a sale your broker reported with its basis and no "
-    "adjustment other than a wash-sale loss, or a sale of stocks or other securities, entered only "
+    "adjustment other than a wash-sale loss, or a sale of stocks, other securities or personal items sold at a gain, entered only "
     "once, with a basis you supply (and net proceeds you supply when you got no Form 1099-B) and no "
     "adjustment other than a wash-sale loss?"
 )

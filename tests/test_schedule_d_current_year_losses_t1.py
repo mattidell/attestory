@@ -546,7 +546,7 @@ class InboundCarryoverPresentButViolated(unittest.TestCase):
     the carryover outputs either way; the distinction is on the carryover rule.
     The attachment checks presence only, so "no" is not a value violation."""
 
-    def test_answered_no_blocks_on_worksheet_inputs(self) -> None:
+    def test_answered_no_blocks_on_the_amount(self) -> None:
         boundary: dict[str, str | None] = {n: "yes" for n in BOUNDARY_5}
         boundary[INBOUND] = "no"
         report = _run_tmp(
@@ -560,7 +560,7 @@ class InboundCarryoverPresentButViolated(unittest.TestCase):
         self.assertEqual(rows[ST_CARRYOVER].get("code"), "DEPENDENCY_ABSENT")
         missing = rows[ST_CARRYOVER].get("missing", [])
         self.assertNotIn(INBOUND, missing)
-        self.assertIn("tax.us.2025.prior-return.schedule-d.line-7", missing)
+        self.assertEqual(missing, ["tax.us.2025.capital-loss-carryover.short-term-entered"])
         self.assertNotEqual(rows[SD_ATTACHMENT].get("code"), "COMPLETENESS_VALUE_VIOLATION")
 
     def test_missing_inbound_is_dependency_absent_not_value_violation(self) -> None:

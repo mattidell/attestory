@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.prior-return.schedule-d.line-16",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.prior-return-schedule-d-line-16",
+  "question": "What does line 16 of your 2024 Schedule D show? Enter a loss as a negative amount.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

@@ -53,8 +53,11 @@ SPLIT: dict[str, Callable[[int], tuple[int, int]]] = {"st": lambda loss: (-loss,
 BOX_LINES = {"cf": ("schedule-d.line-3", "schedule-d.line-10"), "ad": ("schedule-d.line-1a", "schedule-d.line-8a")}
 # The inbound loss worksheets and refund applied to 2026 publish no 2026 capital loss.
 SPOUSE_ONLY = {"ctc.spouse-ssn-or-itin-effective", "odc.spouse-tin-effective"}
-ALLOWED_CARRY_SYMBOLS = {"capital-loss-carryover.short-term", "capital-loss-carryover.long-term",
-                         "payments.line36-applied-to-2026"}
+ALLOWED_CARRY_SYMBOLS = {
+    "capital-loss-carryover.short-term", "capital-loss-carryover.short-term-entered-on-record",
+    "capital-loss-carryover.long-term", "capital-loss-carryover.long-term-entered-on-record",
+    "capital-loss-carryover.prior-return-on-record", "payments.line36-applied-to-2026",
+}
 
 
 @lru_cache(maxsize=1)

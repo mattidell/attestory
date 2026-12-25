@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.prior-return.form1040.line-15",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.prior-return-form1040-line-15",
+  "question": "What was the taxable income on line 15 of your 2024 Form 1040? If the deductions were more than the income, enter the difference as a negative amount.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}
