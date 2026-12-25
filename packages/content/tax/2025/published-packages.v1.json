@@ -2081,7 +2081,7 @@
       "version": "v2"
     },
     {
-      "checksum": "eb5903eaecf069534e53f6ea159596cdf9327504a73def0134154dfb07596fcf",
+      "checksum": "ee4ec0e206ac6b39c359f8a418e195461b8a76d222f96ab3cb7af21f635df373",
       "id": "tax.us.2025.form1040.line-13b",
       "version": "v2"
     },
@@ -3046,7 +3046,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ad2b5bc9f4b83a63d11c151d9c3fb70dfb85b85f058bdb6326c4b208c4de10d9",
+      "checksum": "00ee0dd3b1f396f14b042a762853ad67a5a08e9a4d4b1dbb0cda1f58c9f0190f",
       "id": "tax.us.2025.input-question.schedule1a-vehicle-loan-interest",
       "version": "v1"
     },
@@ -7071,7 +7071,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8dc5d6c89b3d247448f7ccd478600b8b7e22f13ae81b5f4ed343d38dd7ef83ba",
+      "checksum": "7e1f08c1a2bdb024ddca5d00669707fe34323d44f1688628b6250ce0f11575e0",
       "id": "tax.us.2025.schedule1a.line-38",
       "version": "v1"
     },

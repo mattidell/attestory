@@ -23,11 +23,11 @@
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Your additional deductions on Schedule 1-A come to $0. Lines 13, 21 and 30 say why."
+      "explain": "None of the additional deductions on Schedule 1-A applies to you, or your income, filing status or Social Security number rules them out."
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "Your additional deductions on Schedule 1-A come to $0. Lines 13, 21 and 30 say why."
+      "explain": "None of the additional deductions on Schedule 1-A applies to you, or your income, filing status or Social Security number rules them out."
     },
     "blocked": {
       "render": "",
