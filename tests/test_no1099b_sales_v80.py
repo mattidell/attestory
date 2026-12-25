@@ -30,7 +30,8 @@ REPAIRS = {
 }
 Q2_QUESTION = (
     "Did you sell any stocks or other securities for which you did not receive a Form 1099-B "
-    "or substitute statement, or any personal items for more than you paid?"
+    "or substitute statement, or any personal items for more than you paid (leave out a personal "
+    "item you sold at a loss, which can't be deducted)?"
 )
 IN_CLASS_QUESTION = (
     "Is every sale on your Form 8949 either a sale your broker reported with its basis and no "

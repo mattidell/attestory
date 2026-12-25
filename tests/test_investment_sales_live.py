@@ -45,7 +45,10 @@ def _run(answers: dict[str, Any], *sales: tuple[str, dict[str, Any]], box4: str 
         r.answer(fact, value, {"source-tax-year": "2024"} if fact.startswith("prior-return") else {})
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
-    return {section["field"]["id"].removeprefix(P): section["resolved"] for section in saved["model"]["sections"]}
+    attached = {row["artifact_id"].rpartition(".")[2]: row for row in saved["report"]["dispositions"]
+                if ".rule.attachment." in row["artifact_id"]}
+    return {**{section["field"]["id"].removeprefix(P): section["resolved"] for section in saved["model"]["sections"]},
+            "attached": {name for name, row in attached.items() if row["disposition"] == "published"}}
 
 
 def _says(lines: dict[str, Any], line: str = "form1040.line-7a") -> list[tuple[str | None, str]]:
@@ -70,10 +73,17 @@ def test_a_carried_over_loss_settles(answers: dict[str, Any], line7a: int, line1
 @pytest.mark.parametrize(("answers", "questions"), [
     ({NO_CARRYOVER: "no"}, {ASKS_SHORT, ASKS_LONG}),
     ({SHORT: 5000}, {ASKS_LONG}),
+    ({NO_CARRYOVER: "yes", SHORT: 5000}, {ASKS_LONG}),
     ({fact: value for fact, value in PRIOR.items() if "line-7" not in fact}, {"What does line 7 of your 2024 Schedule D show"}),
-], ids=["has-one", "one-of-two", "2024-lines-short-of-one"])
+], ids=["has-one", "one-of-two", "none-but-one-of-two", "2024-lines-short-of-one"])
 def test_a_carried_over_loss_asks_only_for_what_is_missing(answers: dict[str, Any], questions: set[str]) -> None:
     assert {sentence.partition("?")[0] for _, sentence in _says(_run(answers))} == questions
+
+
+def test_2024_taxable_income_alone_opens_the_carryover() -> None:
+    """It is on the return only for the carryover, so the other lines are asked for."""
+    asked = {sentence for _, sentence in _says(_run({"prior-return.form1040.line-15": -2000}))}
+    assert len(asked) == 4 and all("your 2024 Schedule D show?" in sentence for sentence in asked)
 
 
 def test_a_carried_over_loss_needs_schedule_d() -> None:
@@ -107,7 +117,10 @@ def test_a_sale_that_stops_the_return_is_named_and_says_why(
 
 @pytest.mark.parametrize("fact", ["no-other-schedule-d-sources", "no-lines-18-19-sources", "no-1099da-or-qof"])
 def test_an_answer_that_stops_schedule_d_is_named(fact: str) -> None:
-    says = _says(_run({f"schedule-d-boundary.{fact}": "no"}, ("f1099b.covered-lt", GAIN)))
+    """The question comes with it, so the answer can be changed, and Schedule D isn't attached short of a source."""
+    lines = _run({f"schedule-d-boundary.{fact}": "no"}, ("f1099b.covered-lt", GAIN))
+    assert "schedule-d" not in lines["attached"]
+    says = _says(lines)
     assert [sentence.startswith("You said") for _, sentence in says] == [False, True]
 
 
@@ -115,3 +128,4 @@ def test_a_personal_item_sold_at_a_gain_goes_on_form_8949() -> None:
     sale = {"proceeds": 700, "basis": 300, "long_term": "yes", "wash_disallowed": 0}
     lines = _run({}, ("f8949.no1099b-lt", sale))
     assert (lines["schedule-d.line-10"].get("value"), lines["form1040.line-7a"].get("value")) == (400, 400)
+    assert lines["attached"] >= {"f8949", "schedule-d"}

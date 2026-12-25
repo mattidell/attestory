@@ -39,7 +39,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
       "version": "v1",
-      "title": "Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement, or any personal items for more than you paid?",
+      "title": "Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement, or any personal items for more than you paid (leave out a personal item you sold at a loss, which can't be deducted)?",
       "nature": "determinable",
       "identity_keys": [
         {

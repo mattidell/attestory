@@ -4,17 +4,19 @@
     "missing": [
       "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
       "tax.us.2025.capital-loss-carryover.short-term-entered-on-record",
-      "tax.us.2025.capital-loss-carryover.prior-return-on-record"
+      "tax.us.2025.capital-loss-carryover.prior-return-on-record",
+      "tax.us.2025.capital-loss-carryover.long-term-entered-on-record"
     ]
   },
   "id": "tax.us.2025.rule.capital-loss-carryover.short-term",
-  "notes": "The short-term loss carried over from 2024, for Schedule D line 6: the amount the person enters, or 0 when they have no carryover. When neither settles it and lines of the 2024 return are on record, it is worked out from them (Capital Loss Carryover Worksheet, 2025 Instructions for Schedule D, line 8).",
+  "notes": "The short-term loss carried over from 2024, for Schedule D line 6: the amount the person enters, or 0 when they have no carryover and entered no long-term amount. When neither settles it and lines of the 2024 return are on record, it is worked out from them (Capital Loss Carryover Worksheet, 2025 Instructions for Schedule D, line 8).",
   "pins": [],
   "publishes": "tax.us.2025.capital-loss-carryover.short-term",
   "requires": [
     "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
     "tax.us.2025.capital-loss-carryover.short-term-entered-on-record",
-    "tax.us.2025.capital-loss-carryover.prior-return-on-record"
+    "tax.us.2025.capital-loss-carryover.prior-return-on-record",
+    "tax.us.2025.capital-loss-carryover.long-term-entered-on-record"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -56,20 +58,34 @@
     "else": {
       "op": "choose",
       "when": {
-        "op": "categorical_compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers"
-        },
-        "right": {
-          "op": "category_literal",
-          "fact_type": {
-            "id": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
-            "version": "v1"
+        "op": "all",
+        "args": [
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
           },
-          "value": "yes"
-        }
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.capital-loss-carryover.long-term-entered-on-record"
+            },
+            "right": 0
+          }
+        ]
       },
       "then": 0,
       "else": {

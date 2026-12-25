@@ -2,7 +2,7 @@
   "schema": "bundle.v1",
   "id": "tax.us.2025.f1099b.box4-amount-requirement.vocabulary",
   "version": "v1",
-  "label": "Scratch box 4 amount requirement by sale",
+  "label": "Whether a sale's Form 1099-B still needs its box 4 amount",
   "fact_types": [
     {
       "schema": "fact-type.v1",

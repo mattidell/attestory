@@ -32,7 +32,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
         "issue_count": 0,
         "codes": {},
         "issues_sha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "members_sha": "390c9f62664d937112c75dada77e82acad817d89d184ba5aad043e42acb1ce39",
+        "members_sha": "4ea29a44288eb9eada69e6dde87e364db1c1467140380b97c6598c75ba4744fc",
         "owners_sha": "c71342b9a6e1e16160befa91ac3871931098e5684d64db8505d218fe8a105d1e",
     },
     "mutation_remove_source_families": {
@@ -54,12 +54,12 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "RULE_SELECTION_DEPENDENCIES_INVALID": 10,
         },
         "issues_sha": "b3fa632eab7d8a8a9b4dc61b56d4a9a1c0e2bb216af53153e0b186c285df2d8f",
-        "members_sha": "0c5585c095f293c39357bc618a4a209ef16f8f1b9f21e8f035c96022903ef705",
+        "members_sha": "694c1cae9a0eee7f05dd7374e52c20ef65856e08355aa91972cf010548ae9aca",
         "owners_sha": "c71342b9a6e1e16160befa91ac3871931098e5684d64db8505d218fe8a105d1e",
     },
     "mutation_drop_every_seventh": {
         "ok": False,
-        "issue_count": 692,
+        "issue_count": 691,
         "codes": {
             "ANSWER_EXPLANATION_QUESTION_ABSENT": 1,
             "ATTACHMENT_ANSWER_FACT_TYPE_ABSENT": 6,
@@ -94,7 +94,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "LINK_COUNT_RELATIONSHIP_INVALID": 79,
             "LINK_COVERAGE_INVALID": 3,
             "MAPPING_FACT_TYPE_NOT_ADMITTED": 12,
-            "MEMBER_UNREACHABLE": 89,
+            "MEMBER_UNREACHABLE": 88,
             "NOMINEE_AGGREGATE_PRODUCER_MISSING": 1,
             "QUANTITY_VOCABULARY_ABSENT": 1,
             "REQUIRE_PAIRED_INVALID": 11,
@@ -105,8 +105,8 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "SHARED_KEY_COUNT_INVALID": 1,
             "SUCCESSION_PACKAGE_INCOMPLETE": 1,
         },
-        "issues_sha": "51469ee8cd83b84697ed0c175b1befbea3ca9fded2dfb8b6d147e59b911afa42",
-        "members_sha": "3968795286ed7b2691092eccb38978c9dc4b4cca67cb1d7ac09f60faa3be19ef",
+        "issues_sha": "7ca5b010a0c3f565b0b24de4701ba29b334006cc269c2e7de8846cbdb32c5b04",
+        "members_sha": "6cce184c2c67f227039d4f2104af489e42c82e144e206703c118eea3e899b718",
         "owners_sha": "5b1f36ac460c83e231e4c8a1b58977b4414d99f1485045d2985bd802e4738bae",
     },
     "mutation_unknown_versions": {
@@ -118,7 +118,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "99b660a08cc22c868b77da539e38b651bf6aa13397207b0ae7e3ebadaf4efdd1",
-        "members_sha": "628fdd153d7cb2dddfcaf684c21780ea0f353f725534a8f30288ad12848196e3",
+        "members_sha": "6409dbf85d7d6536375acac41795303c12ce1ba7ff98255c456292aa5cdfd322",
         "owners_sha": "c71342b9a6e1e16160befa91ac3871931098e5684d64db8505d218fe8a105d1e",
     },
     "mutation_tampered_citizens": {
@@ -132,7 +132,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "865f55e9c29615e6073b9aa8b662ec8402300d40913e33ce9e84dda464401146",
-        "members_sha": "e84d80dc839ee24035365465701bc4a209621621a493574475a779a3b8a52a6e",
+        "members_sha": "c03f8335f4be185eb43d3be1c9d48ac5bfe71456ba82d90e66d97cb5a9fbbd28",
         "owners_sha": "c71342b9a6e1e16160befa91ac3871931098e5684d64db8505d218fe8a105d1e",
     },
 }

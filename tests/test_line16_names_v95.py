@@ -66,7 +66,8 @@ EXPECTED_QUESTIONS: dict[str, str] = {
     ),
     FOUR[0]: "Did you sell any securities whose basis was not reported to the IRS?",
     FOUR[1]: "Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement, "
-    "or any personal items for more than you paid?",
+    "or any personal items for more than you paid (leave out a personal item you sold at a loss, "
+    "which can't be deducted)?",
     FOUR[2]: "Is it true that you had no transaction or adjustment to report on Form 8949?",
     FOUR[3]: (
         "Is it true that every Form 8949 adjustment code is W, no row has more than one code, "

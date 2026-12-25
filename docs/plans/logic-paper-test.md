@@ -400,9 +400,13 @@ Each item is its own reviewed change, and each gets a logic review.
     nothing to answer. *Fixed.*
   - The first draft checked the box saying Schedule D isn't needed beside a loss carried
     over. *Fixed.*
+  - A second source of gain still let Schedule D be attached without it, and 2024
+    taxable income alone was ignored. *Fixed.*
   - A personal item sold at a loss could be recorded as a sale with no Form 1099-B, and
-    the loss would count. The question asks only about gains; nothing checks it.
+    the loss would count. The question says to leave it out; nothing checks it.
     *Provisional.*
+  - A collectible sold without a Form 1099-B is taxed at ordinary long-term rates unless
+    the person says it is one. *Planned:* a gain at a special rate.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

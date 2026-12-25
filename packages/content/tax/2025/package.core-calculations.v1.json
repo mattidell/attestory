@@ -3200,6 +3200,7 @@
         "fact_types": [
           "tax.us.2025.capital-loss-carryover.long-term-entered",
           "tax.us.2025.capital-loss-carryover.short-term-entered",
+          "tax.us.2025.prior-return.form1040.line-15",
           "tax.us.2025.prior-return.schedule-d.line-15",
           "tax.us.2025.prior-return.schedule-d.line-16",
           "tax.us.2025.prior-return.schedule-d.line-21",
@@ -11778,7 +11779,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "fec29663e4c8895c324864c45b60ee579c8d62a9e37b8bd9b911a0716a087ca3",
+  "package_checksum": "01d2413fa167f6c12c988cfc68e4a1dd138a69e58c5ecb385d3e93a7dab1386f",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

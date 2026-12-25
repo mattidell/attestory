@@ -24,28 +24,31 @@
         "symbol": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
       },
       {
-        "check": "presence",
+        "check": "value",
         "fact_type": {
           "id": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources"
+        "symbol": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources",
+        "equals": "yes"
       },
       {
-        "check": "presence",
+        "check": "value",
         "fact_type": {
           "id": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources"
+        "symbol": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources",
+        "equals": "yes"
       },
       {
-        "check": "presence",
+        "check": "value",
         "fact_type": {
           "id": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof"
+        "symbol": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof",
+        "equals": "yes"
       }
     ],
     "branch_requirements": [
