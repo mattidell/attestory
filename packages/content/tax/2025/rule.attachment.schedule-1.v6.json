@@ -11,15 +11,6 @@
         "check": "value",
         "equals": "yes",
         "fact_type": {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-          "version": "v1"
-        },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective"
-      },
-      {
-        "check": "value",
-        "equals": "yes",
-        "fact_type": {
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
           "version": "v1"
         },
@@ -78,15 +69,6 @@
           "version": "v1"
         },
         "symbol": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective"
-      },
-      {
-        "check": "value",
-        "equals": "yes",
-        "fact_type": {
-          "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-          "version": "v1"
-        },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective"
       },
       {
         "check": "value",
@@ -230,6 +212,7 @@
     },
     "comparison": "strictly_greater_than",
     "subtotals": [
+      "tax.us.2025.schedule1.line1-taxable-refunds",
       "tax.us.2025.unemployment.box1-subtotal",
       "tax.us.2025.gambling.b1-winnings-subtotal",
       "tax.us.2025.schedule1.line21-sli-deduction",
@@ -246,6 +229,6 @@
     "jurisdiction": "US-federal",
     "tax_year": 2025
   },
-  "title": "Schedule 1 (Additional Income and Adjustments to Income): v4 plus line 8b gambling winnings itemized from the closed Form W-2G box 1 family; required when any closed subtotal (line 7, line 8b, line 21 or the top entry) is strictly greater than zero. Completeness swaps the Part I 'no other income' answer for w2g-scope.no-sch1-other-income-except-w2g; the line 8b subtotal is held by its own rule until the family is confirmed closed and the gambling-loss declaration is 'yes', so the attachment cannot complete while line 8b is held. Not a general Schedule 1 claim. v4 remains historical.",
+  "title": "Schedule 1 (Additional Income and Adjustments to Income): v4 plus line 8b gambling winnings itemized from the closed Form W-2G box 1 family; required when any subtotal (line 1, line 7, line 8b, line 21 or the top entry) is strictly greater than zero. Completeness swaps the Part I 'no other income' answer for w2g-scope.no-sch1-other-income-except-w2g; the line 8b subtotal is held by its own rule until the family is confirmed closed and the gambling-loss declaration is 'yes', so the attachment cannot complete while line 8b is held. Not a general Schedule 1 claim. v4 remains historical.",
   "version": "v6"
 }

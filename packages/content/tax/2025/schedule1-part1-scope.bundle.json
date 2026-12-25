@@ -16,7 +16,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 1 taxable refunds, credits, or offsets of state and local income taxes are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 1 taxable refunds, credits, or offsets of state and local income taxes are present. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Read only when neither the taxable part nor whether the tax was deducted is on record: Schedule 1 line 1 is zero when no-sch1-line1-taxable-refunds and no-f1099g-box2-state-refund are both yes, and a no to either asks whether the tax was deducted.",
       "value_schema": {
         "enum": [
           "yes",
@@ -166,7 +166,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 other income (lines 8a\u20138z / line 9 aggregate) is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 other income (lines 8a–8z / line 9 aggregate) is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
       "value_schema": {
         "enum": [
           "yes",
@@ -216,7 +216,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G box 2 state or local income tax refund, credit, or offset is present for the bounded unemployment claim. Box-1 family closure never proves box 2 absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G box 2 state or local income tax refund, credit, or offset is present. Box-1 family closure never proves box 2 absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Read only when neither the taxable part nor whether the tax was deducted is on record: Schedule 1 line 1 is zero when no-sch1-line1-taxable-refunds and no-f1099g-box2-state-refund are both yes, and a no to either asks whether the tax was deducted.",
       "value_schema": {
         "enum": [
           "yes",
@@ -241,7 +241,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G boxes 5\u20137 or 9 (RTAA, taxable grants, agriculture payments, market gain) or other co-occurring unsupported 1099-G payment classes are present for the bounded unemployment claim. Box-1 closure never proves other boxes absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G boxes 5–7 or 9 (RTAA, taxable grants, agriculture payments, market gain) or other co-occurring unsupported 1099-G payment classes are present for the bounded unemployment claim. Box-1 closure never proves other boxes absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
       "value_schema": {
         "enum": [
           "yes",
@@ -249,6 +249,54 @@
         ]
       },
       "version": "v1"
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.state-refund.deducted-state-income-tax",
+      "version": "v1",
+      "title": "The person itemized deductions on the federal return for the year their state or local income tax refund, credit or offset is for, usually 2024, and deducted state or local income tax there, not sales tax. No means none of it is taxable (2025 Form 1040 instructions, Schedule 1, line 1).",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.state-refund.taxable-amount",
+      "version": "v1",
+      "title": "The taxable part of state and local income tax refunds, credits and offsets received in 2025 (Schedule 1, line 1). Zero means none of it is.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
     }
   ],
   "id": "tax.us.2025.schedule1-part1-scope.vocabulary",

@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.form1040.line-8",
     "version": "v1"
   },
-  "description": "Form 1040 (2025), line 8: additional income from complete Schedule 1 line 10 for the bounded class of unemployment compensation and Form W-2G gambling winnings. Published exactly once into line-9 v5. Explicit zero when closed-empty families meet complete absences; never a silent omission.",
+  "description": "Form 1040 (2025), line 8: additional income from complete Schedule 1 line 10 for the bounded class of taxable refunds, credits and offsets of state and local income taxes, unemployment compensation and Form W-2G gambling winnings. Published exactly once into line-9 v5. Explicit zero when closed-empty families meet complete absences; never a silent omission.",
   "dispositions": {
     "blocked": {
       "codes": [

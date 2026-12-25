@@ -2660,6 +2660,14 @@
     {
       "id": "tax.us.2025.answer-explanation.lines29-31-scope-no-other-refundable-credits-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.state-refund-deducted-state-income-tax",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.state-refund-taxable-amount",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -11924,9 +11932,51 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.state-refund-deducted-state-income-tax",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.state-refund-taxable-amount",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.state-refund.taxable-amount-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.state-refund.deducted-state-income-tax-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line1",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-1",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-1",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "711b31f3b8da747b98138b0e0e5784729a9749c8e7355a402c261b5e5a5dccb1",
+  "package_checksum": "94c785084dbf4a5a56c84e5fd4e6e265297dfc9b0eb8de9800c346ff3304809e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
