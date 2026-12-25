@@ -306,6 +306,12 @@ class DataSafety(unittest.TestCase):
         # taxpayer/account data; the other amounts in this parameter are
         # below six digits.
         "tax.us.2025.parameter.ctc-2025",
+        # Additional Medicare Tax and net investment income tax thresholds
+        # (Schedule 2 lines 11 and 12, 2025 instructions; $250,000 on a joint
+        # return), and the wages above which an employer withholds the first.
+        "tax.us.2025.parameter.additional-medicare-threshold-2025",
+        "tax.us.2025.parameter.niit-threshold-2025",
+        "tax.us.2025.parameter.medicare-rates-2025",
     })
 
     def test_no_private_markers_or_account_identifiers(self) -> None:

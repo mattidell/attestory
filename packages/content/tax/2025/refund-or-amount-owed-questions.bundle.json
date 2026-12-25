@@ -16,7 +16,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The return has none of the other taxes on Schedule 2 Part II (self-employment tax, additional Medicare tax, net investment income tax, and the other items feeding Schedule 2 line 21, Form 1040 line 23). Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "The return has none of the other taxes on Schedule 2, Part II, besides Additional Medicare Tax on wages (line 11) and net investment income tax (line 12), which are worked out.",
       "value_schema": {
         "enum": [
           "yes",
@@ -126,6 +126,81 @@
         "type": "number"
       },
       "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.form8959.medicare-wages",
+      "version": "v1",
+      "title": "Medicare wages: box 5 of every Form W-2 added up, for both spouses on a joint return (Form 8959, line 1).",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.form8959.medicare-tax-withheld",
+      "version": "v1",
+      "title": "Medicare tax withheld: box 6 of every Form W-2 added up, for both spouses on a joint return (Form 8959, line 19).",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.form8960.deductions",
+      "version": "v1",
+      "title": "The investment interest and the state, local and foreign income tax deducted on Schedule A that go with investment income (Form 8960, line 9d). Zero with the standard deduction.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "supersession": {
+        "policy": "free"
+      },
       "optional_default": {
         "parameter": {
           "id": "tax.us.2025.parameter.default-zero",

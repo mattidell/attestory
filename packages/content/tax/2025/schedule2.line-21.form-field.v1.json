@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule2.line21-other-taxes",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule2.line-21",
+    "version": "v1"
+  },
+  "description": "Schedule 2 (Form 1040) 2025, line 21: Total other taxes.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 2 line 21 waits for the two taxes above it.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You owe no Additional Medicare Tax or net investment income tax.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You owe no Additional Medicare Tax or net investment income tax.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Additional Medicare Tax plus net investment income tax. Attach Schedule 2.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-2",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule2.line-21",
+  "label": "Total other taxes",
+  "line": "sch2-21",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

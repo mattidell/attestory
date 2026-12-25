@@ -1,0 +1,61 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8959.slip-within-limit",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.w2.box1-wages",
+    "version": "v2"
+  },
+  "requires": [
+    "tax.us.2025.w2.box1-wages"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.w2.box1-wages"
+      },
+      "right": {
+        "op": "parameter",
+        "key": "employer_withholds_over",
+        "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
+      }
+    },
+    "then": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",
+        "version": "v1"
+      },
+      "value": "no"
+    },
+    "else": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",
+        "version": "v1"
+      },
+      "value": "yes"
+    }
+  },
+  "publishes": "tax.us.2025.form8959.slip-within-limit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.w2.box1-wages"
+    ]
+  },
+  "citations": [],
+  "notes": "No for a Form W-2 with more than $200,000 in box 1, where the employer had to withhold Additional Medicare Tax."
+}

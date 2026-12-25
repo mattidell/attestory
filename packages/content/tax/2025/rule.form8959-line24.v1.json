@@ -1,0 +1,173 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8959-line24",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form8959.medicare-wages-entered",
+    "tax.us.2025.form8959.medicare-tax-withheld-entered",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.medicare-wages-entered"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.medicare-tax-withheld-entered"
+          },
+          "right": 1
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8959.needed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8959.needed"
+              },
+              "right": 1
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8959.medicare-wages-entered"
+        },
+        "right": 1
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.medicare-tax-withheld-entered"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8959.medicare-wages"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8959.medicare-tax-withheld"
+              }
+            ]
+          },
+          "then": {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8959.medicare-tax-withheld"
+                  },
+                  "right": {
+                    "op": "multiply",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8959.medicare-wages"
+                    },
+                    "right": {
+                      "op": "parameter",
+                      "key": "medicare",
+                      "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
+                    }
+                  }
+                },
+                0
+              ]
+            }
+          },
+          "else": 0
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.form8959.medicare-tax-withheld"
+          ]
+        }
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.form8959.medicare-wages"
+        ]
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8959.line24-withheld",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8959.medicare-wages-entered",
+      "tax.us.2025.form8959.medicare-tax-withheld-entered",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule2.line-11",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 8959, line 24: Medicare tax withheld in box 6 above 1.45% of the wages in box 5. It counts as federal income tax withheld on Form 1040, line 25c."
+}

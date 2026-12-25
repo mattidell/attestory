@@ -143,7 +143,7 @@ def test_each_named_no_answer_adds_only_its_declared_sentence(case: str) -> None
         explained += bool(added)
     line16 = next(s for s in m109["sections"] if s["field"]["id"] == P + "form1040.line-16")
     if case in ("one", "two", "four", "correct-one"):
-        assert explained == 28, case
+        assert explained == 30, case
         assert line16["resolved"]["disposition"] == "blocked"
         assert [r["sentence"] for r in line16["resolved"]["reasons"]][-len(expected_no):] == sorted(
             sentences[fact] for fact in expected_no)

@@ -34,6 +34,7 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.ssa1099.box6-voluntary-withholding",
     "tax.us.2025.payments.estimated-and-prior-year-applied",
     "tax.us.2025.payments.overpayment-applied-to-2026",
+    "tax.us.2025.form8960.deductions",
     "tax.us.2025.schedule1-adjustments.archer-msa-deduction",
     "tax.us.2025.schedule1-adjustments.armed-forces-moving-expenses",
     "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",

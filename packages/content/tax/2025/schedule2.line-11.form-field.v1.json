@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule2.line11-additional-medicare-tax",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule2.line-11",
+    "version": "v1"
+  },
+  "description": "Schedule 2 (Form 1040) 2025, line 11: Additional Medicare Tax.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 2 line 11 waits for the wages in box 5 of your Forms W-2.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "Your wages are within the Additional Medicare Tax limit for your filing status.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "Your wages are within the Additional Medicare Tax limit for your filing status.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "0.9% of your Medicare wages over the limit for your filing status. Attach Schedule 2 and Form 8959.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-2",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule2.line-11",
+  "label": "Additional Medicare Tax",
+  "line": "sch2-11",
+  "schema": "form-field.v1",
+  "version": "v1"
+}
