@@ -370,7 +370,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - The first draft could work with the amount but not save it, and removing a
     statement would have left its amount behind. *Fixed.*
   - The second draft asked "is the rest already on the return?" The "yes" stayed after
-    the amount changed, though it was about a different rest. *Fixed:* it is an amount.
+    the amount changed, though it was about a different rest. *Fixed:* it is an
+    amount, and the two must always add up to box 1a.
   - Details that show a gain, beside an entered amount that says all of it was a loss
     or an error, aren't questioned: the amount wins. *Provisional.*
 

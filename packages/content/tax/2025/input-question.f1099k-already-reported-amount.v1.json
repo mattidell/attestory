@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099k-already-reported-amount",
-  "question": "How much of box 1a on this Form 1099-K is for sales or other income already on this return? Enter 0 if none of it is on this return yet.",
+  "question": "How much of box 1a on this Form 1099-K is for sales or other income already on this return? Enter 0 if none of it is on this return yet. With the part that was included in error or sold at a loss, it should add up to box 1a.",
   "schema": "input-question.v1",
   "version": "v1"
 }

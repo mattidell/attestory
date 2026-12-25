@@ -317,6 +317,21 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         left = {row["fact_id"].partition("|")[0] for fid, row in state.findings.items() if fid in current}
         self.assertFalse({f"tax.us.2025.f1099k.{name}" for name in (amount, rest)} & left)
 
+    def test_part_of_a_proven_loss_leaves_the_statement_open(self) -> None:
+        """An entered amount below box 1a waits for the rest, though the sale details show a loss."""
+        answers = {
+            "covers-only-single-item": "yes", "acquired-by-purchase": "yes",
+            "primary-purpose-at-acquisition": "personal-use", "exclusive-personal-use": "yes",
+            "digital-asset-involvement": "no", "agreed-item-price": 880.0, "shipping-arrangement": "none",
+            "platform-fees": 0.0, "seller-paid-shipping": 0.0, "sales-tax-collected-by-platform": 0.0,
+            "refund-amount": 0.0, "buyer-paid-shipping": 0.0, "purchase-cost": 1000.0,
+            "cost-basis-known": "yes", "lasting-improvements-or-adjustments": "no",
+        }
+        review = self._record_and_review(
+            box1a=880.0, answers={**answers, "error-or-personal-loss-amount": 500.0}, run_id="part-of-a-loss",
+        )
+        self.assertEqual(review["savedState"], "actually-unresolved")
+
     def _run_review(self, run_id: str, statement_keys: dict[str, str]) -> dict[str, Any]:
         outcome = _run_workspace(self.capability, self.log, run_id)
         assert outcome.presentation_path is not None

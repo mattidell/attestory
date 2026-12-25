@@ -74,7 +74,10 @@ def test_a_settled_statement_fills_the_top_entry_and_asks_nothing(answers: dict[
     ({AMOUNT: 500}, ASKS_REST, ()),
     ({AMOUNT: 500, REST: 0}, ASKS_REST, ()),
     ({AMOUNT: 400, REST: 400}, ASKS_REST, ()),
-], ids=["nothing-said", "several-items", "cost-unknown", "a-gain", "more-than-box-1a", "part", "rest-not-reported", "amounts-that-fall-short"])
+    ({AMOUNT: 900, REST: 480}, ASKS_REST, ()),
+    ({**SOLD_AT_A_LOSS, REST: 480}, ASKS_AMOUNT, ()),
+], ids=["nothing-said", "several-items", "cost-unknown", "a-gain", "more-than-box-1a", "part", "rest-not-reported",
+        "amounts-that-fall-short", "amounts-that-go-over", "a-loss-partly-reported-elsewhere"])
 def test_an_open_statement_asks_what_settles_it(answers: dict[str, Any], question: str, said: tuple[str, ...]) -> None:
     entry, income, asked = _run((900, answers))
     assert (entry, income) == (None, None)

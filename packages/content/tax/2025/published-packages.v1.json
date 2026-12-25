@@ -2491,7 +2491,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c0e5af4329cbdc9e655381b7820700c5684f671ae44e82b4743a3644a30465ee",
+      "checksum": "c7532a7ccdb51ce53a73ad84ca4c4fe730f7a329715828117240ea972cd537ce",
       "id": "tax.us.2025.input-question.f1099k-already-reported-amount",
       "version": "v1"
     },
@@ -4831,7 +4831,7 @@
       "version": "v1"
     },
     {
-      "checksum": "353dff902f9abd01abc22aedd5e84c399bf9a54ee655411361adfccc3abf6869",
+      "checksum": "0bb89c12b5327ff82dc9dd96301cf94e830e9ba7d4c4c4e3af32efcbc7da8aea",
       "id": "tax.us.2025.rule.f1099k-top-entry-amount",
       "version": "v1"
     },

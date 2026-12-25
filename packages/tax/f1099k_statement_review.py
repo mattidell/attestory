@@ -54,7 +54,7 @@ QUESTIONS: dict[str, dict[str, Any]] = {
     },
     "already-reported-amount": {
         "question": "How much of box 1a on this Form 1099-K is for sales or other income already on this return?",
-        "help": "Enter 0 if none of it is on this return yet.",
+        "help": "Enter 0 if none of it is on this return yet. With the part that was included in error or sold at a loss, it should add up to box 1a.",
         "kind": "amount",
         "offered": [],
         "labels": {},
@@ -990,7 +990,7 @@ def review_f1099k_statement_with_saved_presentation(
 
     # 2. Supported loss (Route 2 snapshot: statement's own box1a from review snapshot)
     local_reason = target_expl.get("reason") if target_expl is not None else None
-    is_supported_loss = (
+    is_supported_loss = not own_open and (
         local_reason == "supported-loss"
         or (
             local_reason is None

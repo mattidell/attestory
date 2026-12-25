@@ -30,16 +30,40 @@
     "then": {
       "op": "choose",
       "when": {
-        "op": "collect_categorical_all_equal",
-        "name": "tax.us.2025.f1099k.statement-loss-reason",
-        "value": {
-          "op": "category_literal",
-          "fact_type": {
-            "id": "tax.us.2025.f1099k.statement-loss-reason",
-            "version": "v2"
+        "op": "all",
+        "args": [
+          {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1099k.statement-loss-reason",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1099k.statement-loss-reason",
+                "version": "v2"
+              },
+              "value": "supported-loss"
+            }
           },
-          "value": "supported-loss"
-        }
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099k.already-reported-part"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099k.already-reported-part"
+            },
+            "right": 0
+          }
+        ]
       },
       "then": {
         "op": "ref",
@@ -65,15 +89,28 @@
               {
                 "op": "ref",
                 "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099k.already-reported-part"
               }
             ]
           },
           {
             "op": "compare",
-            "cmp": "lte",
+            "cmp": "eq",
             "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099k.already-reported-part"
+                }
+              ]
             },
             "right": {
               "op": "ref",
@@ -83,10 +120,14 @@
         ]
       },
       "then": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
+      },
+      "else": {
         "op": "choose",
         "when": {
           "op": "compare",
-          "cmp": "eq",
+          "cmp": "gt",
           "left": {
             "op": "ref",
             "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
@@ -97,66 +138,19 @@
           }
         },
         "then": {
-          "op": "ref",
-          "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.f1099k.error-or-personal-loss-amount"
+          ]
         },
         "else": {
-          "op": "choose",
-          "when": {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099k.already-reported-part"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "add",
-                  "args": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
-                    },
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099k.already-reported-part"
-                    }
-                  ]
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099k.box1a-gross-amount"
-                }
-              }
-            ]
-          },
-          "then": {
-            "op": "ref",
-            "name": "tax.us.2025.f1099k.error-or-personal-loss-amount"
-          },
-          "else": {
-            "op": "block",
-            "code": "DEPENDENCY_INVALID",
-            "missing": [
-              "tax.us.2025.f1099k.already-reported-amount"
-            ]
-          }
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.f1099k.already-reported-amount"
+          ]
         }
-      },
-      "else": {
-        "op": "block",
-        "code": "DEPENDENCY_INVALID",
-        "missing": [
-          "tax.us.2025.f1099k.error-or-personal-loss-amount"
-        ]
       }
     }
   },
