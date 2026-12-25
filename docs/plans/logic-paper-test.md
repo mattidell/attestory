@@ -434,6 +434,25 @@ Each item is its own reviewed change, and each gets a logic review.
        overtime. An assumed amount can't carry a sentence yet. *Planned.*
      - Left open: income left out on Form 2555, Form 4563 or as Puerto Rico income is
        added back for the income limits. Nothing checks for it here.
+   - *Credits that reduce tax. Built.* A "yes" to any other credit on Schedule 3 stopped
+     the return. New:
+     - Four are amounts the person enters, assumed $0: child and dependent care,
+       education, retirement savings and home improvement.
+     - Each is entered as its form gives it before the limit for tax. The app applies the
+       limit, in the order of the lines, so the person doesn't need the tax first.
+     - The credits come before the child tax credit, so they lower it and can raise its
+       refundable part.
+     - The question about other credits covers only what is left, and a "yes" says which
+       credits the return works out.
+     Decided provisionally:
+     - The amount before the limit is taken as given. The app doesn't check income limits,
+       ages or a separate return.
+     - Solar panels and adoption still stop the return. They come after the child tax
+       credit, and their limit depends on it (Schedule 8812, Credit Limit Worksheet B).
+     - Left open: the app holds the income that decides the retirement savings credit, and
+       could ask for the contributions. *Planned.*
+     - Left open: the refundable credits and payments on lines 29 through 31. *To be
+       looked at next.*
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -642,6 +661,17 @@ Each item is its own reviewed change, and each gets a logic review.
   - Overtime entered as the whole overtime pay, and not the extra half, isn't noticed.
     The question says which part counts. *Provisional.*
   - Tips can be entered above the wages on record. *Provisional.*
+- **Step 6, credits that reduce tax.** Each credit was entered alone, together, and above
+  the tax left for it, with and without a child.
+  - A "yes" stopped the return, and also the child tax credit. *Fixed* for four.
+  - Asking for a credit after its limit would need the tax the app is working out.
+    *Fixed:* it is asked for before the limit.
+  - The first draft limited each credit to the tax on line 16. The forms use line 18.
+    *Fixed:* a credit waits when there is line 17 tax the app doesn't work out.
+  - The part of a credit above the limit is lost, and the line only says the limit is the
+    tax left. It doesn't show the amount entered beside it. *Provisional.*
+  - The refundable part of the American opportunity credit is still asked about on its
+    own, so someone could enter one half and miss the other. *Planned,* with line 29.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

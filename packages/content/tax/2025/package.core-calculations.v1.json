@@ -2708,6 +2708,26 @@
     {
       "id": "tax.us.2025.input-question.schedule1a-vehicle-loan-interest",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-credit-child-care",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-credit-education",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-credit-retirement-savings",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-credit-home-improvement",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule3-scope-no-other-part1-credits-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -3945,6 +3965,42 @@
       "mode": "optional_default",
       "posture_scope": "additional-deductions",
       "symbol": "tax.us.2025.schedule1a.vehicle-loan-interest"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule3.credit-child-care",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.schedule3.credit-child-care"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule3.credit-education",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.schedule3.credit-education"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule3.credit-retirement-savings",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.schedule3.credit-retirement-savings"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule3.credit-home-improvement",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.schedule3.credit-home-improvement"
     }
   ],
   "members": [
@@ -12653,9 +12709,111 @@
       "role": "parameter",
       "schema": "parameter-declaration.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-credit-child-care",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line2",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-line2",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-2",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-credit-education",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line3",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-line3",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-3",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-credit-retirement-savings",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line4",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-line4",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-4",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule3-credit-home-improvement",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line5b",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3-line5b",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-5b",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule3-scope-no-other-part1-credits-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "0349dae30a2a359b96ff6419723f008cf0048c9403cf24144915f280a444a6c1",
+  "package_checksum": "b49dd6cf58aab80d3fe081bf9bad82193dfe16d6c78f806bb1941cd8af7bc977",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

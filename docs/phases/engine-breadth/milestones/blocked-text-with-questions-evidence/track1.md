@@ -231,6 +231,8 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Schedule 2 line 12 waits for your income.
 
+> Schedule 3 line 8 waits for a credit above it, your tax, or whether you claim another credit.
+
 > Schedule 2 line 21 waits for the two taxes above it.
 
 > Line 7a has no value yet. Whether you recorded any sale decides its route, so it waits for your answers about each kind of sale. With a sale recorded, line 7a is the Schedule D amount and waits for Schedule D. With none, it waits for your Exception 1 answers and for your box 2a capital gain distributions to be complete.

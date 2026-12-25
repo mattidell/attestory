@@ -1,0 +1,145 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule3-line3",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule3.credit-education",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule3.credit-education"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line1-direct-ftc"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line2-child-care-credit"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lt",
+        "left": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule3.credit-education"
+          }
+        },
+        "right": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                }
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line2-child-care-credit"
+              }
+            },
+            0
+          ]
+        }
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.credit-education"
+        }
+      },
+      "else": {
+        "op": "max",
+        "args": [
+          {
+            "op": "subtract",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line1-direct-ftc"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line2-child-care-credit"
+            }
+          },
+          0
+        ]
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule3.line3-education-credit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule3.credit-education",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule3.line3",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 3, line 3: the credit from Form 8863, lines 9 and 18, up to the tax on Form 1040, line 18, left after the credits on the lines above it. The amount before that limit is taken as given."
+}

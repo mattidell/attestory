@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule3.credit-retirement-savings",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule3-credit-retirement-savings",
+  "question": "How much is your retirement savings contributions credit, from Form 8880, line 10? It is for money you put into an IRA or a retirement plan at work, at lower incomes. Enter $0 if none. Attach Form 8880 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

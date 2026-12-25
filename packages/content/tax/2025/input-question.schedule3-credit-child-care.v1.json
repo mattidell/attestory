@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule3.credit-child-care",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule3-credit-child-care",
+  "question": "How much is your credit for child and dependent care, from Form 2441, line 9c? It is for care you paid for so you could work or look for work. Enter $0 if none. Attach Form 2441 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

@@ -9,54 +9,19 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule3.line1-direct-ftc",
-    "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
+    "tax.us.2025.schedule3.line8-total"
   ],
-  "pins": [
-    {
-      "id": "tax.us.2025.schedule3.line1-direct-ftc",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "pins": [],
   "when": true,
   "value": {
-    "op": "choose",
-    "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.schedule3-scope.no-other-part1-credits",
-          "version": "v1"
-        },
-        "value": "yes"
-      }
-    },
-    "then": {
-      "op": "ref",
-      "name": "tax.us.2025.schedule3.line1-direct-ftc"
-    },
-    "else": {
-      "op": "block",
-      "code": "DEPENDENCY_INVALID",
-      "missing": [
-        "tax.us.2025.schedule3-scope.no-other-part1-credits"
-      ]
-    }
+    "op": "ref",
+    "name": "tax.us.2025.schedule3.line8-total"
   },
   "publishes": "tax.us.2025.ctc.sch8812.worksheet-a.line-2",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule3.line1-direct-ftc",
-      "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
+      "tax.us.2025.schedule3.line8-total"
     ]
   },
   "citations": [
@@ -65,5 +30,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Worksheet A line 2: Schedule 3 line 1 (direct foreign tax credit). Schedule 3 lines 2-6 must be absent; Worksheet B's credits are among them."
+  "notes": "Worksheet A line 2: Schedule 3 lines 1, 2, 3, 4 and 5b, which is line 8 because no other Part I credit is worked out here. Worksheet B is for credits among those others."
 }
