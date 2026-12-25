@@ -2936,7 +2936,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7b8d7085ba66686785217e407d0beed6d9eb6aa1a06ff0e7997311b6034812cc",
+      "checksum": "ba76a5c6f52b4fee3c272d071865be100608e482fd33220cfdc467803036487c",
       "id": "tax.us.2025.input-question.schedule1-line25-other-adjustments",
       "version": "v1"
     },
@@ -6806,7 +6806,7 @@
       "version": "v1"
     },
     {
-      "checksum": "64f2bb44d88f96c840ccca27de2d8d8ad72df0cacdece84115fd7562f656f397",
+      "checksum": "601d5ef94f664410b4dd8fa60343aa1c817da3f3654cd187ed9e6804080344f4",
       "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
       "version": "v1"
     },
@@ -6956,7 +6956,7 @@
       "version": "v1"
     },
     {
-      "checksum": "82c1e09804a4b5c57fb48f3adf5a43e32eccd7143fd408f5a8022ba6bdd776bd",
+      "checksum": "a466dd71990316ed053cb041de9f969940e343cf5215c8b0b8e046ee15fda533",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },

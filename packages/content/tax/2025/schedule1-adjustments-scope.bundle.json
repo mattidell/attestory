@@ -323,7 +323,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The total of the other adjustments on Schedule 1, lines 24a through 24z (Schedule 1, line 25). An amount the person enters. $0 means none.",
+      "title": "The total of the other adjustments on Schedule 1, lines 24a through 24k (Schedule 1, line 25). An amount the person enters. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0

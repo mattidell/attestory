@@ -378,7 +378,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - Eight are amounts the person enters: educator expenses, the expenses of
        reservists, performing artists and fee-basis officials, a health savings account,
        a move under military orders, a penalty for taking savings out early, an IRA, an
-       Archer MSA, and everything on lines 24a through 24z. Each is assumed $0.
+       Archer MSA, and everything on lines 24a through 24k. Each is assumed $0.
      - Nine yes/no answers went, one of them about line 24z, which the 2025
        instructions say to leave blank.
      - The amounts lower income on line 10, and also in the student loan phase-out and
