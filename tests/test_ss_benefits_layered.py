@@ -133,6 +133,7 @@ def _slice() -> RuleSlice:
     corpus, _ = load_corpus(core_v1.CONTENT)
     validation = validate_package(package, corpus, DerivationSchemas())
     keep = {_resolved(token).replace(P, P + "rule.") for token in ALL} | {
+        P + f"rule.ss-benefits-scope.{ELECTION}-on-record",
         P + "rule.eic.no-unsupported-situations-current-yes",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
         P + "rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes",
@@ -194,8 +195,9 @@ ASSUMPTION_DROP = (
 
 def test_posture_on_assumes_every_unanswered_condition() -> None:
     published, blocked = _resolve(_acts(drop=PROOF_DROP))
-    assert sorted(blocked) == [ELECTION]
-    assert blocked[ELECTION]["code"] == "DEPENDENCY_ABSENT"
+    assert not blocked
+    # Nothing on record has a lump-sum election, so it is settled without an assumption.
+    assert published[ELECTION]["value"] == "yes" and "posture" not in published[ELECTION]["resolution"]
     for token in DEFAULTED:
         assert published[token]["value"] == "yes"
         assert published[token]["resolution"]["posture"]["scope"] == ("income-exclusions" if token in SHARED else SCOPE)
@@ -207,8 +209,8 @@ def test_posture_on_assumes_every_unanswered_condition() -> None:
 
 def test_posture_off_asks_for_every_condition() -> None:
     published, blocked = _resolve(_acts(default="off", drop=PROOF_DROP))
-    assert not published
-    assert sorted(blocked) == sorted(ALL)
+    assert sorted(published) == [ELECTION]
+    assert sorted(blocked) == sorted(DEFAULTED)
     assert {d["code"] for d in blocked.values()} == {"DEPENDENCY_ABSENT"}
 
 
@@ -218,11 +220,11 @@ def test_a_topic_override_beats_the_workspace_default(override: str) -> None:
         default="off" if override == "on" else "on", override=override, drop=PROOF_DROP,
     ))
     if override == "on":
-        assert sorted(blocked) == [ELECTION]
+        assert not blocked
         assert {published[token]["value"] for token in DEFAULTED} == {"yes"}
     else:
-        assert not published
-        assert sorted(blocked) == sorted(ALL)
+        assert sorted(published) == [ELECTION]
+        assert sorted(blocked) == sorted(DEFAULTED)
 
 
 @pytest.mark.parametrize("default", ["off", "on"])

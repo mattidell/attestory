@@ -108,6 +108,13 @@ def test_entered_payments_replace_the_assumed_ones() -> None:
     assert lines["form1040.line-35a"].get("value") == lines["form1040.line-34"]["value"] - 100
 
 
+def test_applying_more_than_the_refund_asks_for_the_amount_again() -> None:
+    r = _start()
+    r.answer("payments.overpayment-applied-to-2026", 999999)
+    says = _blocked(_run(r))["form1040.line-35a"]
+    assert len(says) == 1 and "want applied to your 2026 estimated tax" in says[0]
+
+
 def test_the_lump_sum_election_is_not_asked_and_an_answer_still_counts() -> None:
     lines: dict[str | None, dict[str, dict[str, Any]]] = {}
     for answer in (None, "yes", "no"):

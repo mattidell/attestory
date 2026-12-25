@@ -120,7 +120,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The amount of the Form 1040 line 34 overpayment the taxpayer elects to apply to 2026 estimated tax (Form 1040 line 36), an amount entered by the taxpayer. Required only when line 34 is more than $0; an amount above line 34 blocks rather than being reduced. No default.",
+      "title": "The amount of the Form 1040 line 34 overpayment the taxpayer elects to apply to 2026 estimated tax (Form 1040 line 36), an amount entered by the taxpayer. Required only when line 34 is more than $0; an amount above line 34 blocks rather than being reduced.",
       "value_schema": {
         "minimum": 0,
         "type": "number"

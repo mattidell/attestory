@@ -42,8 +42,6 @@
         "description": "Nothing on record has a lump-sum election."
       }
     ],
-    "left_with_person": [
-      "The election is a choice you make on this return. It can only matter if a Form SSA-1099 shows benefits for an earlier year."
-    ]
+    "left_with_person": []
   }
 }

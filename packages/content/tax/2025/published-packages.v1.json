@@ -2031,7 +2031,7 @@
       "version": "v2"
     },
     {
-      "checksum": "fa9513d20536ef8a69ef5a766fbc39e5d4799f3881a79c8638f004cabc3f7106",
+      "checksum": "f245fb83dece9b35f5e843a5ddf0eae3c020274af82d4abb2f3f489c16fe1271",
       "id": "tax.us.2025.form1040.line-26",
       "version": "v2"
     },
@@ -3361,7 +3361,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0d80eac97af9a0c4868e6f0b0e6c9ec71fac4af55f5950a1c7d23e7954b36af9",
+      "checksum": "4abb96915f68d82f1d5cca1c7cd41de532bf335450babb65ea7e65e69d48c762",
       "id": "tax.us.2025.refund-or-amount-owed-questions.vocabulary",
       "version": "v1"
     },
@@ -5266,7 +5266,7 @@
       "version": "v1"
     },
     {
-      "checksum": "925dab1985d4ceca90768c6127ed81dcb8358c4be2d522e708dbb90ec5492d2c",
+      "checksum": "b3fb081cddde889701f25f05946ffd0603e96cee85b1aa2e511fdc08cbecd6c4",
       "id": "tax.us.2025.rule.form1040-line36",
       "version": "v1"
     },
@@ -6396,7 +6396,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4aebe3cdc506fa48822ccfcc466b2416323bda6b68cb7ece4f5b2b9fd1c9e933",
+      "checksum": "4ff801fb66ce5ae21609d4b3f8203aa98fe9e3950b0739bfd60dd92675e71214",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-lump-sum-election-resolved",
       "version": "v1"
     },

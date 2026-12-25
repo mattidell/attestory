@@ -314,6 +314,9 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - Estimated payments are the riskiest of these, because forgetting them loses the
        person money. The $0 is on the record like any other assumption.
+     - Left open: owing $1,000 or more after withholding is a sign that estimated
+       payments were made, or that a penalty is due. Both are still assumed away then.
+       The app holds what it needs to ask only in that case. *Planned.*
      - Applying a refund to next year is a choice the person makes by entering an
        amount. Entering nothing isn't taken to leave it open.
      - Left open: a state tax refund stops the return, though it isn't taxable for
@@ -439,6 +442,10 @@ Each item is its own reviewed change, and each gets a logic review.
   - An answer that a list of sales is complete still needs a sale list to be open, or
     it asks the same question again. To be checked through the way answers are saved.
     *Planned.*
+  - Applying more than the refund to next year stopped the refund with no reason.
+    *Fixed.* Line 26 said the person had entered the assumed $0. *Fixed.*
+  - Head of household, qualifying surviving spouse and married filing separately are
+    still asked whether the status fits. *To be looked at next.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
