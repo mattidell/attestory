@@ -3106,7 +3106,7 @@
       "version": "v1"
     },
     {
-      "checksum": "57f579686e05f591c23a6a92473ea3479b5674f34033a8c051e88377956d83a5",
+      "checksum": "5e6a30f030754264e9b8ec67e3dd05a59694e675abf90c75c18f4ec60418720d",
       "id": "tax.us.2025.odc-relative-roster.vocabulary",
       "version": "v1"
     },
@@ -5146,17 +5146,12 @@
       "version": "v1"
     },
     {
-      "checksum": "c2d55b3907a570cc632de2a040b936ff3bcd823900340ff88c59fef4528c4b3f",
+      "checksum": "248bc4b47a3605eeb9143f325baac0b9e496058efc6ebbae7ff546bb03604f22",
       "id": "tax.us.2025.rule.filing-status.relative-answered",
       "version": "v1"
     },
     {
-      "checksum": "755d8bc962b5ef7693ed3c99aa5baed59878792d13d647d38bb1d5a880817499",
-      "id": "tax.us.2025.rule.filing-status.relative-income-answered",
-      "version": "v1"
-    },
-    {
-      "checksum": "4ac161c67f62b9f9a2fc05f1380dbcc076538b04471e1e49ff82e17c130494db",
+      "checksum": "1480fbed718d948c66987ef24dd1db1c70f90822697ba014b7baef3c4b0eed9e",
       "id": "tax.us.2025.rule.filing-status.relative-is-dependent",
       "version": "v1"
     },
@@ -5441,7 +5436,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e2bd3d1bb48e51c156a70113825b3a95cb9761958d3385c51675d0fbc53f5168",
+      "checksum": "fab1ebe1238623d33f3958381095aa96c192af4b681448ad0be0a8de5ad9d961",
       "id": "tax.us.2025.rule.hoh.tests-met-effective",
       "version": "v1"
     },
@@ -5831,7 +5826,7 @@
       "version": "v1"
     },
     {
-      "checksum": "05380130e07bc8172cf9e72754fd2fa20b6a6733b51c096b69e90437f5332728",
+      "checksum": "9ba17f86b4bf65ef4fbfb23d1930cbae5a59469ef7b6c68b27ac767af8e3f196",
       "id": "tax.us.2025.rule.qss.tests-met-effective",
       "version": "v1"
     },
@@ -6933,7 +6928,7 @@
   ],
   "packages": [
     {
-      "checksum": "8e4b1d2bcd888e03f0c7ac2c153dcea50abd2b84d9fc041505b65da881300646",
+      "checksum": "0832d58ef834934536d477cd696c36ec37f8cb8f7262ed07fb56470db117b5fa",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

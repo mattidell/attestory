@@ -12,9 +12,7 @@
     "id": "tax.us.2025.odc.dependent.other-dependent-box",
     "version": "v1"
   },
-  "requires": [
-    "tax.us.2025.filing-status.relative-answered"
-  ],
+  "requires": [],
   "pins": [],
   "when": true,
   "value": {
@@ -42,20 +40,27 @@
           }
         },
         {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.filing-status.relative-answered"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.odc.dependent.other-dependent-box",
-              "version": "v1"
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "link_count",
+                "links": "tax.us.2025.odc.dependent.tests-a-met"
+              },
+              "right": 0
             },
-            "value": "yes"
-          }
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "link_count",
+                "links": "tax.us.2025.odc.dependent.tests-b-met"
+              },
+              "right": 0
+            }
+          ]
         }
       ]
     },
@@ -127,10 +132,8 @@
   "publishes": "tax.us.2025.filing-status.relative-is-dependent",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": [
-      "tax.us.2025.filing-status.relative-answered"
-    ]
+    "missing": []
   },
   "citations": [],
-  "notes": "Whether this relative is known to be the person's dependent: on the list as one, with every dependent test met. A failed or unanswered test makes it no; the credit for other dependents names the test."
+  "notes": "Whether this relative is known to be the person's dependent: on the list as one, with every dependent test met. A failed test, or one that waits for an answer, makes it no; the credit for other dependents names the test."
 }

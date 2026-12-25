@@ -498,6 +498,10 @@ Each item is its own reviewed change, and each gets a logic review.
     *Fixed:* being unmarried is an assumption, and any answer about it replaces it.
   - The first draft counted anyone on a list, even when the answers said they don't
     qualify. *Fixed.*
+  - One relative with a question still open held up the status when another already
+    qualified. *Fixed.*
+  - A relative who already fails one test still has the status wait for the other
+    question about them, which the credit asks anyway. *Provisional.*
   - A relative who failed a dependent test stopped the return with no reason. *Fixed.*
   - The age and claim of a listed child aren't checked for the status, nor that a
     surviving spouse's child is a child or stepchild and not a foster child. *Provisional.*

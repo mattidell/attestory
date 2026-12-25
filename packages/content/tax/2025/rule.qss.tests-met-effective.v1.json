@@ -172,5 +172,5 @@
       "value": "yes"
     }
   },
-  "notes": "The answer about the tests for this filing status, or yes when someone on record could qualify the person and nothing says otherwise. With nobody on record, or a child who lived somewhere else, the question is asked."
+  "notes": "The answer about the tests for this filing status, or yes when someone on record could qualify the person and nothing says otherwise. With nobody on record, or nobody who qualifies, the question is asked. While a listed relative could still qualify, the questions about them come first."
 }

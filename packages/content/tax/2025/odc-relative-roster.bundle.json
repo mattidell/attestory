@@ -321,6 +321,62 @@
         "type": "string"
       },
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.odc.dependent.tests-a-met",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "dependent",
+          "entity_kind": "tax.us.odc-dependent"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "1 when this relative meets the relationship, qualifying child, income and support tests, 0 when one fails. Worked out from the answers, never recorded.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.odc.dependent.tests-b-met",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "dependent",
+          "entity_kind": "tax.us.odc-dependent"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "1 when this relative meets the identification number, citizenship and joint return tests, 0 when one fails. Worked out from the answers, never recorded.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.odc-relative-roster.vocabulary",

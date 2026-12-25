@@ -12041,12 +12041,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.filing-status.relative-income-answered",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.filing-status.relative-answered",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -12125,7 +12119,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "8e4b1d2bcd888e03f0c7ac2c153dcea50abd2b84d9fc041505b65da881300646",
+  "package_checksum": "0832d58ef834934536d477cd696c36ec37f8cb8f7262ed07fb56470db117b5fa",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

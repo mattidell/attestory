@@ -126,6 +126,22 @@ def test_one_dependent_relative_is_enough_beside_one_who_is_not(other: dict[str,
     assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH]
 
 
+def test_without_assumptions_one_dependent_relative_is_still_enough() -> None:
+    """A test that waits for an answer about one relative says nothing about another."""
+    r = Return()
+    r.answer("filing-status", HOH)
+    ordinary = {test: "yes" for test in ("relationship", "not-qualifying-child", "tin", "citizen-or-resident", "not-joint-return")}
+    for name, facts in (("Parent", {**ordinary, **DEPENDENT}), ("Cousin", DEPENDENT)):
+        keys = {"dependent": r.entity(name.lower(), "odc-dependent", f"Demo {name}")}
+        r.member("odc.relative-roster", "odc.dependent.other-dependent-box", keys, "yes")
+        for fact, value in facts.items():
+            r.answer(f"odc.dependent.{fact}", value, keys)
+    saved = ro.run_saved(ro.materialize(r.person()))  # the reference settings assume little
+    assert saved["outcome"] == "success", saved
+    results = {finding["symbol"].removeprefix(P): finding["value"] for finding in saved["findings"].values() if "symbol" in finding}
+    assert int(results["filing-status.someone-qualifies-head-of-household"]) == 1
+
+
 def test_an_unanswered_relative_is_asked_about_first() -> None:
     """The status waits for the relative, not for the person, unless they have already answered."""
     lines, says = _run(HOH, relative={})
