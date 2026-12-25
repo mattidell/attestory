@@ -107,6 +107,7 @@ one. Reviewing an answer below may show that it has since changed.</p>
   // (``citation-walk.v1.html``) for this identical row shape. This page is
   // its own artifact and never imports across surfaces.
   var QUALIFIED_SENTENCE = {
+    "entered-amount": "This statement counts for the amount you said qualifies: ",
     "loan-qualification": "This statement counts because its loan qualifies.",
     "loan-record": "This statement counts from the loan links and answers on record.",
     "older-answer": "This statement counts from your answer that box 1 has no non-qualified loan component.",
@@ -237,7 +238,7 @@ one. Reviewing an answer below may show that it has since changed.</p>
     if (row.qualifiedBy !== undefined) {
       var sentence = QUALIFIED_SENTENCE[row.qualifiedBy];
       if (!sentence) { throw new Error("correction-page-unknown-route: " + String(row.qualifiedBy)); }
-      top.push(el("div", { className: "row", textContent: sentence }));
+      top.push(el("div", { className: "row", textContent: sentence + (row.qualifiedAmount === undefined ? "" : String(row.qualifiedAmount) + ".") }));
     }
 
     return el("div", { className: "explanation-row" }, top.concat(groups));

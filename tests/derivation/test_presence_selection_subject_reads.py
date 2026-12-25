@@ -194,10 +194,10 @@ class TrackOneA4Cases(Agreeing):
 class LazyRead(Agreeing):
     """The declared read refuses only when the selected expression reaches it."""
 
-    def test_married_filing_separately_blocks_before_reading_the_entries(self) -> None:
+    def test_married_filing_separately_is_zero_before_reading_the_entries(self) -> None:
         # The combined path requires the effective scope symbols before it
         # evaluates filing status. Those are supplied; the statement reads
-        # are not, and the block still does not pin them.
+        # are not, and the zero does not pin them.
         effective = (
             "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
             "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
@@ -218,8 +218,8 @@ class LazyRead(Agreeing):
         self.assert_agree(forward, reference)
         for result in (forward, reference):
             outcome = fx.line21(result)
-            self.assertEqual(outcome["code"], "SLI_MFS_INELIGIBLE")
-            self.assertEqual(derived_pins(outcome["pins"]), [])
+            self.assertEqual(outcome["value"], "0")
+            self.assertEqual(derived_pins(outcome["finding"]["pins"]), [])
 
 
 class ActivityOnlySource(Agreeing):

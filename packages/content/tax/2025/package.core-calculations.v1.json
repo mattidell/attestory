@@ -2532,6 +2532,10 @@
     {
       "id": "tax.us.2025.input-question.schedule3-scope-no-other-part1-credits",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098e-interest-that-qualifies",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -11431,9 +11435,21 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-statement-qualified-interest",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098e-interest-that-qualifies",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "ba065873ae33571a79d80d6e29a5c1c9bb42a473f424a6ccfc79e9bb82092e4e",
+  "package_checksum": "bce72ad88141e8a89803034bc32051c2a67a451d46f611bdd807c3b8e4beed59",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

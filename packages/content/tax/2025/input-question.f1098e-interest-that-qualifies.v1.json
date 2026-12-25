@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098e.interest-that-qualifies",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1098e-interest-that-qualifies",
+  "question": "How much of the interest in box 1 of this Form 1098-E qualifies for the student loan interest deduction, before the income and filing limits? Leave out interest on a loan from a relative or a qualified employer plan, on a loan or part of a loan that didn't pay for school costs, and interest paid with tax-free employer help or tax-free earnings from a tuition program. Enter 0 if none of it qualifies.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

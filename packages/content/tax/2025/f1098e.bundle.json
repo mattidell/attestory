@@ -24,7 +24,9 @@
         {
           "name": "tax-year",
           "kind": "literal",
-          "values": ["2025"]
+          "values": [
+            "2025"
+          ]
         }
       ],
       "value_schema": {
@@ -55,13 +57,19 @@
         {
           "name": "tax-year",
           "kind": "literal",
-          "values": ["2025"]
+          "values": [
+            "2025"
+          ]
         }
       ],
       "value_schema": {
         "anyOf": [
-          {"type": "null"},
-          {"const": false}
+          {
+            "type": "null"
+          },
+          {
+            "const": false
+          }
         ]
       },
       "supersession": {
@@ -88,12 +96,17 @@
         {
           "name": "tax-year",
           "kind": "literal",
-          "values": ["2025"]
+          "values": [
+            "2025"
+          ]
         }
       ],
       "value_schema": {
         "type": "string",
-        "enum": ["yes", "no"]
+        "enum": [
+          "yes",
+          "no"
+        ]
       },
       "supersession": {
         "policy": "free"
@@ -119,12 +132,17 @@
         {
           "name": "tax-year",
           "kind": "literal",
-          "values": ["2025"]
+          "values": [
+            "2025"
+          ]
         }
       ],
       "value_schema": {
         "type": "string",
-        "enum": ["yes", "no"]
+        "enum": [
+          "yes",
+          "no"
+        ]
       },
       "supersession": {
         "policy": "free"
@@ -150,12 +168,17 @@
         {
           "name": "tax-year",
           "kind": "literal",
-          "values": ["2025"]
+          "values": [
+            "2025"
+          ]
         }
       ],
       "value_schema": {
         "type": "string",
-        "enum": ["yes", "no"]
+        "enum": [
+          "yes",
+          "no"
+        ]
       },
       "supersession": {
         "policy": "free"
@@ -181,12 +204,17 @@
         {
           "name": "tax-year",
           "kind": "literal",
-          "values": ["2025"]
+          "values": [
+            "2025"
+          ]
         }
       ],
       "value_schema": {
         "type": "string",
-        "enum": ["yes", "no"]
+        "enum": [
+          "yes",
+          "no"
+        ]
       },
       "supersession": {
         "policy": "free"
@@ -212,12 +240,17 @@
         {
           "name": "tax-year",
           "kind": "literal",
-          "values": ["2025"]
+          "values": [
+            "2025"
+          ]
         }
       ],
       "value_schema": {
         "type": "string",
-        "enum": ["yes", "no"]
+        "enum": [
+          "yes",
+          "no"
+        ]
       },
       "supersession": {
         "policy": "free"
@@ -238,11 +271,46 @@
         {
           "name": "tax-year",
           "kind": "literal",
-          "values": ["2025"]
+          "values": [
+            "2025"
+          ]
         }
       ],
       "value_schema": {
         "type": "boolean"
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098e.interest-that-qualifies",
+      "version": "v1",
+      "title": "How much of the interest in box 1 of one Form 1098-E qualifies for the student loan interest deduction, before the income and filing limits. Recorded only when not all of it does. Zero means none does.",
+      "identity_keys": [
+        {
+          "name": "lender",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098e-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
       },
       "supersession": {
         "policy": "free"

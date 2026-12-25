@@ -19,6 +19,7 @@ from packages.derivation.presentation.shared import (
 )
 from packages.derivation.presentation.topics.student_loans.constants import (
     LINE21_EXPLANATION_VERSION,
+    _SLI_AMOUNT_FACT_TYPE,
     _SLI_BOX1_FACT_TYPE,
     _SLI_DECLARED_PROPOSITION,
     _SLI_FILING_STATUS_FACT_TYPE,
@@ -29,6 +30,7 @@ from packages.derivation.presentation.topics.student_loans.constants import (
     _SLI_OLDER_SYMBOL,
     _SLI_QUALIFICATION_RULE_ID,
     _SLI_QUALIFICATION_SYMBOL,
+    _SLI_QUALIFIED_INTEREST_SYMBOL,
     _SLI_CONCLUSION_SYMBOL,
     _SLI_STATEMENT_LINK_TYPES,
     _SLI_BORROWING_ANSWER_TYPES,
@@ -282,7 +284,14 @@ def _sli_line21_explanation(
     if not identities:
         return None
 
+    entered = {
+        _sli_statement_identity(fact.keys) for finding_id in current
+        if (finding := state.findings.get(finding_id)) is not None
+        and (fact := fact_map.get(str(finding.get("fact_id")))) is not None
+        and fact.fact_type_id == _SLI_AMOUNT_FACT_TYPE
+    }
     rows: list[dict[str, Any]] = []
+    qualified: list[Any] = []
     for identity in sorted(identities):
         keys = identities[identity]
         matching = sorted(index for index, found in reason_identities.items() if found == identity)
@@ -311,7 +320,14 @@ def _sli_line21_explanation(
         }
         if amount is not None:
             row["amount"] = _numeric_value(amount, symbol=f"{_SLI_BOX1_FACT_TYPE}|{box1_fact_id}")
+        counted = publications_by_symbol.get(f"{_SLI_QUALIFIED_INTEREST_SYMBOL}|{box1_fact_id}")
+        qualified.append(None if counted is None else _numeric_value(
+            counted["value"], symbol=f"{_SLI_QUALIFIED_INTEREST_SYMBOL}|{box1_fact_id}"))
         qualified_by = _sli_qualified_by(box1_fact_id, publications_by_symbol)
+        if identity in entered:
+            qualified_by = "entered-amount" if counted is not None else None
+            if counted is not None and status["kind"] == "no-reason":
+                row["qualifiedAmount"] = qualified[-1]
         if qualified_by is not None and status["kind"] == "no-reason":
             row["qualifiedBy"] = qualified_by
             if qualified_by == "loan-record":
@@ -366,7 +382,12 @@ def _sli_line21_explanation(
                 if publication is not None and publication.get("symbol") == _SLI_TOTAL_INCOME_SYMBOL:
                     total_income = publication.get("value")
         working: dict[str, Any] = {
-            "lineOneSubtotal": _numeric_value(line1_publication["value"], symbol=_SLI_LINE1_SUBTOTAL_SYMBOL),
+            # The interest that qualifies. A line that is zero for another reason may leave
+            # a statement open, and then shows what the statements report.
+            "lineOneSubtotal": (
+                _numeric_value(line1_publication["value"], symbol=_SLI_LINE1_SUBTOTAL_SYMBOL)
+                if None in qualified else sum(qualified)
+            ),
             "parameters": parameters,
             "value": resolved["value"],
         }

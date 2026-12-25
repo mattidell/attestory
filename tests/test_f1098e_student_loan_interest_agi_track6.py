@@ -430,10 +430,10 @@ class TestPathFUniversalComponentViolation(unittest.TestCase):
         assert model is not None
         rows = _line21_rows(report)
         self.assertEqual(rows[0]["disposition"], "blocked")
-        self.assertEqual(rows[0]["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+        self.assertEqual(rows[0]["code"], "DEPENDENCY_INVALID")
         self.assertEqual(_disposition(model, "line-sch1-21"), "blocked")
         line21 = next(section for section in model["sections"] if section["id"] == "line-sch1-21")
-        self.assertEqual(line21["resolved"]["activeCodes"], ["SLI_UNIVERSAL_COMPONENT_VIOLATION"])
+        self.assertEqual(line21["resolved"]["activeCodes"], ["DEPENDENCY_INVALID"])
         self.assertEqual(_disposition(model, "line-10"), "blocked")
         line10 = next(section for section in model["sections"] if section["id"] == "line-10")
         self.assertEqual(line10["resolved"]["activeCodes"], ["DEPENDENCY_ABSENT"])
@@ -605,7 +605,7 @@ class TestPathJMultiStatementDisagreement(unittest.TestCase):
     *disagreeing* current findings for a symbol that is not a collect
     source name is left unbound (an ordinary blocked disposition) rather
     than arbitrarily picking one. **Both orderings below now correctly
-    block** with ``SLI_UNIVERSAL_COMPONENT_VIOLATION`` -- there is no
+    block** with ``DEPENDENCY_INVALID``, naming the statement -- there is no
     longer an "order" that matters, since the witness is read via a
     universal test over every member, not a single arbitrary one. Kept as
     permanent regression fixtures for both statement orderings."""
@@ -632,7 +632,7 @@ class TestPathJMultiStatementDisagreement(unittest.TestCase):
         rows = _line21_rows(report)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["disposition"], "blocked")
-        self.assertEqual(rows[0]["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+        self.assertEqual(rows[0]["code"], "DEPENDENCY_INVALID")
         self.assertEqual(_disposition(model, "line-sch1-21"), "blocked")
 
     @pytest.mark.live  # slice case: 1.1 s per call on a CI verify shard, up to 3x that in quick; runs in verify
@@ -650,7 +650,7 @@ class TestPathJMultiStatementDisagreement(unittest.TestCase):
         rows = _line21_rows(report)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["disposition"], "blocked")
-        self.assertEqual(rows[0]["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+        self.assertEqual(rows[0]["code"], "DEPENDENCY_INVALID")
         self.assertEqual(_disposition(model, "line-sch1-21"), "blocked")
 
 

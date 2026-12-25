@@ -117,9 +117,11 @@ class BaseCorrection(_State):
         self.assertEqual(cedar_row["status"]["kind"], "named-by-reason")
         # The row carries the sentence of the line 21 reason that names
         # Cedar's statement, resolved through the row's own reason index.
-        [cedar_reason] = [reason for reason in model_reasons(calculation)
+        cedar_reasons = [reason for reason in model_reasons(calculation)
                           if reason["statementLabel"]["lender"] == "Cedar Servicing"]
-        self.assertEqual(cedar_row["reasonSentences"], [cedar_reason["sentence"]])
+        self.assertEqual(cedar_row["reasonSentences"], [reason["sentence"] for reason in cedar_reasons])
+        cedar_reason, question = cedar_reasons
+        self.assertIn("How much of the interest", question["sentence"])
         # And that reason is the one this correction causes: the loan did not
         # pay only for school costs.
         self.assertIn("did not pay only for school costs", cedar_reason["sentence"])
@@ -300,7 +302,7 @@ class D1Attribution(_State):
         self.assertEqual(now[ids["spring_loan"]], "Spring study loan")
         # The newer no contradicts the older yes on this form.
         self.assertEqual(cedar_row["status"]["kind"], "named-by-reason")
-        self.assertEqual(len(cedar_row["reasonSentences"]), 1)
+        self.assertEqual(len(cedar_row["reasonSentences"]), 2)  # the reason, then the amount question
 
 
 if __name__ == "__main__":

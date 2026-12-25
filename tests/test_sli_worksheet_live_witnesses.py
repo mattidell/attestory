@@ -11,7 +11,7 @@ from packages.tax.sli_relationship_review import save_review
 from tests.helpers.rule_slice import pin_ids, subject_publications
 from tests.helpers.sli_live import run_live
 from tests.helpers.sli_recording import BOX1, COMMON, USER, Return
-from tests.helpers.sli_worksheet import COMBINED_STANDING, STANDING, QUALIFICATION, Outcome, published
+from tests.helpers.sli_worksheet import COMBINED_STANDING, QUALIFICATION, QUALIFIED_INTEREST, STANDING, Outcome, published
 
 pytestmark = pytest.mark.live
 
@@ -53,8 +53,13 @@ class WorksheetInputWitnesses(unittest.TestCase):
             derived = {pin["id"] for pin in finding["pins"] if pin.get("origin") == "derived"}
             self.assertEqual(derived, {
                 subject_publications(outcome.forward, symbol)[ws.statement["cedar"]]["id"]
-                for symbol in (QUALIFICATION, "tax.us.2025.sli.worksheet-standing")
+                for symbol in (QUALIFIED_INTEREST,)
             })
+            counted = subject_publications(outcome.forward, QUALIFIED_INTEREST)[ws.statement["cedar"]]
+            self.assertTrue({
+                subject_publications(outcome.forward, symbol)[ws.statement["cedar"]]["id"]
+                for symbol in (QUALIFICATION, "tax.us.2025.sli.worksheet-standing")
+            } <= {pin["id"] for pin in counted["pins"]})
             self.assertIn(combined["id"], _lineage(outcome, finding))
             for tail in COMMON:
                 answer = ws.current_finding(f"tax.us.2025.f1098e.{tail}", ws.statement_keys["cedar"])

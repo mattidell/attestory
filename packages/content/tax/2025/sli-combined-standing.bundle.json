@@ -253,7 +253,7 @@
           },
           {
             "const": "loan-does-not-qualify",
-            "description": "An answer for this statement rules out the deduction. Check which interest qualifies."
+            "description": "An answer you gave means that not all of the interest on this statement qualifies."
           },
           {
             "const": "qualification-only",
@@ -489,7 +489,7 @@
           },
           {
             "const": "loan-does-not-qualify",
-            "description": "An answer for this statement rules out the deduction. Check which interest qualifies."
+            "description": "An answer you gave means that not all of the interest on this statement qualifies."
           },
           {
             "const": "qualification-only",

@@ -335,7 +335,7 @@ class R3TwoStatementsBothPathsPresent(unittest.TestCase):
             self.assertNotIn("qualifiedBy", birch)
             # Each row names its own reason; neither borrows the other's.
             reasons = outcome.line21["reasons"]
-            self.assertEqual(len(reasons), 2)
+            self.assertEqual(len(reasons), 4)  # each statement: its reason, then the amount question
             self.assertNotEqual(cedar["status"]["reasonIndices"], birch["status"]["reasonIndices"])
             _assert_reasons_belong_to(self, ws, outcome, cedar, "cedar")
             _assert_reasons_belong_to(self, ws, outcome, birch, "birch")
@@ -404,7 +404,7 @@ class R4IdenticalLabelsStayDistinct(unittest.TestCase):
                 self.assertNotIn("qualifiedBy", row)
 
             reasons = outcome.line21["reasons"]
-            self.assertEqual(len(reasons), 2)
+            self.assertEqual(len(reasons), 4)  # each statement: its reason, then the amount question
             autumn_row = by_loan[("Autumn study loan",)]
             spring_row = by_loan[("Spring study loan",)]
             self.assertNotEqual(autumn_row["status"]["reasonIndices"], spring_row["status"]["reasonIndices"])
