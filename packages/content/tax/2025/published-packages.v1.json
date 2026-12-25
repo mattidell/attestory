@@ -56,7 +56,7 @@
       "version": "v1"
     },
     {
-      "checksum": "12cea08f57a7cf233aebb3b8a685f8bd5a64a6d2f6f2b059b5fccdce4f76d758",
+      "checksum": "b81c82f34bd3a6fac66befb876c27b1a1ff30a207cf8090138bf0b4de2157932",
       "id": "tax.us.2025.answer-explanation.qbi-no-qbi-deduction-declared-no",
       "version": "v1"
     },
@@ -2166,7 +2166,7 @@
       "version": "v2"
     },
     {
-      "checksum": "0efe807cb68df92f1294a0e3d8a6dd15848bdad3ebf39de9b3595f5ea308e1f9",
+      "checksum": "b0898fc0d864adcd509e1a0ba485e7d49ac7abd79fbe9f836166cd78d55c256d",
       "id": "tax.us.2025.form1040.line-13a",
       "version": "v2"
     },

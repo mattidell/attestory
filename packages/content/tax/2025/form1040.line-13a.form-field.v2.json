@@ -23,11 +23,11 @@
     },
     "computed_zero": {
       "render": "0",
-      "explain": "There are no dividends from box 5 of Form 1099-DIV, or no taxable income left after qualified dividends and net capital gain to base the deduction on."
+      "explain": "There are no dividends from box 5 of Form 1099-DIV, there is no taxable income left after qualified dividends and net capital gain to base the deduction on, or the deduction rounds to $0."
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "There are no dividends from box 5 of Form 1099-DIV, or no taxable income left after qualified dividends and net capital gain to base the deduction on."
+      "explain": "There are no dividends from box 5 of Form 1099-DIV, there is no taxable income left after qualified dividends and net capital gain to base the deduction on, or the deduction rounds to $0."
     },
     "blocked": {
       "render": "",
@@ -39,7 +39,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "This line isn't worked out for business or partnership income, and you said you have some."
+      "explain": "This line isn't worked out for business, partnership, estate or trust income, or for a loss of that kind left over from an earlier year, and you said you have some."
     }
   }
 }
