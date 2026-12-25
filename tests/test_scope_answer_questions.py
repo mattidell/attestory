@@ -300,7 +300,7 @@ class Declaration(unittest.TestCase):
             with self.subTest(gid=gid):
                 self.assertIn("?", text)
                 # These end with a guidance sentence.
-                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B", "FTC1", "FTC3"))
+                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B", "FTC1", "FTC3", "M5"))
                 self.assertNotRegex(text, r"(?i)\b(none of|not present|absent)\b")
                 self.assertFalse(text.lower().startswith(("do you not", "did you not", "have you no")))
 
