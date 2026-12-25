@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.qbi-no-qbi-deduction-declared-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.qbi.no-qbi-deduction-declared",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said you have business or partnership income that could give you a deduction. This return works out the deduction only for dividends in box 5 of Form 1099-DIV."
+}

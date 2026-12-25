@@ -8,28 +8,44 @@
     "family": "individual-income-tax"
   },
   "role": "computation",
-  "requires": ["tax.us.2025.qbi.no-qbi-deduction-declared-resolved"],
-  "pins": [
-    { "role": "input", "id": "tax.us.2025.qbi.no-qbi-deduction-declared-resolved", "version": "v1", "origin": "assertion" }
+  "requires": [
+    "tax.us.2025.qbi.no-qbi-deduction-declared-resolved",
+    "tax.us.2025.form8995.line15-deduction"
   ],
+  "pins": [],
   "when": {
     "op": "categorical_compare",
     "cmp": "eq",
-    "left": { "op": "ref", "name": "tax.us.2025.qbi.no-qbi-deduction-declared-resolved" },
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.qbi.no-qbi-deduction-declared-resolved"
+    },
     "right": {
       "op": "category_literal",
-      "fact_type": { "id": "tax.us.2025.qbi.no-qbi-deduction-declared", "version": "v1" },
+      "fact_type": {
+        "id": "tax.us.2025.qbi.no-qbi-deduction-declared",
+        "version": "v1"
+      },
       "value": "yes"
     }
   },
-  "value": 0,
+  "value": {
+    "op": "ref",
+    "name": "tax.us.2025.form8995.line15-deduction"
+  },
   "publishes": "tax.us.2025.deductions.qbi",
   "citations": [
-    { "id": "tax.us.2025.citation.form1040.line-13a", "version": "v1" }
+    {
+      "id": "tax.us.2025.citation.form1040.line-13a",
+      "version": "v1"
+    }
   ],
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": ["tax.us.2025.qbi.no-qbi-deduction-declared-resolved"]
+    "missing": [
+      "tax.us.2025.qbi.no-qbi-deduction-declared-resolved",
+      "tax.us.2025.form8995.line15-deduction"
+    ]
   },
-  "notes": "Form 1040 Line 13a: qualified business income deduction (Sec. 199A). Explicitly closed-absent for this milestone's bounded supported class (Track 0 Sec 2/7) - never a silent zero default; this citation-backed rule is the named, published authority for the zero. Repair round 3 finding 2: this rule previously gated on mere presence of filing_status (true for every return in existence, not a genuine QBI-absence declaration). It now gates on the resolved answer tax.us.2025.qbi.no-qbi-deduction-declared-resolved == \"yes\": the person's own answer, or the standing default while ordinary defaults are on for additional-deductions, which the result records as assumed. With neither it blocks DEPENDENCY_ABSENT. The resolved answer is the zero-valued publication's evidence anchor (ADR-0014 decision 5), replacing the bare filing_status presence check."
+  "notes": "Form 1040 line 13a: the qualified business income deduction from Form 8995 or 8995-A, for REIT dividends. An answer that there is business or partnership income stops it, because that part is not worked out here."
 }

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8995.reit-dividends",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8995-reit-dividends",
+  "question": "What do the amounts in box 5 of all your Forms 1099-DIV add up to for 2025? The box is labeled Section 199A dividends. Leave out a dividend on shares you held for 45 days or less around the payment. On a joint return, include your spouse's. Enter $0 if box 5 is blank on all of them.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

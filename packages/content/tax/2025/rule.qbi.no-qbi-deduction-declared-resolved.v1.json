@@ -29,12 +29,12 @@
       "fails": [
         "no"
       ],
-      "description": "You have no qualified business income, qualified REIT dividends or publicly traded partnership income."
+      "description": "You have no qualified business income or publicly traded partnership income."
     },
     "combine": "all",
     "children": [],
     "left_with_person": [
-      "Check Form 1099-DIV box 5 and any Schedule K-1."
+      "Check any Schedule K-1, and any business of your own."
     ],
     "standing_default": {
       "posture": {

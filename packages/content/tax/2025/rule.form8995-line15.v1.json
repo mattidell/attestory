@@ -1,0 +1,237 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8995-line15",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form8995.reit-dividends",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8995.reit-dividends"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.income.agi"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.deductions.line-12e"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.deductions.schedule-1a"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.dividends.qualified-total"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.capital-gains.selected-preferential-base"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lt",
+        "left": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "multiply",
+            "left": {
+              "op": "round",
+              "mode": {
+                "op": "ref",
+                "name": "rounding.convention"
+              },
+              "value": {
+                "op": "ref",
+                "name": "tax.us.2025.form8995.reit-dividends"
+              }
+            },
+            "right": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.qbi-rate-2025"
+            }
+          }
+        },
+        "right": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "multiply",
+            "left": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.income.agi"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.deductions.line-12e"
+                        }
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.deductions.schedule-1a"
+                      }
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.dividends.qualified-total"
+                    }
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.capital-gains.selected-preferential-base"
+                  }
+                },
+                0
+              ]
+            },
+            "right": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.qbi-rate-2025"
+            }
+          }
+        }
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "multiply",
+          "left": {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "ref",
+              "name": "tax.us.2025.form8995.reit-dividends"
+            }
+          },
+          "right": {
+            "op": "parameter",
+            "parameter_id": "tax.us.2025.parameter.qbi-rate-2025"
+          }
+        }
+      },
+      "else": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "multiply",
+          "left": {
+            "op": "max",
+            "args": [
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.income.agi"
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.deductions.line-12e"
+                      }
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.deductions.schedule-1a"
+                    }
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.dividends.qualified-total"
+                  }
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.capital-gains.selected-preferential-base"
+                }
+              },
+              0
+            ]
+          },
+          "right": {
+            "op": "parameter",
+            "parameter_id": "tax.us.2025.parameter.qbi-rate-2025"
+          }
+        }
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8995.line15-deduction",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8995.reit-dividends",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form1040.line-13a",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of them and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way."
+}

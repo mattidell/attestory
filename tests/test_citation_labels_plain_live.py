@@ -30,7 +30,7 @@ EVIDENCE = (
 )
 CORE = core_v1.PACKAGE_VERSION
 QBI = "tax.us.2025.qbi.no-qbi-deduction-declared"
-QBI_NAME = "Whether you claimed no qualified business income deduction"
+QBI_NAME = "Whether you had no business or partnership income that could give a deduction"
 USER = "demo.user.filer-1"
 
 

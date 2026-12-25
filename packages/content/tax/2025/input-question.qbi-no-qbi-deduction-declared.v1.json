@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.qbi-no-qbi-deduction-declared",
-  "question": "In 2025, did you have qualified business income, qualified REIT dividends (Form 1099-DIV box 5), or publicly traded partnership income that could give you a qualified business income deduction?",
+  "question": "In 2025, did you have income from a business of your own, rental property run as a business, a partnership or an S corporation that could give you a qualified business income deduction, or a loss of that kind left over from an earlier year? Don't count dividends in box 5 of Form 1099-DIV.",
   "schema": "input-question.v1",
   "version": "v1"
 }

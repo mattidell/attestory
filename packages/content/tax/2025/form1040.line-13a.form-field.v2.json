@@ -10,7 +10,7 @@
   },
   "line": "13a",
   "label": "Qualified business income deduction",
-  "description": "Form 1040 Line 13a qualified business income deduction; explicitly closed-absent for this milestone's bounded supported class.",
+  "description": "Form 1040 line 13a: qualified business income deduction from Form 8995 or 8995-A.",
   "binds_symbol": "tax.us.2025.deductions.qbi",
   "citation": {
     "id": "tax.us.2025.citation.form1040.line-13a",
@@ -19,19 +19,19 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "published QBI deduction (closed-absent, always 0 for this bounded class)"
+      "explain": "20% of the dividends in box 5 of your Forms 1099-DIV, limited by your taxable income. Attach Form 8995, or Form 8995-A if your taxable income before this deduction is over $197,300 ($394,600 on a joint return)."
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Your qualified business income deduction is zero because you said you have none."
+      "explain": "You entered no dividends from box 5 of Form 1099-DIV, or you have no taxable income left for the deduction to reduce."
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "closure zero"
+      "explain": "You entered no dividends from box 5 of Form 1099-DIV, or you have no taxable income left for the deduction to reduce."
     },
     "blocked": {
       "render": "",
-      "explain": "Your qualified business income deduction has no value yet. It is waiting for whether you have a qualified business income deduction.",
+      "explain": "Your qualified business income deduction has no value yet. It is waiting for whether you have business or partnership income, or for your income.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
@@ -39,7 +39,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "This line is computed only when you have no qualified business income, qualified REIT dividends, or publicly traded partnership income. You have not answered that question, or you said you have one."
+      "explain": "This line isn't worked out for business or partnership income, and you said you have some."
     }
   }
 }
