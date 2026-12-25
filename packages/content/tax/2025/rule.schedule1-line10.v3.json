@@ -32,7 +32,14 @@
         },
         "reads_subject_results": [
           {
-            "symbol": "tax.us.2025.f1099k.statement-loss-reason",
+            "symbol": "tax.us.2025.f1099k.statement-status",
+            "subject": {
+              "id": "tax.us.2025.f1099k.box1a-gross-amount",
+              "version": "v1"
+            }
+          },
+          {
+            "symbol": "tax.us.2025.f1099k.top-entry-amount",
             "subject": {
               "id": "tax.us.2025.f1099k.box1a-gross-amount",
               "version": "v1"
@@ -304,14 +311,14 @@
           "op": "choose",
           "when": {
             "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099k.statement-loss-reason",
+            "name": "tax.us.2025.f1099k.statement-status",
             "value": {
               "op": "category_literal",
               "fact_type": {
-                "id": "tax.us.2025.f1099k.statement-loss-reason",
-                "version": "v2"
+                "id": "tax.us.2025.f1099k.statement-status",
+                "version": "v1"
               },
-              "value": "supported-loss"
+              "value": "settled"
             }
           },
           "then": {
@@ -665,5 +672,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1 line 10 v3. Equals closed unemployment (line 7) plus closed Form W-2G gambling winnings (line 8b) when every Form 1099-K loss reason is supported-loss or no box 1a member is present; otherwise blocks on tax.us.2025.f1099k.unresolved. The 'no other Schedule 1 income' answer of v2 (schedule1-part1-scope.no-sch1-other-income) is replaced on both paths by w2g-scope.no-sch1-other-income-except-w2g, which excepts recorded Form W-2G winnings; that answer is asked afresh. Winnings without a Form W-2G and business gambling are refused by that answer, and gambling losses by the declaration read in rule.w2g-b1-subtotal. The inert path is the unwritten second path rule-artifact.v14 requires. v2 remains historical."
+  "notes": "Schedule 1 line 10 v3. Equals closed unemployment (line 7) plus closed Form W-2G gambling winnings (line 8b) when every Form 1099-K statement is settled or no box 1a member is present; otherwise blocks on tax.us.2025.f1099k.unresolved. The 'no other Schedule 1 income' answer of v2 (schedule1-part1-scope.no-sch1-other-income) is replaced on both paths by w2g-scope.no-sch1-other-income-except-w2g, which excepts recorded Form W-2G winnings; that answer is asked afresh. Winnings without a Form W-2G and business gambling are refused by that answer, and gambling losses by the declaration read in rule.w2g-b1-subtotal. The inert path is the unwritten second path rule-artifact.v14 requires. v2 remains historical."
 }

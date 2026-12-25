@@ -81,6 +81,11 @@ class _RosterMembers:
             for fact_id in self._current
         )
 
+    def on_record(self, fact_id: str) -> bool:
+        """Whether this exact fact has a current answer."""
+        return any(finding.get("fact_id") == fact_id for finding in getattr(self._state, "findings", {}).values()) \
+            and self.recorded(fact_id.partition("|")[0], "") and fact_id in (self._current or ())
+
     def is_person(self, keys: str) -> bool:
         """Whether a subject's keys name a child or relative, labelled or not."""
         named = (self._state.fact_state.entities.get(part.partition("=")[2]) for part in keys.split(","))

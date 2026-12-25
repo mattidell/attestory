@@ -39,12 +39,11 @@ KNOWN_GAP_LINE_2B = {
 }
 
 # The static graph over-approximates (it follows refs in branches that may not run); it
-# flags these four although a rule downstream of each is held on the unclosed set. Each is
+# flags these three although a rule downstream of each is held on the unclosed set. Each is
 # now confirmed live on core v66 (tests/test_closure_live_confirmation.py): a complete return
 # with one member recorded, closure answered against closure unanswered. Unanswered, the rule
 # that reads the subtotal blocks with SOURCE_SET_UNCLOSED, the target line is absent, and no
 # other published value differs from the answered run (no partial amount publishes).
-#  - f1099k: run live in P0 (schedule1-line10, schedule1-top-entry block SOURCE_SET_UNCLOSED).
 #  - f1099div.7: Schedule 3 line 1 (50.00 answered) is held by schedule3-line1-direct-ftc.
 #  - f1098e.1: Schedule 1 line 21 (100 answered) is held by sli-worksheet, and the Schedule 1
 #    attachment is withheld with it.
@@ -52,7 +51,6 @@ KNOWN_GAP_LINE_2B = {
 HELD_DOWNSTREAM = {
     P + "f1099int.b8",   # form1040-line2a
     P + "f1099div.7",    # schedule3-line1-direct-ftc
-    P + "f1099k",        # schedule1-line10, schedule1-top-entry
     P + "f1098e.1",      # sli-worksheet
 }
 
@@ -125,8 +123,8 @@ def _flagged_attachments(package: Path) -> set[str]:
 
 
 # Bound-line source sets flagged by the static survey on core v1:
-# - Three sets from HELD_DOWNSTREAM still over-approximated by the static graph
-#   (f1099div.7 is now guarded directly on v1; the other three are confirmed live in
+# - Two sets from HELD_DOWNSTREAM still over-approximated by the static graph
+#   (f1099div.7 is now guarded directly on v1; the other two are confirmed live in
 #   tests/test_closure_live_confirmation.py and tests/test_closure_question_coverage.py).
 # - Six sets added after v63 whose closure/readiness guards live in nested expressions or
 #   downstream rules rather than a top-level require_closed on the collecting rule itself.
@@ -138,7 +136,6 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "f1099b.covered-lt",
         "f1099b.covered-st",
         "f1099int.b8",
-        "f1099k",
         "w2-box2",
     )
 }

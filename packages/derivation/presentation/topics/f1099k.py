@@ -15,6 +15,7 @@ from packages.kernel.findings import FindingState
 
 _F1099K_REASON_SYMBOL = "tax.us.2025.f1099k.statement-loss-reason"
 _F1099K_BOX1A_FACT_TYPE = "tax.us.2025.f1099k.box1a-gross-amount"
+_F1099K_ENTERED_FACT_TYPE = "tax.us.2025.f1099k.error-or-personal-loss-amount"
 _F1099K_COMPUTATION_SYMBOLS = {
     "tax.us.2025.f1099k.amount-realized": "amountRealized",
     "tax.us.2025.f1099k.selling-expenses": "sellingExpenses",
@@ -195,6 +196,7 @@ def _f1099k_statement_explanation(
 ) -> dict[str, Any] | None:
     """Project Form 1099-K statement computation and explanation per statement from the saved run."""
     current_statement_keys: list[dict[str, str]] = []
+    entered: dict[tuple[tuple[str, str], ...], Any] = {}
     if hasattr(state, "findings") and state.findings and hasattr(state, "fact_state") and state.fact_state is not None:
         from packages.kernel.currency import compute_currency
         from packages.kernel.facts import facts_of
@@ -207,6 +209,8 @@ def _f1099k_statement_explanation(
                     k_dict = dict(fact.keys)
                     if k_dict not in current_statement_keys:
                         current_statement_keys.append(k_dict)
+                elif fact.fact_type_id == _F1099K_ENTERED_FACT_TYPE:
+                    entered[tuple(sorted(dict(fact.keys).items()))] = finding["value"]
 
     reason_publications = [
         getattr(pub, "finding", pub) for pub in publications
@@ -314,6 +318,9 @@ def _f1099k_statement_explanation(
                 "assumptions": "none",
             }
 
+        if target_tuple in entered:
+            expl_data["enteredAmount"] = _numeric_value(entered[target_tuple], symbol=_F1099K_ENTERED_FACT_TYPE)
+
         explanation_key = (
             stmt_id
             if statement_id_counts.get(stmt_id, 0) == 1
@@ -350,7 +357,7 @@ def _validate_f1099k_statement_explanation(value: Any) -> None:
         _require_keys(
             stmt_data,
             frozenset({"computation", "assumptions"}),
-            frozenset({"statementKeys", "reason", "disposition", "code", "missing"}),
+            frozenset({"statementKeys", "reason", "disposition", "code", "missing", "enteredAmount"}),
             sp,
         )
         if "disposition" in stmt_data:
@@ -361,6 +368,10 @@ def _validate_f1099k_statement_explanation(value: Any) -> None:
                 raise PresentationModelError(f"{sp}.code: expected non-empty string")
             if "missing" not in stmt_data or not isinstance(stmt_data["missing"], list):
                 raise PresentationModelError(f"{sp}.missing: expected a list")
+        if "enteredAmount" in stmt_data and (
+            not isinstance(stmt_data["enteredAmount"], (int, float)) or isinstance(stmt_data["enteredAmount"], bool)
+        ):
+            raise PresentationModelError(f"{sp}.enteredAmount: expected a number")
         if "reason" in stmt_data:
             reason = stmt_data["reason"]
             if not isinstance(reason, str) or not reason:

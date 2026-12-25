@@ -22,11 +22,14 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
+from packages.kernel.currency import compute_currency
+from packages.kernel.findings import project
 from packages.tax.f1099k_statement_recording import record_f1099k_statement_durably
 from packages.tax.f1099k_statement_review import (
     answer_f1099k_statement_review_question,
     correct_f1099k_statement_review_answer,
     prepare_f1099k_statement_review,
+    retract_f1099k_statement_review,
     review_f1099k_statement_with_saved_presentation,
     save_f1099k_statement_review,
     withdraw_f1099k_statement_review_answers,
@@ -283,6 +286,59 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         self.assertEqual(comp["adjustedBasis"], 400.0)
         self.assertEqual(comp["expectedBox1aGrossAmount"], 300.0)
         self.assertEqual(comp["comparison"], "net proceeds < adjusted basis")
+
+    def test_one_entered_amount_settles_the_statement(self) -> None:
+        """The two amounts are saved without the sale details, corrected, and removed with the statement."""
+        amount, rest = "error-or-personal-loss-amount", "already-reported-amount"
+        review = self._record_and_review(box1a=880.0, answers={amount: 900.0}, run_id="entered-900")
+        self.assertEqual(review["savedState"], "actually-unresolved")
+
+        saved = correct_f1099k_statement_review_answer(
+            self.log, self.registry, review, question=amount, answer=500.0, submission_id="demo.fix.amount",
+            evidence_id="demo.fix.amount.ev", actor=USER, at="2026-10-16T12:04:00Z",
+        )
+        self.assertEqual(len(saved["finding_ids"]), 1)
+        keys = review["statement"]["keys"]
+        review = self._run_review("entered-500", keys)
+        self.assertEqual(review["savedState"], "actually-unresolved")
+        answer_f1099k_statement_review_question(
+            self.log, self.registry, review, question=rest, answer=380.0, submission_id="demo.add.rest",
+            evidence_id="demo.add.rest.ev", actor=USER, at="2026-10-16T12:05:00Z",
+        )
+        review = self._run_review("entered-rest", keys)
+        self.assertEqual(review["savedState"], "entered-amount")
+        self.assertEqual(review["savedCalculation"]["enteredAmount"], 500.0)
+
+        retract_f1099k_statement_review(
+            self.log, self.registry, review, submission_id="demo.remove", actor=USER, at="2026-10-16T12:06:00Z",
+        )
+        state = project(self.log.read().acts, self.registry)
+        current = compute_currency(state).current_finding_ids
+        left = {row["fact_id"].partition("|")[0] for fid, row in state.findings.items() if fid in current}
+        self.assertFalse({f"tax.us.2025.f1099k.{name}" for name in (amount, rest)} & left)
+
+    def test_part_of_a_proven_loss_leaves_the_statement_open(self) -> None:
+        """An entered amount below box 1a waits for the rest, though the sale details show a loss."""
+        answers = {
+            "covers-only-single-item": "yes", "acquired-by-purchase": "yes",
+            "primary-purpose-at-acquisition": "personal-use", "exclusive-personal-use": "yes",
+            "digital-asset-involvement": "no", "agreed-item-price": 880.0, "shipping-arrangement": "none",
+            "platform-fees": 0.0, "seller-paid-shipping": 0.0, "sales-tax-collected-by-platform": 0.0,
+            "refund-amount": 0.0, "buyer-paid-shipping": 0.0, "purchase-cost": 1000.0,
+            "cost-basis-known": "yes", "lasting-improvements-or-adjustments": "no",
+        }
+        review = self._record_and_review(
+            box1a=880.0, answers={**answers, "error-or-personal-loss-amount": 500.0}, run_id="part-of-a-loss",
+        )
+        self.assertEqual(review["savedState"], "actually-unresolved")
+
+    def _run_review(self, run_id: str, statement_keys: dict[str, str]) -> dict[str, Any]:
+        outcome = _run_workspace(self.capability, self.log, run_id)
+        assert outcome.presentation_path is not None
+        return review_f1099k_statement_with_saved_presentation(
+            self.log, self.registry, outcome.presentation_path, self.records,
+            review_id=f"demo.outcome.rev.{run_id}", shown_at="2026-10-16T12:03:00Z", statement_keys=statement_keys,
+        )
 
     def test_not_computed_paths(self) -> None:
         """When an amount or gate is omitted or unknown, dependent figures publish 'not-computed'."""

@@ -247,16 +247,17 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
         self.assertEqual(top_sec["resolved"]["disposition"], "published_value")
         self.assertEqual(float(top_sec["resolved"]["value"]), 1340.0)
 
-        # Pins: top-entry rule directly pins the closure finding, subtotal, and both statements' reasons
+        # Pins: the top entry pins the closure finding and both statements' amounts, and each
+        # amount pins its statement's reason
         completed_record = list(self.records.read().records)[-1]
         top_disp = next(
             d for d in completed_record.get("dispositions", [])
             if d.get("symbol") == "tax.us.2025.schedule1.top-entry"
         )
-        subtotal_disp = next(
+        amount_disps = [
             d for d in completed_record.get("dispositions", [])
-            if d.get("symbol") == "tax.us.2025.f1099k.box1a-subtotal"
-        )
+            if str(d.get("symbol", "")).startswith("tax.us.2025.f1099k.top-entry-amount|")
+        ]
         reason_disps = [
             d for d in completed_record.get("dispositions", [])
             if str(d.get("symbol", "")).startswith("tax.us.2025.f1099k.statement-loss-reason")
@@ -265,9 +266,12 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
         pinned_ids = {p["id"] for p in top_disp.get("pins", [])}
         self.assertIn(close_res["finding_ids"][0], pinned_ids)
-        self.assertIn(subtotal_disp["finding_id"], pinned_ids)
+        self.assertEqual(len(amount_disps), 2)
+        for ad in amount_disps:
+            self.assertIn(ad["finding_id"], pinned_ids)
+        amount_pins = {p["id"] for ad in amount_disps for p in ad.get("pins", [])}
         for rd in reason_disps:
-            self.assertIn(rd["finding_id"], pinned_ids)
+            self.assertIn(rd["finding_id"], amount_pins)
 
         # Presentation citation sites observe pins for both statements
         citation_leaves = [c["pinId"] for c in top_sec.get("citationSites", [])]

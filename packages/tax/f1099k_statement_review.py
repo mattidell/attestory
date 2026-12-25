@@ -17,7 +17,7 @@ from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import FindingState, package_in_force, project
 from packages.tax import f1099k_box4
 from packages.tax.f1099k_statement_recording import (
-    ALL_CIRCUMSTANCE_QUESTIONS,
+    ALL_STATEMENT_QUESTIONS,
     AMOUNT_QUESTIONS,
     CLOSURE_TYPE,
     F1099KAdoptionResolutionError,
@@ -45,9 +45,23 @@ class F1099KReviewRefused(ValueError):
 
 
 QUESTIONS: dict[str, dict[str, Any]] = {
+    "error-or-personal-loss-amount": {
+        "question": "How much of box 1a on this Form 1099-K was included in error, or was for personal items you sold for less than you paid?",
+        "help": "Money you got as a gift or a reimbursement counts as an error. Enter the whole amount if all of it was, or 0 if none of it was.",
+        "kind": "amount",
+        "offered": [],
+        "labels": {},
+    },
+    "already-reported-amount": {
+        "question": "How much of box 1a on this Form 1099-K is for sales or other income already on this return?",
+        "help": "Enter 0 if none of it is on this return yet. With the part that was included in error or sold at a loss, it should add up to box 1a.",
+        "kind": "amount",
+        "offered": [],
+        "labels": {},
+    },
     "covers-only-single-item": {
         "question": "Does this Form 1099-K report payments from only this single item sale?",
-        "help": "This route supports one Form 1099-K statement reporting payments from only a single personal item sale.",
+        "help": "The details below can show a loss on one personal item. If the form covers more, enter the amounts instead.",
         "kind": "categorical",
         "offered": ["yes", "no", "cannot-tell"],
         "labels": {
@@ -429,7 +443,7 @@ def _prepare_f1099k_statement_review_impl(
 
     # Circumstance answers
     answers: dict[str, dict[str, Any]] = {}
-    for q in sorted(ALL_CIRCUMSTANCE_QUESTIONS):
+    for q in sorted(ALL_STATEMENT_QUESTIONS):
         fact_id = fact_id_for(f"tax.us.2025.f1099k.{q}", tuple(sorted(keys.items())))
         found = [
             (fid, row) for fid, row in state.findings.items()
@@ -946,9 +960,37 @@ def review_f1099k_statement_with_saved_presentation(
                 "savedState": "closed-empty-zero",
             }
 
+    # The amount the person entered for the top of Schedule 1 settles the statement,
+    # whatever the details of the sale say, once the rest is accounted for.
+    own_key_segment = fact_id_for(STATEMENT_BOX1A, tuple(sorted(stmt_keys.items()))).partition("|")[2]
+    own_open = any(
+        isinstance(reason, dict) and str(reason.get("factId")).partition("|")[2] == own_key_segment for reason in reasons
+    )
+    if target_expl is not None and "enteredAmount" in target_expl and not own_open:
+        return {
+            **review,
+            "savedCalculation": {
+                "status": "entered-amount",
+                "reason": "entered-amount",
+                "box1a": float(stmt_info.get("box1a", 0.0)),
+                "enteredAmount": target_expl["enteredAmount"],
+                "sentence": "You entered how much of this Form 1099-K was included in error or was for personal "
+                            "items sold at a loss. That amount goes at the top of Schedule 1.",
+                "fieldId": "tax.us.2025.schedule1.top-entry.form-field",
+                "topEntryDisposition": top_disp,
+                "assumptions": assumptions,
+                "computation": None,
+            },
+            "savedUnresolvedExplanation": None,
+            "savedMissingOutput": None,
+            "calculationAssociation": association,
+            "savedCalculationState": "current-entered-amount",
+            "savedState": "entered-amount",
+        }
+
     # 2. Supported loss (Route 2 snapshot: statement's own box1a from review snapshot)
     local_reason = target_expl.get("reason") if target_expl is not None else None
-    is_supported_loss = (
+    is_supported_loss = not own_open and (
         local_reason == "supported-loss"
         or (
             local_reason is None
@@ -965,8 +1007,7 @@ def review_f1099k_statement_with_saved_presentation(
         top_entered = top_disp in ("published_value", "published", "computed_zero") and top_val is not None
         if top_entered:
             top_explain = (
-                ((top_entry_field or {}).get("field") or {}).get("dispositions", {}).get("published_value", {}).get("explain", "")
-                or "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+                "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
             )
         else:
             top_explain = (
@@ -1005,8 +1046,6 @@ def review_f1099k_statement_with_saved_presentation(
         # id. Match those keys exactly; never by entity id or display label, and
         # never fall back to another statement's reasons. A reason whose fact id
         # names no statement is return-level and applies to every statement.
-        own_key_segment = fact_id_for(STATEMENT_BOX1A, tuple(sorted(stmt_keys.items()))).partition("|")[2]
-
         def _reason_applies(reason: Any) -> bool:
             if not isinstance(reason, dict):
                 return False

@@ -263,7 +263,24 @@ Each item is its own reviewed change, and each gets a logic review.
        it equals the total worked out here or neither one could beat the standard
        deduction. It was ignored without a word.
      - The app doesn't work out the Publication 936 limit itself. *Planned.*
-   - Form 1099-K and investment sales, then the rest, most-asked first.
+   - *Form 1099-K. Built.* The entry at the top of Schedule 1 takes payments that were
+     included in error or were for personal items sold at a loss. New: the page asks
+     how much of box 1a that was. If it is less than box 1a, the page also asks how
+     much is already on the return, and the two must add up to box 1a.
+     The sixteen answers about a single sale still prove the amount, but aren't
+     needed. Decided provisionally:
+     - The entered amount wins over the details of the sale. An amount above box 1a is
+       asked about again.
+     - Neither amount is ever assumed.
+     - Every Form 1099-K is recorded, including one for a business.
+     - The amount already on the return is taken as given. The app doesn't check that a
+       matching sale or other income is there.
+     - Amounts that fall short of box 1a wait, because the return would leave income
+       out without a word.
+     - Left open: a personal item sold at a gain, or business income, can't be entered
+       here yet, so a statement with either keeps waiting. The gain belongs with sales reported
+       without a Form 1099-B, in the investment sales topic.
+   - Investment sales, then the rest, most-asked first.
 
 ### Logic reviews
 
@@ -344,6 +361,19 @@ Each item is its own reviewed change, and each gets a logic review.
     missing. *Fixed* in the engine.
   - Saying no Form 1098 was received beside a recorded one still shows only the
     general sentence. *Planned:* step 5.
+- **Step 6, Form 1099-K.** Every answer about the sale was reversed on one statement
+  and beside a second one.
+  - Two items on one form, a gift or a repayment, a sale at cost or at a gain, and an
+    unknown cost each stopped the return for good. *Fixed:* the amount settles each.
+  - One personal item sold at a loss needed sixteen answers. *Fixed:* one.
+  - Line 10 stopped without naming the statement it waited for. *Fixed.*
+  - The first draft could work with the amount but not save it, and removing a
+    statement would have left its amount behind. *Fixed.*
+  - The second draft asked "is the rest already on the return?" The "yes" stayed after
+    the amount changed, though it was about a different rest. *Fixed:* it is an
+    amount, and the two must always add up to box 1a.
+  - Details that show a gain, beside an entered amount that says all of it was a loss
+    or an error, aren't questioned: the amount wins. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -121,7 +121,7 @@ class F1099KStatementReviewUnitTests(unittest.TestCase):
         self.assertEqual(review["statement"]["taxYear"], "2025")
         self.assertEqual(review["statement"]["box1a"], 880.0)
         self.assertEqual(review["statement"]["box4"], 0.0)
-        self.assertEqual(len(review["questions"]), 15)
+        self.assertEqual(len(review["questions"]), 17)
 
         # Check categorical question labels
         q1 = review["questions"]["covers-only-single-item"]
@@ -436,7 +436,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         self.assertEqual(review["savedCalculationState"], "current-unresolved-explanation")
         self.assertIsNotNone(review["savedUnresolvedExplanation"])
         unres = review["savedUnresolvedExplanation"]
-        self.assertTrue(any("gain or profit" in s for s in unres["reasonSentences"]))
+        self.assertTrue(any("sold at a gain" in s for s in unres["reasonSentences"]))
         self.assertIn("does not yet account for this Form 1099-K", unres["incomeSentence"])
 
     def test_case4_withdraw_personal_use_answer(self) -> None:
@@ -864,7 +864,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         self.assertEqual(review2["savedCalculationState"], "current-unresolved-explanation")
         self.assertEqual(review2["savedState"], "actually-unresolved")
         self.assertIsNotNone(review2["savedUnresolvedExplanation"])
-        self.assertTrue(any("gain or profit" in s for s in review2["savedUnresolvedExplanation"]["reasonSentences"]))
+        self.assertTrue(any("sold at a gain" in s for s in review2["savedUnresolvedExplanation"]["reasonSentences"]))
 
     def test_shipping_pass_through_supported_loss(self) -> None:
         """The same figures under platform pass-through still give the supported loss result."""
@@ -1049,7 +1049,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         calc = review["savedCalculation"]
         self.assertEqual(calc["status"], "closed-empty-zero")
         self.assertEqual(calc["box1a"], 0.0)
-        self.assertIn("No gross payment amount in box 1a of a Form 1099-K for personal items you sold was recorded for 2025.", calc["sentence"])
+        self.assertIn("No Form 1099-K was recorded for 2025.", calc["sentence"])
         # No income warning
         self.assertIsNone(review["savedUnresolvedExplanation"])
 
@@ -1146,7 +1146,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         self.assertIsNone(review["savedCalculation"])
         self.assertIsNotNone(review["savedUnresolvedExplanation"])
         unres = review["savedUnresolvedExplanation"]
-        self.assertTrue(any("gain or profit" in s for s in unres["reasonSentences"]))
+        self.assertTrue(any("sold at a gain" in s for s in unres["reasonSentences"]))
         # Income warning appears only for the unresolved one
         self.assertIn("does not yet account for this Form 1099-K", unres["incomeSentence"])
 
@@ -1297,7 +1297,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         self.assertEqual(comp["comparison"], "not-computed")
 
         # - there is no gain, break-even or loss sentence
-        self.assertFalse(any("gain or profit" in s for s in unres["reasonSentences"]))
+        self.assertFalse(any("sold at a gain" in s for s in unres["reasonSentences"]))
         self.assertFalse(any("broke even" in s for s in unres["reasonSentences"]))
         self.assertFalse(any("nondeductible personal loss" in s for s in unres["reasonSentences"]))
 
@@ -1413,7 +1413,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         self.assertEqual(review_gain["savedCalculationState"], "current-unresolved-explanation")
         unres_gain = review_gain["savedUnresolvedExplanation"]
         self.assertIsNotNone(unres_gain)
-        self.assertTrue(any("gain or profit" in s for s in unres_gain["reasonSentences"]))
+        self.assertTrue(any("sold at a gain" in s for s in unres_gain["reasonSentences"]))
         comp_gain = unres_gain["computation"]
         self.assertIsNotNone(comp_gain)
         self.assertEqual(comp_gain["amountRealized"], 900.0)

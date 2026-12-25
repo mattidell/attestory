@@ -321,7 +321,7 @@ class Form1099KPersonalItemSaleDemonstrationTests(unittest.TestCase):
         self.assertIsNotNone(unres3)
         self.assertEqual(unres3["assumptions"], "none")
         self.assertIn("does not yet account for this Form 1099-K", unres3["incomeSentence"])
-        self.assertTrue(any("gain or profit" in s for s in unres3["reasonSentences"]))
+        self.assertTrue(any("sold at a gain" in s for s in unres3["reasonSentences"]))
 
         comp3 = unres3["computation"]
         self.assertIsNotNone(comp3)

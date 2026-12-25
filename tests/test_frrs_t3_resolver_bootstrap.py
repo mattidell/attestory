@@ -291,7 +291,8 @@ class ReleaseRegistrySubstitutions(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             reg = Path(tmp) / core_v1.REGISTRY.name
             doc = json.loads(core_v1.REGISTRY.read_text())
-            doc["packages"][0]["checksum"] = doc["packages"][0]["checksum"][:-1] + "0"  # tamper
+            checksum = doc["packages"][0]["checksum"]
+            doc["packages"][0]["checksum"] = checksum[:-1] + ("1" if checksum.endswith("0") else "0")  # tamper
             reg.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
             r = self._clean_current(_surface(registry=reg))
         self.assertIsInstance(r, Refusal)

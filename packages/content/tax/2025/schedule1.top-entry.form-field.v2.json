@@ -9,20 +9,20 @@
     "tax_year": 2025
   },
   "line": "sch1-top",
-  "label": "Form 1099-K personal item sale loss gross payment amount (Schedule 1 top entry)",
-  "description": "Entered above Part I line 1 when personal items were sold at a loss.",
+  "label": "Form 1099-K payments included in error or for personal items sold at a loss (Schedule 1 top entry)",
+  "description": "Entered above Part I line 1 when a Form 1099-K includes payments in error or for personal items sold at a loss.",
   "binds_symbol": "tax.us.2025.schedule1.top-entry",
   "dispositions": {
     "published_value": {
-      "explain": "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1.",
+      "explain": "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income.",
       "render": "{value}"
     },
     "computed_zero": {
-      "explain": "No personal item sale loss entry.",
+      "explain": "None of box 1a on your Forms 1099-K was included in error or was for personal items sold at a loss.",
       "render": "{value}"
     },
     "closure_backed_zero": {
-      "explain": "No gross payment amount in box 1a of a Form 1099-K for personal items you sold was recorded for 2025.",
+      "explain": "No Form 1099-K was recorded for 2025.",
       "render": "{value}"
     },
     "blocked": {
@@ -31,7 +31,7 @@
         "DEPENDENCY_INVALID",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Form 1099-K loss entry cannot be computed.",
+      "explain": "The Form 1099-K entry cannot be computed.",
       "render": ""
     },
     "guard_inapplicable": {

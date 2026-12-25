@@ -181,7 +181,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": False,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "guard_inapplicable",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [],
     },
     "4. w2-only-return": {
@@ -190,7 +190,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": False,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "guard_inapplicable",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [],
     },
     "5. supported-loss-pass-through-shipping": {
@@ -200,7 +200,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
     },
@@ -211,7 +211,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
     },
@@ -222,7 +222,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
     },
@@ -233,7 +233,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
     },
@@ -244,7 +244,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
     },
@@ -254,9 +254,9 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
-            "The sale resulted in a gain or profit, which cannot be reported as a personal item loss on Schedule 1."
+            "The details show this item sold at a gain. A gain goes on Form 8949, not at the top of Schedule 1."
         ],
     },
     "11. break-even-sale": {
@@ -265,9 +265,9 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
-            "The sale broke even with no gain or loss, so no adjustment is reported on Schedule 1."
+            "The details show this item sold for what it cost, so they do not show a loss."
         ],
     },
     "12. investment-purpose-excluded": {
@@ -276,7 +276,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The item was acquired for investment or profit; personal item loss treatment does not apply."
         ],
@@ -287,7 +287,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The item was acquired for resale or business inventory; personal item loss treatment does not apply."
         ],
@@ -298,7 +298,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The item was used for business or rental purposes; personal item loss treatment does not apply."
         ],
@@ -309,7 +309,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The transaction involved digital assets or virtual currency, which are outside the scope of this personal item sale route."
         ],
@@ -320,7 +320,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The Form 1099-K statement covers more than a single personal item sale."
         ],
@@ -331,7 +331,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The item was not acquired by purchase."
         ],
@@ -342,7 +342,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "Lasting improvements or other basis adjustments were made to the item."
         ],
@@ -354,7 +354,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
         "expected_withholding": 50.0,
@@ -365,7 +365,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The original purchase cost of the item is unknown."
         ],
@@ -376,7 +376,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The question regarding exclusive personal use has no current answer."
         ],
@@ -387,7 +387,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The reported Box 1a amount does not reconcile with the item price, sales tax, and shipping amounts."
         ],
@@ -398,9 +398,9 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
-            "The sale resulted in a gain or profit, which cannot be reported as a personal item loss on Schedule 1."
+            "The details show this item sold at a gain. A gain goes on Form 8949, not at the top of Schedule 1."
         ],
     },
     "24. late-member-after-closure": {
@@ -408,7 +408,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_amount": None,
         "is_statement_reason": False,
         "expected_top_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [],
     },
     "25. gain-loss-boundary-correction": {
@@ -417,9 +417,9 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
-            "The sale resulted in a gain or profit, which cannot be reported as a personal item loss on Schedule 1."
+            "The details show this item sold at a gain. A gain goes on Form 8949, not at the top of Schedule 1."
         ],
     },
     "26. omitted-platform-fee": {
@@ -428,7 +428,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The question regarding platform selling fees has no current answer."
         ],
@@ -439,7 +439,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "The question regarding agreed item price has no current answer."
         ],
@@ -450,7 +450,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "It is not known whether lasting improvements or other basis adjustments were made to the item."
         ],
@@ -461,9 +461,9 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
-            "The sale resulted in a gain or profit, which cannot be reported as a personal item loss on Schedule 1."
+            "The details show this item sold at a gain. A gain goes on Form 8949, not at the top of Schedule 1."
         ],
     },
     "30. boundary-case-2-refund-loss": {
@@ -473,7 +473,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
     },
@@ -484,7 +484,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
     },
@@ -495,7 +495,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "expected_top_disp": "published",
         "expected_unres_disp": "guard_inapplicable",
         "expected_top_sentences": [
-            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
+            "The part of box 1a on your Forms 1099-K that was included in error or was for personal items sold at a loss. It is not income."
         ],
         "expected_unres_sentences": [],
     },
@@ -505,7 +505,7 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
+        "expected_top_sentences": ["The Form 1099-K entry cannot be computed."],
         "expected_unres_sentences": [
             "Shipping the person paid in addition to a platform-supplied label is not yet handled, so the route cannot tell whether the sale was a gain or a loss."
         ],

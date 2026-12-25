@@ -47,7 +47,7 @@ ADDED_AFTER_V69 = {
     "tax.us.2025.closure-mapping.f1099k-b4",
 }
 # One list of children serves every credit, so its question no longer names one.
-REWORDED = {"tax.us.2025.closure-mapping.eic-child-roster"}
+REWORDED = {"tax.us.2025.closure-mapping.eic-child-roster", "tax.us.2025.closure-mapping.f1099k"}
 P = "tax.us.2025."
 FORBIDDEN_TERMS = ("membership", "horizon", "closure", "source set", "family", "attest", "adr-", "adr ", "tax.us.", "fact type")
 

@@ -32,7 +32,14 @@
         },
         "reads_subject_results": [
           {
-            "symbol": "tax.us.2025.f1099k.statement-loss-reason",
+            "symbol": "tax.us.2025.f1099k.statement-status",
+            "subject": {
+              "id": "tax.us.2025.f1099k.box1a-gross-amount",
+              "version": "v1"
+            }
+          },
+          {
+            "symbol": "tax.us.2025.f1099k.top-entry-amount",
             "subject": {
               "id": "tax.us.2025.f1099k.box1a-gross-amount",
               "version": "v1"
@@ -45,14 +52,14 @@
           "op": "not",
           "value": {
             "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099k.statement-loss-reason",
+            "name": "tax.us.2025.f1099k.statement-status",
             "value": {
               "op": "category_literal",
               "fact_type": {
-                "id": "tax.us.2025.f1099k.statement-loss-reason",
-                "version": "v2"
+                "id": "tax.us.2025.f1099k.statement-status",
+                "version": "v1"
               },
-              "value": "supported-loss"
+              "value": "settled"
             }
           }
         },
@@ -104,5 +111,5 @@
     "missing": []
   },
   "citations": [],
-  "notes": "Blocks when any Form 1099-K statement is unresolved or unsupported."
+  "notes": "Marks a Form 1099-K whose amount for the top of Schedule 1, or the rest of it, is still open."
 }

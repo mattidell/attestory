@@ -241,6 +241,13 @@ ALL_CIRCUMSTANCE_QUESTIONS: frozenset[str] = (
 )
 
 
+# The two amounts that settle a statement when they add up to box 1a. They don't need the
+# circumstance answers.
+SETTLING_QUESTIONS: frozenset[str] = frozenset({"error-or-personal-loss-amount", "already-reported-amount"})
+
+ALL_STATEMENT_QUESTIONS: frozenset[str] = ALL_CIRCUMSTANCE_QUESTIONS | SETTLING_QUESTIONS
+
+
 def _require_provenance(submission_id: str, actor: str, at: str) -> None:
     if not all(isinstance(val, str) and val.strip() for val in (submission_id, actor, at)):
         raise F1099KRecordingRefused("submission identity, actor, and timestamp are required non-empty strings")
@@ -372,6 +379,9 @@ def _validate_answer_value(question: str, value: Any) -> None:
             raise F1099KRecordingRefused(
                 f"answer for amount question {question} must be a non-negative number or 'cannot-tell', got {value!r}"
             )
+    elif question in SETTLING_QUESTIONS:
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+            raise F1099KRecordingRefused(f"answer for {question} must be a non-negative number, got {value!r}")
     else:
         raise F1099KRecordingRefused(f"question {question!r} is not part of the Form 1099-K circumstance vocabulary")
 
@@ -1333,14 +1343,14 @@ def record_f1099k_statement_answers_durably(
     norm_answers = {_normalize_question(k): v for k, v in answers.items()}
     norm_evidence = {_normalize_question(k): v for k, v in evidence_ids.items()}
 
-    if not allow_partial:
+    if not allow_partial and "error-or-personal-loss-amount" not in norm_answers:
         missing = ALL_CIRCUMSTANCE_QUESTIONS - set(norm_answers)
         if missing:
             raise F1099KRecordingRefused(
                 f"full initial submission must contain all 15 circumstance answers; missing: {sorted(missing)}"
             )
 
-    extra = set(norm_answers) - ALL_CIRCUMSTANCE_QUESTIONS
+    extra = set(norm_answers) - ALL_STATEMENT_QUESTIONS
     if extra:
         raise F1099KRecordingRefused(f"unexpected questions in submission: {sorted(extra)}")
 
@@ -1492,7 +1502,7 @@ def withdraw_f1099k_statement_answer_durably(
     current_ids = compute_currency(state).current_finding_ids
     lattice = facts_of(state.fact_state, include_displaced=True)
 
-    allowed_fact_types = {f"tax.us.2025.f1099k.{q}" for q in ALL_CIRCUMSTANCE_QUESTIONS}
+    allowed_fact_types = {f"tax.us.2025.f1099k.{q}" for q in ALL_STATEMENT_QUESTIONS}
     for finding_id in current_findings:
         if finding_id not in current_ids:
             raise F1099KRecordingRefused(f"withdrawal target is no longer current: {finding_id}")
@@ -1664,7 +1674,7 @@ def retract_f1099k_statement_durably(
     )
     current_ids = compute_currency(state).current_finding_ids
 
-    for q in sorted(ALL_CIRCUMSTANCE_QUESTIONS):
+    for q in sorted(ALL_STATEMENT_QUESTIONS):
         ans_fact_id = fact_id_for(f"tax.us.2025.f1099k.{q}", tuple(sorted(norm_keys.items())))
         ans_match = _current_finding(state, ans_fact_id, current_ids)
         if ans_match is not None:
