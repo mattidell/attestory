@@ -1090,22 +1090,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line11-educator",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line12-business-expenses",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line13-hsa",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line14-moving",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line15-deductible-se",
       "version": "v1"
     },
@@ -1118,23 +1102,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line18-penalty",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line19-alimony-paid",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line20-ira-deduction",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line23-archer-msa",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line25-other-adjustments",
       "version": "v1"
     },
     {
@@ -1695,10 +1663,6 @@
     },
     {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-excluded-adoption-benefits",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line24z-writein",
       "version": "v1"
     },
     {
@@ -2675,6 +2639,54 @@
     },
     {
       "id": "tax.us.2025.answer-explanation.qss-tests-met-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line11-educator-expenses",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line12-reservist-artist-official-expenses",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line14-armed-forces-moving-expenses",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line18-early-withdrawal-penalty",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line20-ira-deduction",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line23-archer-msa-deduction",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line25-other-adjustments",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line15-deductible-se-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line16-se-retirement-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line17-se-health-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line19-alimony-paid-no",
       "version": "v1"
     }
   ],
@@ -3805,6 +3817,78 @@
           }
         ]
       }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1-adjustments.educator-expenses",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.schedule1-adjustments.educator-expenses"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1-adjustments.reservist-artist-official-expenses",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.schedule1-adjustments.reservist-artist-official-expenses"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1-adjustments.hsa-deduction",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.schedule1-adjustments.hsa-deduction"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1-adjustments.armed-forces-moving-expenses",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.schedule1-adjustments.armed-forces-moving-expenses"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1-adjustments.ira-deduction",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.schedule1-adjustments.ira-deduction"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1-adjustments.archer-msa-deduction",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.schedule1-adjustments.archer-msa-deduction"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1-adjustments.other-adjustments",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.schedule1-adjustments.other-adjustments"
     }
   ],
   "members": [
@@ -8225,30 +8309,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line11-educator",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line12-business-expenses",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line13-hsa",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line14-moving",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line15-deductible-se",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -8267,31 +8327,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line18-penalty",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line19-alimony-paid",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line20-ira-deduction",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line23-archer-msa",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line25-other-adjustments",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -9222,12 +9258,6 @@
     },
     {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-excluded-adoption-benefits",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line24z-writein",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -10175,12 +10205,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.standard-deduction.can-be-claimed-as-dependent-current-no",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -10236,12 +10260,6 @@
     },
     {
       "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line24z-writein-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -11081,30 +11099,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line11-educator-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line12-business-expenses-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line13-hsa-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line14-moving-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line16-se-retirement-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -11117,31 +11111,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line18-penalty-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line23-archer-msa-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -11256,12 +11226,6 @@
     },
     {
       "id": "tax.us.2025.rule.ss-benefits-scope.no-unsupported-line1-entries-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-no",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -12147,9 +12111,249 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line11-educator-expenses",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-11",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.educator-expense-limit-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line11",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-11",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line12-reservist-artist-official-expenses",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-12",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line12",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-12",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-13",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line13",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-13",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line14-armed-forces-moving-expenses",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-14",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line14",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-14",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line18-early-withdrawal-penalty",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-18",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line18",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-18",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line20-ira-deduction",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-20",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line20",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-20",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line23-archer-msa-deduction",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-23",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line23",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-23",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-line25-other-adjustments",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-25",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-line25",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-25",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line15-deductible-se-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line16-se-retirement-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line17-se-health-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line19-alimony-paid-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-except-student-loan-interest",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments.ira-deduction-above-zero",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments.ira-deduction-entered-zero",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "58a0bbcc9a1bf74e96b41888221bc13403b7c18665b11f38322b8d926a670c30",
+  "package_checksum": "b988515154260ce12270057849cf8537f16da05301fdda6cc0a2522ba6db729b",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

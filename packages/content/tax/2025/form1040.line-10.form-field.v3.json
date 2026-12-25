@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Form 1040 line 10 is blocked because Schedule 1 line 26 is incomplete or unavailable.",
+      "explain": "Line 10 waits for your adjustments to income on Schedule 1.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "A current derived finding publishes zero because the supporting source family is attested closed-empty under complete authority.",
+      "explain": "You have no adjustments to income.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your adjustments to income are zero because Schedule 1 line 26 is zero.",
+      "explain": "You have no adjustments to income.",
       "render": "0"
     },
     "guard_inapplicable": {

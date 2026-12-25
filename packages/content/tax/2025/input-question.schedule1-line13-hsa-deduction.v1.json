@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-adjustments.hsa-deduction",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
+  "question": "How much is your health savings account deduction, from Form 8889, line 13? Do not count money that went in through your paycheck. Enter $0 if none. Attach Form 8889 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

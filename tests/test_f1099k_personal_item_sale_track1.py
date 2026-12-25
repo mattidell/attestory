@@ -18,6 +18,7 @@ from packages.tax.loader import (
     load_f1099k_circumstances_bundle,
 )
 from tests import core_v1
+from tests.helpers import schedule1_adjustments as adjustments
 from tests.helpers.current_core_upgrade import finish
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
 from tests.test_ssa1099_benefits_line6_track2 import _ssa_acts
@@ -89,7 +90,6 @@ def _make_base_acts(
         INCOME_EXCLUSION_TOKENS,
         return_answer,
         SLI_SCOPE_LEGAL_ZERO_TOKENS,
-        SCHED1_LINE_TOKENS,
     )
     add("bundle-adoption", {"bundle": _load_sli("f1098e.bundle.json")})
     add("bundle-adoption", {"bundle": _load_sli("sli-scope.bundle.json")})
@@ -99,8 +99,8 @@ def _make_base_acts(
     add("assertion", {"finding": _attested("demo.f1098e.closure", "tax.us.2025.f1098e.1.source-closure|family-horizon=demo.f1098e.h0,tax-year=2025", True)})
     for token in INCOME_EXCLUSION_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
         add("assertion", {"finding": _attested(f"demo.sli-scope.{token}", f"{return_answer(token)}|tax-year=2025", "yes")})
-    for token in SCHED1_LINE_TOKENS:
-        add("assertion", {"finding": _attested(f"demo.sched1-scope.{token}", f"tax.us.2025.schedule1-adjustments-scope.{token}|tax-year=2025", "yes")})
+    for fact, value in adjustments.NONE.items():
+        add("assertion", {"finding": _attested(f"demo.sched1-scope.{fact.rsplit('.', 1)[-1]}", f"{fact}|tax-year=2025", value)})
 
     add("bundle-adoption", {"bundle": load_f1099k_bundle()})
     add("bundle-adoption", {"bundle": load_f1099k_circumstances_bundle()})

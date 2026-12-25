@@ -1,0 +1,43 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1-line18",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "round",
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
+    },
+    "value": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty"
+    }
+  },
+  "publishes": "tax.us.2025.schedule1.line18-early-withdrawal-penalty",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule1.line-18",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 1 (Form 1040) 2025, line 18: penalty on early withdrawal of savings. The amount the person enters, or $0 while none is assumed. It is taken as given."
+}

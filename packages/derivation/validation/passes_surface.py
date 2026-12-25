@@ -210,8 +210,8 @@ def apply_migrations(ctx: ValidationContext) -> None:
             if tuple(predecessors) != PREDECESSOR_IDS or tuple(successors) != SUCCESSOR_IDS:
                 issues.append(MemberIssue(
                     pin["id"], pin["version"], "MIGRATION_PREDECESSOR_SET_INVALID",
-                    "this succession must name exactly the T0-1 thirteen "
-                    "predecessors and their thirteen successors; "
+                    "this succession must name exactly the four T0-1 "
+                    "predecessors and their successors; "
                     "no-rrb-or-foreign-social-benefit and the other nine "
                     "ss-benefits-scope members are not this migration",
                 ))

@@ -19,7 +19,8 @@ ORDINARY_DEFAULTS_POSTURE = "tax.us.2025.posture.ordinary-defaults"
 # The numeric facts with an ordinary answer, each named here: decision 6 refuses
 # any other numeric standing default. Three are from Stage 2B decision 9. A blank
 # withholding box means none, most people make no estimated tax payments, and a
-# refund is paid out unless the person says otherwise (Stage 2C). Then
+# refund is paid out unless the person says otherwise, and few people have any
+# one Schedule 1 adjustment (Stage 2C). Then
 # the seven existing Form 1099-K oneOf(number, "cannot-tell"|"not-asked")
 # bindings whose default is the non-numeric "not-asked" sentinel.
 EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
@@ -33,6 +34,14 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.ssa1099.box6-voluntary-withholding",
     "tax.us.2025.payments.estimated-and-prior-year-applied",
     "tax.us.2025.payments.overpayment-applied-to-2026",
+    "tax.us.2025.schedule1-adjustments.archer-msa-deduction",
+    "tax.us.2025.schedule1-adjustments.armed-forces-moving-expenses",
+    "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",
+    "tax.us.2025.schedule1-adjustments.educator-expenses",
+    "tax.us.2025.schedule1-adjustments.hsa-deduction",
+    "tax.us.2025.schedule1-adjustments.ira-deduction",
+    "tax.us.2025.schedule1-adjustments.other-adjustments",
+    "tax.us.2025.schedule1-adjustments.reservist-artist-official-expenses",
 })
 EXEMPT_NOT_ASKED_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.f1099k.agreed-item-price",

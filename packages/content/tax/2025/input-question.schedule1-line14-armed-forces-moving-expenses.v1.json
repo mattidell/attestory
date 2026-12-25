@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-adjustments.armed-forces-moving-expenses",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule1-line14-armed-forces-moving-expenses",
+  "question": "How much do you deduct on Form 3903 for a move you made under military orders while on active duty in the Armed Forces? Enter $0 if none. Attach Form 3903 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

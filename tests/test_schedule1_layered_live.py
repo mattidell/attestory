@@ -34,19 +34,10 @@ SCOPE_FACTS = (
     P + "schedule1-part1-scope.no-unemployment-repayment",
     P + "schedule1-part1-scope.no-f1099g-box2-state-refund",
     P + "schedule1-part1-scope.no-f1099g-other-payment-classes",
-    P + "schedule1-adjustments-scope.no-line11-educator",
-    P + "schedule1-adjustments-scope.no-line12-business-expenses",
-    P + "schedule1-adjustments-scope.no-line13-hsa",
-    P + "schedule1-adjustments-scope.no-line14-moving",
     P + "schedule1-adjustments-scope.no-line15-deductible-se",
     P + "schedule1-adjustments-scope.no-line16-se-retirement",
     P + "schedule1-adjustments-scope.no-line17-se-health",
-    P + "schedule1-adjustments-scope.no-line18-penalty",
     P + "schedule1-adjustments-scope.no-line19-alimony-paid",
-    P + "schedule1-adjustments-scope.no-line20-ira-deduction",
-    P + "schedule1-adjustments-scope.no-line23-archer-msa",
-    P + "schedule1-adjustments-scope.no-line24z-writein",
-    P + "schedule1-adjustments-scope.no-line25-other-adjustments",
 )
 
 

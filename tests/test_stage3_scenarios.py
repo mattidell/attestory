@@ -68,9 +68,9 @@ def test_the_committed_workspaces_are_current() -> None:
 
 
 @pytest.mark.parametrize(("name", "line", "value", "assumed"), [
-    ("wages-interest-student-loan", "34", "887", "schedule1-adjustments-scope.no-line13-hsa-effective"),
+    ("wages-interest-student-loan", "34", "887", "schedule1-adjustments-scope.no-line16-se-retirement-effective"),
     ("sales-mortgage", "37", "47", "f1098.effective-owes-the-loan"),
-    ("exception-itemized", "34", "1145", "schedule1-adjustments-scope.no-line13-hsa-effective"),
+    ("exception-itemized", "34", "1145", "schedule1-adjustments-scope.no-line16-se-retirement-effective"),
 ])
 def test_a_scenario_reaches_its_bottom_line_on_visible_assumptions(
     name: str, line: str, value: str, assumed: str, tmp_path: Path,

@@ -30,6 +30,7 @@ from packages.tax.schedule1_adjustments_succession import (
     SUCCESSOR_IDS,
 )
 from tests import core_v1
+from tests.helpers import schedule1_adjustments as adjustments
 from tests.helpers.current_core_upgrade import finish
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested, _disposition, _published_numeric
 from tests.test_ssa1099_benefits_line6_track2 import (
@@ -145,12 +146,12 @@ def execute(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any],
 
 
 class TestPublishedCitizens(unittest.TestCase):
-    def test_successor_bundle_has_exactly_the_thirteen_and_no_predecessors(self) -> None:
+    def test_successor_bundle_has_the_successors_and_amounts_and_no_predecessors(self) -> None:
         bundle = _load("schedule1-adjustments-scope.bundle.json")
         self.assertEqual(bundle["id"], SUCCESSOR_BUNDLE_ID)
         self.assertEqual(bundle["schema"], "bundle.v1")
         ids = [ft["id"] for ft in bundle["fact_types"]]
-        self.assertEqual(tuple(ids), SUCCESSOR_IDS)
+        self.assertEqual(tuple(ids), (*SUCCESSOR_IDS, *adjustments.AMOUNTS))
         for predecessor in PREDECESSOR_IDS:
             self.assertNotIn(predecessor, ids)
         self.assertNotIn(NO_RRB_ID, ids)
@@ -158,11 +159,14 @@ class TestPublishedCitizens(unittest.TestCase):
             self.assertNotIn(other, ids)
         for fact_type in bundle["fact_types"]:
             self.assertEqual(fact_type["schema"], "fact-type.v1")
-            self.assertEqual(fact_type["value_schema"]["enum"], ["yes", "no"])
+            if fact_type["id"] in SUCCESSOR_IDS:
+                self.assertEqual(fact_type["value_schema"]["enum"], ["yes", "no"])
+            else:
+                self.assertEqual(fact_type["value_schema"], {"type": "number", "minimum": 0})
             self.assertEqual(fact_type["identity_keys"], [{"kind": "literal", "name": "tax-year", "values": ["2025"]}])
             self.assertNotIn("Social Security Benefits Worksheet", fact_type["title"])
 
-    def test_migration_names_exactly_the_thirteen_pairs(self) -> None:
+    def test_migration_names_exactly_the_pairs(self) -> None:
         migration = _load("schedule1-adjustments-scope.succession.json")
         self.assertEqual(migration["id"], MIGRATION_ID)
         self.assertEqual(migration["finding_mapping"], {"policy": "presented-claim"})
@@ -179,7 +183,9 @@ class TestPublishedCitizens(unittest.TestCase):
         self.assertEqual(guard["condition"]["left"]["source_set"], "tax.us.2025.ssa1099.benefits")
         self.assertEqual((guard["condition"]["cmp"], guard["condition"]["right"]), ("gt", 0))
         names = {member["name"] for member in guard["members"] if "name" in member}
-        self.assertTrue(EFFECTIVE_SUCCESSORS <= names)
+        self.assertIn(adjustments.TOTAL, names)
+        total = _load("rule.schedule1-adjustments-except-student-loan-interest.v1.json")
+        self.assertTrue(EFFECTIVE_SUCCESSORS <= set(total["requires"]))
         self.assertTrue(set(PREDECESSOR_IDS).isdisjoint(names))
         self.assertNotIn(NO_RRB_ID, names)
         self.assertNotIn(NO_RRB_ID + "-resolved", names)

@@ -44,8 +44,10 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
     ('FTC10', 'Does the tax on your 2025 Form 1040 line 16 include tax from a lump-sum distribution (Form 4972), or do you have any additional tax on Form 1040 line 17 (from Schedule 2)?',
      [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
-    ('S1A', 'In 2025, did you have any of these adjustments to income: educator expenses; business expenses of a reservist, performing artist or fee-basis government official; a health savings account deduction; moving expenses for the Armed Forces; the deductible part of self-employment tax; a self-employed SEP, SIMPLE or qualified plan deduction; self-employed health insurance; a penalty on early withdrawal of savings; alimony you paid; an IRA deduction; an Archer MSA deduction; or any other adjustment listed on Schedule 1 lines 24a through 24z (do not count student loan interest)?',
-     [('schedule1-adjustments-scope.no-line11-educator', 'abs', 'base'), ('schedule1-adjustments-scope.no-line12-business-expenses', 'abs', 'base'), ('schedule1-adjustments-scope.no-line13-hsa', 'abs', 'base'), ('schedule1-adjustments-scope.no-line14-moving', 'abs', 'base'), ('schedule1-adjustments-scope.no-line15-deductible-se', 'abs', 'base'), ('schedule1-adjustments-scope.no-line16-se-retirement', 'abs', 'base'), ('schedule1-adjustments-scope.no-line17-se-health', 'abs', 'base'), ('schedule1-adjustments-scope.no-line18-penalty', 'abs', 'base'), ('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base'), ('schedule1-adjustments-scope.no-line20-ira-deduction', 'abs', 'base'), ('schedule1-adjustments-scope.no-line23-archer-msa', 'abs', 'base'), ('schedule1-adjustments-scope.no-line25-other-adjustments', 'abs', 'base')]),
+    ('S1A', 'Do you have a deduction for self-employment in 2025: half of self-employment tax, a contribution to a SEP, SIMPLE or qualified plan, or self-employed health insurance?',
+     [('schedule1-adjustments-scope.no-line16-se-retirement', 'abs', 'base'), ('schedule1-adjustments-scope.no-line15-deductible-se', 'abs', 'base'), ('schedule1-adjustments-scope.no-line17-se-health', 'abs', 'base')]),
+    ('S1A19', 'Did you pay alimony in 2025 under a divorce or separation agreement made on or before December 31, 2018?',
+     [('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base')]),
     ('S1B', ('In 2025, did you receive alimony, or have income or loss from a business, a farm, rental property or royalties, a partnership, S corporation or trust, or any other gain or loss reported on Schedule 1 lines 2a through 6?'
             ' Also answer yes if a Form 1099-B you received shows an amount above zero in box 13 (Bartering), even if you do not think of it as a business.'),
      [('schedule1-part1-scope.no-sch1-line2a-alimony', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line3-business', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line4-other-gains', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line5-rental', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line6-farm', 'abs', 'base')]),
@@ -226,7 +228,7 @@ for _gid, _text, _members in GROUPS:
 class SeveralFactsOfOneGroup(unittest.TestCase):
     def test_a_group_question_is_shown_once_when_every_member_is_missing(self) -> None:
         members = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1A"]]
-        self.assertEqual(len(members), 12)
+        self.assertEqual(len(members), 3)
         got = lines_with(loaded("withhold:base:" + ",".join(members)))
         self.assertTrue(got)
         for line, reasons in got.items():
@@ -243,7 +245,7 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
         got = lines_with(loaded("withhold:base:filing-status"))
-        self.assertEqual(len(got), 39)
+        self.assertEqual(len(got), 41)
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_keeps_the_generic_text(self) -> None:
@@ -271,7 +273,7 @@ class MixedWithAnAmount(unittest.TestCase):
 
 
 class Declaration(unittest.TestCase):
-    def test_sixty_two_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
+    def test_fifty_four_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
         corpus = miq._corpus()
         package = core_v1.package()
         pinned = [m for m in package["members"] if m["role"] == "input-question"]
@@ -288,8 +290,8 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 41)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 62)
+        self.assertEqual(len(GROUPS), 42)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 54)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -399,8 +401,8 @@ class Polarity(unittest.TestCase):
     def facts(self) -> list[tuple[str, str]]:
         return [(f, pol) for _, _, ms in GROUPS for f, pol, _ in ms if pol != "choice"]
 
-    def test_there_are_61_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 61)
+    def test_there_are_53_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 53)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:

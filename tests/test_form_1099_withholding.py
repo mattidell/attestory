@@ -137,11 +137,6 @@ def _unemployment_withholding(acts: list[dict[str, object]], amounts: list[float
 def _social_security(acts: list[dict[str, object]], benefits: list[float], *, witness: object = 0.0) -> None:
     """Form SSA-1099 box 3/4/5 statements. ``witness`` is the box-6 absent-or-zero companion
     core v58 and earlier require beside each box-5 amount (None records none)."""
-    # The Social Security Benefits Worksheet reads this residual scope answer; the base leaves it
-    # unanswered because no base statement needed it.
-    scope_fact = "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein"
-    if not any(str(cast(dict[str, Any], a["payload"]).get("finding", {}).get("fact_id", "")).startswith(scope_fact + "|") for a in acts):
-        _add(acts, "assertion", {"finding": _attested("demo.fw.ssa.scope.no-line24z-writein", f"{scope_fact}|tax-year={YEAR}", "yes")})
     head = _head(acts, SSA_FAMILY)
     for i, amount in enumerate(benefits):
         stmt = f"demo.fw.ssa.stmt.{i}"

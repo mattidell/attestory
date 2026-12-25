@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-adjustments.reservist-artist-official-expenses",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule1-line12-reservist-artist-official-expenses",
+  "question": "How much do you deduct on Form 2106 as a military reservist, qualified performing artist or fee-basis government official? Enter $0 if none. Attach Form 2106 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

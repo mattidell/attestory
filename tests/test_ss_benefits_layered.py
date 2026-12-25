@@ -35,11 +35,16 @@ PROVED = ("no-traditional-ira-deduction", *SHARED)
 DEFAULTED = PLAIN + PROVED
 ALL = DEFAULTED + (ELECTION,)
 PROOFS = {
-    "no-traditional-ira-deduction": ("schedule1-adjustments-scope.no-line20-ira-deduction",),
+    "no-traditional-ira-deduction": ("schedule1-adjustments.ira-deduction",),
     "no-form-2555": ("eic.no-unsupported-situations",),
     "no-form-4563": ("ctc.no-puerto-rico-or-4563-exclusion",),
     "no-excluded-puerto-rico-income": ("ctc.no-puerto-rico-or-4563-exclusion",),
 }
+
+
+def _proves(proof: str) -> Any:
+    """The recorded value that proves the answer: no IRA deduction is an amount of $0."""
+    return 0 if proof == "schedule1-adjustments.ira-deduction" else "yes"
 
 
 def _fact(token: str) -> str:
@@ -112,7 +117,7 @@ def _acts(
             "tax.us.2025.sch8812-line2b-questions.vocabulary",
             "sch8812-line2b-questions.bundle.v1.json",
         ))
-    if any(slug.startswith("schedule1-adjustments-scope.") for slug in proofs):
+    if any(slug.startswith("schedule1-adjustments.") for slug in proofs):
         extra_bundles.append((
             "tax.us.2025.schedule1-adjustments-scope.vocabulary",
             "schedule1-adjustments-scope.bundle.json",
@@ -136,8 +141,8 @@ def _slice() -> RuleSlice:
         P + f"rule.ss-benefits-scope.{ELECTION}-on-record",
         P + "rule.eic.no-unsupported-situations-current-yes",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
-        P + "rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes",
-        P + "rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-no",
+        P + "rule.schedule1-adjustments.ira-deduction-entered-zero",
+        P + "rule.schedule1-adjustments.ira-deduction-above-zero",
         P + "rule.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-no",
     }
@@ -242,7 +247,7 @@ def test_a_shortcut_answer_wins_over_the_default(default: str) -> None:
 )
 def test_an_explicit_proof_settles_the_unanswered_node(token: str, proof: str) -> None:
     published, blocked = _resolve(_acts(
-        default="off", drop=PROOF_DROP, proofs={proof: "yes"},
+        default="off", drop=PROOF_DROP, proofs={proof: _proves(proof)},
     ))
     assert token in published
     assert published[token]["value"] == "yes"
@@ -254,7 +259,7 @@ def test_an_explicit_proof_settles_the_unanswered_node(token: str, proof: str) -
 def test_a_shortcut_against_an_explicit_proof_conflicts(token: str) -> None:
     _, blocked = _resolve(_acts(
         default="off", answers={token: "no"}, drop=PROOF_DROP,
-        proofs={PROOFS[token][0]: "yes"},
+        proofs={PROOFS[token][0]: _proves(PROOFS[token][0])},
     ))
     assert blocked[token]["code"] == "LAYER_CONFLICT"
 
@@ -323,32 +328,45 @@ def test_a_recorded_answer_replaces_the_default(tmp_path: Path) -> None:
     )
 
 
-@pytest.mark.live
-def test_confirm_before_replacing_a_proving_answer(tmp_path: Path) -> None:
+def _replace(tmp_path: Path, proof: str, value: Any, token: str) -> dict[str, Any]:
+    """Record a proof, then answer the question it settles the other way."""
     log = ActLog(tmp_path / "workspace", tax_registry())
     fields = _slice()
     adopted = AdoptedPackage(fields.package, fields.members, fields.schemas)
-    ira = P + "schedule1-adjustments-scope.no-line20-ira-deduction"
     record_answers_durably(
-        log, adopted, answers=[Answer(ira, {"tax-year": "2025"}, "yes")],
-        submission_id="demo.save.ss.ira", actor=USER, at="2026-10-03T11:00:00Z",
+        log, adopted, answers=[Answer(proof, {"tax-year": "2025"}, value)],
+        submission_id="demo.save.ss.proof", actor=USER, at="2026-10-03T11:00:00Z",
         expected_revision=0,
     )
     with pytest.raises(SupersessionRequired) as exc:
         record_answers_durably(
-            log, adopted,
-            answers=[Answer(_fact("no-traditional-ira-deduction"), {"tax-year": "2025"}, "no")],
-            submission_id="demo.save.ss.ira-conflict", actor=USER, at="2026-10-03T11:00:00Z",
+            log, adopted, answers=[Answer(_fact(token), {"tax-year": "2025"}, "no")],
+            submission_id="demo.save.ss.conflict", actor=USER, at="2026-10-03T11:00:00Z",
             expected_revision=log.read().revision,
         )
-    [prior] = exc.value.preview["supersede"]
-    assert prior["fact_type"]["id"] == ira
+    return exc.value.preview
+
+
+@pytest.mark.live
+def test_confirm_before_replacing_a_proving_answer(tmp_path: Path) -> None:
+    proof = P + "ctc.no-puerto-rico-or-4563-exclusion"
+    [prior] = _replace(tmp_path, proof, "yes", "no-form-4563")["supersede"]
+    assert prior["fact_type"]["id"] == proof
+
+
+@pytest.mark.live
+def test_a_zero_ira_deduction_is_changed_at_its_source(tmp_path: Path) -> None:
+    ira = P + "schedule1-adjustments.ira-deduction"
+    preview = _replace(tmp_path, ira, 0, "no-traditional-ira-deduction")
+    assert preview["supersede"] == []
+    [refused] = preview["not_retractable"]
+    assert [item["source"] for item in refused["evidence"]] == [ira]
 
 
 @pytest.mark.parametrize(
     ("token", "slug", "value"),
     [
-        ("no-traditional-ira-deduction", "schedule1-adjustments-scope.no-line20-ira-deduction", "no"),
+        ("no-traditional-ira-deduction", "schedule1-adjustments.ira-deduction", 2000),
         ("no-form-2555", "ctc.sch8812.no-form-2555-line45-or-line50-amount", "no"),
         ("no-form-4563", "ctc.no-puerto-rico-or-4563-exclusion", "no"),
         ("no-excluded-puerto-rico-income", "ctc.no-puerto-rico-or-4563-exclusion", "no"),

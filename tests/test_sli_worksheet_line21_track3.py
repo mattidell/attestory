@@ -19,6 +19,7 @@ from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.runner import InputFinding, RunContext, SourceFact, run
 from packages.derivation.source_authority import ClosureFindingRecord
 from tests import core_v1
+from tests.helpers import schedule1_adjustments as adjustments
 
 RULE_FILE = "rule.sli-worksheet.json"
 SUBTOTAL_RULE_FILE = "rule.sli-worksheet-line1-subtotal.json"
@@ -35,15 +36,6 @@ QUALIFICATION_RULES = ("rule.sli-statement-qualification.json",)
 APPLICABILITY_REFUSAL_RULE = "rule.sli-applicability-marker-refusal.json"
 
 EFFECTIVE_SYMBOLS: dict[str, str] = {
-    **{
-        f"tax.us.2025.schedule1-adjustments-scope.no-line{n}":
-            f"tax.us.2025.schedule1-adjustments-scope.no-line{n}-effective"
-        for n in [
-            "11-educator", "12-business-expenses", "13-hsa", "14-moving",
-            "15-deductible-se", "16-se-retirement", "17-se-health", "18-penalty",
-            "19-alimony-paid", "20-ira-deduction", "23-archer-msa", "25-other-adjustments",
-        ]
-    },
     "tax.us.2025.income-exclusions.no-form-2555":
         "tax.us.2025.income-exclusions.no-form-2555-effective",
     "tax.us.2025.income-exclusions.no-form-4563":
@@ -68,20 +60,12 @@ UNIVERSAL_STATEMENT = [
     "tax.us.2025.f1098e.no-employer-educational-assistance-interest",
     "tax.us.2025.f1098e.no-qtp-earnings-used",
 ]
-SCHED1_ABSENCES = [
-    f"tax.us.2025.schedule1-adjustments-scope.no-line{n}"
-    for n in [
-        "11-educator", "12-business-expenses", "13-hsa", "14-moving",
-        "15-deductible-se", "16-se-retirement", "17-se-health", "18-penalty",
-        "19-alimony-paid", "20-ira-deduction", "23-archer-msa", "25-other-adjustments",
-    ]
-]
 LEGAL_ZERO = [
     "tax.us.2025.sli-scope.not-claimed-as-dependent",
     "tax.us.2025.sli-scope.legally-obligated-for-interest",
 ]
-ALL_CONDITIONAL = UNIVERSAL_FILER + UNIVERSAL_STATEMENT + SCHED1_ABSENCES + LEGAL_ZERO
-assert len(ALL_CONDITIONAL) == 22
+ALL_CONDITIONAL = UNIVERSAL_FILER + UNIVERSAL_STATEMENT + LEGAL_ZERO
+assert len(ALL_CONDITIONAL) == 10
 
 ADOPTION_PIN = {"role": "adoption", "id": "demo.package.sli-worksheet.2025", "version": "v1"}
 GOV_PINS = [{"role": "governance", "id": "governance.constitution", "version": "v1"}]
@@ -259,11 +243,14 @@ class SliWorksheetRunnerFixture(unittest.TestCase):
         ):
             cls.fact_types.extend(_load(bundle_name)["fact_types"])
 
-    def base_inputs(self, *, filing_status: str = "single", total_income: str = "50000") -> list[InputFinding]:
+    def base_inputs(
+        self, *, filing_status: str = "single", total_income: str = "50000", other_adjustments: str = "0",
+    ) -> list[InputFinding]:
         return [
             InputFinding("rounding.convention", "half_up", "f.sli.rounding", "input"),
             InputFinding("filing_status", filing_status, "f.sli.filing", "choice"),
             InputFinding("tax.us.2025.income.total-income", total_income, "f.sli.income", "input"),
+            InputFinding(adjustments.TOTAL, other_adjustments, "f.sli.other-adjustments", "input"),
         ]
 
     def context(self, **overrides: Any) -> RunContext:
@@ -398,26 +385,18 @@ class BlockingDispositions(SliWorksheetRunnerFixture):
         self.assertEqual(blocked["code"], "DEPENDENCY_INVALID")
         self.assertIsNone(self.published_line21(result))
 
-    def test_schedule1_part_ii_activity_blocks_out_of_scope(self) -> None:
-        # A "no" on any of the twelve Schedule-1-native absence facts means
-        # this return has a Part II adjustment this milestone cannot
-        # compute (no producer exists for lines 11-20/23/25 yet) -- the
-        # worksheet's own line 3 could not be honestly treated as $0, so
-        # the whole route must block rather than silently underweight the
-        # taxpayer's true MAGI base.
-        answers = {"tax.us.2025.schedule1-adjustments-scope.no-line13-hsa": "no"}
+    def test_other_adjustments_lower_the_income_the_phaseout_uses(self) -> None:
+        # Income 110000 is past the end of the phase-out; 20000 of adjustments
+        # bring it to 90000, the same as the phase-out case above.
         ctx = self.context(
-            inputs=self.base_inputs(total_income="50000")
-            + _yes_inputs(ALL_CONDITIONAL, answers=answers),
-            sources=[self.box1_source("1000")],
+            inputs=self.base_inputs(total_income="110000", other_adjustments="20000")
+            + _yes_inputs(ALL_CONDITIONAL),
+            sources=[self.box1_source("2000")],
             **_closure_authority(closed=True),
         )
         result = run(ctx, self.schemas)
-        blocked = self.blocked_entry(result)
-        self.assertIsNotNone(blocked)
-        assert blocked is not None
-        self.assertEqual(blocked["code"], "SLI_SCHEDULE1_PART_II_OUT_OF_SCOPE")
-        self.assertIsNone(self.published_line21(result))
+        self.assertIsNone(self.blocked_entry(result))
+        self.assertEqual(self.published_line21(result), "1334")
 
     def test_mfs_filing_status_is_a_zero_deduction(self) -> None:
         ctx = self.context(
@@ -431,7 +410,7 @@ class BlockingDispositions(SliWorksheetRunnerFixture):
         self.assertEqual(self.published_line21(result), "0")
 
     def test_missing_eligibility_component_blocks_dependency_absent(self) -> None:
-        # Drop one of the twenty-two conditional-dependency-set members
+        # Drop one of the ten conditional-dependency-set members
         # entirely (never asserted) -- proves conditional_dependency_set
         # reports absence rather than all's short-circuit silence.
         components = [c for c in ALL_CONDITIONAL if c != "tax.us.2025.income-exclusions.no-form-2555"]

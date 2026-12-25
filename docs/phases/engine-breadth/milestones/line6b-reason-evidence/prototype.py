@@ -41,8 +41,6 @@ QUESTIONS = {
         "Are you excluding employer-provided adoption benefits from your income for 2025?",
     "income-exclusions.no-excluded-puerto-rico-income":
         "Did you, or your spouse if filing jointly, exclude any income from sources within Puerto Rico for 2025?",
-    "schedule1-adjustments-scope.no-line24z-writein":
-        "Do you have a Schedule 1 line 24z write-in adjustment that must be figured before completing the Social Security Benefits Worksheet for 2025?",
     "mfs-lived-apart-all-year":
         "If you are married filing separately, did you live apart from your spouse for all of 2025?",
 }

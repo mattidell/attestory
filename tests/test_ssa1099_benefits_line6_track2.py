@@ -16,6 +16,7 @@ from packages.tax.loader import TAX_CONTENT_DIR
 from packages.tax.ssa_benefits import SsaBenefitsError
 from tests.test_form1099r_ira_line4b_track2 import _ira_acts
 from tests import core_v1
+from tests.helpers import schedule1_adjustments as adjustments
 from tests.test_form1099g_box1_schedule1_line7 import (
     _act,
     _attested,
@@ -57,19 +58,10 @@ SCOPE_TOKENS = (
     "no-form-8815",
     "no-excluded-adoption-benefits",
     "no-puerto-rico-or-samoa-income",
-    "no-schedule1-line24z-writein",
-    "no-sch1-line11-educator",
-    "no-sch1-line12-business-expenses",
-    "no-sch1-line13-hsa",
-    "no-sch1-line14-moving",
     "no-sch1-line15-deductible-se",
     "no-sch1-line16-se-retirement",
     "no-sch1-line17-se-health",
-    "no-sch1-line18-penalty",
     "no-sch1-line19-alimony-paid",
-    "no-sch1-line20-ira-deduction",
-    "no-sch1-line23-archer-msa",
-    "no-sch1-line25-other-adjustments",
     "no-lump-sum-election",
     "no-rrb-or-foreign-social-benefit",
 )
@@ -90,23 +82,14 @@ _SCOPE_ANSWER: dict[str, str] = {
     "no-form-2555": "tax.us.2025.income-exclusions.no-form-2555",
     "no-form-4563": "tax.us.2025.income-exclusions.no-form-4563",
     "no-puerto-rico-or-samoa-income": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
-    "no-schedule1-line24z-writein": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein",
-    "no-sch1-line11-educator": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
-    "no-sch1-line12-business-expenses": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
-    "no-sch1-line13-hsa": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa",
-    "no-sch1-line14-moving": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving",
     "no-sch1-line15-deductible-se": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
     "no-sch1-line16-se-retirement": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
     "no-sch1-line17-se-health": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
-    "no-sch1-line18-penalty": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty",
     "no-sch1-line19-alimony-paid": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
-    "no-sch1-line20-ira-deduction": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction",
-    "no-sch1-line23-archer-msa": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa",
-    "no-sch1-line25-other-adjustments": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
 }
 
 # What the current worksheet pins. Social Security answers are read through
-# resolved symbols; a few Schedule 1 answers still go through an effective fact.
+# resolved symbols, and Schedule 1 answers through the total of the adjustments.
 _SCOPE_PIN: dict[str, str] = {
     "no-unsupported-line1-entries": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved",
     "no-pension-annuity-line5b": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
@@ -118,19 +101,10 @@ _SCOPE_PIN: dict[str, str] = {
     "no-puerto-rico-or-samoa-income": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective",
     "no-lump-sum-election": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
     "no-rrb-or-foreign-social-benefit": "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
-    "no-schedule1-line24z-writein": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein-effective",
-    "no-sch1-line11-educator": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
-    "no-sch1-line12-business-expenses": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
-    "no-sch1-line13-hsa": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
-    "no-sch1-line14-moving": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
-    "no-sch1-line15-deductible-se": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-    "no-sch1-line16-se-retirement": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
-    "no-sch1-line17-se-health": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
-    "no-sch1-line18-penalty": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
-    "no-sch1-line19-alimony-paid": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
-    "no-sch1-line20-ira-deduction": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
-    "no-sch1-line23-archer-msa": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
-    "no-sch1-line25-other-adjustments": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
+    "no-sch1-line15-deductible-se": adjustments.TOTAL,
+    "no-sch1-line16-se-retirement": adjustments.TOTAL,
+    "no-sch1-line17-se-health": adjustments.TOTAL,
+    "no-sch1-line19-alimony-paid": adjustments.TOTAL,
 }
 
 
@@ -1941,12 +1915,10 @@ class TestSsaVerificationRepair(unittest.TestCase):
     def _assert_scope_tokens_block(self, tokens: tuple[str, ...], batch: str) -> None:
         worksheet = json.dumps(_load("rule.ss-benefits-worksheet.json"))
         for token in tokens:
-            self.assertIn(_scope_answer(token), worksheet, token)
+            self.assertIn(_scope_pin(token), worksheet, token)
         for token in tokens:
             with self.subTest(token=token):
                 scope = {token: "no"}
-                if token == "no-schedule1-line24z-writein":
-                    scope["no-sch1-line25-other-adjustments"] = "no"
                 acts = _renumber(
                     _ssa_acts(
                         benefits=[(12000.0, 0.0, 12000.0)],
@@ -1968,6 +1940,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                         "no-traditional-ira-deduction", "no-form-2555", "no-form-4563",
                         "no-puerto-rico-or-samoa-income",
                     }
+                    or _scope_pin(token) == adjustments.TOTAL
                     else "guard_inapplicable"
                 )
                 self.assertEqual(_disposition(model, "line-6b"), expected, token)
@@ -1991,7 +1964,6 @@ class TestSsaVerificationRepair(unittest.TestCase):
             (
                 "no-excluded-adoption-benefits",
                 "no-puerto-rico-or-samoa-income",
-                "no-schedule1-line24z-writein",
                 "no-lump-sum-election",
                 "no-rrb-or-foreign-social-benefit",
             ),
@@ -2001,10 +1973,6 @@ class TestSsaVerificationRepair(unittest.TestCase):
     def test_live_scope_guards_schedule1_part_a_batch(self) -> None:
         self._assert_scope_tokens_block(
             (
-                "no-sch1-line11-educator",
-                "no-sch1-line12-business-expenses",
-                "no-sch1-line13-hsa",
-                "no-sch1-line14-moving",
                 "no-sch1-line15-deductible-se",
                 "no-sch1-line16-se-retirement",
             ),
@@ -2015,11 +1983,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         self._assert_scope_tokens_block(
             (
                 "no-sch1-line17-se-health",
-                "no-sch1-line18-penalty",
                 "no-sch1-line19-alimony-paid",
-                "no-sch1-line20-ira-deduction",
-                "no-sch1-line23-archer-msa",
-                "no-sch1-line25-other-adjustments",
             ),
             "sch1b",
         )
@@ -2029,7 +1993,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         worksheet = _load("rule.ss-benefits-worksheet.json")
         blob = json.dumps(worksheet["when"])
         for token in SCOPE_TOKENS:
-            self.assertIn(_scope_answer(token), blob, token)
+            self.assertIn(_scope_pin(token), blob, token)
             self.assertEqual(
                 sum(1 for pin in worksheet["pins"] if pin["id"] == _scope_pin(token)),
                 1,
@@ -2144,7 +2108,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                 benefits=[(12000.0, 0.0, 12000.0)],
                 ira_amounts=[],
                 wages=40000,
-                scope={"no-sch1-line11-educator": "no"},
+                scope={"no-form-8815": "no"},
             )
         )
         blocked_report, blocked_model = _run(

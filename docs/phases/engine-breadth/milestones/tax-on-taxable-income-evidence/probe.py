@@ -39,12 +39,12 @@ from packages.tax.loader import (  # noqa: E402
 )
 
 from tests.test_f1098e_student_loan_interest_agi_track6 import (  # noqa: E402
-    SCHED1_LINE_TOKENS,
     SLI_SCOPE_LEGAL_ZERO_TOKENS,
     INCOME_EXCLUSION_TOKENS, return_answer,
     _load as _load_sli,
 )
 from tests import core_v1  # noqa: E402
+from tests.helpers import schedule1_adjustments as adjustments  # noqa: E402
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested  # noqa: E402
 from tests.test_f1099k_personal_item_sale_track1 import USER  # noqa: E402
 from tests.test_ssa1099_benefits_line6_track2 import _ssa_acts  # noqa: E402
@@ -133,14 +133,14 @@ def _base_acts(
             "assertion",
             {"finding": _attested(f"demo.probe.sli-scope.{token}", f"{return_answer(token)}|tax-year=2025", "yes")},
         )
-    for token in SCHED1_LINE_TOKENS:
+    for fact, value in adjustments.NONE.items():
         add(
             "assertion",
             {
                 "finding": _attested(
-                    f"demo.probe.sched1-scope.{token}",
-                    f"tax.us.2025.schedule1-adjustments-scope.{token}|tax-year=2025",
-                    "yes",
+                    f"demo.probe.sched1-scope.{fact.rsplit('.', 1)[-1]}",
+                    f"{fact}|tax-year=2025",
+                    value,
                 )
             },
         )

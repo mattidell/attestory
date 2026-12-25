@@ -17,6 +17,7 @@ from packages.derivation.production_resolver import PublicationSurface
 from packages.tax.loader import TAX_CONTENT_DIR
 from packages.tax.schedule1_adjustments_succession import PAIRS
 from tests import core_v1
+from tests.helpers import schedule1_adjustments as adjustments
 from tests.helpers.current_core_upgrade import finish
 from tests.test_form1099g_box1_schedule1_line7 import (
     _act,
@@ -314,7 +315,7 @@ MATRIX: tuple[tuple[str, str, dict[str, Any]], ...] = (
      dict(benefits=[(12000.0, 0.0, 12000.0)], ira_amounts=[], wages=90000, close=False)),
     ("4 closed nonempty", "closed-nonempty", dict(CLOSED_NONEMPTY)),
     ("5 closed nonempty, 4 declarations absent", "closed-nonempty-declarations-absent",
-     dict(drop_tokens=("no-form-2555", "no-form-4563", "no-sch1-line13-hsa", "no-lump-sum-election"),
+     dict(drop_tokens=("no-form-2555", "no-form-4563", "no-sch1-line16-se-retirement", "no-lump-sum-election"),
           **CLOSED_NONEMPTY)),
     ("6 R=no, closed empty", "closed-empty-retained-no",
      dict(drop_tokens=WORKSHEET_ONLY_TOKENS, scope={NO_RRB_TOKEN: "no"}, **CLOSED_EMPTY)),
@@ -421,7 +422,7 @@ class TestObligation4NonemptyProvenance(unittest.TestCase):
             if arg["op"] == "conditional_dependency_set"
         )
         for symbol in _conditional_names({"members": members}):
-            self.assertTrue(symbol.endswith(("-effective", "-resolved")), symbol)
+            self.assertTrue(symbol == adjustments.TOTAL or symbol.endswith(("-effective", "-resolved")), symbol)
             finding_id = published_finding(report, symbol)
             self.assertIsNotNone(finding_id, symbol)
             self.assertIn(cast(str, finding_id), pins, symbol)
@@ -435,7 +436,7 @@ class TestObligation5CompleteMissingList(unittest.TestCase):
     """
 
     ABSENT = (
-        "no-form-2555", "no-form-4563", "no-sch1-line13-hsa",
+        "no-form-2555", "no-form-4563", "no-sch1-line16-se-retirement",
         "no-lump-sum-election", "no-puerto-rico-or-samoa-income",
     )
 
@@ -622,7 +623,8 @@ class TestObligation8LateMemberAndReclosure(unittest.TestCase):
                 if arg["op"] == "conditional_dependency_set"
                 for name in _conditional_names(arg)
                 if name not in (
-                    "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+                    # The $0 IRA deduction on record settles this one.
+                    "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
                     # Nothing on record has an election, so none is waited for.
                     "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
                 )
