@@ -66,6 +66,7 @@ class _StatementQuestions:
         self._withholding_entities = withholding_entities or {}
         self._current_finding_ids = current_finding_ids
         self._adopted_package = adopted_package
+        self._layered: dict[str, list[Mapping[str, Any]]] | None = None
         self._descriptions = _value_descriptions(resolved_members)
         self._f1099k_coverage: list[tuple[str, str, tuple[tuple[str, str], ...]]] | None = None
         self._fact_map: dict[str, Fact] | None = None
@@ -432,6 +433,31 @@ class _StatementQuestions:
                     reason["box7LossGroup"] = group_key
                 reasons[wording, broker, statement, year] = reason
         return reasons
+
+    def refusing_answers(self, row: Mapping[str, Any]) -> list[tuple[str, str]]:
+        """``(fact id, fact type)`` of each recorded answer a rule's own test read, and the
+        fact type alone where a layered rule took that answer to fail its node."""
+        found: list[tuple[str, str]] = []
+        for pin in row.get("pins") or ():
+            finding = self._state.findings.get(str(pin.get("id")))
+            if finding is not None:
+                fact_id = str(finding.get("fact_id"))
+                found.append((fact_id, fact_id.partition("|")[0]))
+                continue
+            published = self._publications.get(str(pin.get("id"))) or {}
+            for rule in self._layered_rules().get(str(published.get("symbol")).partition("|")[0], ()):
+                node = rule["layered"]["node"]
+                if published.get("value") in node.get("fails", ()):
+                    found.append((node["fact_type"]["id"], node["fact_type"]["id"]))
+        return found
+
+    def _layered_rules(self) -> dict[str, list[Mapping[str, Any]]]:
+        if self._layered is None:
+            self._layered = {}
+            for rule in self._rules.values():
+                if "layered" in rule:
+                    self._layered.setdefault(str(rule["publishes"]), []).append(rule)
+        return self._layered
 
     def rejected_sales(self, row: Mapping[str, Any]) -> dict[tuple[str, str, str, str], dict[str, Any]]:
         """Name each sale whose own check stops a total, and say why.

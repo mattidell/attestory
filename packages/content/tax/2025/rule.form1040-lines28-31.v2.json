@@ -51,7 +51,10 @@
     },
     "else": {
       "op": "block",
-      "code": "DEPENDENCY_INVALID"
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
+      ]
     }
   },
   "publishes": "tax.us.2025.payments.lines28-31",

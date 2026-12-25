@@ -11,7 +11,7 @@
       "render": "{value}"
     },
     "computed_zero": {
-      "explain": "Your estimated tax payments and amount applied from your 2024 return are zero after the amount you entered is rounded to whole dollars.",
+      "explain": "Estimated tax payments for 2025, and any 2024 overpayment applied to 2025, are $0 on this return.",
       "render": "0"
     },
     "closure_backed_zero": {

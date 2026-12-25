@@ -31,10 +31,17 @@
       ],
       "description": "You did not choose the lump-sum election for Social Security benefits from an earlier year."
     },
-    "combine": "all",
-    "children": [],
-    "left_with_person": [
-      "Decide whether you chose the lump-sum election for Social Security benefits from an earlier year."
-    ]
+    "combine": "any_proves",
+    "children": [
+      {
+        "symbol": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-on-record",
+        "qualifies": [
+          1
+        ],
+        "fails": [],
+        "description": "Nothing on record has a lump-sum election."
+      }
+    ],
+    "left_with_person": []
   }
 }

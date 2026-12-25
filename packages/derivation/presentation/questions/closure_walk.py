@@ -11,6 +11,12 @@ from packages.derivation.presentation.questions.statement import _StatementQuest
 from packages.derivation.presentation.walk import _WalkFrame
 from packages.derivation.shapes import has_derived_rows
 
+# Shown beside the question when the answer on record has no explanation of its own.
+ANSWER_STOPS_LINE_SENTENCE = (
+    "An answer you gave stops this line, because this return does not work that situation out. "
+    "If the answer is wrong, change it."
+)
+
 
 class _ClosureWalk:
     """The walk of one blocked row to the roots a filer can answer, with its memo.
@@ -372,6 +378,24 @@ class _ClosureWalk:
             for child in (rule.get("layered") or {}).get("children", ())
         )
 
+    def refused_by_answer(self, key: str) -> bool:
+        """A result that does not apply because of an answer on record: ask that question again.
+
+        A layered rule says which answers fail its node. Any other answer counts
+        only when it has a declared explanation.
+        """
+        rows = self.by_symbol.get(key, ())
+        if self.statement_questions is None or not rows or any(r.get("disposition") != "inapplicable" for r in rows):
+            return False
+        explained = self.answer_explanations or {}
+        asked = [
+            fact_type for row in rows for fact_id, fact_type in self.statement_questions.refusing_answers(row)
+            if (fact_id == fact_type or fact_id in explained) and self.record_input_fact(fact_id, fact_type)
+        ]
+        if any(fact_type not in explained for fact_type in asked):
+            self.frames[-1].answer_sentences.add(ANSWER_STOPS_LINE_SENTENCE)
+        return bool(asked)
+
     def child_rows(self, current: Mapping[str, Any], symbol: str) -> list[Mapping[str, Any]]:
         """A layered child's rows, for the same person when the block is about one."""
         keys = str(current.get("symbol") or "").rpartition("|")[2]
@@ -419,7 +443,7 @@ class _ClosureWalk:
                 continue
             if current.get("code") != "SOURCE_SET_UNCLOSED" and self.follow_member(current, key, seen):
                 continue
-            if self.settled_by_node(current, key):
+            if self.settled_by_node(current, key) or self.refused_by_answer(key):
                 continue
             # The later arm of a blocked count is recorded on this same
             # SOURCE_SET_UNCLOSED row. When that ref is not itself a question,
@@ -463,7 +487,7 @@ class _ClosureWalk:
                     continue
                 if current.get("code") != "SOURCE_SET_UNCLOSED" and self.follow_member(current, key, seen):
                     continue
-                if self.settled_by_node(current, key):
+                if self.settled_by_node(current, key) or self.refused_by_answer(key):
                     continue
                 return False
             if not all(self.walk_plain(r, seen | {key}) for r in blocked):

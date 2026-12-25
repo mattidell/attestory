@@ -91,12 +91,18 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "2025 estimated tax payments and any 2024 overpayment applied to 2025 (Form 1040 line 26), an amount entered by the taxpayer, not derived from a statement. $0 is a valid answer; no default.",
+      "title": "2025 estimated tax payments and any 2024 overpayment applied to 2025 (Form 1040 line 26), an amount entered by the taxpayer, not derived from a statement. $0 is a valid answer.",
       "value_schema": {
         "minimum": 0,
         "type": "number"
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.payments.overpayment-applied-to-2026",
@@ -114,12 +120,18 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The amount of the Form 1040 line 34 overpayment the taxpayer elects to apply to 2026 estimated tax (Form 1040 line 36), an amount entered by the taxpayer. Required only when line 34 is more than $0; an amount above line 34 blocks rather than being reduced. No default.",
+      "title": "The amount of the Form 1040 line 34 overpayment the taxpayer elects to apply to 2026 estimated tax (Form 1040 line 36), an amount entered by the taxpayer. Required only when line 34 is more than $0; an amount above line 34 blocks rather than being reduced.",
       "value_schema": {
         "minimum": 0,
         "type": "number"
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
     }
   ],
   "id": "tax.us.2025.refund-or-amount-owed-questions.vocabulary",

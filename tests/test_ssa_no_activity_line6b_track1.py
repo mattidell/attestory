@@ -429,7 +429,10 @@ class TestObligation4NonemptyProvenance(unittest.TestCase):
 
 
 class TestObligation5CompleteMissingList(unittest.TestCase):
-    """Obligation 5: one walk names every absent conditional member."""
+    """Obligation 5: one walk names every absent conditional member.
+
+    The lump-sum election is not one: nothing on record can have it.
+    """
 
     ABSENT = (
         "no-form-2555", "no-form-4563", "no-sch1-line13-hsa",
@@ -448,10 +451,7 @@ class TestObligation5CompleteMissingList(unittest.TestCase):
         self.assertEqual(rows[0]["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(
             sorted(rows[0]["missing"]),
-            sorted(
-                _scope_pin(t)
-                for t in self.ABSENT
-            ),
+            sorted(_scope_pin(t) for t in self.ABSENT if t != "no-lump-sum-election"),
         )
 
 
@@ -621,7 +621,11 @@ class TestObligation8LateMemberAndReclosure(unittest.TestCase):
                 for arg in _load(WORKSHEET_FILE)["when"]["args"]
                 if arg["op"] == "conditional_dependency_set"
                 for name in _conditional_names(arg)
-                if name != "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective"
+                if name not in (
+                    "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+                    # Nothing on record has an election, so none is waited for.
+                    "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
+                )
             ),
         )
 

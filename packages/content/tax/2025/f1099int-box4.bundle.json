@@ -31,7 +31,13 @@
         "minimum": 0,
         "type": "number"
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.f1099int.b4.source-closure",

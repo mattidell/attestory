@@ -5,7 +5,7 @@ Line 12e comes from the 2025 instructions through the line 12d hand value.
 Line 1a is the recorded Form W-2 box 1 total, which the line 1a field states
 is the instruction's amount. Line 6a, when a benefit statement is closed, is
 that statement's box 5, which the line 6a field states is the instruction's
-amount. Those amounts are held when the lump-sum question is still open and
+amount. Those amounts are held when the lump-sum election is made and
 when the top entry is blocked. The unanswered election leaves its fact out
 of the act list.
 """
@@ -319,20 +319,21 @@ def test_line_6c_and_the_top_entry_on_core_v1() -> None:
                         citation_id="citation.form1040.line-6c",
                     )
                 elif name == "election-unanswered":
+                    # Nothing on record has an election, so none is waited for.
                     _expect(
                         open_box,
-                        disposition="blocked",
-                        explain="line 6c is blocked because a worksheet or source dependency is incomplete",
+                        disposition="published_categorical",
+                        render="not_checked",
+                        explain="The lump-sum election checkbox is not checked.",
                         citation_id="citation.form1040.line-6c",
                     )
                     _expect(
                         checked_box,
-                        disposition="blocked",
-                        explain="The checked lump-sum election disposition is blocked because the election answer is missing.",
+                        disposition="guard_inapplicable",
+                        render="",
+                        explain=INAPPLICABLE,
                         citation_id="citation.form1040.line-6c",
                     )
-                    assert "DEPENDENCY_ABSENT" in open_box["active_codes"]
-                    assert "DEPENDENCY_ABSENT" in checked_box["active_codes"]
                 elif name == "personal-item-loss":
                     _expect(
                         top,

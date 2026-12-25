@@ -300,6 +300,27 @@ Each item is its own reviewed change, and each gets a logic review.
        They should become one answer about each sale. *Planned.*
      - Left open: market discount, box 7 losses, other Form 8949 adjustments,
        special-rate gains and digital assets aren't worked out. *Planned.*
+   - *What everyone is still asked. Built.* A single person with wages and a birth date
+     was still asked three more things: about a Social Security election, about
+     estimated tax payments, and about applying a refund to next year. Now they are
+     asked nothing. New:
+     - The lump-sum election isn't asked about. Nothing on record can have one: a Form
+       SSA-1099 with an election can't be recorded here.
+     - No estimated tax payments, and a refund paid out in full, are assumed $0.
+     - A blank withholding box on a Form 1099-INT, 1099-DIV, 1099-R, 1099-G or SSA-1099
+       is assumed to mean none.
+     - Any answer that stops a line now shows on that line, with its question and a
+       sentence saying the answer is what stops it. A test tries every yes/no question.
+     Decided provisionally:
+     - Estimated payments are the riskiest of these, because forgetting them loses the
+       person money. The $0 is on the record like any other assumption.
+     - Left open: owing $1,000 or more after withholding is a sign that estimated
+       payments were made, or that a penalty is due. Both are still assumed away then.
+       The app holds what it needs to ask only in that case. *Planned.*
+     - Applying a refund to next year is a choice the person makes by entering an
+       amount. Entering nothing isn't taken to leave it open.
+     - Left open: a state tax refund stops the return, though it isn't taxable for
+       someone who took the standard deduction in 2024. *Planned.*
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -411,6 +432,22 @@ Each item is its own reviewed change, and each gets a logic review.
     *Provisional.*
   - A collectible sold without a Form 1099-B is taxed at ordinary long-term rates unless
     the person says it is one. *Planned:* a gain at a special rate.
+- **Step 6, what everyone is still asked.** Every yes/no question about the whole
+  return was answered both ways, on a return with wages only and on one with interest,
+  sales, a student loan, Social Security, unemployment and gambling winnings.
+  - Social Security, unemployment and gambling answers stopped the return with no
+    reason, and so did claiming another refundable credit. *Fixed* for every question.
+  - "I chose the lump-sum election" checked its box and stopped the return in silence.
+    *Fixed.*
+  - An answer that a list of sales is complete still needs a sale list to be open, or
+    it asks the same question again. To be checked through the way answers are saved.
+    *Planned.*
+  - Applying more than the refund to next year stopped the refund with no reason.
+    *Fixed.* Line 26 said the person had entered the assumed $0. *Fixed.*
+  - An amount to apply to next year is dropped without a word when there is no
+    overpayment to apply. The result is right. *Planned:* step 5.
+  - Head of household, qualifying surviving spouse and married filing separately are
+    still asked whether the status fits. *To be looked at next.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -16,14 +16,23 @@ from packages.derivation.validation.walkers import (
 )
 
 ORDINARY_DEFAULTS_POSTURE = "tax.us.2025.posture.ordinary-defaults"
-# Stage 2B decision 9: the three grandfathered numeric declared defaults
-# exempted by id from decision 6's refusal of numeric standing defaults, plus
+# The numeric facts with an ordinary answer, each named here: decision 6 refuses
+# any other numeric standing default. Three are from Stage 2B decision 9. A blank
+# withholding box means none, most people make no estimated tax payments, and a
+# refund is paid out unless the person says otherwise (Stage 2C). Then
 # the seven existing Form 1099-K oneOf(number, "cannot-tell"|"not-asked")
 # bindings whose default is the non-numeric "not-asked" sentinel.
 EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.deductions.itemized",
     "tax.us.2025.f1099k.box4-federal-withholding",
     "tax.us.2025.f1098.box9-number-of-properties",
+    "tax.us.2025.f1099int.box4-withholding",
+    "tax.us.2025.f1099div.box4-withholding",
+    "tax.us.2025.f1099r.ira-box4-withholding",
+    "tax.us.2025.f1099g.box4-withholding",
+    "tax.us.2025.ssa1099.box6-voluntary-withholding",
+    "tax.us.2025.payments.estimated-and-prior-year-applied",
+    "tax.us.2025.payments.overpayment-applied-to-2026",
 })
 EXEMPT_NOT_ASKED_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.f1099k.agreed-item-price",
