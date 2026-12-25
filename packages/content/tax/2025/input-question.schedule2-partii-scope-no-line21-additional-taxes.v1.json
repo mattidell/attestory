@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
-  "question": "Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.",
+  "question": "Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax (including on a minister's pay), tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.",
   "schema": "input-question.v1",
   "version": "v1"
 }

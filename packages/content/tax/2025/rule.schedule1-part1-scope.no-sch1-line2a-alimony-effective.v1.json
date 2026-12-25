@@ -10,7 +10,7 @@
     "combine": "any_proves",
     "left_with_person": [],
     "node": {
-      "description": "No alimony received is on this return.",
+      "description": "You received no alimony that counts as income.",
       "fact_type": {
         "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
         "version": "v1"

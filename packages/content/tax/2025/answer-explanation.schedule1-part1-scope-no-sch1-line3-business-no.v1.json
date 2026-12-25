@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line3-business-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said you had a business of your own. This return doesn't work out self-employment."
+}

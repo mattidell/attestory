@@ -10,7 +10,7 @@
     "combine": "any_proves",
     "left_with_person": [],
     "node": {
-      "description": "No other gain or loss is on this return.",
+      "description": "You had no gain or loss that goes on Form 4797, such as from selling business or rental property.",
       "fact_type": {
         "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
         "version": "v1"

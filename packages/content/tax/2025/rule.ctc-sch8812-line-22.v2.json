@@ -12,7 +12,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ctc-sch8812-line-22",
-  "notes": "Line 22: Schedule 1 line 15 and Schedule 2 lines 5, 6 and 13 as $0. The existing answers that they are absent: Schedule 1 line 15 (no-line15-deductible-se) and the Schedule 2 Part II other taxes feeding line 21 (no-line21-additional-taxes). Schedule 2 itself is not in the downloads; this mapping is an inference recorded as such. v2 (broad-answers-prove): the predecessor's expression; it reads the effective answers (schedule1-adjustments-scope.no-line15-deductible-se-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
+  "notes": "Schedule 8812, line 22: Schedule 1 line 15 and Schedule 2 lines 5, 6 and 13, all $0 when no other tax on Schedule 2, Part II is owed. That covers self-employment tax, so its deductible part is $0 too.",
   "pins": [
     {
       "id": "tax.us.2025.ctc.sch8812.part-ii-b-needed",
@@ -43,41 +43,20 @@
       "op": "choose",
       "then": 0,
       "when": {
-        "args": [
-          {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes-resolved"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",
+            "version": "v1"
           },
-          {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes-resolved",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          }
-        ],
-        "op": "all"
+          "value": "yes"
+        }
       }
     },
     "when": {

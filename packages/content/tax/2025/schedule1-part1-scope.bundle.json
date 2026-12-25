@@ -41,7 +41,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 2a alimony received is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "No alimony received in 2025 that counts as income (Schedule 1, line 2a). yes means none.",
       "value_schema": {
         "enum": [
           "yes",
@@ -66,7 +66,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 3 business income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "No income or loss from a business of the person's own in 2025 (Schedule 1, line 3). yes means none.",
       "value_schema": {
         "enum": [
           "yes",
@@ -91,7 +91,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 4 other gains or losses are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "No other gain or loss in 2025 (Schedule 1, line 4, from Form 4797). yes means none.",
       "value_schema": {
         "enum": [
           "yes",
@@ -116,7 +116,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 5 rental real estate, royalties, partnerships, S corporations, trusts, etc. income is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "No income or loss from rental property, royalties, a partnership, an S corporation, an estate or a trust in 2025 (Schedule 1, line 5), and no more than 2% of an S corporation owned. Interest from a Schedule K-1 is recorded separately. yes means none.",
       "value_schema": {
         "enum": [
           "yes",
@@ -141,7 +141,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 6 farm income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer.",
+      "title": "No farm income or loss in 2025 (Schedule 1, line 6). yes means none.",
       "value_schema": {
         "enum": [
           "yes",

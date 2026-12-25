@@ -10,7 +10,7 @@
     "combine": "any_proves",
     "left_with_person": [],
     "node": {
-      "description": "No business income or loss is on this return.",
+      "description": "You had no income or loss from a business of your own, including freelance or gig work.",
       "fact_type": {
         "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
         "version": "v1"

@@ -1,84 +1,6 @@
 {
   "fact_types": [
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 15 deductible part of self-employment tax is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 16 self-employed SEP, SIMPLE, and qualified plans is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 line 17 self-employed health insurance deduction is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
       "identity_keys": [
         {
@@ -346,7 +268,7 @@
     }
   ],
   "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
-  "label": "Schedule 1 Part II adjustments for tax year 2025: eight amounts the person enters, and four {yes, no} answers for adjustments this return does not work out.",
+  "label": "Schedule 1 Part II adjustments for tax year 2025: eight amounts the person enters, and one {yes, no} answer for alimony paid, which this return does not work out.",
   "schema": "bundle.v1",
   "version": "v1"
 }

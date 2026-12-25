@@ -10,7 +10,7 @@
     "combine": "any_proves",
     "left_with_person": [],
     "node": {
-      "description": "No rental, royalty, partnership, S corporation or trust income is on this return.",
+      "description": "You had no income or loss from rental property, royalties, a partnership, an S corporation, an estate or a trust, besides any interest entered from a Schedule K-1. You didn't own more than 2% of an S corporation.",
       "fact_type": {
         "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
         "version": "v1"

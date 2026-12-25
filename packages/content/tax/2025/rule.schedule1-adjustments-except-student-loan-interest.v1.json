@@ -17,9 +17,9 @@
     "tax.us.2025.schedule1.line20-ira-deduction",
     "tax.us.2025.schedule1.line23-archer-msa-deduction",
     "tax.us.2025.schedule1.line25-other-adjustments",
-    "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-    "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
-    "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
     "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective"
   ],
   "pins": [],
@@ -31,12 +31,12 @@
         "cmp": "eq",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective"
+          "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective"
         },
         "right": {
           "op": "category_literal",
           "fact_type": {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
             "version": "v1"
           },
           "value": "yes"
@@ -47,12 +47,12 @@
         "cmp": "eq",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective"
+          "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective"
         },
         "right": {
           "op": "category_literal",
           "fact_type": {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
             "version": "v1"
           },
           "value": "yes"
@@ -63,12 +63,12 @@
         "cmp": "eq",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective"
+          "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective"
         },
         "right": {
           "op": "category_literal",
           "fact_type": {
-            "id": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
             "version": "v1"
           },
           "value": "yes"
@@ -141,9 +141,9 @@
       "tax.us.2025.schedule1.line20-ira-deduction",
       "tax.us.2025.schedule1.line23-archer-msa-deduction",
       "tax.us.2025.schedule1.line25-other-adjustments",
-      "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-      "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
-      "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
+      "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
+      "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
+      "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
       "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective"
     ]
   },
@@ -181,5 +181,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1 lines 11 through 20, 23 and 25 added up, for line 26, line 3 of the Student Loan Interest Deduction Worksheet and line 6 of the Social Security Benefits Worksheet. Lines 15, 16, 17 and 19 are not worked out here, so an answer that one applies stops it. Line 22 is reserved, and the 2025 instructions leave line 24z blank."
+  "notes": "Schedule 1 lines 11 through 20, 23 and 25 added up, for line 26, line 3 of the Student Loan Interest Deduction Worksheet and line 6 of the Social Security Benefits Worksheet. Lines 15, 16 and 17 need a business, a farm, or a share in a partnership or S corporation, so the answers that there is none make them $0. An answer that there is one, or that alimony was paid, stops it. Line 22 is reserved, and the 2025 instructions leave line 24z blank."
 }
