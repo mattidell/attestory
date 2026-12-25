@@ -89,6 +89,29 @@ def test_tips_and_overtime_need_a_social_security_number(
     assert [lines[LINE[fact]]["value"] for fact in (TIPS, OVERTIME, CAR)] == [deduction, deduction, 900]
 
 
+def test_one_amount_never_waits_for_another_and_separate_returns_ask_nothing() -> None:
+    """With assumptions off, tips are settled before overtime is answered."""
+    def run(status: str, answers: dict[str, Any]) -> dict[str, Any]:
+        r = Return()
+        _wages(r, 60000, 9000)
+        r.answer("rounding.convention", "half_up", prefix="")
+        r.answer("filing-status", status)
+        r.answer("birth-date.taxpayer", "1985-06-15")
+        r.postures(ordinary={"additional-deductions": "off", "about-you": "off"})
+        for fact, value in answers.items():
+            r.answer(fact, value)
+        saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+        found: dict[str, Any] = next(
+            s["resolved"] for s in saved["model"]["sections"] if s["field"]["id"] == P + LINE[TIPS]
+        )
+        return found
+
+    assert run("single", {TIPS: 5000, "senior-deduction.taxpayer-valid-ssn": "yes"})["value"] == 5000
+    asked = run("single", {TIPS: 5000})
+    assert [reason["sentence"][:36] for reason in asked["reasons"]] == ["Do you have a Social Security number"]
+    assert run(SEPARATE, {TIPS: 5000})["value"] == 0
+
+
 def test_they_add_up_and_lower_taxable_income() -> None:
     before, _ = _run(60000)
     after, _ = _run(60000, tips=4000, overtime=2000, car=900)

@@ -3391,6 +3391,11 @@
       "version": "v1"
     },
     {
+      "checksum": "2206271c0bd8b820f32c1665cc6be0b973debc8bc3c161bcc62f31fe63a8e1c9",
+      "id": "tax.us.2025.parameter.schedule1a-spouse-counts-2025",
+      "version": "v1"
+    },
+    {
       "checksum": "5bff916242864b6dbd9c08a32d95d930d5caace36898428913bb95c449a5ccea",
       "id": "tax.us.2025.parameter.schedule1a-tips-limit-2025",
       "version": "v1"
@@ -6361,12 +6366,12 @@
       "version": "v3"
     },
     {
-      "checksum": "67b42e3d9955ade46ceb7904f3e60ed2391757c165be7787372d45cbca8402ea",
+      "checksum": "5025ae7d83997aee405a8fdd05581f5eea5949f6a8590447c83cfb637386950d",
       "id": "tax.us.2025.rule.schedule1a-line13",
       "version": "v1"
     },
     {
-      "checksum": "266f3ab5fc187e4567ea155cd2d2b60bfcac47d75c3c7deeb95fb7a66cb907e9",
+      "checksum": "8f95b06ce49bd30a3fa16e112dcaf426fcc6bed1df2c874d1dc8414cf453c98d",
       "id": "tax.us.2025.rule.schedule1a-line21",
       "version": "v1"
     },
@@ -6408,11 +6413,6 @@
     {
       "checksum": "602ed9bb65578e97436069ae9315719b4f74a681d4fc869a2f79e3bd27172c8b",
       "id": "tax.us.2025.rule.schedule1a-part-v-line-37",
-      "version": "v1"
-    },
-    {
-      "checksum": "ef7f90468a75991b4ca0955585ae79c4397d1a5c8793fc0d8bd209c98210ddd6",
-      "id": "tax.us.2025.rule.schedule1a.someone-has-valid-ssn",
       "version": "v1"
     },
     {
@@ -7258,7 +7258,7 @@
   ],
   "packages": [
     {
-      "checksum": "15287650a2a8b4e2b48ab5d4ca49f4b7c99ba25f9e3ebcdd5cba122f068b7b4c",
+      "checksum": "0349dae30a2a359b96ff6419723f008cf0048c9403cf24144915f280a444a6c1",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

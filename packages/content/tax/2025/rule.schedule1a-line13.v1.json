@@ -50,23 +50,102 @@
         "op": "all",
         "args": [
           {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "parameter",
+              "key": {
                 "op": "ref",
-                "name": "tax.us.2025.schedule1a.someone-has-valid-ssn"
-              }
-            ]
+                "name": "filing_status"
+              },
+              "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+            },
+            "right": 0
           },
           {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule1a.someone-has-valid-ssn"
-            },
-            "right": 1
+            "op": "any",
+            "args": [
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "parameter",
+                      "key": {
+                        "op": "ref",
+                        "name": "filing_status"
+                      },
+                      "parameter_id": "tax.us.2025.parameter.schedule1a-spouse-counts-2025"
+                    },
+                    "right": 1
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -174,5 +253,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1-A (Form 1040) 2025, line 13: the amount entered, up to the limit, less $100 for each full $1,000 of adjusted gross income over the threshold for the filing status. The limit is $0 for married filing separately. It is $0 when nobody on the return has a Social Security number valid for work. Income, filing status and that number are read only when an amount is entered."
+  "notes": "Schedule 1-A (Form 1040) 2025, line 13: the amount entered, up to the limit, less $100 for each full $1,000 of adjusted gross income over the threshold for the filing status. The limit is $0 for married filing separately. It is $0 when nobody on the return has a Social Security number valid for work. On a joint return one spouse's is enough here, because the amount entered leaves out a spouse without one. Income, filing status and that number are read only when an amount is entered."
 }
