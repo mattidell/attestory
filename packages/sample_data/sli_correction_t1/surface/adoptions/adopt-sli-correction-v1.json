@@ -9,12 +9,12 @@
       "note": "synthetic SLI correction-session surface; non-authoritative"
     },
     "package": {
-      "checksum": "fa63fbeb50b13abbf8e71e93a03904829d8ecd68d36eea365fa9626851848f02",
+      "checksum": "abf250b3a3b3b44710791c3680debaf217683e41174378f441d9082c97136024",
       "id": "demo.surface.sli-correction",
       "version": "v1"
     },
     "release": {
-      "checksum": "2d31a3349094f982f1567c5c601c70c897082eb9e79e5e78cb9775bfc0eac61e",
+      "checksum": "3edf7c0a1dfce1de182f8fd8565d3c0eed4c8eb9eb9d629651251b32dacc81f6",
       "id": "demo.surface-release.sli-correction.2025",
       "version": "v1"
     },

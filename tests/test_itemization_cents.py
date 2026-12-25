@@ -226,28 +226,26 @@ class Track1Schedule1(unittest.TestCase):
         self.assertEqual(str(line["value"]), "201")
         self.assertIn(("operation-semantics", "round"), {(str(p["role"]), str(p["id"])) for p in line["pins"]})
 
-    def test_the_sli_line_one_subtotal_stops_rounding_and_every_reader_rounds_it(self) -> None:
+    def test_the_sli_line_one_subtotal_stops_rounding_and_the_worksheet_rounds_what_qualifies(self) -> None:
         """Form 1098-E: the worksheet's line 1 entry is the rounded subtotal (structure; see the handoff)."""
         subtotal = _load("rule.sli-worksheet-line1-subtotal.json")
         self.assertEqual(subtotal["value"]["op"], "add")
         self.assertEqual((subtotal["pins"], subtotal["requires"]), ([], []))
         worksheet = _load("rule.sli-worksheet.json")
+        qualified = {"op": "add", "args": [{
+            "op": "collect", "name": P + "sli.statement-qualified-interest", "source_set": P + "f1098e.1"}]}
         rounded: list[Any] = []
         bare: list[Any] = []
 
-        def walk(node: Any, parent_is_round: bool) -> None:
-            if isinstance(node, dict):
-                if node.get("op") == "ref" and node.get("name") == SLI_SUBTOTAL:
-                    (rounded if parent_is_round else bare).append(node)
-                for key, child in node.items():
-                    walk(child, node.get("op") == "round" and key == "value")
-            elif isinstance(node, list):
-                for child in node:
-                    walk(child, False)
+        def walk(node: Any, parent: Any) -> None:
+            if node == qualified:
+                (rounded if isinstance(parent, dict) and parent.get("op") == "round" else bare).append(node)
+            elif isinstance(node, (dict, list)):
+                for child in node.values() if isinstance(node, dict) else node:
+                    walk(child, node)
 
-        walk(worksheet, False)
-        self.assertEqual(len(rounded), 4)
-        self.assertEqual(bare, [])
+        walk(worksheet, None)
+        self.assertEqual((len(rounded), bare), (4, []))
 
 
 def _dividends_2a(amounts: list[float]) -> list[dict[str, object]]:

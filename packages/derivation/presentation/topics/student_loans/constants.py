@@ -6,6 +6,8 @@ from __future__ import annotations
 _SLI_SUPPORT_RULE_ID = "tax.us.2025.rule.sli-statement-loan-support"
 _SLI_QUALIFICATION_RULE_ID = "tax.us.2025.rule.sli-loan-qualifies"
 _SLI_BOX1_FACT_TYPE = "tax.us.2025.f1098e.box1-student-loan-interest"
+_SLI_AMOUNT_FACT_TYPE = "tax.us.2025.f1098e.interest-that-qualifies"
+_SLI_QUALIFIED_INTEREST_SYMBOL = "tax.us.2025.sli.statement-qualified-interest"
 _SLI_INCLUSION_FACT_TYPE = "tax.us.2025.sli.statement-inclusion-relationship"
 _SLI_LOAN_FACT_TYPE = "tax.us.2025.sli.loan-paid-only-school-costs"
 _SLI_ENROLL_FACT_TYPE = "tax.us.2025.sli.enrolled-at-least-half-time"
@@ -19,7 +21,7 @@ _SLI_TOTAL_INCOME_SYMBOL = "tax.us.2025.income.total-income"
 _SLI_FILING_STATUS_FACT_TYPE = "tax.us.2025.filing-status"
 LINE21_EXPLANATION_VERSION = "line21-explanation.v1"
 
-_SLI_QUALIFIED_BY = frozenset({"loan-qualification", "loan-record", "older-answer", "statement-answers"})
+_SLI_QUALIFIED_BY = frozenset({"entered-amount", "loan-qualification", "loan-record", "older-answer", "statement-answers"})
 _SLI_BORROWING_ANSWER_TYPES = frozenset({_SLI_LOAN_FACT_TYPE, _SLI_ENROLL_FACT_TYPE})
 _SLI_FINANCING_FACT_TYPE = "tax.us.2025.sli.financing-relationship"
 _SLI_STATEMENT_LINK_TYPES = {

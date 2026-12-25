@@ -149,7 +149,7 @@
           },
           {
             "const": "more-than-one-loan",
-            "description": "This statement is linked to more than one loan. The deduction is worked out here only when a statement covers one loan. If one of those links is wrong, remove it."
+            "description": "This statement is linked to more than one loan. If one of those links is wrong, remove it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "financing-cannot-tell",
@@ -165,7 +165,7 @@
           },
           {
             "const": "more-than-one-schooling",
-            "description": "The loan on this statement is linked to more than one schooling. The deduction is worked out here only when the loan paid for one schooling. If one of those links is wrong, remove it."
+            "description": "The loan on this statement is linked to more than one schooling. If one of those links is wrong, remove it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "loan-cost-answer-missing",
@@ -173,7 +173,7 @@
           },
           {
             "const": "loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "loan-cost-cannot-tell",
@@ -185,7 +185,7 @@
           },
           {
             "const": "enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "enrollment-cannot-tell",
@@ -197,15 +197,15 @@
           },
           {
             "const": "unresolved-reason",
-            "description": "This statement has an unresolved answer, and that answer is not one of the named cannot-tell reasons. The result is not supported, and nothing favorable is assumed."
+            "description": "This statement has an unresolved answer, and that answer is not one of the named cannot-tell reasons. Nothing favorable is assumed."
           },
           {
             "const": "financing-denied-unsettled",
-            "description": "You answered no: the loan on this statement did not finance a schooling you named. That no is not treated as the loan being unlinked, and it is not treated as support. The result is not supported."
+            "description": "You answered no: the loan on this statement did not finance a schooling you named. That no is not treated as the loan being unlinked, and it is not treated as support. Nothing favorable is assumed."
           },
           {
             "const": "mixed-unresolved-and-lacks",
-            "description": "This statement has both an unresolved answer and missing detail, and no contradicting no was read through an affirmed, cannot-tell, or withdrawn inclusion. One of those is not picked as the result. The result is not supported."
+            "description": "This statement has both an unresolved answer and missing detail, and no contradicting no was read through an affirmed, cannot-tell, or withdrawn inclusion. One of those is not picked as the result. Nothing favorable is assumed."
           },
           {
             "const": "unclassified-not-supported",
@@ -213,47 +213,47 @@
           },
           {
             "const": "contradicts-loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. Your earlier yes on this statement does not replace that answer."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. Your earlier yes on this statement does not replace that answer."
           },
           {
             "const": "contradicts-enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. Your earlier yes on this statement does not replace that answer."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. Your earlier yes on this statement does not replace that answer."
           },
           {
             "const": "contradicts-loan-and-enrollment",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. Your earlier yes on this statement does not replace that answer."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. Your earlier yes on this statement does not replace that answer."
           },
           {
             "const": "open-inclusion-loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. The inclusion that reaches that answer is cannot-tell, not an affirmed link. This result is not supported."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches that answer is cannot-tell, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "open-inclusion-enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. The inclusion that reaches that answer is cannot-tell, not an affirmed link. This result is not supported."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches that answer is cannot-tell, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "open-inclusion-loan-and-enrollment-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. The inclusion that reaches those answers is cannot-tell, not an affirmed link. This result is not supported."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches those answers is cannot-tell, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "withdrawn-inclusion-loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. The inclusion that reaches that answer was withdrawn, not an affirmed link. This result is not supported."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches that answer was withdrawn, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "withdrawn-inclusion-enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. The inclusion that reaches that answer was withdrawn, not an affirmed link. This result is not supported."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches that answer was withdrawn, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "withdrawn-inclusion-loan-and-enrollment-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. The inclusion that reaches those answers was withdrawn, not an affirmed link. This result is not supported."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches those answers was withdrawn, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "contrary-on-unsettled-inclusion",
-            "description": "A cannot-tell inclusion and a withdrawn inclusion each reach a no on the loan-cost answer or the enrollment answer. This result is not supported. Neither no is left silent."
+            "description": "A cannot-tell inclusion and a withdrawn inclusion each reach a no on the loan-cost answer or the enrollment answer. Nothing favorable is assumed. Neither no is left silent."
           },
           {
             "const": "loan-does-not-qualify",
-            "description": "An answer for this statement rules out the deduction. Check which interest qualifies."
+            "description": "An answer you gave means that not all of the interest on this statement qualifies."
           },
           {
             "const": "qualification-only",
@@ -385,7 +385,7 @@
           },
           {
             "const": "more-than-one-loan",
-            "description": "This statement is linked to more than one loan. The deduction is worked out here only when a statement covers one loan. If one of those links is wrong, remove it."
+            "description": "This statement is linked to more than one loan. If one of those links is wrong, remove it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "financing-cannot-tell",
@@ -401,7 +401,7 @@
           },
           {
             "const": "more-than-one-schooling",
-            "description": "The loan on this statement is linked to more than one schooling. The deduction is worked out here only when the loan paid for one schooling. If one of those links is wrong, remove it."
+            "description": "The loan on this statement is linked to more than one schooling. If one of those links is wrong, remove it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "loan-cost-answer-missing",
@@ -409,7 +409,7 @@
           },
           {
             "const": "loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "loan-cost-cannot-tell",
@@ -421,7 +421,7 @@
           },
           {
             "const": "enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts."
           },
           {
             "const": "enrollment-cannot-tell",
@@ -433,15 +433,15 @@
           },
           {
             "const": "unresolved-reason",
-            "description": "This statement has an unresolved answer, and that answer is not one of the named cannot-tell reasons. The result is not supported, and nothing favorable is assumed."
+            "description": "This statement has an unresolved answer, and that answer is not one of the named cannot-tell reasons. Nothing favorable is assumed."
           },
           {
             "const": "financing-denied-unsettled",
-            "description": "You answered no: the loan on this statement did not finance a schooling you named. That no is not treated as the loan being unlinked, and it is not treated as support. The result is not supported."
+            "description": "You answered no: the loan on this statement did not finance a schooling you named. That no is not treated as the loan being unlinked, and it is not treated as support. Nothing favorable is assumed."
           },
           {
             "const": "mixed-unresolved-and-lacks",
-            "description": "This statement has both an unresolved answer and missing detail, and no contradicting no was read through an affirmed, cannot-tell, or withdrawn inclusion. One of those is not picked as the result. The result is not supported."
+            "description": "This statement has both an unresolved answer and missing detail, and no contradicting no was read through an affirmed, cannot-tell, or withdrawn inclusion. One of those is not picked as the result. Nothing favorable is assumed."
           },
           {
             "const": "unclassified-not-supported",
@@ -449,47 +449,47 @@
           },
           {
             "const": "contradicts-loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. Your earlier yes on this statement does not replace that answer."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. Your earlier yes on this statement does not replace that answer."
           },
           {
             "const": "contradicts-enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. Your earlier yes on this statement does not replace that answer."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. Your earlier yes on this statement does not replace that answer."
           },
           {
             "const": "contradicts-loan-and-enrollment",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. Your earlier yes on this statement does not replace that answer."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. Your earlier yes on this statement does not replace that answer."
           },
           {
             "const": "open-inclusion-loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. The inclusion that reaches that answer is cannot-tell, not an affirmed link. This result is not supported."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches that answer is cannot-tell, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "open-inclusion-enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. The inclusion that reaches that answer is cannot-tell, not an affirmed link. This result is not supported."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches that answer is cannot-tell, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "open-inclusion-loan-and-enrollment-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. The inclusion that reaches those answers is cannot-tell, not an affirmed link. This result is not supported."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches those answers is cannot-tell, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "withdrawn-inclusion-loan-cost-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. The inclusion that reaches that answer was withdrawn, not an affirmed link. This result is not supported."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches that answer was withdrawn, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "withdrawn-inclusion-enrollment-no",
-            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. The inclusion that reaches that answer was withdrawn, not an affirmed link. This result is not supported."
+            "description": "You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches that answer was withdrawn, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "withdrawn-inclusion-loan-and-enrollment-no",
-            "description": "You said the loan on this statement did not pay only for school costs. The deduction is worked out here only for a loan used only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. The deduction is worked out here only when they were. If that answer is wrong, change it. The inclusion that reaches those answers was withdrawn, not an affirmed link. This result is not supported."
+            "description": "You said the loan on this statement did not pay only for school costs. If that answer is wrong, change it. You said the student was not enrolled at least half-time in a degree or certificate program during the schooling this loan paid for. If that answer is wrong, change it. Otherwise only the interest that qualifies counts. The inclusion that reaches those answers was withdrawn, not an affirmed link. Nothing favorable is assumed."
           },
           {
             "const": "contrary-on-unsettled-inclusion",
-            "description": "A cannot-tell inclusion and a withdrawn inclusion each reach a no on the loan-cost answer or the enrollment answer. This result is not supported. Neither no is left silent."
+            "description": "A cannot-tell inclusion and a withdrawn inclusion each reach a no on the loan-cost answer or the enrollment answer. Nothing favorable is assumed. Neither no is left silent."
           },
           {
             "const": "loan-does-not-qualify",
-            "description": "An answer for this statement rules out the deduction. Check which interest qualifies."
+            "description": "An answer you gave means that not all of the interest on this statement qualifies."
           },
           {
             "const": "qualification-only",

@@ -13,11 +13,12 @@ import pytest
 from tests import core_v1
 from tests.helpers.rule_slice import blocks, pin_ids, subject_publications
 from tests.helpers.sli_live import run_live
-from tests.helpers.sli_recording import ANSWER_TAILS, BOX1, BOX2, COMMON, REPLACED, SCOPE, USER, Return
+from tests.helpers.sli_recording import ANSWER_TAILS, BOX1, BOX2, COMMON, REPLACED, SCOPE, USER, Return, append_source
 from tests.helpers.sli_worksheet import (
     COMBINED_STANDING, COMBINED_STANDING_FILE, LINE21, MARKER_REFUSAL,
     STANDING, STANDING_RULE, QUALIFICATION, QUALIFICATION_RULE, WORKSHEET, WORKSHEET_FILE,
-    Outcome, current_corpus, line21_text, marker_fact_id, published, run_worksheet, statement_reason, value_description,
+    QUALIFIED_INTEREST, Outcome, amount_question, current_corpus, line21_text, marker_fact_id, published,
+    run_worksheet, statement_reason, value_description,
 )
 
 # Compatibility imports for the remaining student-loan fixtures.
@@ -57,7 +58,7 @@ class WorksheetSelection(unittest.TestCase):
         combined = next(path for path in worksheet["selection"]["paths"] if path["id"] == "combined")
         reads = {read["symbol"] for read in combined["reads_subject_results"]}
         self.assertEqual(reads, {
-            "tax.us.2025.sli.worksheet-standing", QUALIFICATION, _load(MARKER_REFUSAL)["publishes"],
+            QUALIFIED_INTEREST, _load(MARKER_REFUSAL)["publishes"],
         })
 
     def test_complete_older_answers_publish_and_pin_statement_results(self) -> None:
@@ -75,7 +76,7 @@ class WorksheetSelection(unittest.TestCase):
                     self.assertIn(income["id"], pin_ids(finding))
                     self.assertEqual(outcome.model["line21Explanation"]["working"]["totalIncome"], wages)
                     derived = {pin["id"] for pin in finding["pins"] if pin.get("origin") == "derived"}
-                    symbols = ("tax.us.2025.sli.worksheet-standing", QUALIFICATION)
+                    symbols = (QUALIFIED_INTEREST,)
                     self.assertEqual(derived, {
                         subject_publications(outcome.forward, symbol)[ws.statement["cedar"]]["id"]
                         for symbol in symbols
@@ -93,14 +94,15 @@ class WorksheetSelection(unittest.TestCase):
             self.assertEqual(blocks(outcome.forward, QUALIFICATION_RULE),
                              {ws.statement["birch"]: ("DEPENDENCY_ABSENT", ["tax.us.2025.f1098e.no-qtp-earnings-used"])})
             # A missing answer is never read as no.
-            self.assertNotEqual(row["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+            self.assertNotIn(ws.statement["birch"], published(outcome.forward, QUALIFICATION))
 
     def test_older_no_on_common_answer_blocks_deduction(self) -> None:
         ws = Return(neighbors=False)
         with ws.raw:
             ws.old_answers("cedar", values={"no-related-person-interest": "no"})
-            row = self._run(ws, "old-no").worksheet_row()
-            self.assertEqual(row["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+            outcome = self._run(ws, "old-no")
+            self.assertEqual(outcome.worksheet_row()["missing"], [ws.statement["cedar"]])
+            self.assertEqual(published(outcome.forward, QUALIFICATION), {ws.statement["cedar"]: "no"})
 
     def test_the_four_retained_answers_alone_do_not_establish_support(self) -> None:
         ws = Return(neighbors=False)
@@ -143,7 +145,8 @@ class WorksheetSelection(unittest.TestCase):
                     ws.common_answers("cedar", values={tail: "no"})
                     outcome = self._run(ws, f"new-no-{tail}")
                     self.assertEqual(published(outcome.forward, STANDING), {ws.statement["cedar"]: "none"})
-                    self.assertEqual(outcome.worksheet_row()["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+                    self.assertEqual(outcome.worksheet_row()["missing"], [ws.statement["cedar"]])
+                    self.assertEqual(published(outcome.forward, QUALIFICATION), {ws.statement["cedar"]: "no"})
 
     @pytest.mark.live  # rule-slice case: 2.0 s per call on CI runners; runs in verify
     def test_a_second_statement_beside_a_supported_one_needs_its_own_retained_answers(self) -> None:
@@ -163,7 +166,7 @@ class WorksheetSelection(unittest.TestCase):
             # Birch's no is not rescued by Cedar's yes either.
             ws.old_answers("birch", skip=(REPLACED, *[t for t in COMMON if t != "no-related-person-interest"]),
                            values={"no-related-person-interest": "no"})
-            self.assertEqual(self._run(ws, "second-no").worksheet_row()["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+            self.assertEqual(self._run(ws, "second-no").worksheet_row()["missing"], [ws.statement["birch"]])
             ws.old_answers("birch", skip=(REPLACED, *[t for t in COMMON if t != "no-related-person-interest"]))
             self.assertEqual(self._run(ws, "second-yes").value(), 2300)
 
@@ -213,6 +216,60 @@ class WorksheetSelection(unittest.TestCase):
             row = outcome.worksheet_row()
             self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", [ws.statement["cedar"]]))
             self.assertEqual(published(outcome.forward, STANDING), {ws.statement["birch"]: "none"})
+
+
+class InterestThatQualifies(unittest.TestCase):
+    """An entered amount settles a statement whose interest doesn't all qualify."""
+
+    AMOUNT = "tax.us.2025.f1098e.interest-that-qualifies"
+
+    def _run(self, ws: Return, tag: str) -> Outcome:
+        return run_worksheet(ws.acts(), f"demo.run.track5.amount.{tag}", subject_id=USER)
+
+    def _enter(self, ws: Return, statement: str, amount: float) -> None:
+        append_source(ws.log, ws.registry, self.AMOUNT, ws.statement_keys[statement], amount, f"amount-{statement}")
+
+    def test_the_amount_counts_beside_a_statement_that_all_qualifies(self) -> None:
+        with (ws := Return(neighbors=False, amounts={"cedar": 1500.0, "birch": 800.0})).raw:
+            ws.old_answers("cedar")
+            ws.old_answers("birch", values={"no-related-person-interest": "no"})
+            self.assertEqual(self._run(ws, "before").line21["disposition"], "blocked")
+            self._enter(ws, "birch", 300.0)
+            outcome = self._run(ws, "after")
+            self.assertEqual(outcome.value(), 1800)
+            block = outcome.model["line21Explanation"]
+            self.assertEqual(block["working"]["lineOneSubtotal"], 1800)
+            rows = {row["statementLabel"]["lender"]: row for row in block["rows"]}
+            self.assertEqual(rows["Cedar Servicing"]["qualifiedBy"], "older-answer")
+            birch = rows["Birch Servicing"]
+            self.assertEqual((birch["amount"], birch["qualifiedBy"], birch["qualifiedAmount"]), (800, "entered-amount", 300))
+
+    def test_none_of_it_qualifies(self) -> None:
+        with (ws := Return(neighbors=False)).raw:
+            self._enter(ws, "cedar", 0.0)
+            self.assertEqual(self._run(ws, "none").value(), 0)
+
+    def test_an_amount_above_box_1_is_asked_about_again(self) -> None:
+        with (ws := Return(neighbors=False, amounts={"cedar": 500.0})).raw:
+            ws.old_answers("cedar")
+            self._enter(ws, "cedar", 600.0)
+            line = self._run(ws, "above").line21
+            self.assertEqual(line["disposition"], "blocked")
+            self.assertEqual([reason["sentence"] for reason in line["reasons"]], [amount_question()])
+
+    def test_income_past_the_phase_out_reads_no_statement(self) -> None:
+        with (ws := Return(neighbors=False, wages=100000)).raw:
+            ws.old_answers("cedar", values={"no-related-person-interest": "no"})
+            outcome = self._run(ws, "over")
+            self.assertEqual(outcome.value(), 0)
+            # The interest that counts was never worked out, so the page shows no figures for it.
+            self.assertNotIn("working", outcome.model["line21Explanation"])
+
+    def test_no_sentence_says_a_partial_no_ends_the_deduction(self) -> None:
+        for bundle in ("sli-combined-standing.bundle.json", "sli-worksheet-inputs.bundle.json"):
+            for fact_type in _load(bundle)["fact_types"]:
+                for entry in fact_type["value_schema"].get("oneOf", ()):
+                    self.assertNotRegex(entry.get("description", ""), "rules out|worked out here only|not supported")
 
 
 class LinkLifecycle(unittest.TestCase):
@@ -297,7 +354,9 @@ class LineReasons(unittest.TestCase):
 
     def _reasons(self, outcome: Outcome, *expected: dict[str, Any]) -> None:
         self.assertEqual(outcome.line21["disposition"], "blocked")
-        self.assertCountEqual(outcome.line21["reasons"], expected)
+        # Each statement named also asks how much of its interest does qualify.
+        asked = {reason["factId"]: {**reason, "sentence": amount_question()} for reason in expected}
+        self.assertCountEqual(outcome.line21["reasons"], [*expected, *asked.values()])
 
     def test_every_blocking_combined_standing_has_a_sentence(self) -> None:
         standing = next(

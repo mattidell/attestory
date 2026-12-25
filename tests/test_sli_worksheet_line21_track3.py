@@ -222,6 +222,7 @@ class SliWorksheetRunnerFixture(unittest.TestCase):
         cls.helper_rules = [
             *(_load(name) for name in QUALIFICATION_RULES),
             _load(APPLICABILITY_REFUSAL_RULE),
+            _load("rule.sli-statement-qualified-interest.v1.json"),
             _combined_standing_rule(cls.rule["scope"]),
         ]
         cls.parameters = {
@@ -394,7 +395,7 @@ class BlockingDispositions(SliWorksheetRunnerFixture):
         blocked = self.blocked_entry(result)
         self.assertIsNotNone(blocked)
         assert blocked is not None
-        self.assertEqual(blocked["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+        self.assertEqual(blocked["code"], "DEPENDENCY_INVALID")
         self.assertIsNone(self.published_line21(result))
 
     def test_schedule1_part_ii_activity_blocks_out_of_scope(self) -> None:
@@ -418,7 +419,7 @@ class BlockingDispositions(SliWorksheetRunnerFixture):
         self.assertEqual(blocked["code"], "SLI_SCHEDULE1_PART_II_OUT_OF_SCOPE")
         self.assertIsNone(self.published_line21(result))
 
-    def test_mfs_filing_status_blocks_the_whole_route(self) -> None:
+    def test_mfs_filing_status_is_a_zero_deduction(self) -> None:
         ctx = self.context(
             inputs=self.base_inputs(filing_status="married_filing_separately", total_income="50000")
             + _yes_inputs(ALL_CONDITIONAL),
@@ -426,10 +427,8 @@ class BlockingDispositions(SliWorksheetRunnerFixture):
             **_closure_authority(closed=True),
         )
         result = run(ctx, self.schemas)
-        blocked = self.blocked_entry(result)
-        self.assertIsNotNone(blocked)
-        assert blocked is not None
-        self.assertEqual(blocked["code"], "SLI_MFS_INELIGIBLE")
+        self.assertIsNone(self.blocked_entry(result))
+        self.assertEqual(self.published_line21(result), "0")
 
     def test_missing_eligibility_component_blocks_dependency_absent(self) -> None:
         # Drop one of the twenty-two conditional-dependency-set members

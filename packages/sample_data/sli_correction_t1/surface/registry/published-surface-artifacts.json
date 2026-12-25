@@ -1,7 +1,7 @@
 {
   "packages": [
     {
-      "checksum": "fa63fbeb50b13abbf8e71e93a03904829d8ecd68d36eea365fa9626851848f02",
+      "checksum": "abf250b3a3b3b44710791c3680debaf217683e41174378f441d9082c97136024",
       "id": "demo.surface.sli-correction",
       "version": "v1"
     }

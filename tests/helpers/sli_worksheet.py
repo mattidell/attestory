@@ -21,6 +21,7 @@ STANDING_RULE = "tax.us.2025.rule.sli-statement-line21-standing"
 QUALIFICATION = "tax.us.2025.sli.statement-qualification"
 QUALIFICATION_RULE = "tax.us.2025.rule.sli-statement-qualification"
 WORKSHEET_FILE = "rule.sli-worksheet.json"
+QUALIFIED_INTEREST = "tax.us.2025.sli.statement-qualified-interest"
 COMBINED_STANDING = "tax.us.2025.sli.statement-combined-standing"
 COMBINED_STANDING_FILE = "rule.sli-statement-combined-standing.json"
 MARKER_REFUSAL = "rule.sli-applicability-marker-refusal.json"
@@ -185,9 +186,13 @@ def run_worksheet(
 
 
 def line21_text(outcome: Outcome) -> list[str]:
-    """What line 21 says, one line per reason: the statement, then its sentence."""
+    """Why line 21 waits, one line per reason: the statement, then its sentence.
+
+    The question that follows each statement's reasons is left out. ``LineReasons`` checks it."""
     lines: list[str] = []
     for reason in outcome.line21.get("reasons", []):
+        if reason["sentence"] == amount_question():
+            continue
         label = reason.get("statementLabel", {})
         name = " / ".join(part for part in (label.get("statement"), label.get("lender")) if part)
         lines.append(f"{name}: {reason['sentence']}" if name else reason["sentence"])
@@ -227,3 +232,8 @@ def statement_reason(
                            "taxYear": keys["tax-year"]},
         "sentence": sentence,
     }
+
+
+def amount_question() -> str:
+    """What the page asks when not all of a statement's interest is known to qualify."""
+    return str(core_v1.load_content("input-question.f1098e-interest-that-qualifies.v1.json")["question"])

@@ -297,6 +297,7 @@ function renderFieldCitation(siteId, field) {
 }
 
 const LINE21_QUALIFIED_SENTENCE = Object.freeze({
+  "entered-amount": "This statement counts for the amount you said qualifies: ",
   "loan-qualification": "This statement counts because its loan qualifies. The assumptions below show what was answered and what was taken as given.",
   "loan-record": "This statement counts from the loan links and answers on record.",
   "older-answer": "This statement counts from your answer that box 1 has no non-qualified loan component.",
@@ -353,6 +354,8 @@ function validateLine21Explanation(block) {
     if (row.amount !== undefined && (typeof row.amount !== "number" || !Number.isFinite(row.amount))) {
       throw new SectionError("malformed-line21-explanation");
     }
+    if ((row.qualifiedAmount !== undefined) !== (row.qualifiedBy === "entered-amount") ||
+        (row.qualifiedAmount !== undefined && !Number.isFinite(row.qualifiedAmount))) line21Fail();
     if (row.status.kind === "named-by-reason" && (!Array.isArray(row.status.reasonIndices) || !row.status.reasonIndices.length ||
         !row.status.reasonIndices.every(Number.isInteger))) throw new SectionError("malformed-line21-explanation");
     const keys = row.statementKeys;
@@ -398,7 +401,9 @@ function renderLine21Explanation(container, section, block) {
       }
     }
     if (row.qualifiedBy !== undefined) {
-      card.appendChild(el("p", { "data-line21-qualified-by": row.qualifiedBy }, [LINE21_QUALIFIED_SENTENCE[row.qualifiedBy]]));
+      card.appendChild(el("p", { "data-line21-qualified-by": row.qualifiedBy }, [
+        LINE21_QUALIFIED_SENTENCE[row.qualifiedBy] + (row.qualifiedAmount === undefined ? "" : row.qualifiedAmount + "."),
+      ]));
     }
     const groups = [];
     if (row.answers.length) {
@@ -419,7 +424,7 @@ function renderLine21Explanation(container, section, block) {
   root.appendChild(rows);
   if (block.working) {
     const working = el("details", { class: "line21-working" }, [el("summary", null, ["How the amount was worked out"])]);
-    working.appendChild(el("p", null, ["Interest reported (worksheet line 1): " + block.working.lineOneSubtotal]));
+    working.appendChild(el("p", null, ["Interest that counts (worksheet line 1): " + block.working.lineOneSubtotal]));
     if (block.working.totalIncome !== undefined) working.appendChild(el("p", null, ["Income the worksheet used: " + block.working.totalIncome]));
     const paramAuditRows = [];
     for (const parameter of block.working.parameters) {

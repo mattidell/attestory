@@ -1326,7 +1326,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c13d5320264133309daa3210be22781f4ae13f4d5f2f811b266f3e02308b5161",
+      "checksum": "c79c7fc9ccf8f278d6536828c1e1f4466f9d3e5b114f8546d45d8ff6bc1e7122",
       "id": "tax.us.2025.f1098e.vocabulary",
       "version": "v1"
     },
@@ -2383,6 +2383,11 @@
     {
       "checksum": "3f0ffcf785b4d2b2f1437ad391fd792c1b908c91ebc392fc5b66a6dda51c42ca",
       "id": "tax.us.2025.input-question.f1098-scope-no-mortgage-statement",
+      "version": "v1"
+    },
+    {
+      "checksum": "aeb51dd61fae30efc17990356f93ac1bcbbbd189ab61e651857e7c55c3dfeea0",
+      "id": "tax.us.2025.input-question.f1098e-interest-that-qualifies",
       "version": "v1"
     },
     {
@@ -6061,6 +6066,11 @@
       "version": "v1"
     },
     {
+      "checksum": "75a7460c486cca4033e8eda4a516962bb2ae0c67bbeca07762dc88d4d286aac5",
+      "id": "tax.us.2025.rule.sli-statement-qualified-interest",
+      "version": "v1"
+    },
+    {
       "checksum": "0b38462b3ecaa4803d624004ff97cd1acf1f3bb290a4b4389b158c52ceaf0464",
       "id": "tax.us.2025.rule.sli-statement-scope-unresolved-count",
       "version": "v1"
@@ -6116,7 +6126,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6bbf2d6779e9d97a2a55908bc7d5fdd3c69685150ea6be95c9d436ef307208ba",
+      "checksum": "2eb9a3e6b2e5ee08b0e93add270a969208c638ff6b907679e6a2f31f88229206",
       "id": "tax.us.2025.rule.sli-worksheet",
       "version": "v7"
     },
@@ -6441,7 +6451,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3078cf6f147974402b0c7dda99c4f8a955f435b3206d01108a9f7122ed42c5bb",
+      "checksum": "c22d7ee2e5ecda3e1eb452efc32fe864918b6add7d316b23ea6cd09ceba3a000",
       "id": "tax.us.2025.sli-combined-standing",
       "version": "v1"
     },
@@ -6461,7 +6471,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a14e64910c7aa95f0e68eb4497b7191cc717dcfc4b8b402680998614bb74ca70",
+      "checksum": "0815cb74aaf5e16d440cca02bbd27e1690f4e84d472082746423cb16213702e8",
       "id": "tax.us.2025.sli-worksheet-inputs",
       "version": "v1"
     },
@@ -6563,7 +6573,7 @@
   ],
   "packages": [
     {
-      "checksum": "ba065873ae33571a79d80d6e29a5c1c9bb42a473f424a6ccfc79e9bb82092e4e",
+      "checksum": "bce72ad88141e8a89803034bc32051c2a67a451d46f611bdd807c3b8e4beed59",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -30,7 +30,7 @@ def _validate_line21_explanation(value: Any) -> None:
         rp = f"{path}.rows[{index}]"
         _require_keys(
             row, frozenset({"statementKeys", "statementLabel", "loans", "status", "answers"}),
-            frozenset({"amount", "qualifiedBy", "takenAsGiven", "leftWithPerson"}), rp,
+            frozenset({"amount", "qualifiedAmount", "qualifiedBy", "takenAsGiven", "leftWithPerson"}), rp,
         )
         keys = row["statementKeys"]
         _require_keys(keys, frozenset({"lender", "statement", "taxYear"}), frozenset(), f"{rp}.statementKeys")
@@ -56,6 +56,10 @@ def _validate_line21_explanation(value: Any) -> None:
                 raise PresentationModelError(f"{rp}.status.reasonIndices: expected a non-empty list of indices")
         if "amount" in row and (not isinstance(row["amount"], (int, float)) or isinstance(row["amount"], bool)):
             raise PresentationModelError(f"{rp}.amount: expected a number")
+        if "qualifiedAmount" in row and (
+            not isinstance(row["qualifiedAmount"], (int, float)) or isinstance(row["qualifiedAmount"], bool)
+        ):
+            raise PresentationModelError(f"{rp}.qualifiedAmount: expected a number")
         answers = row["answers"]
         if not isinstance(answers, list):
             raise PresentationModelError(f"{rp}.answers: expected a list")

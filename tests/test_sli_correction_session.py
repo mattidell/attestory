@@ -80,7 +80,8 @@ class CorrectionSessionWitness(unittest.TestCase):
                 cedar_row = row_for(result["line21_rows"], "Cedar Servicing")
                 self.assertNotIn("qualifiedBy", cedar_row)
                 self.assertEqual(cedar_row["status"]["kind"], "named-by-reason")
-                [sentence] = cedar_row["reasonSentences"]
+                sentence, question = cedar_row["reasonSentences"]
+                self.assertIn("How much of the interest", question)
                 self.assertIn("did not pay only for school costs", sentence)
                 [now] = [item for item in cedar_row["answers"]
                          if item["factType"] == LOAN_COST_FACT_TYPE]

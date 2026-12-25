@@ -252,6 +252,7 @@ class Fixture(unittest.TestCase):
     effective_rules: list[dict[str, Any]]
     qualification_rules: list[dict[str, Any]]
     combined_standing_rule: dict[str, Any]
+    qualified_interest_rule: dict[str, Any]
     f1098e_fact_types: list[Any]
     parameters: dict[str, Any]
 
@@ -268,6 +269,7 @@ class Fixture(unittest.TestCase):
         cls.attachment_rule = load_content(ATTACHMENT_V6_FILE)
         cls.effective_rules = [load_content(name) for name in EFFECTIVE_RULE_FILES]
         cls.qualification_rules = [load_content(name) for name in QUALIFICATION_RULE_FILES]
+        cls.qualified_interest_rule = load_content("rule.sli-statement-qualified-interest.v1.json")
         cls.combined_standing_rule = _combined_standing_fixture_rule("none")
         cls.f1098e_fact_types = [fact for bundle in ("f1098e", "sli-worksheet-inputs", "sli-scope", "income-exclusions")
                                   for fact in load_content(f"{bundle}.bundle.json")["fact_types"]]
@@ -280,6 +282,7 @@ class Fixture(unittest.TestCase):
             *cls.effective_rules,
             *cls.qualification_rules,
             cls.combined_standing_rule,
+            cls.qualified_interest_rule,
         ):
             cls.schemas.validate_declared(rule)
         cls.parameters = {
@@ -368,6 +371,7 @@ class Line26CompositionCases(Fixture):
                 *self.effective_rules,
                 *self.qualification_rules,
                 self.combined_standing_rule,
+                self.qualified_interest_rule,
             ],
             parameters=self.parameters,
             canon=self.canon,
@@ -419,7 +423,7 @@ class Line26CompositionCases(Fixture):
         self.assertEqual(self.published(result, LINE21), "0")
         self.assertEqual(self.published(result, LINE26), "0")
 
-    def test_line26_blocks_when_line21_blocks_mfs(self) -> None:
+    def test_line26_is_zero_when_line21_is_zero_for_mfs(self) -> None:
         ctx = self._context(
             sources=[self.sli_box1_source("1000")] + _sli_statement_witnesses(),
             inputs=self.base_inputs(filing_status="married_filing_separately", total_income="50000")
@@ -429,15 +433,9 @@ class Line26CompositionCases(Fixture):
             ),
         )
         result = run(ctx, self.schemas)
-        blocked21 = self.blocked_entry(result, self.sli_rule["id"])
-        assert blocked21 is not None
-        self.assertEqual(blocked21["code"], "SLI_MFS_INELIGIBLE")
-        self.assertIsNone(self.published(result, LINE21))
-        blocked26 = self.blocked_entry(result, self.line26_rule["id"])
-        assert blocked26 is not None
-        self.assertEqual(blocked26["code"], "DEPENDENCY_ABSENT")
-        self.assertIn(LINE21, blocked26["missing"])
-        self.assertIsNone(self.published(result, LINE26))
+        self.assertIsNone(self.blocked_entry(result, self.sli_rule["id"]))
+        self.assertEqual(self.published(result, LINE21), "0")
+        self.assertEqual(self.published(result, LINE26), "0")
 
     def test_line26_blocks_when_line21_blocks_universal_component(self) -> None:
         overrides = {"tax.us.2025.f1098e.no-related-person-interest": "no"}
@@ -451,7 +449,7 @@ class Line26CompositionCases(Fixture):
         result = run(ctx, self.schemas)
         blocked21 = self.blocked_entry(result, self.sli_rule["id"])
         assert blocked21 is not None
-        self.assertEqual(blocked21["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+        self.assertEqual(blocked21["code"], "DEPENDENCY_INVALID")
         blocked26 = self.blocked_entry(result, self.line26_rule["id"])
         assert blocked26 is not None
         self.assertEqual(blocked26["code"], "DEPENDENCY_ABSENT")
@@ -514,6 +512,7 @@ class AttachmentTriggerCases(Fixture):
                 *self.effective_rules,
                 *self.qualification_rules,
                 self.combined_standing_rule,
+                self.qualified_interest_rule,
             ],
             parameters=self.parameters,
             canon=self.canon,

@@ -97,11 +97,11 @@ INERT_FACT = "tax.us.2025.sli.inert-path-unwritten"
 COMBINED_STANDING = "tax.us.2025.sli.worksheet-standing"
 APPLICABILITY_FACT = "tax.us.2025.sli.statement-inclusion-applicability-unestablished"
 APPLICABILITY_SYMBOL = "tax.us.2025.sli.applicability-marker-refusal"
-QUALIFICATION_SYMBOLS = ("tax.us.2025.sli.statement-qualification",)
-# One publisher per declared read. Combined standing is read by the path and the default.
+QUALIFIED_INTEREST = "tax.us.2025.sli.statement-qualified-interest"
+# One publisher per declared read. Worksheet standing is read by the default.
 WORKSHEET_READS = (
     (COMBINED_STANDING, BOX1),
-    *((symbol, BOX1) for symbol in QUALIFICATION_SYMBOLS),
+    (QUALIFIED_INTEREST, BOX1),
     (APPLICABILITY_SYMBOL, APPLICABILITY_FACT),
 )
 REFUSAL_TOKEN = "sli-worksheet-inert-path-conflict"
@@ -260,8 +260,6 @@ def _selection_support() -> list[tuple[dict[str, Any], str]]:
         (fact_type(COMBINED_STANDING, BOX_KEYS, ["none", "plain-case-supported", "not-supported"]), "fact-type"),
         (fact_type(APPLICABILITY_FACT, YEAR_KEYS, ["yes", "no"]), "fact-type"),
     ]
-    for symbol in QUALIFICATION_SYMBOLS:
-        support.append((fact_type(symbol, BOX_KEYS, ["yes", "no"]), "fact-type"))
     seen: set[str] = set()
     for symbol, subject in WORKSHEET_READS:
         if symbol in seen:

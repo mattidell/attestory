@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 from packages.derivation.presentation.shared import (
     PresentationModelError,
@@ -31,6 +31,56 @@ def _published_description(
                  if value in descriptions.get(name, {})), None)
 
 
+def _add_amount_reasons(
+    publisher: Mapping[str, Any], symbol: str, subjects: Sequence[str], *,
+    rules: Sequence[Mapping[str, Any]], current_by_type: Mapping[str, Sequence[str]],
+    rows_by_symbol: Mapping[tuple[str, str], Sequence[Mapping[str, Any]]],
+    publications_by_id: Mapping[str, Mapping[str, Any]], fact_map: Mapping[str, Any],
+    questions: Mapping[str, str], descriptions: Mapping[str, Mapping[str, str]],
+    add: Callable[[Any, Mapping[str, str], str | None], None],
+) -> None:
+    """Why a per-statement amount is not worked out yet, statement by statement.
+
+    A statement says what each result the publisher collects lacks: the
+    description of a value it does not expect, or the ``wording`` of a rule that
+    blocked. Then it asks the question of each fact the publisher blocks on.
+    With neither, it says the publisher's own ``wording``."""
+    collected = _nodes(publisher.get("value"), "collect_categorical_all_equal")
+    asked = sorted({str(name) for node in _nodes(publisher.get("value"), "block") for name in node.get("missing") or []})
+    for subject in subjects:
+        def results(rule: Mapping[str, Any], name: str) -> Sequence[Mapping[str, Any]]:
+            return rows_by_symbol.get((str(rule["id"]), f"{name}|{subject}"), [])
+
+        own = results(publisher, symbol)
+        if len(own) == 1 and own[0].get("disposition") == "published":
+            continue
+        sentences: list[str | None] = []
+        # When the amount is on record and still blocks, only the amount is wrong.
+        keys = subject.partition("|")[2]
+        if not any(f"{name}|{keys}" in current_by_type.get(name, ()) for name in asked):
+            for node in collected:
+                name = str(node["name"])
+                for rule in rules:
+                    for row in results(rule, name) if rule.get("publishes") == name else ():
+                        if row.get("disposition") != "published":
+                            sentences.append(rule.get("wording"))
+                            continue
+                        value = str((publications_by_id.get(str(row.get("finding_id"))) or {}).get("value"))
+                        if value not in _favorable_values(publisher, name):
+                            sentences.append(_published_description(rule, name, value, descriptions))
+        sentences += [questions.get(name) for name in asked]
+        fact = fact_map.get(subject)
+        for sentence in [found for found in sentences if found] or [str(publisher.get("wording") or "")]:
+            add(sentence, dict(fact.keys) if fact is not None else {}, subject)
+
+
+def _nodes(value: Any, op: str) -> list[Mapping[str, Any]]:
+    """Every ``op`` node in an expression."""
+    children = value if isinstance(value, list) else list(value.values()) if isinstance(value, Mapping) else []
+    found = [node for child in children for node in _nodes(child, op)]
+    return [value, *found] if isinstance(value, Mapping) and value.get("op") == op else found
+
+
 def _selection_blocked_reasons(
     row: Mapping[str, Any],
     rule: Mapping[str, Any],
@@ -55,6 +105,7 @@ def _selection_blocked_reasons(
       expects gives that value's description, or the one declared by the type
       the publisher passed it on from; a block, or no single result,
       gives the publishing rule's ``wording``.
+    - A declared read of an amount: see ``_add_amount_reasons``.
     - A declared read whose publisher can only block (no expected value,
       a bare ``block``): each block row recorded for it gives the
       publisher's ``wording``, labelled by the one input the row pins. Its
@@ -85,6 +136,12 @@ def _selection_blocked_reasons(
         current_by_type.setdefault(fact.fact_type_id, []).append(str(finding["fact_id"]))
         current_findings_by_type.setdefault(fact.fact_type_id, []).append(finding_id)
     descriptions = _value_descriptions(resolved_members)
+    questions = {
+        str(member["fact_type"]["id"]): str(member["question"]) for member in resolved_members
+        if member.get("schema") == "input-question.v1"
+        # A workspace that has not adopted the fact type can't record the answer.
+        and member["fact_type"]["id"] in state.fact_state.fact_types
+    }
     paths = [path for path in selection.get("paths") or [] if isinstance(path, Mapping)]
     active = [path for path in paths
               if any(current_by_type.get(member) for member in _activity_fact_type_ids(path))]
@@ -190,7 +247,13 @@ def _selection_blocked_reasons(
                 add(wording, dict(pinned_facts[0].keys), pinned_facts[0].fact_id)
             continue
         if not favorable:
-            raise PresentationModelError(f"declared read {symbol!r} has no expected values")
+            _add_amount_reasons(
+                publisher, symbol, sorted(set(current_by_type.get(subject_type, []))), rules=list(rules_by_id.values()),
+                current_by_type=current_by_type,
+                rows_by_symbol=rows_by_symbol, publications_by_id=publications_by_id, fact_map=fact_map,
+                questions=questions, descriptions=descriptions, add=add,
+            )
+            continue
         for subject in sorted(set(current_by_type.get(subject_type, []))):
             fact = fact_map.get(subject)
             keys = dict(fact.keys) if fact is not None else {}

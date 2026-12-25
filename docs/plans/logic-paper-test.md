@@ -234,8 +234,20 @@ Each item is its own reviewed change, and each gets a logic review.
        credit always settles it.
      - Box 8 already names the country on each statement. Reading it in place of the
        question needs box 8 to be a choice from a list. *Planned.*
-   - Mortgage interest and student loans, Form 1099-K and investment sales, then the
-     rest, most-asked first.
+   - *Student loan interest. Built.* Whether a loan qualifies was already one
+     assumed answer per Form 1098-E. New: when an answer means not all of the
+     interest qualifies, or answers about the loan are missing or disagree, the page
+     asks how much of box 1 does, and that amount settles the statement whatever the
+     other answers say. What makes the deduction $0 is read first, so the loan can't
+     hold it up: married filing separately, being claimed as a dependent, not owing
+     the interest, no interest, or income past the end of the phase-out. Decided
+     provisionally:
+     - The entered amount wins over the answers about the loan, because it is the
+       more exact statement. An amount above box 1 is asked about again.
+     - Left open: a person someone else can claim is asked whether anyone did, even
+       when the deduction is $0 anyway.
+   - Mortgage interest, Form 1099-K and investment sales, then the rest, most-asked
+     first.
 
 ### Logic reviews
 
@@ -298,6 +310,14 @@ Each item is its own reviewed change, and each gets a logic review.
     changes the tax that limits the credit. *Fixed:* the credit waits on it again.
   - A $0 credit lists its three possible reasons and doesn't say which applies.
     *Planned:* step 5.
+- **Step 6, student loan interest.** Every answer was reversed on one statement and
+  beside a second one.
+  - One statement that didn't fully qualify stopped the whole return, and nothing on
+    the page could settle it. *Fixed:* the page asks for the amount that qualifies.
+  - Married filing separately stopped the return with no reason, though it means the
+    deduction is $0. *Fixed.*
+  - Filing Form 2555, or excluding territory income, stopped it with no reason.
+    *Fixed:* the answer is named.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

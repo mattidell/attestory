@@ -36,8 +36,8 @@ MISSING_ANSWER_OR_LINK = (
 NO_LOAN_LINK = (f"{CEDAR}: No student loan is linked to this statement. "
                 "Say which student loan this statement covers.")
 NOT_ENROLLED = (f"{CEDAR}: You said the student was not enrolled at least half-time in a degree or certificate "
-                "program during the schooling this loan paid for. The deduction is worked out here only when "
-                "they were. If that answer is wrong, change it.")
+                "program during the schooling this loan paid for. If that answer is wrong, change it. "
+                "Otherwise only the interest that qualifies counts.")
 ENROLLMENT_MISSING = (f"{CEDAR}: The loan on this statement has no answer yet to: was the student enrolled at least "
                       "half-time in a degree or certificate program during the schooling it paid for? Answer that "
                       "question. A missing answer is not treated as no.")
