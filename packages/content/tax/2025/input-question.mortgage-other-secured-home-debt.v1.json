@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.mortgage.other-secured-home-debt",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.mortgage-other-secured-home-debt",
+  "question": "Besides this borrowing, did you have debt secured by your main home or a second home in 2025?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

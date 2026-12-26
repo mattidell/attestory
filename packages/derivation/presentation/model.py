@@ -572,7 +572,9 @@ def build_presentation_model(
         resolved_members, state, current_finding_ids=current_finding_ids,
         authoritative_acts=authoritative_acts,
     )
-    roster_members = _RosterMembers(rules_by_id, state)
+    roster_members = _RosterMembers(rules_by_id, state, {
+        str(fact["id"]): fact for member in resolved_members for fact in member.get("fact_types") or ()
+    })
     statement_questions = (
         _StatementQuestions(
             rules_by_id=rules_by_id, state=state, resolved_members=resolved_members,

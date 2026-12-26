@@ -9,6 +9,10 @@ from packages.derivation.validation.passes_layered import ROSTER_ENTITY_KINDS
 from packages.kernel.currency import compute_currency
 from packages.kernel.findings import FindingState
 
+# Statements a total names by payer and statement, whose own rows say what is missing.
+# A Form 1098-E has its own sentences, so it is not here.
+_NAMED_STATEMENTS = frozenset({"tax.us.1098-statement", "tax.us.1099k-statement"})
+
 
 class _RosterMembers:
     """What the question walk needs to follow a blocked roster member (ADR 0087).
@@ -22,8 +26,11 @@ class _RosterMembers:
     recorded entity label. It adds nothing to the record.
     """
 
-    def __init__(self, rules_by_id: Mapping[str, Mapping[str, Any]], state: FindingState) -> None:
+    def __init__(self, rules_by_id: Mapping[str, Mapping[str, Any]], state: FindingState,
+                 fact_types: Mapping[str, Mapping[str, Any]] | None = None) -> None:
         self._rules = rules_by_id
+        # The package's own declarations: a workspace adopts a vocabulary only when it first records with it.
+        self._declared = fact_types or {}
         self._state = state
         self._current: set[str] | None = None
         self._subjects_by_symbol: dict[str, list[str]] = {}
@@ -34,6 +41,10 @@ class _RosterMembers:
 
     def reads(self, artifact_id: Any, subject_type: str) -> list[str]:
         """The subject-result symbols the blocked row's rule reads for members of ``subject_type``."""
+        return [symbol for symbol, subject in self.all_reads(artifact_id) if subject == subject_type]
+
+    def all_reads(self, artifact_id: Any) -> list[tuple[str, str]]:
+        """Each subject-result symbol the rule reads, with its subject's fact type."""
         rule = self._rules.get(str(artifact_id))
         if rule is None:
             return []
@@ -43,13 +54,12 @@ class _RosterMembers:
             for path in [*(selection.get("paths") or []), selection.get("default")]:
                 if isinstance(path, Mapping):
                     declared.extend(path.get("reads_subject_results") or [])
-        found: list[str] = []
+        found: list[tuple[str, str]] = []
         for read in declared:
             subject = read.get("subject") if isinstance(read, Mapping) else None
             symbol = read.get("symbol") if isinstance(read, Mapping) else None
-            if (isinstance(subject, Mapping) and subject.get("id") == subject_type
-                    and isinstance(symbol, str) and symbol not in found):
-                found.append(symbol)
+            if isinstance(subject, Mapping) and isinstance(symbol, str) and (symbol, str(subject.get("id"))) not in found:
+                found.append((symbol, str(subject.get("id"))))
         return found
 
     def subjects(self, symbol: str) -> list[str]:
@@ -57,7 +67,11 @@ class _RosterMembers:
         return list(self._subjects_by_symbol.get(symbol, ()))
 
     def _member(self, keys: str) -> tuple[str, Mapping[str, Any]] | None:
-        """The one current, labelled entity named in a subject's keys, with its id."""
+        """The current, labelled entity a subject's keys name, with its id.
+
+        Keys that also name who sent a statement mean the statement: one payer
+        can send several.
+        """
         found: list[tuple[str, Mapping[str, Any]]] = []
         for part in keys.split(","):
             _, sep, value = part.partition("=")
@@ -65,6 +79,8 @@ class _RosterMembers:
             if lifecycle is not None and lifecycle.status == "current":
                 recorded = lifecycle.entity.get("label")
                 if isinstance(recorded, str) and recorded:
+                    if lifecycle.entity.get("kind") in _NAMED_STATEMENTS:
+                        return value, lifecycle.entity
                     found.append((value, lifecycle.entity))
         return found[0] if len(found) == 1 else None
 
@@ -116,7 +132,7 @@ class _RosterMembers:
 
     def keyed_on_member(self, fact_type: str, keys: str) -> bool:
         """Whether ``fact_type`` is individuated on an entity named in the member's keys."""
-        declaration = self._state.fact_state.fact_types.get(fact_type)
+        declaration = self._state.fact_state.fact_types.get(fact_type) or self._declared.get(fact_type)
         identity = declaration.get("identity_keys") if isinstance(declaration, Mapping) else None
         names = {part.partition("=")[0] for part in keys.split(",")}
         entity_keys = [key.get("name") for key in identity or []

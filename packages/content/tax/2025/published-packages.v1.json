@@ -2741,6 +2741,11 @@
       "version": "v3"
     },
     {
+      "checksum": "965017cf3f5c106598872ae74eed826caf1e5f1d5579a02361c21705710e6c99",
+      "id": "tax.us.2025.input-question.f1098-box2-outstanding-principal",
+      "version": "v1"
+    },
+    {
       "checksum": "d8a3e0784f470d054fc772b6734866f7f8de7b52a1addd3b97fd182275592cf2",
       "id": "tax.us.2025.input-question.f1098-interest-qualifies",
       "version": "v1"
@@ -3153,6 +3158,11 @@
     {
       "checksum": "604cd75577d681ca0e4248d97e9d1e12596a630304e4d6a27e89fc187992f14d",
       "id": "tax.us.2025.input-question.mfs-lived-apart-all-year",
+      "version": "v1"
+    },
+    {
+      "checksum": "47d19863876a76e36fae7e1c6ca4c7bd10c2530e159cb2fe6b81318ff825a99a",
+      "id": "tax.us.2025.input-question.mortgage-other-secured-home-debt",
       "version": "v1"
     },
     {
@@ -8408,7 +8418,7 @@
   ],
   "packages": [
     {
-      "checksum": "23dee6966dfd54f0e3f6cf1b5e1c627af1c8092c6c5c142876e9ca62dd12d7a7",
+      "checksum": "912cfeeb066dac0fcfde16ba21542ebe1768985326a090c07b979a60ff469a49",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -1,9 +1,8 @@
 """Every fact a rule can wait for has a question, a closure question, a default, or a reason here not to.
 
 A line that waits for a fact nothing asks for stops the return and says nothing. This finds
-those facts from the content. It can't tell whether a question reaches the line that waits:
-for one unanswered Form 1099-K, or a Form 1098 with no loan linked to it, the card asks and
-the lines still say nothing.
+those facts from the content. It can't tell whether a question reaches the line that waits;
+tests/test_lines_that_wait_say_why_live.py checks that for ordinary returns.
 """
 
 from __future__ import annotations
@@ -18,7 +17,7 @@ Json = dict[str, Any]
 
 # Part of recording a form or a list: entering one enters it, so there is nothing to ask first.
 ENTERED_WITH_ITS_FORM = {
-    "f1098.box2-outstanding-principal", "f1098.box3-origination-date", "f1099r.ira-box2a-taxable-amount",
+    "f1098.box3-origination-date", "f1099r.ira-box2a-taxable-amount",
     "ssa1099.box3-benefits-paid", "ssa1099.box4-repayment", "tax.us.nominee-allocation.amount",
     "tax.us.obligation-acquisition-circumstance",
 }
@@ -50,10 +49,10 @@ PLANNED = {
     f"schedule-a-boundary.no-{name}-declared" for name in (
         "medical", "salt", "other-interest", "investment-interest", "charitable", "casualty-theft", "other-line16")
 } | {  # Asked on the card for a home loan, but the lines that wait for them give no reason.
-    "mortgage.continuing-borrowing", "mortgage.other-secured-home-debt", "f1098.borrowing-year-ceiling",
+    "mortgage.continuing-borrowing", "f1098.borrowing-year-ceiling",
 }
 
-# Assumed, with no question to fall back on when assumptions are off: the card for the statement asks. Planned, as above.
+# Assumed, with no question to fall back on when assumptions are off: the card for the statement asks. Planned.
 DEFAULT_ONLY = {
     "f1098.box9-number-of-properties", "f1098.loan-timing-relative-to-purchase",
     "f1098.loan-timing-relative-to-building-or-improving",
