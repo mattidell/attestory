@@ -19,7 +19,7 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "20% of the dividends in box 5 of your Forms 1099-DIV, less any loss of that kind left over from 2024, or, if less, 20% of your taxable income before this deduction, not counting qualified dividends and net capital gain. Attach Form 8995, or Form 8995-A if your taxable income before this deduction is over $197,300 ($394,600 on a joint return)."
+      "explain": "20% of what is left of the dividends in box 5 of your Forms 1099-DIV after any loss of that kind from 2024, or, if less, 20% of your taxable income before this deduction, not counting qualified dividends and net capital gain. Attach Form 8995, or Form 8995-A if your taxable income before this deduction is over $197,300 ($394,600 on a joint return)."
     },
     "computed_zero": {
       "render": "0",
@@ -31,7 +31,7 @@
     },
     "blocked": {
       "render": "",
-      "explain": "Your qualified business income deduction has no value yet. It is waiting for an answer about business, rental, partnership or farm income, about box 5 of your Forms 1099-DIV, or about your income.",
+      "explain": "Your qualified business income deduction has no value yet. It is waiting for an answer about business, rental, partnership or farm income, about box 5 of your Forms 1099-DIV, about a loss of that kind left over from 2024, or about your income.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"

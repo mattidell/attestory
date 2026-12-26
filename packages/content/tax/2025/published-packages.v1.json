@@ -2206,7 +2206,7 @@
       "version": "v2"
     },
     {
-      "checksum": "8928e100a456d5393047ae662d9ad9330ef5bdc0617d680ba622aea66531fd00",
+      "checksum": "0c79e0a97a93b304800d7115c34c243f98aadeee494b8567e57d7f8ce521a7b8",
       "id": "tax.us.2025.form1040.line-13a",
       "version": "v2"
     },
@@ -3181,7 +3181,7 @@
       "version": "v2"
     },
     {
-      "checksum": "f13a358914dccc9d4c3720486efc8eb792dfb301cd8907d8749847f770b4d72e",
+      "checksum": "d0d84a72276d31be786eff33998f81efcd9e28ba9d1e04e6eb6f45e573f3c3d3",
       "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line5-rental",
       "version": "v2"
     },
@@ -3701,7 +3701,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c3cffd26ee3b76104ba0712f3cbd5e1f1cabd5d19e2554b8a612556b0186993b",
+      "checksum": "5e15290750b1f1adf3b3cf02efdf501bdcd0bd3cf04c4e7da33332714eab473e",
       "id": "tax.us.2025.qbi-schedule1a-scope.vocabulary",
       "version": "v1"
     },
@@ -5911,7 +5911,7 @@
       "version": "v1"
     },
     {
-      "checksum": "37a79cddfa4b9e5377f92ae2aebbe0e5906dc26408845c2327d0e25a14460be5",
+      "checksum": "3fbf771e8d375ceb8f7672383a6aeb9aaf2d183622a0f0926ab515b04d3c6a84",
       "id": "tax.us.2025.rule.form8995-line15",
       "version": "v1"
     },
@@ -6611,7 +6611,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0a15b5be9c6b4fb7690d346ff125e51b38c40b18c472c531f61ac4e33a31c0ed",
+      "checksum": "4b6a4064c5e06d59e04c1d0a6a6a322018bbdd26ef37b9ab003fc8f96dc693aa",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line5-rental-effective",
       "version": "v1"
     },

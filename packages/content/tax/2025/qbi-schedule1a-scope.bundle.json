@@ -8,7 +8,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.form8995.loss-carryforward",
       "version": "v1",
-      "title": "Loss on qualified REIT dividends or a publicly traded partnership left over from 2024 (2024 Form 8995, line 17), entered as a positive amount (2025 Form 8995, line 7). $0 means none.",
+      "title": "Loss on qualified REIT dividends or a publicly traded partnership left over from 2024 (2024 Form 8995, line 17, or Form 8995-A, line 40), entered as a positive amount (2025 Form 8995, line 7). $0 means none.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -31,7 +31,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "No loss from a publicly traded partnership or REIT dividends is left over from 2024. Check this if you filed Form 8995 for 2024 with an amount on line 17."
+        "description": "No loss from a publicly traded partnership or REIT dividends is left over from 2024. Check this if you filed Form 8995 for 2024 with an amount on line 17, or Form 8995-A with one on line 40."
       }
     },
     {

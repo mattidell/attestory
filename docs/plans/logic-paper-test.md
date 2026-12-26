@@ -584,7 +584,12 @@ Each item is its own reviewed change, and each gets a logic review.
        assumed $0, and is on the list or asked about only beside an amount in box 5.
      Decided provisionally:
      - A business loss left over from 2024 still carries to a later year. With no business
-       income the app doesn't keep track of it, or say to.
+       income the app doesn't keep track of it, or say to. Nor does it keep what is left of
+       a REIT or partnership loss larger than the dividends.
+     - A business loss this year would still allow the part for REIT dividends. The return
+       stops for the business loss anyway, so line 13a stops with it.
+     - A partnership loss held back earlier and allowed for 2025 goes on line 7 too. It is
+       also partnership income or loss for 2025, which stops the return.
    - The rest, most-asked first.
 
 ### Logic reviews

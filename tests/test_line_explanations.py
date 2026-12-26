@@ -29,7 +29,7 @@ LINE_7 = "tax.us.2025.schedule-d.line-7"
 BUSINESS = "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business"
 NEW = {
     LINE_9: "Your total income: lines 1a, 2b, 3b, 4b, 6b, 7, and 8 added together.",
-    LINE_13A + ":blocked": "Your qualified business income deduction has no value yet. It is waiting for an answer about business, rental, partnership or farm income, about box 5 of your Forms 1099-DIV, or about your income.",
+    LINE_13A + ":blocked": "Your qualified business income deduction has no value yet. It is waiting for an answer about business, rental, partnership or farm income, about box 5 of your Forms 1099-DIV, about a loss of that kind left over from 2024, or about your income.",
     LINE_13A + ":guard": "This line isn't worked out for business, farm, rental, partnership, S corporation, estate or trust income, and you said you have some.",
     LINE_1A_H: "You said you have no short-term sales reported directly on Schedule D, so line 1a, column (h), is zero.",
     LINE_7: "Schedule D line 7 is zero because lines 1a, 1b, 2, 3, and 6 add to zero.",

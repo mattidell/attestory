@@ -52,7 +52,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('schedule1-part1-scope.no-sch1-line3-business', 'abs', 'base')]),
     ('S1B4', "In 2025, did you have a gain or loss that goes on Form 4797, such as from selling or trading property you used in a business or rented out, or a gain or loss on such property from a casualty or theft (Form 4684)?",
      [('schedule1-part1-scope.no-sch1-line4-other-gains', 'abs', 'base')]),
-    ('S1B5', "In 2025, did you have income or loss from rental property or royalties, or from a partnership, S corporation, estate or trust that sent you a Schedule K-1? Do not count interest you entered from a Schedule K-1. Also answer yes if you owned more than 2% of an S corporation.",
+    ('S1B5', "In 2025, did you have income or loss from rental property or royalties, or from a partnership, S corporation, estate or trust? Count it even if no Schedule K-1 has come. Do not count interest you entered from a Schedule K-1. Also answer yes if you owned more than 2% of an S corporation.",
      [('schedule1-part1-scope.no-sch1-line5-rental', 'abs', 'base')]),
     ('S1B6', "In 2025, did you have income or loss from farming?",
      [('schedule1-part1-scope.no-sch1-line6-farm', 'abs', 'base')]),

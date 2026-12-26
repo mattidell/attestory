@@ -99,9 +99,11 @@ def test_a_loss_left_over_from_2024_comes_off_the_dividends_first(left_over: int
 def test_the_loss_left_over_matters_only_beside_reit_dividends() -> None:
     assert LEFT_OVER not in _assumed(_model(48000, {"1a": 1000}))
     assert LEFT_OVER in _assumed(_model(48000, {"1a": 1000, "5": 600}))
-    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "additional-deductions", "value": "off"}]}}
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "additional-deductions", "value": "off"}]},
+           **{f"schedule1a.{name}": 0 for name in ("qualified-tips", "qualified-overtime", "vehicle-loan-interest")}}
     lines = _lines(_model(48000, {"1a": 1000, "5": 600}, answers=off))
-    assert [r["sentence"][:42] for r in lines["form1040.line-13a"]["reasons"]] == ["What loss from REIT dividends or a publicly"]
+    [reason] = lines["form1040.line-13a"]["reasons"]
+    assert reason["sentence"].startswith("What loss from REIT dividends or a publicly traded partnership is left over")
     assert _lines(_model(48000, {"1a": 1000, "5": 0}, answers=off))["form1040.line-13a"]["value"] == 0
 
 
