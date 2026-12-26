@@ -797,6 +797,8 @@ Each item is its own reviewed change, and each gets a logic review.
     line read, so the same box had two places. *Fixed.* It is recorded once, on the form.
   - An amount larger than all ordinary dividends can't be right, and nothing said so.
     *Fixed.* It is turned away when it is entered.
+  - Boxes 1b and 5 are separate parts of box 1a, so together they can't be more than it.
+    Each is checked alone. *Planned.*
 - **Step 6, self-employment.** Each remaining answer was reversed, and the retired ones
   were checked against it.
   - Three answers could only repeat, or contradict, the answers about self-employment, a

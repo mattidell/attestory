@@ -1827,7 +1827,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         declared -= {F1099K_BOX4_UNREAD_WITNESS, BOX4, AMOUNT_NEEDED, STATEMENT_UNMATCHED}
         covered = {t for _, types, _ in _RELATION_GROUPS for t in types}
         self.assertEqual(declared, covered)
-        self.assertEqual(len(declared), 24)
+        self.assertEqual(len(declared), 25)
 
     def test_every_fixture_is_admissible_before_any_retraction(self) -> None:
         """Each relation really is reachable on real content: if a fixture
@@ -1858,13 +1858,13 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         member_fenced = {t for t, o in observed.items() if o == "refused-5"}
         invariant_fenced = {t for t, o in observed.items() if o == "refused-6"}
         self.assertEqual(member_fenced, set(self.registry.family_member_predicates) & set(observed))
-        self.assertEqual(len(member_fenced) + len(invariant_fenced), 24)
+        self.assertEqual(len(member_fenced) + len(invariant_fenced), 25)
         # No participant is retractable directly: set A, restricted to
         # relation participants, is empty.
         self.assertEqual([t for t, o in observed.items() if o == "admitted"], [])
         # The exact sets, so track-0-findings.md section 6b and this test
-        # cannot drift apart. Nine were already fenced by refusal 5 before
-        # T0-C; the sixteen below are fenced by the sixth refusal
+        # cannot drift apart. Ten are fenced by refusal 5, nine of them
+        # before T0-C; the fifteen below are fenced by the sixth refusal
         # specifically, and are the product-meaning result of deliverable 3.
         self.assertEqual(sorted(member_fenced), [
             "tax.us.2025.f1098e.box1-student-loan-interest",
