@@ -1,0 +1,16 @@
+{
+  "schema": "source-family.v1",
+  "id": "tax.us.2025.f1099int.b2",
+  "version": "v1",
+  "title": "Form 1099-INT box 2 statement items, tax year 2025",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "member_predicate": {
+    "fact_type": "tax.us.2025.f1099int.box2-early-withdrawal-penalty"
+  },
+  "authorizes_subtotal": "tax.us.2025.interest.1099int-early-withdrawal-penalty-subtotal",
+  "closure_claim": "Every penalty on early withdrawal of savings in box 2 of a Form 1099-INT furnished to the taxpayer for tax year 2025 is recorded as a statement item as of the keyed horizon. This claim covers box 2 only. Closed with members authorizes the sum of current members; closed-empty authorizes subtotal 0."
+}

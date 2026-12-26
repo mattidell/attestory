@@ -80,6 +80,10 @@ def worksheet_spec(*, neighbors: bool = False, downstream: bool = False) -> tupl
         _TAX + "citation-name.f1098e.", _TAX + "input-question.f1098e-",
     ))}
     roots.add(_TAX + "schedule1.line-21")
+    # Schedule 1 line 18 waits until the forms that can show a penalty are confirmed.
+    roots.update(_TAX + name for name in (
+        "f1099int.b1", "closure-mapping.f1099int-b1", "f1099oid.b1", "closure-mapping.f1099oid-b1",
+    ))
     if downstream:
         roots.update(_TAX + name for name in (
             "form1040.line-11a", "form1040.line-11b", "rule.attachment.schedule-1", "rule.f1099k-box1a-subtotal",

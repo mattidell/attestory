@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 1 line 18 waits for the amount.",
+      "explain": "Line 18 waits for an answer, such as the penalty box on your Forms 1099-INT and 1099-OID, whether every form is here, or how to round.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Nothing is deducted on this line.",
+      "explain": "No penalty for taking savings out early is on your Forms 1099-INT or 1099-OID, or the total rounds to $0.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Nothing is deducted on this line.",
+      "explain": "No penalty for taking savings out early is on your Forms 1099-INT or 1099-OID, or the total rounds to $0.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "The amount you entered.",
+      "explain": "Penalties for taking savings out early, from box 2 of your Forms 1099-INT and box 3 of your Forms 1099-OID.",
       "render": "{value}"
     }
   },

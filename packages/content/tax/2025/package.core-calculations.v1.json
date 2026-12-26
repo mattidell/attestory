@@ -2642,10 +2642,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-line18-early-withdrawal-penalty",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-line20-ira-deduction",
       "version": "v1"
     },
@@ -2775,6 +2771,14 @@
     },
     {
       "id": "tax.us.2025.input-question.w2-box3-within-social-security-limit",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099int-box2",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099oid-box3",
       "version": "v1"
     }
   ],
@@ -3944,15 +3948,6 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "schedule1",
-      "symbol": "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.schedule1-adjustments.ira-deduction",
         "version": "v1"
       },
@@ -4112,6 +4107,24 @@
       "mode": "optional_default",
       "posture_scope": "additional-deductions",
       "symbol": "tax.us.2025.f1099div.box5-section-199a-dividends"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099int.box2-early-withdrawal-penalty",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.f1099int.box2-early-withdrawal-penalty"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099oid.box3-early-withdrawal-penalty",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.f1099oid.box3-early-withdrawal-penalty"
     }
   ],
   "members": [
@@ -12384,12 +12397,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-line18-early-withdrawal-penalty",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation.schedule1.line-18",
       "role": "citation",
       "schema": "citation.v1",
@@ -13306,9 +13313,69 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.f1099int-b2",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099int.b2",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099int.box2.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int-b2-subtotal",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099int-box2",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.f1099oid-b3",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099oid.b3",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099oid.box3.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099oid-b3-subtotal",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099oid-box3",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "d9ae4f63a7d45b898674e7230e510f64d90b22d268239ad3c95e1d83acb0bd65",
+  "package_checksum": "250e100f06603b9b209b0b25f5dc9560342776468c8ddc805eaaf10c41eca4ae",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

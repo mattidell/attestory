@@ -9,11 +9,76 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",
+    "tax.us.2025.interest.1099int-early-withdrawal-penalty-subtotal",
+    "tax.us.2025.interest.1099oid-early-withdrawal-penalty-subtotal",
     "rounding.convention"
   ],
   "pins": [],
-  "when": true,
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099int.b2"
+      },
+      {
+        "op": "any",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.f1099int.b1"
+              },
+              {
+                "op": "require_paired",
+                "key": "statement",
+                "income": [
+                  "tax.us.2025.f1099int.box1-interest"
+                ],
+                "withholding": "tax.us.2025.f1099int.box2-early-withdrawal-penalty"
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099int.box2-early-withdrawal-penalty"
+          }
+        ]
+      },
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099oid.b3"
+      },
+      {
+        "op": "any",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.f1099oid.b1"
+              },
+              {
+                "op": "require_paired",
+                "key": "statement",
+                "income": [
+                  "tax.us.2025.f1099oid.box1-interest-oid"
+                ],
+                "withholding": "tax.us.2025.f1099oid.box3-early-withdrawal-penalty"
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099oid.box3-early-withdrawal-penalty"
+          }
+        ]
+      }
+    ]
+  },
   "value": {
     "op": "round",
     "mode": {
@@ -21,15 +86,25 @@
       "name": "rounding.convention"
     },
     "value": {
-      "op": "ref",
-      "name": "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty"
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.interest.1099int-early-withdrawal-penalty-subtotal"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.interest.1099oid-early-withdrawal-penalty-subtotal"
+        }
+      ]
     }
   },
   "publishes": "tax.us.2025.schedule1.line18-early-withdrawal-penalty",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule1-adjustments.early-withdrawal-penalty",
+      "tax.us.2025.interest.1099int-early-withdrawal-penalty-subtotal",
+      "tax.us.2025.interest.1099oid-early-withdrawal-penalty-subtotal",
       "rounding.convention"
     ]
   },
@@ -39,5 +114,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1 (Form 1040) 2025, line 18: penalty on early withdrawal of savings. The amount the person enters, or $0 while none is assumed. It is taken as given."
+  "notes": "Schedule 1 (Form 1040) 2025, line 18: penalties for taking savings out early, from box 2 of the Forms 1099-INT and box 3 of the Forms 1099-OID, added up and rounded once. Every form with box 1 needs its penalty box, entered or assumed blank."
 }

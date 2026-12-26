@@ -1,0 +1,75 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.f1099int.box2-early-withdrawal-penalty",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.interest-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099int-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Penalty for taking savings out early in box 2 of one Form 1099-INT for 2025, on the same statement as box 1. It is an adjustment to income (Schedule 1, line 18) and can be more than the interest.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No Form 1099-INT with box 2 left blank has a penalty there. Check box 2 if you closed a CD early."
+      }
+    },
+    {
+      "id": "tax.us.2025.f1099int.b2.source-closure",
+      "identity_keys": [
+        {
+          "entity_kind": "kernel.family-horizon",
+          "kind": "entity",
+          "name": "family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every box 2 amount on a Form 1099-INT is recorded, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.f1099int.box2.vocabulary",
+  "label": "Form 1099-INT box 2 penalty on early withdrawal of savings for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}
