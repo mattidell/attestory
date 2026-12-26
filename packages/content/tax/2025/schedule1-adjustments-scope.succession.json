@@ -5,23 +5,11 @@
   "id": "tax.us.2025.schedule1-adjustments-scope.succession",
   "pairs": [
     {
-      "predecessor": "tax.us.2025.ss-benefits-scope.no-sch1-line15-deductible-se",
-      "successor": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se"
-    },
-    {
-      "predecessor": "tax.us.2025.ss-benefits-scope.no-sch1-line16-se-retirement",
-      "successor": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement"
-    },
-    {
-      "predecessor": "tax.us.2025.ss-benefits-scope.no-sch1-line17-se-health",
-      "successor": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health"
-    },
-    {
       "predecessor": "tax.us.2025.ss-benefits-scope.no-sch1-line19-alimony-paid",
       "successor": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid"
     }
   ],
   "schema": "migration-artifact.v1",
-  "title": "Succeed the four remaining Schedule 1 Part II absence facts from the Social Security worksheet vocabulary onto Schedule-1-native ids. Adoption is a direct supersession root. Finding half is a presented successor claim.",
+  "title": "Succeed the remaining Schedule 1 Part II absence fact from the Social Security worksheet vocabulary onto a Schedule-1-native id. Adoption is a direct supersession root. Finding half is a presented successor claim.",
   "version": "v1"
 }

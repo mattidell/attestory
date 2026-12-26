@@ -1090,18 +1090,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line15-deductible-se",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line16-se-retirement",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line17-se-health",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line19-alimony-paid",
       "version": "v1"
     },
@@ -2670,18 +2658,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line15-deductible-se-no",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line16-se-retirement-no",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line17-se-health-no",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line19-alimony-paid-no",
       "version": "v1"
     },
@@ -2767,6 +2743,26 @@
     },
     {
       "id": "tax.us.2025.answer-explanation.qbi-no-qbi-deduction-declared-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line2a-alimony-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line3-business-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line4-other-gains-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line5-rental-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line6-farm-no",
       "version": "v1"
     }
   ],
@@ -8533,24 +8529,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line15-deductible-se",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line16-se-retirement",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line17-se-health",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-adjustments-scope-no-line19-alimony-paid",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -10477,18 +10455,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.sli-scope.not-claimed-as-dependent-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -11306,18 +11272,6 @@
     },
     {
       "id": "tax.us.2025.rule.w2g-scope.no-sch1-other-income-except-w2g-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line16-se-retirement-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line17-se-health-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -12523,24 +12477,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line15-deductible-se-no",
-      "role": "answer-explanation",
-      "schema": "answer-explanation.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line16-se-retirement-no",
-      "role": "answer-explanation",
-      "schema": "answer-explanation.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line17-se-health-no",
-      "role": "answer-explanation",
-      "schema": "answer-explanation.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.answer-explanation.schedule1-adjustments-scope-no-line19-alimony-paid-no",
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
@@ -13181,9 +13117,39 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line2a-alimony-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line3-business-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line4-other-gains-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line5-rental-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line6-farm-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "e576be6662a78181133323233e911cc6edd25c42bab569db84f7028ef09c0830",
+  "package_checksum": "0e95103601407241df0c87718426ef802e3021fd1e96de4576d58445cb4ac9fd",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -34,9 +34,6 @@ SCOPE_FACTS = (
     P + "schedule1-part1-scope.no-unemployment-repayment",
     P + "schedule1-part1-scope.no-f1099g-box2-state-refund",
     P + "schedule1-part1-scope.no-f1099g-other-payment-classes",
-    P + "schedule1-adjustments-scope.no-line15-deductible-se",
-    P + "schedule1-adjustments-scope.no-line16-se-retirement",
-    P + "schedule1-adjustments-scope.no-line17-se-health",
     P + "schedule1-adjustments-scope.no-line19-alimony-paid",
 )
 
@@ -105,19 +102,11 @@ def test_w2_only_postures_on_reaches_line37_with_assumptions_shown() -> None:
         str(node.get("symbol", "")).split("|", 1)[0]: node
         for node in result["model"]["assumptionTree"]["nodes"].values()
     }
-    line15 = P + "schedule1-adjustments-scope.no-line15-deductible-se"
     for fact in SCOPE_FACTS:
         node = tree[fact + "-effective"]
-        if fact == line15:
-            assert node["level"] == "granular"
-            assert [item["source"] for item in node["derived"]] == [
-                P + "schedule2-partii-scope.no-line21-additional-taxes-current-yes"
-            ]
-            assert node["assumed"] == []
-        else:
-            assert node["level"] == "standing_default"
-            assert [item["source"] for item in node["assumed"]] == [fact]
-            assert node["assumed"][0]["value"] == "yes"
+        assert node["level"] == "standing_default"
+        assert [item["source"] for item in node["assumed"]] == [fact]
+        assert node["assumed"][0]["value"] == "yes"
 
 
 def test_recording_a_scope_answer_goes_through_supersession() -> None:

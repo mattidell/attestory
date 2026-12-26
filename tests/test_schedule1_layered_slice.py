@@ -24,9 +24,6 @@ OFF = {"default": "off", "overrides": []}
 LINE3 = P + "schedule1-part1-scope.no-sch1-line3-business"
 LINE3_EFF = LINE3 + "-effective"
 LINE3_RULE = P + "rule.schedule1-part1-scope.no-sch1-line3-business-effective"
-LINE15 = P + "schedule1-adjustments-scope.no-line15-deductible-se"
-LINE15_EFF = LINE15 + "-effective"
-LINE15_RULE = P + "rule.schedule1-adjustments-scope.no-line15-deductible-se-effective"
 PART1_EFFECTIVE = (
     P + "schedule1-part1-scope.no-sch1-line2a-alimony-effective",
     P + "schedule1-part1-scope.no-sch1-line3-business-effective",
@@ -42,13 +39,8 @@ REFUND_EFFECTIVE = (
     P + "schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
 )
 ADJUST_EFFECTIVE = (
-    P + "schedule1-adjustments-scope.no-line15-deductible-se-effective",
-    P + "schedule1-adjustments-scope.no-line16-se-retirement-effective",
-    P + "schedule1-adjustments-scope.no-line17-se-health-effective",
     P + "schedule1-adjustments-scope.no-line19-alimony-paid-effective",
 )
-SCH2 = P + "schedule2-partii-scope.no-line21-additional-taxes"
-SCH2_PROOF = SCH2 + "-current-yes"
 LINE10 = P + "rule.schedule1-line10"
 LINE26 = P + "rule.schedule1-line26"
 
@@ -69,8 +61,7 @@ def _slice() -> RuleSlice:
     package = json.loads(core_v1.PACKAGE.read_text("utf-8"))
     validation = validate_package(package, _corpus(), DerivationSchemas())
     keep_ids = {
-        LINE3_RULE, LINE15_RULE,
-        P + "rule.schedule2-partii-scope.no-line21-additional-taxes-current-yes",
+        LINE3_RULE,
         LINE10, LINE26,
     }
     return slice_from_validation(
@@ -153,31 +144,6 @@ def test_shortcut_yes_and_no() -> None:
     assert no is not None and no["value"] == "no" and no["resolution"]["level"] == "shortcut"
 
 
-def test_line15_proof_qualifies_without_asking() -> None:
-    result = _run({POSTURE: OFF, SCH2: "yes"})
-    finding = _finding(result, LINE15_EFF)
-    assert finding is not None
-    assert finding["value"] == "yes"
-    assert finding["resolution"]["level"] == "granular"
-
-
-def test_line15_shortcut_against_proof_conflicts() -> None:
-    result = _run({POSTURE: OFF, LINE15: "no", SCH2: "yes"})
-    blocked = _block(result, LINE15_RULE)
-    assert blocked is not None
-    assert blocked["code"] == "LAYER_CONFLICT"
-
-
-def test_zero_proof_does_not_block_the_standing_default() -> None:
-    result = _run({POSTURE: ON, SCH2: "no"})
-    finding = _finding(result, LINE15_EFF)
-    assert finding is not None
-    assert finding["value"] == "yes"
-    # A zero proof is explicit evidence that does not prove, so the standing
-    # default still supplies the node and the level is granular.
-    assert finding["resolution"]["level"] == "granular"
-
-
 def _requires(rule: dict[str, Any]) -> set[str]:
     names = set(rule.get("requires") or [])
     for path in (rule.get("selection") or {}).get("paths") or []:
@@ -196,7 +162,9 @@ def test_readers_require_every_effective_symbol() -> None:
     assert {line1["publishes"], *PART1_EFFECTIVE} <= _requires(line10)
     total = json.loads((CONTENT / "rule.schedule1-adjustments-except-student-loan-interest.v1.json").read_text())
     assert total["publishes"] == adjustments.TOTAL
-    assert set(ADJUST_EFFECTIVE) <= set(total["requires"])
+    # The self-employment deductions follow from having no self-employment, share or farm.
+    follows_from = {PART1_EFFECTIVE[i] for i in (1, 3, 4)}
+    assert {*ADJUST_EFFECTIVE, *follows_from} <= set(total["requires"])
     assert adjustments.TOTAL in line26["requires"]
     assert {answer["symbol"] for answer in attachment["completeness"]["required_answers"]} >= set(PART1_EFFECTIVE)
     assert adjustments.TOTAL in _requires(sli)

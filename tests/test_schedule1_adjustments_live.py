@@ -115,10 +115,10 @@ def test_an_ira_deduction_beside_social_security_asks_how_they_were_figured() ->
 
 
 @pytest.mark.parametrize(("fact", "says"), [
-    ("no-line16-se-retirement", "This return doesn't work out self-employment."),
-    ("no-line19-alimony-paid", "This return doesn't work that out"),
+    ("schedule1-part1-scope.no-sch1-line3-business", "This return doesn't work out self-employment."),
+    ("schedule1-adjustments-scope.no-line19-alimony-paid", "This return doesn't work that out"),
 ])
 def test_an_adjustment_this_return_cannot_work_out_says_so(fact: str, says: str) -> None:
     r = _start(48000)
-    r.answer("schedule1-adjustments-scope." + fact, "no")
+    r.answer(fact, "no")
     assert any(says in sentence for sentence in _says(_run(r)[0]["form1040.line-10"]))

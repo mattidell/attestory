@@ -10,7 +10,7 @@
     "combine": "any_proves",
     "left_with_person": [],
     "node": {
-      "description": "No farm income or loss is on this return.",
+      "description": "You had no farm income or loss.",
       "fact_type": {
         "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
         "version": "v1"

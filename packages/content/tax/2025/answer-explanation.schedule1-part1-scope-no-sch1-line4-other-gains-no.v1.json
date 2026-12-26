@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line4-other-gains-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said you had a gain or loss that goes on Form 4797 or Form 4684. This return doesn't work that out."
+}

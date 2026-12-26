@@ -44,13 +44,18 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
     ('FTC10', 'Does the tax on your 2025 Form 1040 line 16 include tax from a lump-sum distribution (Form 4972), or do you have any additional tax on Form 1040 line 17 (from Schedule 2)?',
      [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
-    ('S1A', 'Do you have a deduction for self-employment in 2025: half of self-employment tax, a contribution to a SEP, SIMPLE or qualified plan, or self-employed health insurance?',
-     [('schedule1-adjustments-scope.no-line16-se-retirement', 'abs', 'base'), ('schedule1-adjustments-scope.no-line15-deductible-se', 'abs', 'base'), ('schedule1-adjustments-scope.no-line17-se-health', 'abs', 'base')]),
     ('S1A19', 'Did you pay alimony in 2025 under a divorce or separation agreement made on or before December 31, 2018?',
      [('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base')]),
-    ('S1B', ('In 2025, did you receive alimony, or have income or loss from a business, a farm, rental property or royalties, a partnership, S corporation or trust, or any other gain or loss reported on Schedule 1 lines 2a through 6?'
-            ' Also answer yes if a Form 1099-B you received shows an amount above zero in box 13 (Bartering), even if you do not think of it as a business.'),
-     [('schedule1-part1-scope.no-sch1-line2a-alimony', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line3-business', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line4-other-gains', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line5-rental', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line6-farm', 'abs', 'base')]),
+    ('S1B2', "Did you receive alimony in 2025 under a divorce or separation agreement made on or before December 31, 2018?",
+     [('schedule1-part1-scope.no-sch1-line2a-alimony', 'abs', 'base')]),
+    ('S1B3', "In 2025, did you have income or loss from a business of your own, including freelance or gig work? Also answer yes if you were paid as a minister, a member of a religious order or a Christian Science practitioner, worked for a church that does not pay Social Security tax, or have a Form W-2 with \"Statutory employee\" checked in box 13. Also answer yes if a Form 1099-B you received shows an amount above zero in box 13 (Bartering), even if you do not think of it as a business.",
+     [('schedule1-part1-scope.no-sch1-line3-business', 'abs', 'base')]),
+    ('S1B4', "In 2025, did you have a gain or loss that goes on Form 4797, such as from selling or trading property you used in a business or rented out, or a gain or loss on such property from a casualty or theft (Form 4684)?",
+     [('schedule1-part1-scope.no-sch1-line4-other-gains', 'abs', 'base')]),
+    ('S1B5', "In 2025, did you have income or loss from rental property or royalties, or from a partnership, S corporation, estate or trust that sent you a Schedule K-1? Do not count interest you entered from a Schedule K-1. Also answer yes if you owned more than 2% of an S corporation.",
+     [('schedule1-part1-scope.no-sch1-line5-rental', 'abs', 'base')]),
+    ('S1B6', "In 2025, did you have income or loss from farming?",
+     [('schedule1-part1-scope.no-sch1-line6-farm', 'abs', 'base')]),
     ('S1C', 'Did you receive a refund, credit or offset of state or local income tax in 2025?',
      [('schedule1-part1-scope.no-f1099g-box2-state-refund', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line1-taxable-refunds', 'abs', 'base')]),
     ('S1D', 'Did you receive any other payment on a Form 1099-G besides unemployment compensation and state or local tax refunds (for example a taxable grant or an agriculture payment)?',
@@ -110,7 +115,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('line38-scope.no-estimated-tax-penalty', 'abs', 'base')]),
     ('M3', "In 2025, did you have income from a business of your own, rental property run as a business, a partnership (including a publicly traded one), an S corporation, or an estate or trust that could give you a qualified business income deduction, or a loss of that kind left over from an earlier year? Don't count dividends in box 5 of Form 1099-DIV.",
      [('qbi.no-qbi-deduction-declared', 'abs', 'base')]),
-    ('M5', 'Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.',
+    ('M5', "Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.",
      [('schedule2-partii-scope.no-line21-additional-taxes', 'abs', 'base')]),
     ('M6', "Besides gambling winnings on a Form W-2G you have recorded, did you have any other income that goes on Schedule 1 lines 8a through 8z (for example gambling winnings not on a W-2G, a Form W-2G in someone else's name, gambling that is a business, prizes and awards, jury duty pay, an Alaska Permanent Fund dividend, or canceled debt)?",
      [('w2g-scope.no-sch1-other-income-except-w2g', 'abs', 'base')]),
@@ -225,20 +230,20 @@ for _gid, _text, _members in GROUPS:
 
 class SeveralFactsOfOneGroup(unittest.TestCase):
     def test_a_group_question_is_shown_once_when_every_member_is_missing(self) -> None:
-        members = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1A"]]
-        self.assertEqual(len(members), 3)
+        members = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1C"]]
+        self.assertEqual(len(members), 2)
         got = lines_with(loaded("withhold:base:" + ",".join(members)))
         self.assertTrue(got)
         for line, reasons in got.items():
-            self.assertEqual(reasons, [SENTENCE["S1A"]], line)
+            self.assertEqual(reasons, [SENTENCE["S1C"]], line)
 
     def test_two_groups_missing_together_name_both_sorted_where_a_line_waits_on_both(self) -> None:
-        a = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1B"]][:2]
+        a = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1C"]]
         b = ["line2a-scope.no-amt-form-6251"]
         got = lines_with(loaded("withhold:base:" + ",".join(a + b)))
-        both = sorted([SENTENCE["S1B"], SENTENCE["L2A3"]])
+        both = sorted([SENTENCE["S1C"], SENTENCE["L2A3"]])
         self.assertIn(both, got.values())
-        self.assertLessEqual({tuple(r) for r in got.values() if r}, {tuple(both), (SENTENCE["S1B"],), (SENTENCE["L2A3"],)})
+        self.assertLessEqual({tuple(r) for r in got.values() if r}, {tuple(both), (SENTENCE["S1C"],), (SENTENCE["L2A3"],)})
         self.assertTrue(all(got.values()))
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
@@ -288,8 +293,8 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 41)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 53)
+        self.assertEqual(len(GROUPS), 44)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 50)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -298,7 +303,7 @@ class Declaration(unittest.TestCase):
             with self.subTest(gid=gid):
                 self.assertIn("?", text)
                 # These end with a guidance sentence.
-                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B", "FTC1", "FTC3", "M3", "M5"))
+                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B3", "S1B5", "FTC1", "FTC3", "M3", "M5"))
                 self.assertNotRegex(text, r"(?i)\b(none of|not present|absent)\b")
                 self.assertFalse(text.lower().startswith(("do you not", "did you not", "have you no")))
 
@@ -399,8 +404,8 @@ class Polarity(unittest.TestCase):
     def facts(self) -> list[tuple[str, str]]:
         return [(f, pol) for _, _, ms in GROUPS for f, pol, _ in ms if pol != "choice"]
 
-    def test_there_are_52_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 52)
+    def test_there_are_49_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 49)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:

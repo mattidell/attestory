@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line3-business",
-  "question": "In 2025, did you receive alimony, or have income or loss from a business, a farm, rental property or royalties, a partnership, S corporation or trust, or any other gain or loss reported on Schedule 1 lines 2a through 6? Also answer yes if a Form 1099-B you received shows an amount above zero in box 13 (Bartering), even if you do not think of it as a business.",
+  "question": "In 2025, did you have income or loss from a business of your own, including freelance or gig work? Also answer yes if you were paid as a minister, a member of a religious order or a Christian Science practitioner, worked for a church that does not pay Social Security tax, or have a Form W-2 with \"Statutory employee\" checked in box 13. Also answer yes if a Form 1099-B you received shows an amount above zero in box 13 (Bartering), even if you do not think of it as a business.",
   "schema": "input-question.v1",
   "version": "v2"
 }

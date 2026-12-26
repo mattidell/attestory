@@ -103,12 +103,8 @@ def test_box_13_unanswered_shows_the_new_sentence_on_the_page() -> None:
     for name in REFUSED_LINES:
         assert _line(run, name) == ("blocked", None), name
     questions = [s for s in run["reason_sentences"] if SENTENCE in s]
-    assert questions and all(s.startswith("In 2025, did you receive alimony, or have income or loss") for s in questions)
-    # The five questions share one sentence; the page draws it once, and only
-    # with the bartering clause. Two near-identical sentences mean one of the
-    # five successors lost the clause (review BART-R5).
-    shared = {s for s in run["reason_sentences"] if s.startswith("In 2025, did you receive alimony, or have income or loss")}
-    assert len(shared) == 1 and SENTENCE in next(iter(shared)), shared
+    # Bartering belongs to the business question, so only that one says it.
+    assert len(set(questions)) == 1 and "a business of your own" in questions[0]
     for answered in COMPUTES:
         assert not any(SENTENCE in s for s in _run(answered)["reason_sentences"])
 
@@ -122,12 +118,7 @@ QUESTIONS = (
 )
 
 
-def test_the_five_schedule1_scope_questions_share_the_bartering_sentence() -> None:
-    texts = []
-    for name in QUESTIONS:
-        body = core_v1.load_content(core_v1.content_path(name).name)
-        question = body["question"]
-        assert question.startswith("In 2025, did you receive alimony, or have income or loss")
-        assert SENTENCE in question
-        texts.append(question)
-    assert len(set(texts)) == 1
+def test_only_the_business_question_asks_about_bartering() -> None:
+    texts = [core_v1.load_content(core_v1.content_path(name).name)["question"] for name in QUESTIONS]
+    assert len(set(texts)) == 5
+    assert [SENTENCE in text for text in texts] == ["line3" in name for name in QUESTIONS]
