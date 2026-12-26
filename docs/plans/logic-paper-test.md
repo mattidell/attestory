@@ -770,17 +770,25 @@ Each item is its own reviewed change, and each gets a logic review.
      - A check finds any fact a line can wait for that has no question, and keeps the ones
        left on a list. It can't tell whether a question reaches the line that waits.
      Left open:
-     - *Planned,* next: one unanswered Form 1099-K, or a Form 1098 with no loan linked to it,
-       stops the refund, and only its own card says what is missing. These are ordinary
-       returns.
+     - One unanswered Form 1099-K, or a Form 1098 with a blank balance, stopped the refund,
+       and only its own card said what was missing. *Fixed* next.
      - *Planned:* someone who says they have a foreign account or trust needs Schedule B
        whatever their interest. Today a "yes" below the limit is ignored.
      - *Planned:* the other half of line 7a, whether FinCEN Form 114 is required, isn't
        recorded. Line 7b takes "another country" without its name.
      - *Planned:* Schedule A needs seven answers that nobody is asked for, such as "no
        charitable gifts". Most people who itemize have some, so they can't be assumed.
-     - *Planned:* a home loan linked to its Form 1098 is asked about on its own card, but the
-       lines that wait for it say nothing.
+     - *Planned:* a home loan linked to its Form 1098 is asked about on its own card. When it
+       has no yearly balance limit, or no word that it is one continuing loan, the lines
+       that wait say nothing. Nor do they when there is other debt on the home.
+   - *A form that holds the refund is named. Built.* The code that finds a line's reason
+     followed a child or a student to what was missing about them, but stopped at a
+     statement, which has two names: who sent it, and its own. Now:
+     - Every line that waits on a Form 1099-K or Form 1098 names the form and asks its next
+       question, one step at a time.
+     - A Form 1098 with its balance in box 2 needs nothing more: the rest is assumed on
+       record, as before. With box 2 blank, the page asks how much interest qualifies.
+     - Student loan statements keep their own sentences.
    - The rest, most-asked first.
 
 ### Logic reviews

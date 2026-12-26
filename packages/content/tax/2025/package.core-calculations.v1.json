@@ -2908,6 +2908,10 @@
     {
       "id": "tax.us.2025.answer-explanation.eic-no-unsupported-situations-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.mortgage-other-secured-home-debt",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -14453,9 +14457,15 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.mortgage-other-secured-home-debt",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "23dee6966dfd54f0e3f6cf1b5e1c627af1c8092c6c5c142876e9ca62dd12d7a7",
+  "package_checksum": "2bc3853238cef0f5778f6e0199a3825e6fc36f65253dd226b505d1b789d7c7b5",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

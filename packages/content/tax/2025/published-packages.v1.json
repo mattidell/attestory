@@ -3156,6 +3156,11 @@
       "version": "v1"
     },
     {
+      "checksum": "47d19863876a76e36fae7e1c6ca4c7bd10c2530e159cb2fe6b81318ff825a99a",
+      "id": "tax.us.2025.input-question.mortgage-other-secured-home-debt",
+      "version": "v1"
+    },
+    {
       "checksum": "dc6775f559c6071dab90e6d8a340b0ff264686ff56be6fb5b1e032344cc9702a",
       "id": "tax.us.2025.input-question.odc-child-tin",
       "version": "v1"
@@ -8408,7 +8413,7 @@
   ],
   "packages": [
     {
-      "checksum": "23dee6966dfd54f0e3f6cf1b5e1c627af1c8092c6c5c142876e9ca62dd12d7a7",
+      "checksum": "2bc3853238cef0f5778f6e0199a3825e6fc36f65253dd226b505d1b789d7c7b5",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

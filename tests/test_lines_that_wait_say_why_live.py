@@ -5,6 +5,7 @@ Synthetic ``demo.*`` returns only.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -18,7 +19,8 @@ OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "r
 Model = dict[str, Any]
 
 
-def _model(wages: int, answers: dict[str, Any], *, interest: int = 0, rounding: bool = True, child: bool = False) -> Model:
+def _model(wages: int, answers: dict[str, Any], *, interest: int = 0, rounding: bool = True, child: bool = False,
+           record: Callable[[Return], None] | None = None) -> Model:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
     r.member("w2", "w2.box1-wages", keys, wages)
@@ -31,6 +33,8 @@ def _model(wages: int, answers: dict[str, Any], *, interest: int = 0, rounding: 
         who = {"child": r.entity("child", "eic-child", "Demo child")}
         r.member("eic.child-roster", "eic.child.relationship", who, "yes")
         r.answer("birth-date.child", "2015-06-15", who)
+    if record:
+        record(r)
     if rounding:
         r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", "single")
@@ -90,3 +94,73 @@ def test_a_child_tax_credit_line_gets_a_reason_that_fits_it() -> None:
     assert _line(model, "form1040.line-27a")["value"] == 0
     says = _line(model, "form1040.line-19")["says"]
     assert any("the child tax credit, and the earned income credit if your income is low enough" in sentence for sentence in says)
+
+
+def _waiting(model: Model) -> tuple[list[str], set[tuple[str | None, str]]]:
+    """The lines that wait and give no reason, and what the refund line says, with the form it names."""
+    waiting = {s["field"]["id"].removeprefix(P): s["resolved"].get("reasons", ()) for s in model["sections"]
+               if s["resolved"]["disposition"] == "blocked"}
+    says = {(reason.get("memberLabel"), reason["sentence"]) for reason in waiting.get("form1040.line-34", ())}
+    return [line for line, reasons in waiting.items() if not reasons], says
+
+
+def _payments(answers: dict[str, int]) -> Callable[[Return], None]:
+    def record(r: Return) -> None:
+        keys = {"payer": r.entity("app", "1099k-platform", "Demo app"), "statement": r.entity("1099k", "1099k-statement", "Demo 1099-K")}
+        r.member("f1099k", "f1099k.box1a-gross-amount", keys, 900)
+        for fact, value in answers.items():
+            if fact == "box4-withholding":
+                r.member("f1099k.b4", "f1099k." + fact, keys, value)
+            else:
+                r.answer("f1099k." + fact, value, keys)
+    return record
+
+
+ERROR = "How much of box 1a on this Form 1099-K was included in error"
+ALREADY = "How much of box 1a on this Form 1099-K is for sales or other income already on this return"
+
+
+@pytest.mark.parametrize(("answers", "asks"), [
+    ({}, {("Demo 1099-K", ERROR), (None, "What federal income tax was withheld in box 4 of this Form 1099-K")}),
+    ({"box4-withholding": 0}, {("Demo 1099-K", ERROR)}),
+    ({"box4-withholding": 0, "error-or-personal-loss-amount": 400}, {("Demo 1099-K", ALREADY)}),
+    ({"box4-withholding": 0, "error-or-personal-loss-amount": 900}, set()),
+])
+def test_an_unanswered_1099_k_is_named_on_every_line_that_waits(answers: dict[str, int], asks: set[tuple[str | None, str]]) -> None:
+    silent, says = _waiting(_model(62000, {}, record=_payments(answers)))
+    assert silent == []
+    assert {(label, next((ask for _, ask in asks if sentence.startswith(ask)), sentence)) for label, sentence in says} == asks
+
+
+def _loan(*skip: str) -> Callable[[Return], None]:
+    """A Form 1098, linked to its loan unless everything about the loan is skipped."""
+    def record(r: Return) -> None:
+        keys = {"payer": r.entity("lender", "mortgage-lender", "Demo lender"), "statement": r.entity("1098", "1098-statement", "Demo 1098")}
+        loan = {"borrowing": r.entity("loan", "mortgage-borrowing-reference", "Demo loan")}
+        r.member("f1098", "f1098.box1-mortgage-interest", keys, 21400)
+        if "box2" not in skip:
+            r.answer("f1098.box2-outstanding-principal", 385000, keys)
+        if "loan" in skip:
+            return
+        for fact, value in {"box3-origination-date": "2021-05-14", "filing-unit-owns-home": "yes", "shared-main-home": "yes",
+                            "home-is-collateral": "yes", "paid-the-interest": "yes",
+                            "what-the-money-paid-for": "bought-the-home"}.items():
+            r.answer("f1098." + fact, value, keys)
+        r.answer("f1098.borrowing-inclusion", "affirmed", {**keys, **loan})
+        about_loan: dict[str, Any] = {"mortgage.continuing-borrowing": "yes", "f1098.borrowing-year-ceiling": 395000,
+                                      "mortgage.other-secured-home-debt": "no"}
+        for name in about_loan.keys() - set(skip):
+            r.answer(name, about_loan[name], loan)
+    return record
+
+
+@pytest.mark.parametrize(("skip", "asks"), [
+    (("loan", "box2"), "How much of the interest on this statement qualifies for the mortgage deduction"),
+    (("loan",), None),                                       # with its balance, the rest is assumed
+    ((), None),
+    (("mortgage.other-secured-home-debt",), "Besides this borrowing, did you have debt secured by your main home"),
+])
+def test_a_form_1098_that_holds_the_refund_is_named(skip: tuple[str, ...], asks: str | None) -> None:
+    silent, says = _waiting(_model(118000, {}, record=_loan(*skip)))
+    assert silent == []
+    assert (not says) if asks is None else any(sentence.startswith(asks) for _, sentence in says)

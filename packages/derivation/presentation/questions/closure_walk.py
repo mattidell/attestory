@@ -333,6 +333,19 @@ class _ClosureWalk:
             and (bool(rows) or self.reads_recorded_fact(current, key))
         )
 
+    def left_to_node(self, current: Mapping[str, Any], key: str) -> bool:
+        """A layered child that is on record and settles nothing leaves the node's own question to ask."""
+        resolution = current.get("resolution")
+        if not isinstance(resolution, Mapping) or "conflict" in resolution:
+            return False
+        node = resolution.get("node")
+        items = {str(item.get("source")): item.get("provenance") for item in resolution.get("items") or ()}
+        if node not in self.input_questions or items.get(str(node)) != "missing" or items.get(key) != "unresolved":
+            return False
+        keys = str(current.get("symbol") or "").rpartition("|")[2]
+        self.record_about(str(node), keys if "=" in keys else "", current)
+        return True
+
     def asked_through_child(self, current: Mapping[str, Any], key: str) -> bool:
         """A layered node, or its child, that a fact the child reads would settle.
 
@@ -406,6 +419,8 @@ class _ClosureWalk:
 
     def reach_mixed(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
         missing = current.get("missing")
+        if missing == [] and self.follow_reads(current, seen):
+            return True
         if not isinstance(missing, list) or not missing:
             if self.partial_family is not None:
                 self.unexplained_shapes.add("missing-list-unavailable")
@@ -424,7 +439,7 @@ class _ClosureWalk:
             if key in self.questions:
                 frame.families.add(key)
                 continue
-            if self.asked_through_child(current, key) or self.explain(current, key):
+            if self.asked_through_child(current, key) or self.left_to_node(current, key) or self.explain(current, key):
                 continue
             subject_blocks = self.derived_subject_blocks(current, key)
             blocked = (
@@ -465,6 +480,8 @@ class _ClosureWalk:
             frame.families.update(str(family) for family in missing)
             return True
         missing = current.get("missing")
+        if missing == [] and self.follow_reads(current, seen):
+            return True
         if not isinstance(missing, list) or not missing:
             return False
         for symbol in missing:
@@ -473,7 +490,7 @@ class _ClosureWalk:
             if key in seen:
                 frame.hits.add(key)
                 continue
-            if self.asked_through_child(current, key) or self.explain(current, key):
+            if self.asked_through_child(current, key) or self.left_to_node(current, key) or self.explain(current, key):
                 continue
             subject_blocks = self.derived_subject_blocks(current, key)
             blocked = (
@@ -519,6 +536,15 @@ class _ClosureWalk:
                 for r in self.by_symbol.get(f"{symbol}|{key}", []) if r.get("disposition") == "blocked"]
         return bool(rows) and all(self.walk_member(r, seen | {key}) for r in rows)
 
+    def follow_reads(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
+        """Walk the blocked per-statement results a total reads, when its own row names nothing."""
+        if self.roster_members is None:
+            return False
+        rows = [r for symbol, subject in self.roster_members.all_reads(current.get("artifact_id"))
+                for name, found in self.by_symbol.items() if name.startswith(f"{symbol}|{subject}|")
+                for r in found if r.get("disposition") == "blocked"]
+        return bool(rows) and all(self.walk_member(r, seen) for r in rows)
+
     def reach_member(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
         """One of a member's own blocked rows, recorded under ``<symbol>|<subject fact id>``."""
         assert self.roster_members is not None
@@ -534,7 +560,7 @@ class _ClosureWalk:
             if key in seen:
                 frame.hits.add(key)
                 continue
-            if self.asked_through_child(current, key) or self.explain(current, key):
+            if self.asked_through_child(current, key) or self.left_to_node(current, key) or self.explain(current, key):
                 continue
             if self.settled_by_node(current, key):
                 continue
