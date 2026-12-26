@@ -15,7 +15,8 @@ from tools.generate_stage3_scenarios import P, Return, _wages
 pytestmark = pytest.mark.live
 
 BOX5 = "f1099div.box5-section-199a-dividends"
-OTHER = "qbi.no-qbi-deduction-declared"
+LOSS = "form8995.loss-carryforward"
+LEFT_OVER = "No loss from a publicly traded partnership or REIT dividends is left over"
 Model = dict[str, Any]
 
 
@@ -82,15 +83,34 @@ def test_a_blank_box_5_is_an_assumption_only_beside_a_form_1099_div() -> None:
 def test_box_5_is_asked_about_the_form_that_leaves_it_blank_when_nothing_is_assumed() -> None:
     settings = {"posture.ordinary-defaults": {"default": "on", "overrides": [
         {"scope": "additional-deductions", "value": "off"}]}}
-    lines = _lines(_model(48000, {"1a": 1000, "5": 600}, {"1a": 500}, answers={**settings, OTHER: "yes"}))
+    lines = _lines(_model(48000, {"1a": 1000, "5": 600}, {"1a": 500}, answers=settings))
     assert lines["form1040.line-13a"]["disposition"] == "blocked"
     [reason] = lines["form1040.line-13a"]["reasons"]
     assert "box 5" in reason["sentence"]
     assert reason["statementLabel"]["statement"] == "Demo 1099-DIV 1"
 
 
-def test_business_income_still_stops_the_line_and_says_so() -> None:
-    lines = _lines(_model(48000, {"1a": 1000, "5": 600}, answers={OTHER: "no"}))
-    says = [reason["sentence"] for reason in lines["form1040.line-14"]["reasons"]]
-    assert says[0].startswith("In 2025, did you have income from a business of your own")
-    assert "only for dividends in box 5" in says[1]
+@pytest.mark.parametrize(("left_over", "deduction"), [(0, 120), (200, 80), (600, 0), (900, 0)])
+def test_a_loss_left_over_from_2024_comes_off_the_dividends_first(left_over: int, deduction: int) -> None:
+    lines = _lines(_model(48000, {"1a": 1000, "5": 600}, answers={LOSS: left_over}))
+    assert lines["form1040.line-13a"]["value"] == deduction
+
+
+def test_the_loss_left_over_matters_only_beside_reit_dividends() -> None:
+    assert LEFT_OVER not in _assumed(_model(48000, {"1a": 1000}))
+    assert LEFT_OVER in _assumed(_model(48000, {"1a": 1000, "5": 600}))
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "additional-deductions", "value": "off"}]},
+           **{f"schedule1a.{name}": 0 for name in ("qualified-tips", "qualified-overtime", "vehicle-loan-interest")}}
+    lines = _lines(_model(48000, {"1a": 1000, "5": 600}, answers=off))
+    [reason] = lines["form1040.line-13a"]["reasons"]
+    assert reason["sentence"].startswith("What loss from REIT dividends or a publicly traded partnership is left over")
+    assert _lines(_model(48000, {"1a": 1000, "5": 0}, answers=off))["form1040.line-13a"]["value"] == 0
+
+
+@pytest.mark.parametrize(("fact", "says"), [
+    ("no-sch1-line3-business", "self-employment"), ("no-sch1-line5-rental", "rental property"), ("no-sch1-line6-farm", "farm"),
+])
+def test_business_income_still_stops_the_line_and_says_so(fact: str, says: str) -> None:
+    lines = _lines(_model(48000, {"1a": 1000, "5": 600}, answers={"schedule1-part1-scope." + fact: "no"}))
+    assert lines["form1040.line-13a"].get("value") is None
+    assert any(says in reason["sentence"] for reason in lines["form1040.line-14"]["reasons"])

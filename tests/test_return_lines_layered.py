@@ -33,7 +33,6 @@ NODES = {
         "line2a-scope.no-credit-using-tax-exempt", "line2a-scope.no-deduction-using-tax-exempt",
     ],
     "gambling-winnings": ["w2g-scope.no-sch1-other-income-except-w2g"],
-    "additional-deductions": ["qbi.no-qbi-deduction-declared"],
     "return-level-lines": [
         "schedule2-partii-scope.no-line21-additional-taxes",
         "lines29-31-scope.no-other-refundable-credits",
@@ -198,10 +197,10 @@ def test_a_recorded_answer_replaces_the_default(tmp_path: Path) -> None:
     """Recorder witness: a plain answer saved through the common recorder."""
     log = ActLog(tmp_path / "workspace", tax_registry())
     fields = _slice()
-    fact = P + "qbi.no-qbi-deduction-declared"
+    fact = P + "lines29-31-scope.no-other-refundable-credits"
     record_answers_durably(
         log, AdoptedPackage(fields.package, fields.members, fields.schemas),
-        answers=[Answer(fact, {"tax-year": "2025"}, "no")], submission_id="demo.save.qbi",
+        answers=[Answer(fact, {"tax-year": "2025"}, "no")], submission_id="demo.save.credits",
         actor=USER, at="2026-10-03T11:00:00Z", expected_revision=0,
     )
     assert log.read().acts[-1]["payload"]["finding"]["value"] == "no"

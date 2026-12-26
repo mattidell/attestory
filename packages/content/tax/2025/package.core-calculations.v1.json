@@ -1082,10 +1082,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.qbi-no-qbi-deduction-declared",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule-d-boundary-no-inbound-capital-loss-carryovers",
       "version": "v1"
     },
@@ -2238,10 +2234,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.qbi.no-qbi-deduction-declared",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.schedule-d-boundary.form8949-code-b-in-class",
       "version": "v1"
     },
@@ -2722,10 +2714,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.answer-explanation.qbi-no-qbi-deduction-declared-no",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line2a-alimony-no",
       "version": "v1"
     },
@@ -2779,6 +2767,10 @@
     },
     {
       "id": "tax.us.2025.input-question.f1099oid-box3",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8995-loss-carryforward",
       "version": "v1"
     }
   ],
@@ -4125,6 +4117,15 @@
       "mode": "optional_default",
       "posture_scope": "schedule1",
       "symbol": "tax.us.2025.f1099oid.box3-early-withdrawal-penalty"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8995.loss-carryforward",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "additional-deductions",
+      "symbol": "tax.us.2025.form8995.loss-carryforward"
     }
   ],
   "members": [
@@ -8533,12 +8534,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.qbi-no-qbi-deduction-declared",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule-d-boundary-no-inbound-capital-loss-carryovers",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -10891,12 +10886,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.qbi.no-qbi-deduction-declared",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.schedule-d-boundary.form8949-code-b-in-class",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -11270,12 +11259,6 @@
     },
     {
       "id": "tax.us.2025.rule.lines29-31-scope.no-other-refundable-credits-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.qbi.no-qbi-deduction-declared-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -13075,12 +13058,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.answer-explanation.qbi-no-qbi-deduction-declared-no",
-      "role": "answer-explanation",
-      "schema": "answer-explanation.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.answer-explanation.schedule1-part1-scope-no-sch1-line2a-alimony-no",
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
@@ -13373,9 +13350,15 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8995-loss-carryforward",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "250e100f06603b9b209b0b25f5dc9560342776468c8ddc805eaaf10c41eca4ae",
+  "package_checksum": "f13679b52416f09046fbb49f7a22e45345f7dffacde6ef27b426b14bd609e55f",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

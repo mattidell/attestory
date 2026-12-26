@@ -52,7 +52,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('schedule1-part1-scope.no-sch1-line3-business', 'abs', 'base')]),
     ('S1B4', "In 2025, did you have a gain or loss that goes on Form 4797, such as from selling or trading property you used in a business or rented out, or a gain or loss on such property from a casualty or theft (Form 4684)?",
      [('schedule1-part1-scope.no-sch1-line4-other-gains', 'abs', 'base')]),
-    ('S1B5', "In 2025, did you have income or loss from rental property or royalties, or from a partnership, S corporation, estate or trust that sent you a Schedule K-1? Do not count interest you entered from a Schedule K-1. Also answer yes if you owned more than 2% of an S corporation.",
+    ('S1B5', "In 2025, did you have income or loss from rental property or royalties, or from a partnership, S corporation, estate or trust? Count it even if no Schedule K-1 has come. Do not count interest you entered from a Schedule K-1. Also answer yes if you owned more than 2% of an S corporation.",
      [('schedule1-part1-scope.no-sch1-line5-rental', 'abs', 'base')]),
     ('S1B6', "In 2025, did you have income or loss from farming?",
      [('schedule1-part1-scope.no-sch1-line6-farm', 'abs', 'base')]),
@@ -113,8 +113,6 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('f1098-scope.no-mortgage-statement', 'abs', 'base')]),
     ('M2', 'Did you pay less on time for 2025, through withholding and estimated tax payments, than both 90% of your 2025 tax and 100% of your 2024 tax (110% of your 2024 tax if your 2024 adjusted gross income was more than $150,000, or more than $75,000 if you are married filing separately for 2025)?',
      [('line38-scope.no-estimated-tax-penalty', 'abs', 'base')]),
-    ('M3', "In 2025, did you have income from a business of your own, rental property run as a business, a partnership (including a publicly traded one), an S corporation, or an estate or trust that could give you a qualified business income deduction, or a loss of that kind left over from an earlier year? Don't count dividends in box 5 of Form 1099-DIV.",
-     [('qbi.no-qbi-deduction-declared', 'abs', 'base')]),
     ('M5', "Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.",
      [('schedule2-partii-scope.no-line21-additional-taxes', 'abs', 'base')]),
     ('M6', "Besides gambling winnings on a Form W-2G you have recorded, did you have any other income that goes on Schedule 1 lines 8a through 8z (for example gambling winnings not on a W-2G, a Form W-2G in someone else's name, gambling that is a business, prizes and awards, jury duty pay, an Alaska Permanent Fund dividend, or canceled debt)?",
@@ -293,8 +291,8 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 44)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 50)
+        self.assertEqual(len(GROUPS), 43)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 49)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -303,7 +301,7 @@ class Declaration(unittest.TestCase):
             with self.subTest(gid=gid):
                 self.assertIn("?", text)
                 # These end with a guidance sentence.
-                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B3", "S1B5", "FTC1", "FTC3", "M3", "M5"))
+                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B3", "S1B5", "FTC1", "FTC3", "M5"))
                 self.assertNotRegex(text, r"(?i)\b(none of|not present|absent)\b")
                 self.assertFalse(text.lower().startswith(("do you not", "did you not", "have you no")))
 
@@ -404,8 +402,8 @@ class Polarity(unittest.TestCase):
     def facts(self) -> list[tuple[str, str]]:
         return [(f, pol) for _, _, ms in GROUPS for f, pol, _ in ms if pol != "choice"]
 
-    def test_there_are_49_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 49)
+    def test_there_are_48_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 48)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:
@@ -430,7 +428,7 @@ class Polarity(unittest.TestCase):
 
     def test_an_abs_fact_title_says_something_is_absent_and_a_pos_title_does_not_unless_listed(self) -> None:
         for fact, pol in self.facts():
-            if fact == "f1098-scope.no-mortgage-statement" or fact == "qbi.no-qbi-deduction-declared":
+            if fact == "f1098-scope.no-mortgage-statement":
                 continue
             title = self.titles[fact].split(" Contributed categorical")[0].lower()
             has_word = any(word in title or title.startswith(word.strip()) for word in ABSENCE_WORDS)

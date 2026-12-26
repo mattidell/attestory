@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8995.loss-carryforward",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8995-loss-carryforward",
+  "question": "What loss from REIT dividends or a publicly traded partnership is left over from 2024? It is on line 17 of your 2024 Form 8995, or line 40 of your 2024 Form 8995-A. Enter it as a positive amount. Enter $0 if you filed neither form or the line is blank.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

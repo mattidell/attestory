@@ -29,8 +29,8 @@ EVIDENCE = (
     Path(__file__).resolve().parents[1] / "docs/phases/engine-breadth/milestones"
 )
 CORE = core_v1.PACKAGE_VERSION
-QBI = "tax.us.2025.qbi.no-qbi-deduction-declared"
-QBI_NAME = "Whether you had no business or partnership income, or leftover loss, that could affect the deduction"
+BUSINESS = "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business"
+BUSINESS_NAME = "Whether you had no income from a business of your own or pay treated as self-employment"
 USER = "demo.user.filer-1"
 
 
@@ -105,7 +105,7 @@ def _citations(model: dict[str, Any], pins: set[str]) -> list[tuple[str, str]]:
 
 
 @pytest.mark.parametrize(("demo", "fact_type", "count", "name"), [
-    ("wages", QBI, 1, QBI_NAME),
+    ("wages", BUSINESS, 1, BUSINESS_NAME),
     ("wages", "rounding.convention", 18, "How amounts were rounded for 2025 federal income tax"),
     ("tax-exempt-interest", "tax.us.2025.f1099int.box8-tax-exempt-interest", 1,
      "The tax-exempt interest amount in Form 1099-INT box 8"),
@@ -135,7 +135,7 @@ def readopted_journal(tmp_path: Path) -> list[tuple[tuple[dict[str, Any], ...], 
     """The journal as first adopted, then after a later adoption of the same core supersedes it."""
     log = _journal(tmp_path / "workspace", _demo("wages"))
     original = log.read()
-    pins = _pins(original.acts, QBI)
+    pins = _pins(original.acts, BUSINESS)
     expected_citations = None
     revisions = []
     for i in range(2):
@@ -148,7 +148,7 @@ def readopted_journal(tmp_path: Path) -> list[tuple[tuple[dict[str, Any], ...], 
         run = _saved(tmp_path / f"demo-readopt-{i}", state.acts, "citation-name")
         citations = _citations(run["model"], pins)
         assert citations
-        assert {label for _, label in citations} == {QBI_NAME}
+        assert {label for _, label in citations} == {BUSINESS_NAME}
         if expected_citations is None:
             expected_citations = citations
         assert citations == expected_citations
@@ -179,7 +179,7 @@ def test_recorded_replay_prepares_fixtures_with_only_a_prior_year_adoption() -> 
     replayed = rr.saved_output(core, with_prior, run_id)
     assert replayed["outcome"] == "success", replayed
     expected = rr.saved_output(core, acts, run_id)
-    pins = _pins(acts, QBI)
+    pins = _pins(acts, BUSINESS)
     assert _citations(replayed["model"], pins) == _citations(expected["model"], pins)
 
 
@@ -207,7 +207,7 @@ def test_recorded_replay_refuses_bad_in_scope_adoptions(reason: str) -> None:
 
 def test_recorded_evidence_keeps_precedence() -> None:
     acts = _demo("wages")
-    pin, = _pins(acts, QBI)
+    pin, = _pins(acts, BUSINESS)
     index = next(i for i, act in enumerate(acts) if act_finding(act).get("id") == pin)
     evidence_id = "demo.citation-name.evidence"
     label = "Demo business deduction answer"

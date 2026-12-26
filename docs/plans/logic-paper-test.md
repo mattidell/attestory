@@ -509,8 +509,8 @@ Each item is its own reviewed change, and each gets a logic review.
        other agreeing, and correcting box 1a checks it again.
      - Line 13a is 20% of it, limited to 20% of taxable income without capital gain and
        qualified dividends (Form 8995).
-     - The question about the rest covers only business and partnership income. Income of
-       that kind still stops the return and says why.
+     - Business and partnership income still stops the return and says why. The question
+       about it has gone, as its own topic below.
      Decided provisionally:
      - Having dividends doesn't make the app ask about box 5. The amounts are usually small,
        and the list says to check.
@@ -573,6 +573,24 @@ Each item is its own reviewed change, and each gets a logic review.
      - Only a form with interest in box 1 needs the penalty box. One with only Treasury
        interest or a market discount isn't asked about it, and it can still be entered.
      - The penalty can be more than the interest, so it isn't checked against box 1.
+   - *Business deduction. Built.* One question asked about income from a business, a farm, a
+     rental, a partnership, an estate or a trust, and about a loss left over from before.
+     The Schedule 1 answers already cover the income. Now:
+     - The question is gone. Line 13a follows from having no self-employment, no farm, and
+       no rental, partnership, S corporation, estate or trust income.
+     - A business loss left over from 2024 doesn't lower the part for REIT dividends, so
+       nothing asks about it.
+     - A loss from REIT dividends or a publicly traded partnership does. It is an amount,
+       assumed $0, and is on the list or asked about only beside an amount in box 5.
+     Decided provisionally:
+     - A business loss left over from 2024 still carries to a later year. With no business
+       income the app doesn't keep track of it, or say to. Nor does it keep what is left of
+       a REIT or partnership loss larger than the dividends.
+     - A business loss this year would still allow the part for REIT dividends. The return
+       stops for the business loss anyway, so line 13a stops with it.
+     - A publicly traded partnership's loss held back earlier and allowed for 2025 also goes
+       on Form 8995, line 7. It is partnership income or loss for 2025 as well, and an
+       answer that there is some stops the return.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -845,9 +863,8 @@ Each item is its own reviewed change, and each gets a logic review.
     business question didn't count that pay. *Fixed* in the question.
   - One question set five answers at once, so a farmer and someone with alimony said the
     same thing. *Fixed.*
-  - The business deduction question also asks about a business, a partnership and a rental.
-    With none on Schedule 1, only a loss left over from an earlier year and dividends passed
-    through an estate or trust remain to ask. *Planned.*
+  - The business deduction question also asked about a business, a partnership and a
+    rental. *Fixed* as its own topic.
 - **Step 6, Medicare wages and tax on each Form W-2.** One and two forms were tried with
   each box entered, missing and mixed, for one person and a couple.
   - Box 6 had two places, so the two could disagree. *Fixed.*
@@ -874,6 +891,11 @@ Each item is its own reviewed change, and each gets a logic review.
     all. *Fixed.* With no form there is nothing to assume.
   - Interest from a bank that sent no form can come with a penalty, and there is no form to
     record it on. The person can add the form. *Provisional.*
+- **Step 6, business deduction.** Each Schedule 1 answer was reversed, and a loss left over
+  was tried below, at and above the REIT dividends.
+  - The same income was asked about twice, and the two answers could disagree. *Fixed.*
+  - Everyone saw an assumption that matters only to someone with REIT dividends. *Fixed.*
+  - Any "yes" about a loss stopped the return, even when the loss changed nothing. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -124,7 +124,7 @@ MORTGAGE_ITEMIZATION_CASE: dict[str, Any] = {
         "one property, existing mortgage-use and payment answers, and shared "
         "noncovered-sale answer no. This uses the existing mortgage builder with a "
         "higher interest amount so the itemized result exceeds the $15,750 standard deduction observed in the baseline. "
-        "The seven non-mortgage Schedule A boundaries, no-QBI, and no-Schedule-1-A answers "
+        "The seven non-mortgage Schedule A boundaries and no-Schedule-1-A answers "
         "are explicitly recorded; no-other-line16 is intentionally unanswered. The exact "
         "missing Schedule A input is reported from the coordinator below."
     ),
@@ -138,7 +138,7 @@ MORTGAGE_ITEMIZATION_DECLARATIONS_CASE: dict[str, Any] = {
     "inputs": (
         MORTGAGE_ITEMIZATION_CASE["inputs"]
         + " The synthetic return also declares no medical, SALT, other-interest, investment-interest, "
-        "charitable, casualty/theft, or gambling/other Schedule A deductions, and declares no QBI or "
+        "charitable, casualty/theft, or gambling/other Schedule A deductions, and declares no "
         "Schedule 1-A deduction."
     ),
 }
@@ -1432,7 +1432,6 @@ def main(argv: list[str] | None = None) -> int:
                 for boundary in boundary_symbols:
                     symbol = f"tax.us.2025.schedule-a-boundary.{boundary}-declared"
                     helper._assert(acts, f"demo.spo.{boundary}", symbol, (), "yes")
-                helper._assert(acts, "demo.spo.qbi-no-deduction", "tax.us.2025.qbi.no-qbi-deduction-declared", (), "yes")
                 helper._assert(acts, "demo.spo.schedule1a-no-additional", "tax.us.2025.schedule1a.no-additional-deductions-declared", (), "yes")
             if complete_scope_supplement_mode or spec["id"] == MORTGAGE_ITEMIZATION_COMPLETE_SCOPE_CASE["id"]:
                 acts = helper.declare_no_other_line16(acts)
@@ -1589,7 +1588,6 @@ def main(argv: list[str] | None = None) -> int:
                 ),
                 "source_scope_declarations": [
                     *_matching_fact_rows(finished, "tax.us.2025.schedule-a-boundary."),
-                    *_matching_fact_rows(finished, "tax.us.2025.qbi.no-qbi-deduction-declared|"),
                     *_matching_fact_rows(finished, "tax.us.2025.schedule1a.no-additional-deductions-declared|"),
                 ],
                 "principal_field": spec["principal_field"],

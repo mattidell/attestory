@@ -36,7 +36,7 @@ def _saved(acts: list[dict[str, Any]], case: str) -> tuple[dict[str, Any], dict[
             "medical", "salt", "other-interest", "investment-interest", "charitable",
             "casualty-theft", "gambling-other",
         )} <= declared
-        assert {ccr.P + "qbi.no-qbi-deduction-declared", ccr.P + "schedule1a.no-additional-deductions-declared"} <= declared
+        assert ccr.P + "schedule1a.no-additional-deductions-declared" in declared
         assert (ccr.NO_OTHER_LINE16 in declared) == (case == "itemized-complete")
     return saved_projection(finished, run_id, subject_id=ccr.USER)
 
