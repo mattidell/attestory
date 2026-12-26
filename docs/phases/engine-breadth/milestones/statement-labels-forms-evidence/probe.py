@@ -89,6 +89,7 @@ def questions() -> dict[str, tuple[str, str]]:
         kind = fact_kinds.get((fact["id"], fact["version"]))
         if kind:
             out[fact["id"]] = (kind, citizen["question"])
+    out.pop("tax.us.2025.f1099div.box5-section-199a-dividends", None)  # not withholding
     if set(out) != {form.withholding for form in FORMS.values()}:
         raise ValueError(f"adopted statement question inventory changed: {sorted(out)}")
     if len({text for _, text in out.values()}) != len(out):

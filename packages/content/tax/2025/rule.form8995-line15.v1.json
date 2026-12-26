@@ -9,11 +9,45 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form8995.reit-dividends",
+    "tax.us.2025.dividends.box5-subtotal",
     "rounding.convention"
   ],
   "pins": [],
-  "when": true,
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099div.5"
+      },
+      {
+        "op": "any",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.f1099div.1a"
+              },
+              {
+                "op": "require_paired",
+                "key": "statement",
+                "income": [
+                  "tax.us.2025.f1099div.box1a-ordinary"
+                ],
+                "withholding": "tax.us.2025.f1099div.box5-section-199a-dividends"
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box5-section-199a-dividends"
+          }
+        ]
+      }
+    ]
+  },
   "value": {
     "op": "choose",
     "when": {
@@ -24,7 +58,7 @@
           "cmp": "gt",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.form8995.reit-dividends"
+            "name": "tax.us.2025.dividends.box5-subtotal"
           },
           "right": 0
         },
@@ -77,7 +111,7 @@
               },
               "value": {
                 "op": "ref",
-                "name": "tax.us.2025.form8995.reit-dividends"
+                "name": "tax.us.2025.dividends.box5-subtotal"
               }
             },
             "right": {
@@ -155,7 +189,7 @@
             },
             "value": {
               "op": "ref",
-              "name": "tax.us.2025.form8995.reit-dividends"
+              "name": "tax.us.2025.dividends.box5-subtotal"
             }
           },
           "right": {
@@ -223,7 +257,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8995.reit-dividends",
+      "tax.us.2025.dividends.box5-subtotal",
       "rounding.convention"
     ]
   },
@@ -233,5 +267,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of them and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way."
+  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of them and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way. Every Form 1099-DIV with box 1a needs its box 5, entered or assumed blank."
 }

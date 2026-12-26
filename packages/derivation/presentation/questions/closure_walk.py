@@ -144,7 +144,7 @@ class _ClosureWalk:
             # statement selected by ADR 0089. Use only a single known target
             # of an ordinary type-level question.
             if (self.statement_questions is not None and self.statement_questions.applies(fact_type)
-                    and not self.statement_questions.is_line25b_withholding(fact_type)):
+                    and not self.statement_questions.names_one_statement(fact_type)):
                 return
             targets = self.question_target_ids.get(fact_type, set())
             if len(targets) != 1 or fact_type not in self.answer_explanations:

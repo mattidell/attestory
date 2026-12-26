@@ -6,7 +6,7 @@ Track 2 re-homes the signal from historical recorded-boxes field "2a" to a
 current non-null successor box-2a family member
 (tax.us.2025.f1099div.box2a-capital-gain-distribution). Residual recorded
 content must not masquerade as the signal. On the current core the
-recorded-boxes fact type (box 7 bundle) records only boxes 3 and 5, so the
+recorded-boxes fact type (box 7 bundle) records only box 3, so the
 residual is a recorded box 3 amount.
 """
 
@@ -138,7 +138,7 @@ class RecordedResidualDoesNotSignal(InterlockFixture):
         residual = _act(7, "assertion", {"finding": _finding(
             "demo.dsbs.t3.finding.recorded",
             RECORDED_BOXES_FACT_ID,
-            {"3": 125.5, "5": None},
+            {"3": 125.5},
         )})
         # Must admit: recorded residual is not the successor signal feed.
         state = project((*self.base, adoption, decl, residual), self.registry)

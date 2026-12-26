@@ -2,7 +2,7 @@
   "schema": "bundle.v1",
   "id": "tax.us.2025.qbi-schedule1a-scope.vocabulary",
   "version": "v1",
-  "label": "Qualified business income deduction (line 13a): whether there is business or partnership income, and the REIT dividends.",
+  "label": "Qualified business income deduction (line 13a): whether there is business or partnership income.",
   "fact_types": [
     {
       "schema": "fact-type.v1",
@@ -52,36 +52,6 @@
       },
       "supersession": {
         "policy": "free"
-      }
-    },
-    {
-      "schema": "fact-type.v1",
-      "id": "tax.us.2025.form8995.reit-dividends",
-      "version": "v1",
-      "title": "Qualified REIT dividends (section 199A dividends): box 5 of every Form 1099-DIV added up, for both spouses on a joint return (Form 8995, line 6). $0 means none.",
-      "nature": "determinable",
-      "identity_keys": [
-        {
-          "name": "tax-year",
-          "kind": "literal",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "value_schema": {
-        "type": "number",
-        "minimum": 0
-      },
-      "supersession": {
-        "policy": "free"
-      },
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "No Form 1099-DIV has an amount in box 5. Check this if you own stock or real estate funds."
       }
     }
   ]

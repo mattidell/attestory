@@ -26,8 +26,10 @@ from tests import core_v1
 
 BOX1A = "tax.us.2025.f1099div.box1a-ordinary"
 BOX1B = "tax.us.2025.f1099div.box1b-qualified"
+BOX5 = "tax.us.2025.f1099div.box5-section-199a-dividends"
 FAMILY_1A = {"id": "tax.us.2025.f1099div.1a", "version": "v1"}
 FAMILY_1B = {"id": "tax.us.2025.f1099div.1b", "version": "v1"}
+FAMILY_5 = {"id": "tax.us.2025.f1099div.5", "version": "v1"}
 SCOPE = {"tax-year": "2025"}
 PAYER = "demo.dsbs.t2.payer.alpha"
 STATEMENT = "demo.dsbs.t2.stmt.alpha-1"
@@ -136,6 +138,26 @@ class SubsetInvariantAdmission(DividendAdmissionFixture):
         widen = _act(7, "assertion", {"finding": _finding("f.1a.2", BOX1A, 200)})
         state = project((*good, widen), self.registry)
         self.assertIn("f.1a.2", state.findings)
+
+    def test_correction_of_ordinary_rechecks_every_part_of_it(self) -> None:
+        """Boxes 1b and 5 are each part of box 1a, and neither check hides the other."""
+        for box1b, box5, corrected, admitted in ((80, 20, 50, False), (20, 80, 50, False), (20, 80, 90, True)):
+            with self.subTest(box1b=box1b, box5=box5, corrected=corrected):
+                acts = (
+                    *self.base,
+                    _act(5, "bundle-adoption", {"bundle": core_v1.load_content("f1099div-box5.bundle.json")}),
+                    _act(6, "horizon-genesis", {"family": FAMILY_5, "scope": SCOPE, "horizon_id": "demo.h5.0"}),
+                    _member_act(7, FAMILY_1A, "demo.h1a.0", "demo.h1a.1", _finding("f.1a.1", BOX1A, 100)),
+                    _member_act(8, FAMILY_1B, "demo.h1b.0", "demo.h1b.1", _finding("f.1b.1", BOX1B, box1b)),
+                    _member_act(9, FAMILY_5, "demo.h5.0", "demo.h5.1", _finding("f.5.1", BOX5, box5)),
+                )
+                project(acts, self.registry)
+                correction = _act(10, "assertion", {"finding": _finding("f.1a.2", BOX1A, corrected)})
+                if admitted:
+                    self.assertIn("f.1a.2", project((*acts, correction), self.registry).findings)
+                else:
+                    with self.assertRaisesRegex(FindingModelError, "exceeds current value"):
+                        project((*acts, correction), self.registry)
 
     def test_removing_ordinary_while_qualified_remains_current_rejects(self) -> None:
         act1a = _member_act(5, FAMILY_1A, "demo.h1a.0", "demo.h1a.1", _finding("f.1a.1", BOX1A, 100))

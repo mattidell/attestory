@@ -1,0 +1,16 @@
+{
+  "schema": "source-family.v1",
+  "id": "tax.us.2025.f1099div.5",
+  "version": "v1",
+  "title": "Form 1099-DIV box 5 statement items, tax year 2025",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "member_predicate": {
+    "fact_type": "tax.us.2025.f1099div.box5-section-199a-dividends"
+  },
+  "authorizes_subtotal": "tax.us.2025.dividends.box5-subtotal",
+  "closure_claim": "Every section 199A dividend amount in box 5 of a Form 1099-DIV furnished to the taxpayer for tax year 2025 is recorded as a statement item as of the keyed horizon. This claim covers box 5 only. Closed with members authorizes the sum of current members; closed-empty authorizes subtotal 0."
+}

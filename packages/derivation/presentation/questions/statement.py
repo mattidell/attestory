@@ -26,6 +26,7 @@ from packages.tax.loader import (
     STATEMENT_BROKER_SALES,
     STATEMENT_BROKER_SALE_ENTITIES,
     STATEMENT_PAYER_INCOME,
+    STATEMENT_QUESTION_RULE,
 )
 
 _SALE_ENTITY_KINDS = (STATEMENT_BROKER_SALE_ENTITIES["transaction"], "tax.us.f8949-sale")
@@ -184,7 +185,7 @@ class _StatementQuestions:
 
         return self._adopted_package is not None
 
-    def is_line25b_withholding(self, fact_type: str) -> bool:
+    def names_one_statement(self, fact_type: str) -> bool:
         return fact_type in self._withholding_entities
 
     def _facts(self) -> dict[str, Fact]:
@@ -303,9 +304,9 @@ class _StatementQuestions:
         node = nodes[0]
         if node.get("key") != "statement":
             return None
-        withholding = self.is_line25b_withholding(fact_type)
+        withholding = self.names_one_statement(fact_type)
         if withholding and (
-            row.get("artifact_id") != "tax.us.2025.rule.form1040-line25b"
+            row.get("artifact_id") != STATEMENT_QUESTION_RULE.get(fact_type)
             or row.get("missing") != [fact_type]
             or self._mentions_outside_pair(rule, node, fact_type)
         ):

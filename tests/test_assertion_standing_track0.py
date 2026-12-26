@@ -1575,7 +1575,7 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
 # committed 2025 content.
 # ---------------------------------------------------------------------
 
-# The eight declared relations, with the source family each member fact
+# The nine declared relations, with the source family each member fact
 # type belongs to. Every participant is read from the production registry;
 # nothing here invents a relation.
 _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
@@ -1618,6 +1618,10 @@ _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
      "tax.us.2025.ssa1099.benefits"),
     ("subset f1099div box1b <= box1a",
      ("tax.us.2025.f1099div.box1b-qualified",
+      "tax.us.2025.f1099div.box1a-ordinary"),
+     "tax.us.2025.f1099div"),
+    ("subset f1099div box5 <= box1a",
+     ("tax.us.2025.f1099div.box5-section-199a-dividends",
       "tax.us.2025.f1099div.box1a-ordinary"),
      "tax.us.2025.f1099div"),
 )
@@ -1792,7 +1796,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
 
     # ------------------------------------------------------------- tests
     def test_every_relation_participant_is_covered(self) -> None:
-        """Premise check: the eight groups cover every participant of every
+        """Premise check: the nine groups cover every participant of every
         declared subset, companion-presence and companion-equality relation,
         so the classification below is exhaustive rather than a sample."""
         declared: set[str] = set()
@@ -1823,7 +1827,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         declared -= {F1099K_BOX4_UNREAD_WITNESS, BOX4, AMOUNT_NEEDED, STATEMENT_UNMATCHED}
         covered = {t for _, types, _ in _RELATION_GROUPS for t in types}
         self.assertEqual(declared, covered)
-        self.assertEqual(len(declared), 24)
+        self.assertEqual(len(declared), 25)
 
     def test_every_fixture_is_admissible_before_any_retraction(self) -> None:
         """Each relation really is reachable on real content: if a fixture
@@ -1840,7 +1844,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
                     )
 
     def test_direct_retractability_of_every_participant(self) -> None:
-        """Set A / set C, by execution. Every one of the 24 participants is
+        """Set A / set C, by execution. Every one of the 25 participants is
         fenced: subordinates by refusal 5 (they are all source-family member
         predicates), companions and subset dominants by refusal 6."""
         observed: dict[str, str] = {}
@@ -1854,19 +1858,20 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         member_fenced = {t for t, o in observed.items() if o == "refused-5"}
         invariant_fenced = {t for t, o in observed.items() if o == "refused-6"}
         self.assertEqual(member_fenced, set(self.registry.family_member_predicates) & set(observed))
-        self.assertEqual(len(member_fenced) + len(invariant_fenced), 24)
+        self.assertEqual(len(member_fenced) + len(invariant_fenced), 25)
         # No participant is retractable directly: set A, restricted to
         # relation participants, is empty.
         self.assertEqual([t for t, o in observed.items() if o == "admitted"], [])
-        # The exact sets, so track-0-findings.md section 6b and this test
-        # cannot drift apart. Nine were already fenced by refusal 5 before
-        # T0-C; the fifteen below are fenced by the sixth refusal
+        # The exact sets. track-0-findings.md section 6b records them as they
+        # were at T0-C, before box 5 of Form 1099-DIV. Ten are fenced by refusal 5, nine of them
+        # before T0-C; the fifteen below are fenced by the sixth refusal
         # specifically, and are the product-meaning result of deliverable 3.
         self.assertEqual(sorted(member_fenced), [
             "tax.us.2025.f1098e.box1-student-loan-interest",
             "tax.us.2025.f1099div.box12-exempt-interest-dividends",
             "tax.us.2025.f1099div.box1a-ordinary",
             "tax.us.2025.f1099div.box1b-qualified",
+            "tax.us.2025.f1099div.box5-section-199a-dividends",
             "tax.us.2025.f1099div.box7-foreign-tax-paid",
             "tax.us.2025.f1099g.box1-unemployment",
             "tax.us.2025.f1099int.box8-tax-exempt-interest",
@@ -2044,7 +2049,7 @@ class TestNoAssertionReachableStateBecameUnreachable(Track0Base):
 
     def test_every_relation_fixture_still_admits_by_assertion_alone(self) -> None:
         """No assertion-or-member-transition sequence that admitted before
-        T0-C is refused now: each of the eight real-content relation
+        T0-C is refused now: each of the nine real-content relation
         fixtures is built purely from assertions and member transitions and
         still projects."""
         # Reuse the content-driven fixture builder rather than restating it.

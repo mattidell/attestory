@@ -1,0 +1,75 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.f1099div.box5-section-199a-dividends",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.dividend-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099div-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Section 199A dividends in box 5 of one Form 1099-DIV for 2025, on the same statement as box 1a and part of it. These are the qualified REIT dividends of Form 8995, line 6.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No Form 1099-DIV with box 5 left blank has an amount there. Check box 5 if you own stock or real estate funds."
+      }
+    },
+    {
+      "id": "tax.us.2025.f1099div.5.source-closure",
+      "identity_keys": [
+        {
+          "entity_kind": "kernel.family-horizon",
+          "kind": "entity",
+          "name": "family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every box 5 amount on a Form 1099-DIV is recorded, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.f1099div.box5.vocabulary",
+  "label": "Form 1099-DIV box 5 section 199A dividends for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

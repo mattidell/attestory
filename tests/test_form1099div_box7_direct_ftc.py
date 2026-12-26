@@ -24,7 +24,7 @@ from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests import core_v1
-from tests.helpers.current_core_upgrade import base_return
+from tests.helpers.current_core_upgrade import base_return, blank_box5
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -452,7 +452,7 @@ def _b7_acts(
         add("assertion", {"finding": _attested(
             "demo.b7.other-credits", "tax.us.2025.schedule3-scope.no-other-part1-credits|tax-year=2025", other_credits)})
 
-    return _append_adoption(acts)
+    return _append_adoption(blank_box5(acts))
 
 
 def _question(name: str) -> str:
@@ -523,7 +523,7 @@ class CitizenContractCases(unittest.TestCase):
             for ft in bundle["fact_types"]
             if ft["id"] == "tax.us.2025.f1099div.recorded-boxes" and ft["version"] == "v4"
         )
-        self.assertEqual(set(residual["value_schema"]["properties"]), {"3", "5"})
+        self.assertEqual(set(residual["value_schema"]["properties"]), {"3"})
         self.assertNotIn("7", residual["value_schema"]["properties"])
         self.assertNotIn("12", residual["value_schema"]["properties"])
         self.assertNotIn("2a", residual["value_schema"]["properties"])
@@ -542,8 +542,8 @@ class CitizenContractCases(unittest.TestCase):
     def test_dividend_universe_v4_composable_includes_7(self) -> None:
         universe = _load("dividend-universe.v4.json")
         boxes = {entry["box"] for entry in universe["composable_boxes"]}
-        self.assertEqual(boxes, {"1a", "1b", "2a", "12", "7"})
-        self.assertEqual(set(universe["recorded_non_composable_boxes"]), {"3", "5"})
+        self.assertEqual(boxes, {"1a", "1b", "2a", "12", "7", "5"})
+        self.assertEqual(set(universe["recorded_non_composable_boxes"]), {"3"})
 
     def test_line16_symbol_unchanged_in_citizens(self) -> None:
         # B7-C9 hygiene: line-16 rule still publishes total-tax.
@@ -1057,6 +1057,17 @@ class LiveEvidenceCases(unittest.TestCase):
                 },
             )
         )
+        # The late form's box 5 is blank too.
+        box5 = "tax.us.2025.f1099div.5"
+        restore.append(_act(len(restore), "member-transition", {
+            "family": {"id": box5, "version": "v1"}, "scope": SCOPE_KEY,
+            "member": {"action": "assert", "finding": _attested(
+                "demo.b7.late.box5",
+                f"tax.us.2025.f1099div.box5-section-199a-dividends|payer={payer},statement={stmt},tax-year=2025", 0)},
+            "successor": {"id": "demo.b7.box5.h-late", "predecessor": "demo.upgrade.box5.h0"},
+        }))
+        restore.append(_act(len(restore), "assertion", {"finding": _attested(
+            "demo.b7.box5.closure", f"{box5}.source-closure|family-horizon=demo.b7.box5.h-late,tax-year=2025", True)}))
         _, restored = _run(restore, "demo.b7.p12-restore")
         self.assertEqual(_val(restored, "line-Sch3-1"), 120)
 

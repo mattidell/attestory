@@ -115,13 +115,17 @@ STATEMENT_QUESTION_NEEDS: dict[str, frozenset[str]] = {
     ),
 }
 
-# ADR 0089 amendment. The line 25b withholding answers use these exact
-# entity keys and a literal tax-year. SSA-1099 has no payer in its identity.
+# ADR 0089 amendment. The line 25b withholding answers, and box 5 of Form
+# 1099-DIV, use these exact entity keys and a literal tax-year. SSA-1099 has no
+# payer in its identity.
 _WITHHOLDING_STATEMENT_QUESTION_ENTITIES: dict[str, dict[str, str]] = {
     "tax.us.2025.f1099int.box4-withholding": {
         "payer": "tax.us.interest-payer", "statement": "tax.us.1099int-statement",
     },
     "tax.us.2025.f1099div.box4-withholding": {
+        "payer": "tax.us.dividend-payer", "statement": "tax.us.1099div-statement",
+    },
+    "tax.us.2025.f1099div.box5-section-199a-dividends": {
         "payer": "tax.us.dividend-payer", "statement": "tax.us.1099div-statement",
     },
     "tax.us.2025.f1099r.ira-box4-withholding": {
@@ -135,9 +139,17 @@ _WITHHOLDING_STATEMENT_QUESTION_ENTITIES: dict[str, dict[str, str]] = {
     },
 }
 
+# The rule whose block names the statements still waiting for an answer: Form
+# 1040 line 25b for withholding, and Form 8995 line 15 for section 199A dividends.
+_LINE_25B = "tax.us.2025.rule.form1040-line25b"
+STATEMENT_QUESTION_RULE: Mapping[str, str] = {
+    **dict.fromkeys(_WITHHOLDING_STATEMENT_QUESTION_ENTITIES, _LINE_25B),
+    "tax.us.2025.f1099div.box5-section-199a-dividends": "tax.us.2025.rule.form8995-line15",
+}
+
 
 def withholding_statement_question_entities(package_id: str, version: str) -> Mapping[str, Mapping[str, str]]:
-    """The line 25b answer identity shapes."""
+    """The identity shapes of the answers asked about one statement at a time."""
     return _WITHHOLDING_STATEMENT_QUESTION_ENTITIES
 
 STATEMENT_BROKER_SALES = frozenset(f"tax.us.2025.f1099b.{kind}-txn" for kind in _F1099B_SALE_KINDS)
@@ -167,6 +179,7 @@ STATEMENT_PAYER_INCOME: Mapping[str, frozenset[str]] = {
         "tax.us.2025.f1099div.box1a-ordinary", "tax.us.2025.f1099div.box2a-capital-gain-distribution",
         "tax.us.2025.f1099div.box12-exempt-interest-dividends",
     }),
+    "tax.us.2025.f1099div.box5-section-199a-dividends": frozenset({"tax.us.2025.f1099div.box1a-ordinary"}),
     "tax.us.2025.f1099r.ira-box4-withholding": frozenset({"tax.us.2025.f1099r.ira-box1-taxable-distribution"}),
     "tax.us.2025.f1099g.box4-withholding": frozenset({"tax.us.2025.f1099g.box1-unemployment"}),
 }
@@ -682,6 +695,10 @@ def tax_registry() -> SchemaRegistry:
     # subset of box 1a (ordinary) - enforced generically by the kernel via
     # the declared pair, at admission, before state mutation is observed.
     reg.subset_invariant_pairs["tax.us.2025.f1099div.box1b-qualified"] = (
+        "tax.us.2025.f1099div.box1a-ordinary"
+    )
+    # Box 5 (section 199A dividends) is part of box 1a too.
+    reg.subset_invariant_pairs["tax.us.2025.f1099div.box5-section-199a-dividends"] = (
         "tax.us.2025.f1099div.box1a-ordinary"
     )
     install_domain_declaration_signal_contradictions(reg)

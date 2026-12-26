@@ -1,0 +1,23 @@
+{
+  "admission": {
+    "condition": "current-literal-true"
+  },
+  "admits_symbol": "tax.us.2025.dividends.box5-subtotal",
+  "closure_fact_type": {
+    "id": "tax.us.2025.f1099div.5.source-closure",
+    "version": "v1"
+  },
+  "closure_horizon_key": "family-horizon",
+  "closure_question": "Have you recorded the amount in box 5 of every Form 1099-DIV you or your spouse received for 2025?",
+  "family": {
+    "id": "tax.us.2025.f1099div.5",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.closure-mapping.f1099div-5",
+  "member_fact_type": {
+    "id": "tax.us.2025.f1099div.box5-section-199a-dividends",
+    "version": "v1"
+  },
+  "schema": "source-closure-mapping.v1",
+  "version": "v1"
+}

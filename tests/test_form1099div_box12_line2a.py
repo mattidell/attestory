@@ -289,7 +289,7 @@ class CitizenContractCases(unittest.TestCase):
             for ft in bundle["fact_types"]
             if ft["id"] == "tax.us.2025.f1099div.recorded-boxes"
         )
-        self.assertEqual(set(residual["value_schema"]["properties"]), {"3", "5"})
+        self.assertEqual(set(residual["value_schema"]["properties"]), {"3"})
         self.assertNotIn("12", residual["value_schema"]["properties"])
         self.assertNotIn("2a", residual["value_schema"]["properties"])
 
@@ -306,8 +306,8 @@ class CitizenContractCases(unittest.TestCase):
     def test_dividend_universe_composable_includes_12(self) -> None:
         universe = _load("dividend-universe.json")
         boxes = {entry["box"] for entry in universe["composable_boxes"]}
-        self.assertEqual(boxes, {"1a", "1b", "2a", "7", "12"})
-        self.assertEqual(set(universe["recorded_non_composable_boxes"]), {"3", "5"})
+        self.assertEqual(boxes, {"1a", "1b", "2a", "7", "12", "5"})
+        self.assertEqual(set(universe["recorded_non_composable_boxes"]), {"3"})
 
 
 class PackageExclusivityCases(unittest.TestCase):
