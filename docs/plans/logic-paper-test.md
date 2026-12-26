@@ -868,6 +868,9 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - *Planned:* in a community property state, spouses who file separately each report half
        of some income. The app doesn't ask where the person lives, and says nothing about it.
+     - The IRS disagrees with itself about a spouse who was a nonresident alien when the person
+       files separately. The Form 1040 instructions stop the earned income credit, and
+       Publication 596 looks only at the person filing. The app follows the instructions.
      - *Planned:* a Form W-2 marked as the spouse's still counts on a separate return, and
        nothing points it out.
    - The rest, most-asked first.
@@ -1294,6 +1297,8 @@ Each item is its own reviewed change, and each gets a logic review.
   filing separately would.
   - About 55 asked for the spouse's forms whatever the filing status. *Fixed.*
   - The note about work in a school did too. *Fixed.*
+  - The question about being a child's parent asked about a spouse only on a joint return,
+    then said to answer yes for any spouse. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -21,7 +21,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Voluntary federal income tax withheld in box 6 of one logical Form SSA-1099 statement instance furnished to the taxpayer or spouse for 2025; same statement/tax-year identity as box 5 net benefits on the same statement, but a separate fact and a separate family. Nonnegative source amount only. Not the box-6 absent-or-zero witness tax.us.2025.ssa1099.box6-withholding that earlier packages require.",
+      "title": "Voluntary federal income tax withheld in box 6 of one logical Form SSA-1099 statement instance furnished to the taxpayer, or to the spouse on a joint return, for 2025; same statement/tax-year identity as box 5 net benefits on the same statement, but a separate fact and a separate family. Nonnegative source amount only. Not the box-6 absent-or-zero witness tax.us.2025.ssa1099.box6-withholding that earlier packages require.",
       "value_schema": {
         "minimum": 0,
         "type": "number"
