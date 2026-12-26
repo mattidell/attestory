@@ -642,6 +642,33 @@ Each item is its own reviewed change, and each gets a logic review.
        Benefits carried in from 2024 with
        nothing in box 10 go to the spouse who earned more, because nobody says whose they
        were.
+   - *Education credits. Built.* The person filled in Form 8863 and entered two results that
+     had to agree. Now:
+     - The person lists each student with what was paid for them, and says whether the
+       student was still in the first four years of college. The app works out both credits
+       and how much is paid back.
+     - Income and filing status come first. Over the limit, or on a separate return, nothing
+       is read, asked or assumed.
+     - The three less common tests (half-time in a program, four earlier years of the
+       credit, a drug conviction) are assumed on record for each student, and only for one
+       in the first four years.
+     - Whether someone claims the person who files is the answer the student loan interest
+       deduction already uses.
+     - Whether someone under 24 can have part paid back is asked one step at a time. A date
+       of birth usually settles it.
+     Decided provisionally:
+     - The list of students is separate from the lists of children and relatives, because a
+       student can be the person who files or a spouse. Nothing checks that a listed student
+       is claimed on the return.
+     - What was paid is one amount for each student, after scholarships and other tax-free
+       help. The person takes those off. *Planned:* Form 1098-T, boxes 1 and 5.
+     - Whether someone under 24 was a full-time student is asked, not assumed, since they
+       may be the student on the list. The retirement savings credit still assumes they
+       weren't.
+     - Until income is known, both lines wait, even with no student listed.
+     - Left open: a tax ID number for the student in time, a ban on claiming the credit
+       after an earlier wrong claim, income left out on Form 2555, Form 4563 or as Puerto
+       Rico income, and the school's details in Part III.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -962,6 +989,15 @@ Each item is its own reviewed change, and each gets a logic review.
   - The two results came from one form and could disagree. *Fixed.*
   - A child's 13th birthday during the year ends the care that counts. The question says
     so, and nothing checks the cost against the date. *Provisional.*
+- **Step 6, education credits.** Cost, year, income and age were tried on each side of every
+  limit, for one to three students. 420 returns made up at random matched a separate
+  version of the form.
+  - The person did two pages of arithmetic with an income the app already had, and the two
+    results could disagree. *Fixed.*
+  - The assumption that there is no credit was shown at any income. *Fixed:* over the limit
+    the list of students isn't read.
+  - Assuming a student was at least half-time can make the credit too large. It is on the
+    list for that student. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
