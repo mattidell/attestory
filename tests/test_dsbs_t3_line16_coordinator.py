@@ -1,24 +1,18 @@
 """Track 3 deliverables 2/3/5 authoritative-surface goldens: line 16 with
-qualified dividends and the capital-gain-distributions declaration
-(ADR-0038), entering
-exclusively through ``live_coordinate_run`` from an authoritative act log
+qualified dividends (ADR-0038), entering exclusively through ``live_coordinate_run`` from an authoritative act log
 (never a ``RunContext`` shortcut) - the charter's mandatory verification
 shape, per the Track 0a/Track 2 review-chain discipline.
 
 The package under test is the current core (v1). Each act list is
 finished onto it by ``tests/helpers/current_core_upgrade.finish`` for tax
-year 2025. The finish completes the return from the reference base return;
-a declaration the scenario leaves out is withheld, so the base return never
-supplies it.
+year 2025. The finish completes the return from the reference base return.
 
 Every fixture holds wages at 90000 and box1a (ordinary dividends) at 600.
 box1b varies per class to select the qualified-positive vs. qualified-zero
 path.
 
 On the current core, whether Schedule D is required is the Exception 1
-conclusion (``rule.schedule-d-required.conclusion``); and a
-capital-gain-distributions "yes" routes line 16 to the Schedule D worksheet
-instead of making it inapplicable. ``QualifiedDividendArithmetic`` checks the
+conclusion (``rule.schedule-d-required.conclusion``). ``QualifiedDividendArithmetic`` checks the
 worksheet amount against hand values from the 2025 Tax Table; the reference
 outputs have no return with positive qualified dividends.
 """
@@ -33,10 +27,6 @@ from typing import Any, cast
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.projection import compute_derivation_currency
-from packages.kernel.currency import compute_currency
-from packages.kernel.findings import project
 from tests import core_v1
 from tests.helpers.current_core_upgrade import finish
 
@@ -45,9 +35,6 @@ USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 LINE_16_RULE = "tax.us.2025.rule.form1040-line16"
-CG_DIST_SYMBOL = "tax.us.2025.capital-gain-distributions"
-CG_DIST_FACT_ID = f"{CG_DIST_SYMBOL}|tax-year=2025"
-
 SCHED_D_CONCLUSION_RULE = "tax.us.2025.rule.schedule-d-required.conclusion"
 TOTAL_TAX = "tax.us.2025.tax.total-tax"
 
@@ -73,18 +60,11 @@ def _dsbs_t3_acts(
     wages: float = 90000,
     box1a: float | None = 600,
     box1b: float | None = None,
-    cg_dist: str | None = None,
-    cg_dist_successor: str | None = None,
 ) -> list[dict[str, object]]:
     """A synthetic live record, finished onto the current core.
 
     ``box1a``/``box1b`` are the single demo 1099-DIV statement's box
     amounts (``None`` means no member is recorded for that box).
-    ``cg_dist`` is the capital-gain-distributions declared-absence answer
-    (``None`` means that declaration is never asserted - the absence golden).
-    ``cg_dist_successor``, when given, corrects the capital-gain-
-    distributions declaration to a new value after the base facts (the
-    supersession golden).
     """
     acts: list[dict[str, object]] = []
 
@@ -97,7 +77,6 @@ def _dsbs_t3_acts(
         "interest_composition.bundle.json",
         "core_calculations.bundle.json",
         "f1099div.bundle.json",
-        "qdcg.bundle.json",
     ):
         add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
@@ -163,10 +142,6 @@ def _dsbs_t3_acts(
     add("assertion", {"finding": _attested_finding("demo.dsbs.t3.finding.rounding", "rounding.convention|tax-year=2025", "half_up")})
     add("assertion", {"finding": _attested_finding("demo.dsbs.t3.finding.status", "tax.us.2025.filing-status|tax-year=2025", "single")})
 
-    if cg_dist is not None:
-        add("assertion", {"finding": _attested_finding("demo.dsbs.t3.finding.cg-dist", CG_DIST_FACT_ID, cg_dist)})
-    if cg_dist_successor is not None:
-        add("assertion", {"finding": _attested_finding("demo.dsbs.t3.finding.cg-dist.successor", CG_DIST_FACT_ID, cg_dist_successor)})
 
     closures = [
         ("demo.dsbs.t3.closure.w2", "tax.us.2025.w2.source-closure", w2_horizon),
@@ -180,16 +155,7 @@ def _dsbs_t3_acts(
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested_finding(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
 
-    withhold = tuple(
-        symbol for symbol, value in ((CG_DIST_SYMBOL, cg_dist),) if value is None
-    )
-    finished = finish(acts, note="demo.dsbs.t3", withhold=withhold, actor=USER)
-    for symbol in withhold:
-        assert not any(
-            str(act["payload"].get("finding", {}).get("fact_id", "")).startswith(symbol + "|")
-            for act in finished
-        ), symbol
-    return finished
+    return finish(acts, note="demo.dsbs.t3", actor=USER)
 
 
 def _run(acts: list[dict[str, object]], run_id: str, root: Path) -> dict[str, Any]:
@@ -227,21 +193,20 @@ def _by_artifact(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {row["artifact_id"]: row for row in report["dispositions"]}
 
 
-class QualifiedPositiveDeclaredNo(unittest.TestCase):
-    """Golden class 1: qualified-positive, capital-gain distributions "no" -
-    line 16 publishes, pinning the declaration, the Schedule D conclusion
-    and the qualified-dividends condition."""
+class QualifiedPositive(unittest.TestCase):
+    """Golden class 1: qualified-positive - line 16 publishes, pinning the
+    Schedule D conclusion and the qualified-dividends condition. Nothing
+    asks about capital gain distributions, which box 2a settles."""
 
-    def test_line16_publishes_pinning_the_declaration_and_conclusion(self) -> None:
+    def test_line16_publishes_pinning_the_conclusion(self) -> None:
         report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no"),
+            _dsbs_t3_acts(box1a=600, box1b=600),
             "demo.dsbs.t3.qpositive-both-no",
         )
         rows = _by_artifact(report)
         row = rows[LINE_16_RULE]
         self.assertEqual(row["disposition"], "published")
         pin_ids = {p["id"] for p in row["pins"]}
-        self.assertIn("demo.dsbs.t3.finding.cg-dist", pin_ids)
         self.assertIn(rows[SCHED_D_CONCLUSION_RULE]["finding_id"], pin_ids)
         # The qualified-dividends condition is line 3a's own derived
         # finding (Q), pinned as an ordinary input, never the raw box1b
@@ -261,112 +226,23 @@ class QualifiedDividendArithmetic(unittest.TestCase):
 
     def test_qualified_dividends_lower_line16_by_the_worksheet_amount(self) -> None:
         with_qualified = _line16_value(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no"), "demo.dsbs.t3.value-qualified")
+            _dsbs_t3_acts(box1a=600, box1b=600), "demo.dsbs.t3.value-qualified")
         without_qualified = _line16_value(
-            _dsbs_t3_acts(box1a=600, box1b=0, cg_dist=None), "demo.dsbs.t3.value-ordinary")
+            _dsbs_t3_acts(box1a=600, box1b=0), "demo.dsbs.t3.value-ordinary")
         self.assertEqual(without_qualified, 11387)
         self.assertEqual(with_qualified, 11345)
 
 
 class QualifiedZeroReduction(unittest.TestCase):
-    """Golden class 2: ordinary-bracket result unchanged, the
-    capital-gain-distributions declaration unread, unnamed, and unpinned."""
+    """Golden class 2: ordinary-bracket result unchanged."""
 
-    def test_ordinary_bracket_result_unchanged_and_declarations_untouched(self) -> None:
+    def test_ordinary_bracket_result_unchanged(self) -> None:
         report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=0, cg_dist=None),
+            _dsbs_t3_acts(box1a=600, box1b=0),
             "demo.dsbs.t3.qzero",
         )
         row = _by_artifact(report)[LINE_16_RULE]
         self.assertEqual(row["disposition"], "published")
-        pin_ids = {p["id"] for p in row["pins"]}
-        self.assertNotIn(CG_DIST_SYMBOL, pin_ids)
-        self.assertNotIn("demo.dsbs.t3.finding.cg-dist", pin_ids)
-
-
-class QualifiedPositiveBothAbsent(unittest.TestCase):
-    """Golden class 3: qualified-positive, the capital-gain-distributions
-    declaration absent - the walk names that declaration."""
-
-    def test_walk_names_the_missing_capital_gain_declaration_only(self) -> None:
-        report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist=None),
-            "demo.dsbs.t3.qpositive-both-absent",
-        )
-        row = _by_artifact(report)[LINE_16_RULE]
-        self.assertEqual(row["disposition"], "blocked")
-        self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [CG_DIST_SYMBOL])
-
-
-class QualifiedPositiveExactlyOneAbsent(unittest.TestCase):
-    """Golden class 4: qualified-positive, the capital-gain-distributions
-    declaration absent - the walk names it only."""
-
-    def test_only_capital_gain_distributions_absent(self) -> None:
-        report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist=None),
-            "demo.dsbs.t3.qpositive-cg-absent",
-        )
-        row = _by_artifact(report)[LINE_16_RULE]
-        self.assertEqual(row["disposition"], "blocked")
-        self.assertEqual(row["missing"], [CG_DIST_SYMBOL])
-
-
-class PresentYesOutcomes(unittest.TestCase):
-    """Golden class 5: capital-gain distributions "yes" never publishes the
-    qualified-dividends-only result. Line 16 takes the Schedule D route and
-    waits for its boundary answers, pinning the declaration."""
-
-    def test_capital_gain_distributions_yes(self) -> None:
-        report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="yes"),
-            "demo.dsbs.t3.cg-yes",
-        )
-        row = _by_artifact(report)[LINE_16_RULE]
-        self.assertEqual(row["disposition"], "blocked")
-        self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertTrue(row["missing"])
-        self.assertTrue(all(
-            name.startswith(("tax.us.2025.schedule-d-boundary.", "tax.us.2025.f1099b.", "tax.us.2025.f8949."))
-            for name in row["missing"]
-        ), row["missing"])
-        self.assertIn("demo.dsbs.t3.finding.cg-dist", {p["id"] for p in row["pins"]})
-
-class DeclarationSupersessionDisplacement(unittest.TestCase):
-    """Golden class 6: a published line-16 result is displaced to
-    non-current when a pinned declaration is superseded - the existing
-    two-edge model, no third edge kind."""
-
-    def test_superseding_a_pinned_declaration_displaces_the_published_result(self) -> None:
-        base_acts = _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no")
-        original_report = _run_tmp(base_acts, "demo.dsbs.t3.displacement-original")
-        original_row = _by_artifact(original_report)[LINE_16_RULE]
-        self.assertEqual(original_row["disposition"], "published")
-        original_cg_finding_id = "demo.dsbs.t3.finding.cg-dist"
-        original_pin_ids = {p["id"] for p in original_row["pins"]}
-        self.assertIn(original_cg_finding_id, original_pin_ids)
-
-        superseded_acts = _dsbs_t3_acts(
-            box1a=600, box1b=600, cg_dist="no", cg_dist_successor="yes",
-        )
-        superseded_report = _run_tmp(superseded_acts, "demo.dsbs.t3.displacement-superseded")
-        superseded_row = _by_artifact(superseded_report)[LINE_16_RULE]
-        # A current "yes" declaration takes the Schedule D route - the
-        # successor run itself no longer publishes line 16.
-        self.assertEqual(superseded_row["disposition"], "blocked")
-
-        # The original published result's declaration pin is displaced
-        # through the existing kernel/derivation two-edge currency model -
-        # no new machinery, the same check ADR-0037's own coordinator
-        # goldens establish (tests/derivation/test_conditional_multi_
-        # dependency.py, ConditionalDependencyLiveCoordinator).
-        schemas = DerivationSchemas()
-        kernel_currency = compute_currency(project(tuple(dict(a) for a in superseded_acts), schemas.registry))
-        self.assertIn(original_cg_finding_id, kernel_currency.displaced_finding_ids)
-        derived = {original_row["finding_id"]: {"id": original_row["finding_id"], "pins": original_row["pins"]}}
-        view = compute_derivation_currency(kernel_currency, derived)
-        self.assertIn(original_row["finding_id"], view.displaced_derived_ids)
 
 
 class NoReachAroundStructural(unittest.TestCase):

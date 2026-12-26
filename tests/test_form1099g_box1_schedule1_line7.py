@@ -145,7 +145,6 @@ def _ug_acts(
         box1b=box1b if box1b else 0,
         box2a=box2a,
         close_2a=True,
-        cg_dist="no" if box2a is None else "yes",
         components={"C1": "yes", "C2": "yes", "C3": "yes", "C4": "yes"},
     )
     acts.pop()  # drop historical package adoption

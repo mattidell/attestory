@@ -20,7 +20,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line16",
-  "notes": "Form 1040 line 16 successor. With no qualified dividends and no preferential gain, the tax is the tax on taxable income. Otherwise it is worksheet line 25. Both figure-the-tax steps are the published worksheet findings, so an amount below $100,000 has already gone through the Tax Table. The filing-status gate is unchanged. v7: any recorded sale (a sale count above zero) also selects the Schedule D route, so a return whose sales are on Form 8949 computes its tax when Exception 1 does not hold. v9: required Schedule D, no represented sale and no-Form-8949 yes names only the Exception 1 criteria answered no. Other branches retain v8 behavior.",
+  "notes": "Form 1040 line 16 successor. With no qualified dividends and no preferential gain, the tax is the tax on taxable income. Otherwise it is worksheet line 25. Both figure-the-tax steps are the published worksheet findings, so an amount below $100,000 has already gone through the Tax Table. The filing-status gate is unchanged. v7: any recorded sale (a sale count above zero) also selects the Schedule D route, so a return whose sales are on Form 8949 computes its tax when Exception 1 does not hold. v9: required Schedule D, no represented sale and no-Form-8949 yes names only the Exception 1 criteria answered no. Other branches retain v8 behavior. With no sale and no Schedule D required, any capital gain is a distribution in box 2a of a Form 1099-DIV, which the preferential base already counts, so nothing more is asked about it.",
   "pins": [
     {
       "id": "tax.us.2025.income.taxable-income",
@@ -127,260 +127,137 @@
   "when": {
     "op": "choose",
     "when": {
-      "args": [
-        {
-          "else": {
-            "args": [
-              {
-                "cmp": "eq",
-                "left": {
-                  "name": "tax.us.2025.schedule-d-required.conclusion",
-                  "op": "ref"
-                },
-                "op": "categorical_compare",
-                "right": {
-                  "fact_type": {
-                    "id": "tax.us.2025.schedule-d-required.conclusion",
-                    "version": "v1"
-                  },
-                  "op": "category_literal",
-                  "value": "no"
-                }
-              },
-              {
-                "args": [
-                  {
-                    "args": [
-                      {
-                        "cmp": "eq",
-                        "left": {
-                          "name": "tax.us.2025.dividends.qualified-total",
-                          "op": "ref"
-                        },
-                        "op": "compare",
-                        "right": 0
-                      },
-                      {
-                        "cmp": "eq",
-                        "left": {
-                          "name": "tax.us.2025.capital-gains.selected-preferential-base",
-                          "op": "ref"
-                        },
-                        "op": "compare",
-                        "right": 0
-                      }
-                    ],
-                    "op": "all"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "cmp": "gt",
-                            "left": {
-                              "name": "tax.us.2025.dividends.qualified-total",
-                              "op": "ref"
-                            },
-                            "op": "compare",
-                            "right": 0
-                          },
-                          {
-                            "cmp": "gt",
-                            "left": {
-                              "name": "tax.us.2025.capital-gains.selected-preferential-base",
-                              "op": "ref"
-                            },
-                            "op": "compare",
-                            "right": 0
-                          }
-                        ],
-                        "op": "any"
-                      },
-                      {
-                        "else": true,
-                        "op": "choose",
-                        "then": {
-                          "else": {
-                            "cmp": "eq",
-                            "left": {
-                              "name": "tax.us.2025.capital-gain-distributions",
-                              "op": "ref"
-                            },
-                            "op": "categorical_compare",
-                            "right": {
-                              "fact_type": {
-                                "id": "tax.us.2025.capital-gain-distributions",
-                                "version": "v1"
-                              },
-                              "op": "category_literal",
-                              "value": "yes"
-                            }
-                          },
-                          "op": "choose",
-                          "then": {
-                            "cmp": "eq",
-                            "left": {
-                              "name": "tax.us.2025.capital-gain-distributions",
-                              "op": "ref"
-                            },
-                            "op": "categorical_compare",
-                            "right": {
-                              "fact_type": {
-                                "id": "tax.us.2025.capital-gain-distributions",
-                                "version": "v1"
-                              },
-                              "op": "category_literal",
-                              "value": "no"
-                            }
-                          },
-                          "when": {
-                            "cmp": "eq",
-                            "left": {
-                              "name": "tax.us.2025.capital-gains.selected-preferential-base",
-                              "op": "ref"
-                            },
-                            "op": "compare",
-                            "right": 0
-                          }
-                        },
-                        "when": {
-                          "cmp": "gt",
-                          "left": {
-                            "name": "tax.us.2025.dividends.qualified-total",
-                            "op": "ref"
-                          },
-                          "op": "compare",
-                          "right": 0
-                        }
-                      }
-                    ],
-                    "op": "all"
-                  }
-                ],
-                "op": "any"
-              }
-            ],
-            "op": "all"
+      "else": {
+        "cmp": "eq",
+        "left": {
+          "name": "tax.us.2025.schedule-d-required.conclusion",
+          "op": "ref"
+        },
+        "op": "categorical_compare",
+        "right": {
+          "fact_type": {
+            "id": "tax.us.2025.schedule-d-required.conclusion",
+            "version": "v1"
           },
-          "op": "choose",
-          "then": true,
-          "when": {
-            "args": [
-              {
-                "cmp": "gt",
-                "left": {
-                  "name": "tax.us.2025.f1099b.covered-st-proceeds-subtotal",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "cmp": "gt",
-                "left": {
-                  "name": "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.covered-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.covered-lt-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.covered-w-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.covered-w-lt-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.noncovered-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.noncovered-lt-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.code-b-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.code-b-lt-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f8949.no1099b-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f8949.no1099b-lt-count"
-                },
-                "right": 0
-              }
-            ],
-            "op": "any"
-          }
+          "op": "category_literal",
+          "value": "no"
         }
-      ],
-      "op": "all"
+      },
+      "op": "choose",
+      "then": true,
+      "when": {
+        "args": [
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.covered-st-proceeds-subtotal",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.covered-st-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.covered-lt-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.covered-w-st-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.covered-w-lt-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.noncovered-st-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.noncovered-lt-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.code-b-st-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.code-b-lt-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f8949.no1099b-st-count"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f8949.no1099b-lt-count"
+            },
+            "right": 0
+          }
+        ],
+        "op": "any"
+      }
     },
     "then": true,
     "else": {

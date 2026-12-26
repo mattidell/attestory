@@ -641,14 +641,6 @@ def domain_declaration_signal_contradictions() -> list[dict[str, str]]:
     loaders and direct registry-path tests.
     """
     return [
-        # ADR-0038 decision 5 / ADR-0050 decisions 2 and 4: a current "no"
-        # capital-gain-distributions declaration and the
-        # CAPITAL_GAIN_DISTRIBUTION_RECORDED signal may never both be current.
-        {
-            "declaration_fact_type": "tax.us.2025.capital-gain-distributions",
-            "declaration_value": "no",
-            "signal_fact_type": "tax.us.2025.f1099div.box2a-capital-gain-distribution",
-        },
         # Path A (no-f1099int-tax-exempt = yes) contradicts any current non-null
         # box-8 tax-exempt interest member. Path B uses declaration = no with a
         # closed box-8 family instead of silently ignoring box-8 amounts.

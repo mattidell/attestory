@@ -59,7 +59,6 @@ ATTACHMENT_SYMBOL = "tax.us.2025.scheduleb.disposition"
 FOREIGN_ACCOUNT_SYMBOL = "tax.us.2025.scheduleb.foreign-account"
 FOREIGN_TRUST_SYMBOL = "tax.us.2025.scheduleb.foreign-trust"
 COUNTRY_SYMBOL = "tax.us.2025.scheduleb.7b-country"
-CG_DIST_SYMBOL = "tax.us.2025.capital-gain-distributions"
 SCHED_D_CONCLUSION_RULE = "tax.us.2025.rule.schedule-d-required.conclusion"
 
 
@@ -89,12 +88,10 @@ def _dividend_acts(
     foreign_account: str | None = "no",
     foreign_trust: str | None = "no",
     country: str | None = None,
-    cg_dist: str | None = "no",
 ) -> list[dict[str, object]]:
     """A synthetic live record, finished onto the current core: W-2 + 1099-INT (closure-backed
     zero throughout, never a member) + 1099-DIV + the Part III answers Schedule
-    B reads and the capital-gain-distributions declaration line 16 reads
-    (line 16 reads the Exception 1 conclusion for Schedule D), so one run
+    B reads (line 16 reads the Exception 1 conclusion for Schedule D), so one run
     can be checked against both simultaneously — the composition neither
     tests/test_dsbs_t2_schedule_b.py (no line 16) nor
     tests/test_dsbs_t3_line16_coordinator.py (no Schedule B attachment)
@@ -112,7 +109,6 @@ def _dividend_acts(
         "core_calculations.bundle.json",
         "f1099div.bundle.json",
         "scheduleb.bundle.json",
-        "qdcg.bundle.json",
     ):
         add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
@@ -184,8 +180,6 @@ def _dividend_acts(
         add("assertion", {"finding": _attested_finding("demo.dsbs.t4.finding.foreign-trust", f"{FOREIGN_TRUST_SYMBOL}|tax-year=2025", foreign_trust)})
     if country is not None:
         add("assertion", {"finding": _attested_finding("demo.dsbs.t4.finding.country", f"{COUNTRY_SYMBOL}|tax-year=2025", country)})
-    if cg_dist is not None:
-        add("assertion", {"finding": _attested_finding("demo.dsbs.t4.finding.cg-dist", f"{CG_DIST_SYMBOL}|tax-year=2025", cg_dist)})
 
     closures = [
         ("demo.dsbs.t4.closure.w2", "tax.us.2025.w2.source-closure", w2_horizon),
@@ -204,7 +198,7 @@ def _dividend_acts(
     withhold = tuple(
         symbol for symbol, value in (
             (FOREIGN_ACCOUNT_SYMBOL, foreign_account), (FOREIGN_TRUST_SYMBOL, foreign_trust),
-            (COUNTRY_SYMBOL, country), (CG_DIST_SYMBOL, cg_dist),
+            (COUNTRY_SYMBOL, country),
         )
         if value is None
     )
@@ -290,15 +284,13 @@ class ScheduleBRequiredWithQdcgWorksheet(unittest.TestCase):
     """Deliverable 3, existing branch: dividends over the Schedule B
     threshold with a positive qualified box — the attachment publishes
     (required) and line 16 publishes through the QDCG worksheet path, both
-    from the one authoritative act log, both declared-absence declarations
-    resolved."""
+    from the one authoritative act log."""
 
     def test_schedule_b_publishes_required_and_line16_publishes_worksheet(self) -> None:
         report = _run(
             _dividend_acts(
                 box1a=2000, box1b=600,
                 foreign_account="no", foreign_trust="no",
-                cg_dist="no",
             ),
             "demo.dsbs.t4.required",
         )
@@ -314,7 +306,6 @@ class ScheduleBRequiredWithQdcgWorksheet(unittest.TestCase):
         line16 = rows[LINE_16_RULE]
         self.assertEqual(line16["disposition"], "published")
         line16_pins = {p["id"] for p in line16["pins"]}
-        self.assertIn("demo.dsbs.t4.finding.cg-dist", line16_pins)
         # Schedule D's requirement reaches line 16 as the Exception 1
         # conclusion.
         self.assertIn(rows[SCHED_D_CONCLUSION_RULE]["finding_id"], line16_pins)
@@ -335,7 +326,6 @@ class ScheduleBNotRequiredWithQdcgWorksheet(unittest.TestCase):
             _dividend_acts(
                 box1a=None, box1b=None,
                 foreign_account="no", foreign_trust="no",
-                cg_dist=None,
             ),
             "demo.dsbs.t4.not-required",
         )
@@ -349,13 +339,10 @@ class ScheduleBNotRequiredWithQdcgWorksheet(unittest.TestCase):
 
         line16 = rows[LINE_16_RULE]
         self.assertEqual(line16["disposition"], "published")
-        # No qualified dividends were recorded, so the worksheet's own
-        # declared-absence declarations are never read, named, or pinned —
-        # and, since the attachment is inapplicable rather than open, its
-        # symbol (the same string the Track 2 content-grep golden checks
-        # for) is absent from line 16's pins too.
+        # The attachment is inapplicable rather than open, so its symbol (the
+        # same string the Track 2 content-grep golden checks for) is absent
+        # from line 16's pins.
         line16_pin_ids = {p["id"] for p in line16["pins"]}
-        self.assertNotIn(CG_DIST_SYMBOL, line16_pin_ids)
         self.assertNotIn(ATTACHMENT_SYMBOL, line16_pin_ids)
 
 

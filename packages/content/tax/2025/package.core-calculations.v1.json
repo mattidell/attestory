@@ -242,10 +242,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.qdcg.vocabulary",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.quantity.covered-w-lt-adjustment",
       "version": "v1"
     },
@@ -5925,12 +5921,6 @@
     },
     {
       "id": "tax.us.2025.qbi-schedule1a-scope.vocabulary",
-      "role": "fact-type-bundle",
-      "schema": "bundle.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.qdcg.vocabulary",
       "role": "fact-type-bundle",
       "schema": "bundle.v1",
       "version": "v1"
@@ -14378,7 +14368,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "e4ed945fa7a15e34d4db7041c2629e02489342deded3cbf0c5bfe1769fc24485",
+  "package_checksum": "cbb9885ebffecf9e3f6841282c87c8a807f754258a5a9406c9dba8a46c6f7339",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

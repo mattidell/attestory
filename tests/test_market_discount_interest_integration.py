@@ -62,7 +62,7 @@ def _md_acts(
 ) -> list[dict[str, object]]:
     b10_values = [] if b10_values is None else b10_values
     oid5_values = [] if oid5_values is None else oid5_values
-    acts = _cgd_t2_acts(box1a=dividends, box1b=0, box2a=None, close_2a=True, cg_dist="no")
+    acts = _cgd_t2_acts(box1a=dividends, box1b=0, box2a=None, close_2a=True)
     acts.pop()  # Record the interest sources before adopting the current core.
 
     def add(kind: str, payload: dict[str, object]) -> None:
