@@ -23,14 +23,18 @@ Model = dict[str, Any]
 Item = tuple[str | None, float]  # what it was, and how much
 
 
-def _model(wages: int, items: tuple[Item, ...], answers: dict[str, Any] | None = None, status: str = "single",
-           withheld: float | None = None) -> Model:
+def _model(wages: int | None, items: tuple[Item, ...], answers: dict[str, Any] | None = None, status: str = "single",
+           withheld: float | None = None, second: int | None = None) -> Model:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
-    r.member("w2", "w2.box1-wages", keys, wages)
-    r.member("w2-box2", "w2.box2-withholding", keys, 0)
+    if wages is not None:
+        r.member("w2", "w2.box1-wages", keys, wages)
+        r.member("w2-box2", "w2.box2-withholding", keys, 0)
     if withheld is not None:
         r.member("w2-box17", WITHHELD, keys, withheld)
+    if second is not None:
+        other = {"employer": r.entity("employer-2", "employer", "Demo employer 2"), "w2-slip": r.entity("w2-2", "w2-slip", "Demo W-2 2")}
+        r.member("w2", "w2.box1-wages", other, second)
     for index, (kind, amount) in enumerate(items):
         what = {"deduction": r.entity(f"deduction-{index}", "itemized-deduction", f"Demo deduction {index}")}
         r.member(ITEMS, AMOUNT, what, amount)
@@ -105,10 +109,21 @@ def test_income_tax_or_sales_tax_counts_and_not_both(sales: int, counted: int) -
 
 
 @pytest.mark.parametrize(("wages", "items", "assumed"), [
-    (105000, (), False), (106000, (), True), (60000, ((GIFT, 6000),), False), (60000, ((GIFT, 7000),), True),
+    (78750, (), False), (79000, (), True), (60000, ((GIFT, 3750),), False), (60000, ((GIFT, 4000),), True),
 ])
 def test_a_blank_box_17_is_assumed_only_when_it_could_matter(wages: int, items: tuple[Item, ...], assumed: bool) -> None:
     assert (WITHHELD in _assumed(_model(wages, items))) is assumed
+
+
+def test_a_small_amount_on_one_form_does_not_make_a_blank_on_another_matter() -> None:
+    assert WITHHELD not in _assumed(_model(30000, (), withheld=5, second=20000))
+    assert WITHHELD in _assumed(_model(60000, (), withheld=5, second=20000))
+
+
+@pytest.mark.parametrize(("wages", "asked"), [(None, False), (50000, True)])
+def test_whether_box_17_is_complete_is_asked_only_with_a_form_w2(wages: int | None, asked: bool) -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "w2-box17", "value": "off"}]}}
+    assert bool(_line(_model(wages, (), off))["reasons"]) is asked
 
 
 def test_gifts_stop_at_a_share_of_income() -> None:

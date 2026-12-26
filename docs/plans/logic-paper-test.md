@@ -840,14 +840,20 @@ Each item is its own reviewed change, and each gets a logic review.
      it is on, and Schedule A takes it from there. New:
      - Boxes 17 and 19 are one amount, because Schedule A takes them together.
      - A blank box is assumed to be $0, on record, only when it could matter: when everything
-       else that could be itemized and 15% of wages come to more than the standard deduction.
-       No state and city withhold more than that. Someone single with $105,000 of wages and
-       nothing else to itemize is told nothing about it.
+       else that could be itemized and 20% of wages come to more than the standard deduction.
+       State and city together withhold less than that, even from a bonus. Someone single
+       with $75,000 of wages and nothing else to itemize is told nothing about it.
+     - What a state requires for disability, unemployment or family leave insurance, in box 14,
+       is added to the same amount, because it counts as income tax.
      - State income tax and sales tax are listed separately, and the larger counts. The person
        had to choose, and nothing checked that they hadn't entered both.
      Left open:
      - Property tax a lender paid may be in box 10 of Form 1098, or only on its yearly
        statement. It is listed like any other, and the question says where to look.
+     - Someone who lists tax that is also on a Form W-2 has it counted twice. The question says
+       to leave it out, and nothing checks.
+     - A blank box is still assumed when listed sales tax is more than 20% of wages, or
+       property tax is already over the limit. It can't matter then.
      - *Planned:* state tax withheld on Forms 1099 and W-2G is listed, not taken from the form.
    - The rest, most-asked first.
 
@@ -1263,6 +1269,10 @@ Each item is its own reviewed change, and each gets a logic review.
     *Fixed.*
   - The first draft assumed the box was blank on every return with a Form W-2, though it
     can't matter to most. *Fixed.*
+  - A small amount on one Form W-2 made a blank on another matter. With "lists are complete"
+    off, someone with no Form W-2 was asked whether box 17 was recorded for all of them.
+    *Fixed* in both. With a Form W-2, that is still asked, because only a complete list shows that
+    no large amount was left out.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

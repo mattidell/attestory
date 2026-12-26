@@ -26,7 +26,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "State and local income tax withheld: boxes 17 and 19 of one Form W-2, added up, on the same slip as box 1 (tax.us.2025.w2.box1-wages).",
+      "title": "State and local income tax withheld: boxes 17 and 19 of one Form W-2, and payments in box 14 that a state requires for disability, unemployment or family leave insurance, added up, on the same slip as box 1 (tax.us.2025.w2.box1-wages).",
       "value_schema": {
         "minimum": 0,
         "type": "number"

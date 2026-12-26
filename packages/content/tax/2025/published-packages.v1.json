@@ -3576,7 +3576,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5e8e51e61e7b92c1f1921c577a4a4dd23e7b9112557ae40d1be16b831ba8cc35",
+      "checksum": "123837ebc95d320c8a9f0f005d4cd24107932b4a5c3a748462f7fd6c34b4186d",
       "id": "tax.us.2025.input-question.w2-box17",
       "version": "v1"
     },
@@ -4091,7 +4091,7 @@
       "version": "v6"
     },
     {
-      "checksum": "ea2e6ae8dfd4b85decdb33b4230de24ba93d4bd0895ef4d3283e2f8a1ceb0c4a",
+      "checksum": "a0a3f93ccbb577f80ed3a2bc7a66d4bf8dd8fe1f1765a12d6adc3d25653809c6",
       "id": "tax.us.2025.rule.attachment.schedule-a",
       "version": "v5"
     },
@@ -7131,7 +7131,7 @@
       "version": "v1"
     },
     {
-      "checksum": "25ac320bc9a201da88128439ef05f43350360d7b7e097e75f1e176c64f3eead9",
+      "checksum": "9dcc23e9e3db1dd183201914ad4c51437d51a1d3b826ea88267574da1bc5ff5d",
       "id": "tax.us.2025.rule.schedule-a.withheld-tax-could-matter",
       "version": "v1"
     },
@@ -8461,7 +8461,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c471aa8d9294a9b16bbb575fb102767bca747b6cdd405ab28305835d24556eae",
+      "checksum": "818f025c17a13c6943d03cac73cfd1ce278b959da439b0b660a9b05a7e1bab24",
       "id": "tax.us.2025.w2-box17.vocabulary",
       "version": "v1"
     },
