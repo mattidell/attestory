@@ -588,8 +588,9 @@ Each item is its own reviewed change, and each gets a logic review.
        a REIT or partnership loss larger than the dividends.
      - A business loss this year would still allow the part for REIT dividends. The return
        stops for the business loss anyway, so line 13a stops with it.
-     - A partnership loss held back earlier and allowed for 2025 goes on line 7 too. It is
-       also partnership income or loss for 2025, which stops the return.
+     - A publicly traded partnership's loss held back earlier and allowed for 2025 also goes
+       on Form 8995, line 7. It is partnership income or loss for 2025 as well, and an
+       answer that there is some stops the return.
    - The rest, most-asked first.
 
 ### Logic reviews
