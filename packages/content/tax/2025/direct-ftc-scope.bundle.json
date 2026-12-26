@@ -226,7 +226,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Money the person who files put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SIMPLE or similar plan at work, or their own ABLE account for 2025, leaving out rollovers (Form 8880, line 3, column a). $0 means none.",
+      "title": "Money the person who files put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax or Roth, or their own ABLE account for 2025, leaving out rollovers (Form 8880, line 3, column a). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -256,7 +256,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Money the spouse on a joint return put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SIMPLE or similar plan at work, or their own ABLE account for 2025, leaving out rollovers (Form 8880, line 3, column b). $0 means none.",
+      "title": "Money the spouse on a joint return put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax or Roth, or their own ABLE account for 2025, leaving out rollovers (Form 8880, line 3, column b). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -316,7 +316,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The person who files was not a full-time student in any part of five calendar months of 2025 (Form 8880). yes means they were not.",
+      "title": "The person who files was not a full-time student, or in full-time on-farm training, in any part of five calendar months of 2025 (Form 8880). yes means they were not.",
       "value_schema": {
         "enum": [
           "yes",
@@ -341,7 +341,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The spouse on a joint return was not a full-time student in any part of five calendar months of 2025 (Form 8880). yes means they were not.",
+      "title": "The spouse on a joint return was not a full-time student, or in full-time on-farm training, in any part of five calendar months of 2025 (Form 8880). yes means they were not.",
       "value_schema": {
         "enum": [
           "yes",

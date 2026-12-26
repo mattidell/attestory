@@ -41,7 +41,7 @@
       "fails": [
         "no"
       ],
-      "description": "Your spouse wasn't a full-time student in 2025. A student can't take this credit."
+      "description": "Your spouse wasn't a full-time student, or in full-time on-farm training, in 2025. A student can't take this credit."
     },
     "combine": "all",
     "children": [],
