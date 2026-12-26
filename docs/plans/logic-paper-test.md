@@ -636,10 +636,10 @@ Each item is its own reviewed change, and each gets a logic review.
        $250 or $500 of earnings each. The person adds them up in the other earnings.
      - Benefits carried in from 2024 are read only when box 10 has an amount or care was
        paid for. With neither, they would be taxed, and the app doesn't ask.
-     - Taxed benefits count as earnings for the credit, of whoever got them. When both
-       spouses have some in box 10, the lower earner is given them first, up to their own.
-       Benefits carried in from 2024 go to the other spouse, because nobody says whose
-       they were.
+     - Taxed benefits count as earnings for the credit, of whoever got them. They are split
+       in proportion to what each spouse has in box 10. Benefits carried in from 2024 with
+       nothing in box 10 go to the spouse who earned more, because nobody says whose they
+       were.
    - The rest, most-asked first.
 
 ### Logic reviews

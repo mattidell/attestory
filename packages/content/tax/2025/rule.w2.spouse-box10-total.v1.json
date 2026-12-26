@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "Box 10 of the spouse's Forms W-2.",
+  "notes": "Box 10 of the spouse's Forms W-2, up to the $5,000 of each not already in box 1.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",

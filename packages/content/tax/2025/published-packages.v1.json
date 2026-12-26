@@ -2886,7 +2886,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8af1c6aefc0fea75950b673b2d96f255a810a933d59029607fbb3cf518ba6b0a",
+      "checksum": "987883961897b660007ff110046fe79f6e3079c1f9b52aedfbc3e85bc1663365",
       "id": "tax.us.2025.input-question.form2441-other-earnings",
       "version": "v1"
     },
@@ -5966,7 +5966,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5271c5bbeca167bf381bc35ef251cbee0652204030cfbe2f700463588b06dc35",
+      "checksum": "ea0e95936485fb6d6e73c2d88100158ed270b16ccd59c1d5fc9604c377660aac",
       "id": "tax.us.2025.rule.form2441.credit-earnings",
       "version": "v1"
     },
@@ -7426,12 +7426,12 @@
       "version": "v1"
     },
     {
-      "checksum": "7ed3fecee252c6d8980dcd584c3cfcdc14e9c388c37c82ff4d437debe8012ed5",
+      "checksum": "80fa97ac375213d3f391b78dac28e6a8ab2bb2c017009a1d51e980653bd67f28",
       "id": "tax.us.2025.rule.w2.spouse-box10",
       "version": "v1"
     },
     {
-      "checksum": "f92dd3d9a1331534621d4d53857fec96e0d6cf50e74f58b42e09a196d74a0e46",
+      "checksum": "24397462b6e8c5e405bf506d00f7ab108f1e34963a9e682f5a1935372aa9ad46",
       "id": "tax.us.2025.rule.w2.spouse-box10-total",
       "version": "v1"
     },

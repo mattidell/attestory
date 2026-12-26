@@ -63,8 +63,21 @@
         ]
       },
       "then": {
-        "op": "ref",
-        "name": "tax.us.2025.w2.box10-dependent-care-benefits"
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.w2.box10-dependent-care-benefits"
+          },
+          "right": 5000
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.w2.box10-dependent-care-benefits"
+        },
+        "else": 5000
       },
       "else": 0
     },
@@ -79,5 +92,5 @@
     ]
   },
   "citations": [],
-  "notes": "Box 10 of a Form W-2 of the spouse, when it matters whose it is."
+  "notes": "Box 10 of a Form W-2 of the spouse, up to the $5,000 not already in box 1, when it matters whose it is."
 }

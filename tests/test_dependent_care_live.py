@@ -152,6 +152,15 @@ def test_each_spouse_is_added_up_before_the_smaller_is_taken(forms: tuple[Form, 
     assert _line(model, "schedule3.line-2")["value"] == credit
 
 
+def test_it_does_not_matter_who_is_listed_as_the_spouse() -> None:
+    born = ("2018-06-15", "2020-06-15")
+    for a, b, other in (((2000, 5000), (2000, 1000), 0), ((1500, 0), (1500, 5000), 2000), ((1000, 6500), (3000, 800), 0)):
+        found = [_both(_model(((*a, first), (*b, second)), {PAID: 9000, EARNED: other}, status="married_filing_jointly",
+                              born=born, interest=60000)) for first, second in (("yes", "no"), ("no", "yes"))]
+        assert found[0] == found[1]
+        assert found[0][1] > 0
+
+
 def test_one_person_with_taxed_benefits_counts_them_as_earnings() -> None:
     # $2,000 of wages and $25,000 of interest. $2,000 is not taxed, and $1,000 is left to count at 28%.
     assert _both(_model(((2000, 4000, None),), {PAID: 4000}, interest=25000)) == (2000, 280)
