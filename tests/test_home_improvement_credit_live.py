@@ -123,8 +123,8 @@ def test_what_is_asked_and_assumed_about_a_purchase() -> None:
         90000, (_item(WINDOW, 1000), _item(None, 1000), _item(DOOR, 1000, None))))["reasons"]]
     assert sorted(asks) == [
         ("Demo purchase 1", "What was this improvement"),
-        ("Demo purchase 2", "Was this new when you got it, made to last at least 5 years, and up to the 2025 energy standard for "
-                            "its kind, and do you have the product ID number (QMID) Form 5695 asks for"),
+        ("Demo purchase 2", "Was this new when you got it, up to the 2025 energy standard for its kind, and does it have the "
+                            "product ID number (QMID) Form 5695 asks for"),
     ]
     assert _credit(_item(None, 0, None)) == 0
 
@@ -133,5 +133,5 @@ def test_what_is_asked_and_assumed_about_a_purchase() -> None:
 def test_a_list_not_known_to_be_complete_is_asked_about(items: tuple[Item, ...]) -> None:
     off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + PURCHASES, "value": "off"}]}}
     [reason] = _line(_model(90000, items, off))["reasons"]
-    assert reason["sentence"].startswith("Have you listed everything put in your home in 2025")
+    assert reason["sentence"].startswith("Have you listed everything put in any home you lived in")
     assert _line(_model(10000, items, off))["value"] == 0

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.form5695-item-cost",
-  "question": "How much did this energy saving improvement cost? Count it if it was put in during 2025, or for an energy audit, paid for in 2025. Include the cost of putting it in only for heating, cooling, hot water or electrical work, not for insulation, doors or windows. Take off anything your utility paid toward it. Leave out solar panels, solar water heaters, wind, geothermal and batteries. Attach Form 5695 to your return.",
+  "question": "How much did this energy saving improvement cost? Count it if it was put in during 2025, or for an energy audit, paid for in 2025. Include the cost of putting it in only for heating, cooling, hot water or electrical work, not for insulation, doors, windows or skylights. Take off anything your utility paid toward it. Leave out solar panels, solar water heaters, wind, geothermal and batteries. Attach Form 5695 to your return.",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -1406,7 +1406,7 @@
       "version": "v2"
     },
     {
-      "checksum": "cd261fc8588af117a22e15f9ae81ec4212a5a603cb2d86e55ccd37c7ea74f892",
+      "checksum": "8662a7909b3aaef67f408092b067a26995b1eb6fa4ddeae4976f37e915edc8d1",
       "id": "tax.us.2025.closure-mapping.form5695-purchases",
       "version": "v1"
     },
@@ -2446,12 +2446,12 @@
       "version": "v1"
     },
     {
-      "checksum": "a3c8bd108d36ca22414454c29d07c64394f08dd531c394b4175ccc92c8fa9230",
+      "checksum": "1cc694e47d1e9b16f22ad655bfec9051aa1332b53bd7192cc7770075e5f9b5f5",
       "id": "tax.us.2025.form5695.purchases",
       "version": "v1"
     },
     {
-      "checksum": "cb4e150cee6934eb5e53f0124aa68104b65c7bba2dacd2bd6ec3012488602553",
+      "checksum": "4f633e3ae93477b74757593f4658e2fe0f27feb6432f1582a46731c38dd7af61",
       "id": "tax.us.2025.form5695.purchases.vocabulary",
       "version": "v1"
     },
@@ -2926,7 +2926,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5cfcb7acafa2b8a035b4bf85283741659cb427fb7df757f24a415486339a822f",
+      "checksum": "7cad911d92358c791d12a80cc448170b72dd173b63bc1fe3809cf7e789d9e4e6",
       "id": "tax.us.2025.input-question.form5695-item-cost",
       "version": "v1"
     },
@@ -2936,17 +2936,17 @@
       "version": "v1"
     },
     {
-      "checksum": "21c50f0e5530b55ed68eb2fb7c86fb30b6c9e3f24a2f73c3cf08f1552a32c074",
+      "checksum": "7c8851af99bfc2ebd0150d9396994996c65f4a450f25e74f9e6e849bb8762e36",
       "id": "tax.us.2025.input-question.form5695-item-in-your-home",
       "version": "v1"
     },
     {
-      "checksum": "edd0fea229f86c74b62e69c4f8f1b047d44a3badaae5a6d34eca2fd44d377b18",
+      "checksum": "fabafa2e8ce1f2c97cbd570680ee9343fd4f626241687a61bbd652e3fb0dda7d",
       "id": "tax.us.2025.input-question.form5695-item-kind",
       "version": "v1"
     },
     {
-      "checksum": "d307acb405a1bfc0b1453788fac4310946ddd217f7d5fa135e28ba42041a5688",
+      "checksum": "2bd9c7474219cd071e0237851d648b2dee909c141dbf8124a6f37f98456bfe06",
       "id": "tax.us.2025.input-question.form5695-item-meets-standard",
       "version": "v1"
     },

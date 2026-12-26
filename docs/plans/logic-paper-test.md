@@ -687,8 +687,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Electrical work counts only when something it could have been put in to run is on the
        list and counts. The list settles this, so it isn't asked.
      Decided provisionally:
-     - Being new, lasting five years, meeting the standard and having the maker's product ID
-       number are one question, because the maker's certificate answers them together. The number itself
+     - Being new, meeting the standard and having the maker's product ID number are one
+       question, because the maker's certificate answers them together. The number itself
        isn't recorded, and Form 5695 needs it.
      - The question about cost says when to include installation, and to take off what a
        utility paid. Nothing checks either.
@@ -1043,8 +1043,9 @@ Each item is its own reviewed change, and each gets a logic review.
   - The assumption that there is no credit was shown with no tax to reduce. *Fixed.*
   - The first draft assumed that everything listed meets the energy standard, while saying
     most products don't. *Fixed:* it is asked.
-  - Someone renting could have counted insulation, a door or a window, and the assumption
-    said "main home" even for a heat pump, which can go in any home of theirs. *Fixed.*
+  - Someone renting could have counted insulation, a door, a window or a skylight. The
+    assumption said "main home" even for a heat pump, which can go in any home they lived
+    in. *Fixed* in both.
   - Electrical work is taken to be for whatever it could run on the list. The person can't
     say otherwise except by taking it off. *Provisional.*
 
