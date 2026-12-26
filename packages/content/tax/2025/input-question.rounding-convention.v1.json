@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "rounding.convention",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.rounding-convention",
+  "question": "Should amounts be rounded to whole dollars, dropping under 50 cents and rounding 50 cents or more up?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

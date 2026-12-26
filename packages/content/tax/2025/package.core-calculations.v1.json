@@ -2888,6 +2888,26 @@
     {
       "id": "tax.us.2025.input-question.ssa1099-box5",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.rounding-convention",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-foreign-account",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-7b-country",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-foreign-trust",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.eic-no-unsupported-situations-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -2905,8 +2925,9 @@
         "id": "rounding.convention",
         "version": "v1"
       },
-      "mode": "required",
-      "symbol": "rounding.convention"
+      "mode": "optional_default",
+      "symbol": "rounding.convention",
+      "posture_scope": "return-level-lines"
     },
     {
       "fact_type": {
@@ -14396,9 +14417,45 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.default-half-up",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.rounding-convention",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-foreign-account",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-7b-country",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-foreign-trust",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.eic-no-unsupported-situations-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "fe3d2bb36c110d9f548e135e9709b5a61a87da00e641a62b32f13bceabbfcb5f",
+  "package_checksum": "23dee6966dfd54f0e3f6cf1b5e1c627af1c8092c6c5c142876e9ca62dd12d7a7",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

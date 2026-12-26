@@ -20,7 +20,7 @@
     }
   ],
   "id": "tax.us.2025.rule.eic-answer.no-unsupported-situations",
-  "notes": "Unsupported situations answer check. v3: also 1 (not required) when tax.us.2025.eic.answer.not-married is 0: Step 4 question 1 stops a married taxpayer filing as head of household before this question. It reads the effective answer: the recorded one, or the ordinary default.",
+  "notes": "Whether an unsupported situation applies, read only when the other credit questions are needed. A yes is named, so the line can say why it stops.",
   "pins": [
     {
       "id": "tax.us.2025.eic.questions-required",
@@ -102,7 +102,10 @@
       "op": "choose",
       "then": {
         "code": "DEPENDENCY_INVALID",
-        "op": "block"
+        "op": "block",
+        "missing": [
+          "tax.us.2025.eic.no-unsupported-situations"
+        ]
       },
       "when": {
         "args": [

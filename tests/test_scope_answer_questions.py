@@ -249,11 +249,11 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
         self.assertEqual(len(got), 48)
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
-    def test_the_rounding_convention_beside_a_scope_answer_keeps_the_generic_text(self) -> None:
+    def test_the_rounding_convention_beside_a_scope_answer_names_both(self) -> None:
         acts = drop(c.base_return(), "rounding.convention", P + "line2a-scope.no-amt-form-6251")
         got = lines_with(run_model_json(acts, "demo.saq.rounding-and-scope"))
-        self.assertTrue(got)
-        self.assertEqual({r for r in got.values() if r}, set())
+        rounding = "Should amounts be rounded to whole dollars, dropping under 50 cents and rounding 50 cents or more up?"
+        self.assertEqual({sentence for reasons in got.values() for sentence in reasons or ()}, {rounding, SENTENCE["L2A3"]})
 
 
 def run_model_json(acts: list[dict[str, object]], name: str) -> dict[str, Any]:

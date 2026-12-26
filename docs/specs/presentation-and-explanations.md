@@ -162,6 +162,10 @@ Four limits of the page today:
   everything the line waits on. If one of those is a fact no question asks, or
   a mortgage borrowing the product does not compute, the line shows no
   sentences at all, not even the ones it could.
+  `tests/test_every_wait_has_a_question.py` keeps the facts no question asks to
+  a named list.
+- A blocked attachment carries the questions for the answers it waits on
+  itself. When it waits on a line, that line gives the reason.
 
 On a line 2b overage, the rounded form line stays `blocked` and carries the
 field's declared `guard_inapplicable.explain` sentence, so the person sees

@@ -447,6 +447,8 @@ def _build_attachment_outputs(
     citation_groups: list[dict[str, Any]] = []
     attachments_out: list[dict[str, Any]] = []
     provenance_groups: list[dict[str, Any]] = []
+    questions = {str(m["fact_type"]["id"]): str(m["question"]) for m in resolved_members
+                 if m.get("schema") == "input-question.v1"}
     for attachment in sorted(attachments, key=lambda a: a["id"]):
         resolver_kwargs: dict[str, Any] = {
             "dispositions_by_symbol": by_symbol,
@@ -471,6 +473,12 @@ def _build_attachment_outputs(
         if attachment["id"] == _F8949_ATTACHMENT_ID and adopted_package is not None:
             resolver_kwargs["show_f8949_row_codes"] = True
         status, group = _resolve_attachment(attachment, **resolver_kwargs)
+        if status["resolved"]["disposition"] == "blocked":
+            # Only the answers the attachment itself waits on. A line it waits on gives its own reason.
+            row = _one_row(by_symbol.get(attachment["publishes"], []), symbol=attachment["publishes"])
+            asks = [questions[name] for name in row.get("missing") or () if name in questions]
+            if asks:
+                status["resolved"]["reasons"] = [{"sentence": ask} for ask in asks]
         attachments_out.append(status)
         if group is not None:
             citation_groups.append(group)

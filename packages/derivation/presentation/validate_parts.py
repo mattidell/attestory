@@ -225,8 +225,9 @@ _ATTACHMENT_DISPOSITIONS = frozenset({"published", "blocked", "guard_inapplicabl
 def _validate_attachment_resolved(resolved: Mapping[str, Any], path: str) -> None:
     """An attachment status entry (ADR-0056): always the same three keys,
     across all three dispositions - unlike a field row, an attachment has no
-    single numeric/categorical value of its own to carry."""
-    _require_keys(resolved, frozenset({"disposition", "activeCodes", "act"}), frozenset(), path)
+    single numeric/categorical value of its own to carry. A blocked one may
+    also carry the questions for the answers it waits on itself."""
+    _require_keys(resolved, frozenset({"disposition", "activeCodes", "act"}), frozenset({"reasons"}), path)
     disposition = resolved.get("disposition")
     if disposition not in _ATTACHMENT_DISPOSITIONS:
         raise PresentationModelError(f"{path}.disposition: unknown attachment disposition {disposition!r}")
@@ -234,6 +235,13 @@ def _validate_attachment_resolved(resolved: Mapping[str, Any], path: str) -> Non
         raise PresentationModelError(f"{path}.activeCodes: expected a list of strings")
     if resolved["act"] is not None:
         raise PresentationModelError(f"{path}.act: must be null for an attachment status entry")
+    if "reasons" in resolved:
+        reasons = resolved["reasons"]
+        if disposition != "blocked" or not isinstance(reasons, list) or not reasons or not all(
+            isinstance(reason, dict) and set(reason) == {"sentence"} and isinstance(reason["sentence"], str) and reason["sentence"]
+            for reason in reasons
+        ):
+            raise PresentationModelError(f"{path}.reasons: expected sentences on a blocked attachment")
 
 
 def _validate_calculation_view(view: Any) -> None:

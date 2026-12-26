@@ -26,6 +26,11 @@
       "version": "v1"
     },
     {
+      "checksum": "d2cfab6689858b7f8ba50b7c128dd344e2b5daa72051d2450aeaa1e8cc20b4ca",
+      "id": "tax.us.2025.answer-explanation.eic-no-unsupported-situations-no",
+      "version": "v1"
+    },
+    {
       "checksum": "73c9f52bdbd275f61305d2916d6d6382b7efcc7e4ef3cd54045b76045b64c697",
       "id": "tax.us.2025.answer-explanation.exception1-no-boxes-2b-2c-2d-no",
       "version": "v1"
@@ -1496,7 +1501,7 @@
       "version": "v2"
     },
     {
-      "checksum": "25d79e443a33d19cceedc24e80920cd09ca509caa470ebe040eaccd94cb46d18",
+      "checksum": "fc1bc6bab6e9cccfb6b737d2e880d97c6f4fd007e9802ad07bb6ed00cf0f5090",
       "id": "tax.us.2025.core_calculations.vocabulary",
       "version": "v4"
     },
@@ -3231,6 +3236,11 @@
       "version": "v1"
     },
     {
+      "checksum": "e6a7d47ebcf987fff7b07751c10291c937a394bd54ce1f2784778df15a60455c",
+      "id": "tax.us.2025.input-question.rounding-convention",
+      "version": "v1"
+    },
+    {
       "checksum": "7209a1c080d51df9e893db6e701e7e939ed89bdc7a2d7f21abe68d7b9ea97d97",
       "id": "tax.us.2025.input-question.sch8812-line2b-no-form-2555-amounts",
       "version": "v1"
@@ -3398,6 +3408,21 @@
     {
       "checksum": "2069557d74e92519b47aaa14bc6a22cc42498da6db0631c99fdcea6bfccd1096",
       "id": "tax.us.2025.input-question.schedule3-scope-no-other-part1-credits",
+      "version": "v1"
+    },
+    {
+      "checksum": "a2b6830dcbe39365c9f6cc36aa7a5467cc8573421c51385ccd63169a56890afe",
+      "id": "tax.us.2025.input-question.scheduleb-7b-country",
+      "version": "v1"
+    },
+    {
+      "checksum": "00748b5330df7193c37dab83a00053cd76fe8289f0e798eec1696758cb2dc14b",
+      "id": "tax.us.2025.input-question.scheduleb-foreign-account",
+      "version": "v1"
+    },
+    {
+      "checksum": "7b4839edbc7d60b3570dbc549137f8c524f397440548f538c5264346f0cc2350",
+      "id": "tax.us.2025.input-question.scheduleb-foreign-trust",
       "version": "v1"
     },
     {
@@ -3653,6 +3678,11 @@
     {
       "checksum": "e59b98b97bb3cad12f8d36e28539d4658993f2a0d8189735700ef3cbfce3c2b9",
       "id": "tax.us.2025.parameter.default-false",
+      "version": "v1"
+    },
+    {
+      "checksum": "77235c938a3ced418cc7050dc18f60f9ae34cbf2ca445d5998b00dc3c9f0aadb",
+      "id": "tax.us.2025.parameter.default-half-up",
       "version": "v1"
     },
     {
@@ -4556,7 +4586,7 @@
       "version": "v1"
     },
     {
-      "checksum": "905f1935b70e36c3381c1dbc3f027ba53a98845ed32822428047e39ff3e0ea35",
+      "checksum": "e9f6f4f6eb3af0196de6b29a2e35c1037dd9d52cbf99eae16ee92ed60eac1cc9",
       "id": "tax.us.2025.rule.eic-answer.no-unsupported-situations",
       "version": "v3"
     },
@@ -8378,7 +8408,7 @@
   ],
   "packages": [
     {
-      "checksum": "fe3d2bb36c110d9f548e135e9709b5a61a87da00e641a62b32f13bceabbfcb5f",
+      "checksum": "23dee6966dfd54f0e3f6cf1b5e1c627af1c8092c6c5c142876e9ca62dd12d7a7",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

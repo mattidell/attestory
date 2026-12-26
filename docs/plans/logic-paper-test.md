@@ -758,6 +758,21 @@ Each item is its own reviewed change, and each gets a logic review.
        gains turned off, the open questions come first, and this reason only after them.
      - A capital gain distribution that came with no Form 1099-DIV has to be entered as
        if it did. *Provisional.*
+   - *Lines that wait and say nothing. Built.* A line can only give its reason when a question
+     exists for what it waits on. Some had none, so the return stopped without a word. Now:
+     - Rounding is assumed on record. The app has one way to do it, 50 cents and up goes up,
+       and without that answer nearly every line was blank.
+     - Schedule B asks about a foreign account and a foreign trust, and for the country only
+       after a "yes". They are asked, not assumed, because the person signs to them. Below
+       $1,500 of interest or dividends there is no Schedule B, and nothing is asked.
+     - An answer that an unusual situation applies says why the earned income credit stops.
+     - A check keeps it this way: every fact a line can wait for has a question, a default, or
+       a reason on a list. The list holds the known gaps, and shrinks as they are fixed.
+     Left open, on that list:
+     - *Planned,* next: Schedule A needs eight answers that nobody is asked for, such as "no
+       charitable gifts". Most people who itemize have some, so they can't be assumed.
+     - *Planned:* a home loan linked to its Form 1098 is asked about on its own card, but the
+       lines that wait for it say nothing.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1135,10 +1150,7 @@ Each item is its own reviewed change, and each gets a logic review.
     here.
   - An answer that there is another capital gain was ignored with no sale on record, and the
     refund came out without it. *Fixed.*
-  - *Planned,* next: a check that every answer a line can wait for has a question. Found so
-    far with none: how to round, four answers about a home loan linked to a borrowing, and
-    the foreign account and trust questions on Schedule B. Some recorded answers also stop a
-    line and don't say why, such as an unusual situation for the earned income credit.
+  - A check that every answer a line can wait for has a question. *Built* next.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
