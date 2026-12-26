@@ -2666,19 +2666,11 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-credit-education",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule3-credit-home-improvement",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.answer-explanation.schedule3-scope-no-other-part1-credits-no",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.payments-american-opportunity-credit",
       "version": "v1"
     },
     {
@@ -2807,6 +2799,38 @@
     },
     {
       "id": "tax.us.2025.input-question.form2441-other-earnings",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.student-roster.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-expenses",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-in-first-four-years",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-half-time",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-four-years-claimed",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-drug-conviction",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-earned-half-of-support",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-no-living-parent",
       "version": "v1"
     }
   ],
@@ -4039,30 +4063,12 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.schedule3.credit-education",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "return-level-lines",
-      "symbol": "tax.us.2025.schedule3.credit-education"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.schedule3.credit-home-improvement",
         "version": "v1"
       },
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.schedule3.credit-home-improvement"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.payments.american-opportunity-credit",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "return-level-lines",
-      "symbol": "tax.us.2025.payments.american-opportunity-credit"
     },
     {
       "fact_type": {
@@ -4216,6 +4222,42 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.form2441.other-earnings"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8863.student.half-time-in-a-program",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "symbol": "tax.us.2025.form8863.student.half-time-in-a-program"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8863.student.credit-claimed-four-years",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "symbol": "tax.us.2025.form8863.student.credit-claimed-four-years"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8863.student.drug-conviction",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "symbol": "tax.us.2025.form8863.student.drug-conviction"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8863.no-living-parent",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "symbol": "tax.us.2025.form8863.no-living-parent"
     }
   ],
   "members": [
@@ -12836,12 +12878,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-credit-education",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation.schedule3.line3",
       "role": "citation",
       "schema": "citation.v1",
@@ -12911,12 +12947,6 @@
       "id": "tax.us.2025.parameter.social-security-wage-base-2025",
       "role": "parameter",
       "schema": "parameter-declaration.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.payments-american-opportunity-credit",
-      "role": "input-question",
-      "schema": "input-question.v1",
       "version": "v1"
     },
     {
@@ -13019,12 +13049,6 @@
       "id": "tax.us.2025.schedule3.line-15",
       "role": "form-field",
       "schema": "form-field.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule3.credit-education-entered",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
@@ -13758,9 +13782,171 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.student-roster.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.student-roster",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.form8863-student-roster",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-expenses",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-in-first-four-years",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-half-time",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-four-years-claimed",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-drug-conviction",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-earned-half-of-support",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-no-living-parent",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.form8863-credit-allowed",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.form8863-income-limit-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.form8863-phaseout-range",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.income-share",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.years-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.other-tests-met",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.american-opportunity-applies",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.line30",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.line31",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.line1-american-opportunity",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.line10-lifetime-learning",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.credit-allowed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.line7",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.age-group",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.refundable-allowed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.line8-refundable",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.nonrefundable",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "d48e30770765304606656a22167feb42af7dfe1c89895da14adef34e375ea4a4",
+  "package_checksum": "7c0dfcd47770660cbf0d1a81f28ed9bafb0ba9e247b5b7ba1da141e79f52cd0e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

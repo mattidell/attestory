@@ -14,7 +14,7 @@ from tools.generate_stage3_scenarios import P, Return, _wages
 
 pytestmark = pytest.mark.live
 
-CREDITS = {"3": "education", "5b": "home-improvement"}
+CREDITS = {"5b": "home-improvement"}
 OTHER = "schedule3-scope.no-other-part1-credits"
 LINE_17 = "direct-ftc-scope.no-line17-schedule2-additional"
 
@@ -35,6 +35,10 @@ def _run(wages: int, credits: dict[str, int], *, child: bool = False, no: str | 
         if line == "2":  # At $30,000 the credit is 27% of what was paid for care.
             r.answer("form2441.expenses", round(amount / 0.27))
             r.answer("form2441.others-unable-to-care", 0 if child else 1)
+        elif line == "3":  # A fifth of what was paid for a student past the first four years.
+            student = {"student": r.entity("student", "college-student", "Demo student")}
+            r.member("form8863.student-roster", "form8863.student.expenses", student, amount * 5)
+            r.answer("form8863.student.in-first-four-years", "no", student)
         elif line == "4":  # And a tenth of what went into a retirement plan.
             r.answer("form8880.taxpayer-contributions", amount * 10)
         else:

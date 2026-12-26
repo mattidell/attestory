@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Form 1040, line 29 waits for the amount.",
+      "explain": "Form 1040, line 29 waits for your income, or an answer about someone in college.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "You have no refundable American opportunity credit.",
+      "explain": "No credit is paid back: your income is over the limit, no student is listed, someone else claims you as a dependent, or no student counts for the American opportunity credit. Some people under 24 can only use it against their tax. A married person filing separately gets none.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "You have no refundable American opportunity credit.",
+      "explain": "No credit is paid back: your income is over the limit, no student is listed, someone else claims you as a dependent, or no student counts for the American opportunity credit. Some people under 24 can only use it against their tax. A married person filing separately gets none.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Your refundable American opportunity credit from Form 8863. Attach that form.",
+      "explain": "40% of your American opportunity credit, paid to you even if you have no tax left. Attach Form 8863.",
       "render": "{value}"
     }
   },

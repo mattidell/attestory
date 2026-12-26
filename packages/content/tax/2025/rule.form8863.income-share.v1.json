@@ -1,0 +1,127 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.income-share",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.income.agi",
+    "filing_status"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "parameter",
+        "parameter_id": "tax.us.2025.parameter.form8863-credit-allowed",
+        "key": {
+          "op": "ref",
+          "name": "filing_status"
+        }
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lte",
+        "left": {
+          "op": "subtract",
+          "left": {
+            "op": "parameter",
+            "parameter_id": "tax.us.2025.parameter.form8863-income-limit-2025",
+            "key": {
+              "op": "ref",
+              "name": "filing_status"
+            }
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.income.agi"
+          }
+        },
+        "right": 0
+      },
+      "then": 0,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "gte",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.form8863-income-limit-2025",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.income.agi"
+            }
+          },
+          "right": {
+            "op": "parameter",
+            "parameter_id": "tax.us.2025.parameter.form8863-phaseout-range",
+            "key": {
+              "op": "ref",
+              "name": "filing_status"
+            }
+          }
+        },
+        "then": 1,
+        "else": {
+          "op": "divide",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.form8863-income-limit-2025",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.income.agi"
+            }
+          },
+          "right": {
+            "op": "parameter",
+            "parameter_id": "tax.us.2025.parameter.form8863-phaseout-range",
+            "key": {
+              "op": "ref",
+              "name": "filing_status"
+            }
+          },
+          "rounding": "half_up",
+          "min_decimal_places": 5
+        }
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8863.income-share",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.income.agi",
+      "filing_status"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8863, lines 6 and 17: the part of either credit that income allows. All of it up to $80,000 ($160,000 on a joint return), none from $90,000 ($180,000), and none on a separate return. Five decimal places, so whole dollars of income need no rounding."
+}

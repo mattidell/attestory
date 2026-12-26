@@ -1,0 +1,204 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.form8863.student.expenses",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Adjusted qualified education expenses of one student for 2025, before the limit for either credit (Form 8863, lines 27 and 31). The student is the person who files, the spouse on a joint return, or a dependent claimed on the return.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.student.in-first-four-years",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "At the beginning of 2025 this student had not finished the first four years of college (Form 8863, line 25, answered no). No ordinary answer.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.student.half-time-in-a-program",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "For at least one term that began in 2025, or counts as beginning in 2025, this student was enrolled at least half-time in a program leading to a degree, certificate or other credential (Form 8863, line 24).",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        },
+        "description": "This student was enrolled at least half-time, for some term of 2025, in a program leading to a degree or certificate."
+      }
+    },
+    {
+      "id": "tax.us.2025.form8863.student.credit-claimed-four-years",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The American opportunity credit was claimed for this student for four tax years before 2025, by anyone (Form 8863, line 23).",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        },
+        "description": "Nobody has claimed the American opportunity credit for this student for four earlier years."
+      }
+    },
+    {
+      "id": "tax.us.2025.form8863.student.drug-conviction",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "This student was convicted before the end of 2025 of a felony for possessing or distributing a controlled substance (Form 8863, line 26).",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        },
+        "description": "This student has no felony drug conviction."
+      }
+    },
+    {
+      "id": "tax.us.2025.form8863.student-roster.source-closure",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "family-horizon",
+          "entity_kind": "kernel.family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every student whose college costs count on this return is listed, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.form8863.student-roster.vocabulary",
+  "label": "Form 8863 student vocabulary for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

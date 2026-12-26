@@ -1,0 +1,153 @@
+"""Education credits (Form 8863): what each student's costs come to, and how much is paid back.
+
+Synthetic ``demo.*`` returns only.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from tools import reference_outputs as ro
+from tools.generate_stage3_scenarios import P, Return
+
+pytestmark = pytest.mark.live
+
+F = "form8863."
+S = F + "student."
+COST, EARLY, HALF, FOUR, DRUG = (S + name for name in (
+    "expenses", "in-first-four-years", "half-time-in-a-program", "credit-claimed-four-years", "drug-conviction"))
+EARNED_HALF, ORPHAN, NOT_STUDENT = F + "earned-half-of-support", F + "no-living-parent", "form8880.taxpayer-not-student"
+CLAIMABLE, NOT_CLAIMED = "standard-deduction.can-be-claimed-as-dependent", "sli-scope.not-claimed-as-dependent"
+Model = dict[str, Any]
+Student = dict[str, Any]
+
+
+def _student(cost: float, early: str | None = "yes", **more: str) -> Student:
+    return {COST: cost, EARLY: early, **{S + name.replace("_", "-"): value for name, value in more.items()}}
+
+
+def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | None = None, *,
+           status: str = "single", born: str | None = "1985-06-15") -> Model:
+    r = Return()
+    keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
+    r.member("w2", "w2.box1-wages", keys, wages)
+    r.member("w2-box2", "w2.box2-withholding", keys, 0)
+    for index, student in enumerate(students):
+        who = {"student": r.entity(f"student-{index}", "college-student", f"Demo student {index}")}
+        for fact, value in student.items():
+            if fact == COST:
+                r.member("form8863.student-roster", fact, who, value)
+            elif value is not None:
+                r.answer(fact, value, who)
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", status)
+    if born:
+        r.answer("birth-date.taxpayer", born)
+    if status == "married_filing_jointly":
+        r.answer("birth-date.spouse", "1985-06-15")
+    for fact, value in (answers or {}).items():
+        r.answer(fact, value)
+    saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+    assert saved["outcome"] == "success", saved
+    model: Model = saved["model"]
+    return model
+
+
+def _line(model: Model, line: str) -> dict[str, Any]:
+    [found] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + line]
+    return {"value": found.get("value"), "says": [reason["sentence"] for reason in found.get("reasons", ())]}
+
+
+def _both(model: Model) -> tuple[Any, Any]:
+    """Form 1040 line 29, which is paid back, and Schedule 3 line 3."""
+    return _line(model, "form1040.line-29")["value"], _line(model, "schedule3.line-3")["value"]
+
+
+def _assumed(model: Model) -> set[str]:
+    return {item["source"].removeprefix(P).partition("|")[0] for node in model["assumptionTree"]["nodes"].values()
+            for item in node["assumed"] if F in item["source"] or NOT_CLAIMED in item["source"]}
+
+
+@pytest.mark.parametrize(("cost", "refunded", "nonrefundable"), [
+    (0, 0, 0), (700, 280, 420), (2000, 800, 1200), (3000, 900, 1350), (4000, 1000, 1500), (9000, 1000, 1500),
+])
+def test_a_student_in_the_first_four_years(cost: int, refunded: int, nonrefundable: int) -> None:
+    assert _both(_model(60000, (_student(cost),))) == (refunded, nonrefundable)
+
+
+def test_each_student_is_figured_alone_and_the_others_share_one_limit() -> None:
+    assert _both(_model(60000, (_student(4000), _student(4000)))) == (2000, 3000)
+    assert _both(_model(60000, (_student(6000, "no"), _student(7000, "no")))) == (0, 2000)
+    assert _both(_model(60000, (_student(4000), _student(3000, "no")))) == (1000, 2100)
+
+
+@pytest.mark.parametrize("fails", [
+    {"half_time_in_a_program": "no"}, {"credit_claimed_four_years": "yes"}, {"drug_conviction": "yes"},
+])
+def test_a_student_who_fails_another_test_still_counts_for_lifetime_learning(fails: dict[str, str]) -> None:
+    assert _both(_model(60000, (_student(4000, **fails),))) == (0, 800)
+
+
+@pytest.mark.parametrize(("wages", "status", "credits"), [
+    (80000, "single", (1000, 1500)), (85000, "single", (500, 750)), (89999, "single", (0, 0)), (90000, "single", (0, 0)),
+    (160000, "married_filing_jointly", (1000, 1500)), (170000, "married_filing_jointly", (500, 750)),
+    (60000, "married_filing_separately", (0, 0)),
+])
+def test_income_and_filing_status_limit_both_parts(wages: int, status: str, credits: tuple[int, int]) -> None:
+    assert _both(_model(wages, (_student(4000),), status=status)) == credits
+
+
+def test_nothing_is_asked_or_assumed_when_income_allows_no_credit() -> None:
+    model = _model(95000, (_student(4000, None),), born="2004-06-15")
+    assert _both(model) == (0, 0)
+    assert _assumed(model) == set()
+
+
+def test_the_refundable_part_is_paid_with_no_tax_left() -> None:
+    assert _both(_model(9000, (_student(4000),))) == (1000, 0)
+
+
+def test_what_is_assumed_about_a_student() -> None:
+    first = {HALF, FOUR, DRUG, NOT_CLAIMED}
+    assert _assumed(_model(60000, (_student(4000),))) == first
+    assert _assumed(_model(60000, (_student(4000, "no"),))) == {NOT_CLAIMED}
+
+
+def test_whether_a_student_is_in_the_first_four_years_is_asked() -> None:
+    says = _line(_model(60000, (_student(4000), _student(3000, None))), "form1040.line-29")["says"]
+    assert len(says) == 1 and says[0].startswith("At the start of 2025, was this student still in the first four years")
+
+
+def test_someone_claimed_by_another_person_gets_no_credit() -> None:
+    asked = _line(_model(60000, (_student(4000),), {CLAIMABLE: "yes"}), "schedule3.line-3")["says"]
+    assert asked[0].startswith("Is someone else claiming you")
+    assert _both(_model(60000, (_student(4000),), {CLAIMABLE: "yes", NOT_CLAIMED: "no"})) == (0, 0)
+    assert _both(_model(60000, (_student(4000),), {CLAIMABLE: "yes", NOT_CLAIMED: "yes"})) == (1000, 1500)
+
+
+@pytest.mark.parametrize(("born", "answers", "refunded"), [
+    ("2002-01-01", {}, 1000),                                         # 24 at the end of the year
+    ("2002-01-02", {EARNED_HALF: "yes"}, 1000),
+    ("2002-01-02", {EARNED_HALF: "no", NOT_STUDENT: "yes"}, 1000),
+    ("2002-01-02", {EARNED_HALF: "no", NOT_STUDENT: "no"}, 0),
+    ("2002-01-02", {EARNED_HALF: "no", NOT_STUDENT: "no", ORPHAN: "yes"}, 1000),
+    ("2007-01-01", {EARNED_HALF: "no", NOT_STUDENT: "yes"}, 1000),    # 19
+    ("2007-01-02", {EARNED_HALF: "no", NOT_STUDENT: "yes"}, 0),       # 18: a student or not
+    ("2008-01-01", {EARNED_HALF: "yes"}, 1000),
+    ("2008-01-02", {EARNED_HALF: "yes"}, 0),                          # under 18 whatever they earned
+    ("2008-01-02", {ORPHAN: "yes"}, 1000),
+])
+def test_someone_under_24_may_only_use_the_credit_against_tax(born: str, answers: dict[str, str], refunded: int) -> None:
+    assert _both(_model(60000, (_student(4000),), answers, born=born)) == (refunded, 2500 - refunded)
+
+
+def test_the_questions_for_someone_under_24_come_one_at_a_time() -> None:
+    def asks(answers: dict[str, str], born: str | None = "2004-06-15") -> str:
+        return str(_line(_model(60000, (_student(4000),), answers, born=born), "form1040.line-29")["says"][0])
+
+    assert asks({}).startswith("Was what you earned from work in 2025 at least half")
+    assert asks({EARNED_HALF: "no"}).startswith("Were you a full-time student")
+    assert asks({}, None) == "What is your date of birth?"
+    assert _both(_model(60000, (_student(4000),), status="married_filing_jointly", born="2004-06-15")) == (1000, 1500)

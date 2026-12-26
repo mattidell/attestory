@@ -151,36 +151,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule3.credit-education",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "The part of the education credits that only reduces tax, before the limit for tax: the American opportunity and lifetime learning credits (Form 8863, line 9 plus line 18). An amount the person enters. $0 means none.",
-      "value_schema": {
-        "type": "number",
-        "minimum": 0
-      },
-      "version": "v1",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "You have no education credit that reduces your tax. Check this if you paid for college or a course."
-      }
-    },
-    {
       "id": "tax.us.2025.form8880.taxpayer-contributions",
       "identity_keys": [
         {

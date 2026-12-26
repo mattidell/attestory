@@ -1406,6 +1406,11 @@
       "version": "v2"
     },
     {
+      "checksum": "76347d89215079d76370f38539c986dfba42566fa3253915db3644fff26e0fa4",
+      "id": "tax.us.2025.closure-mapping.form8863-student-roster",
+      "version": "v1"
+    },
+    {
       "checksum": "20aa4cd217830aa4ac71bde3febf23c92d1d9fb7af3c1f227ba79fe452259597",
       "id": "tax.us.2025.closure-mapping.gambling-losses",
       "version": "v2"
@@ -1491,12 +1496,12 @@
       "version": "v1"
     },
     {
-      "checksum": "4f19391494e43ac4eb953c650b8e5f288fd8ef80165bcdb192b746da4e657e7c",
+      "checksum": "3e71915b8faa44043fe3d8ffd3f65b1a77e102a3252f13cf9496051a7d233324",
       "id": "tax.us.2025.ctc-return-questions.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "b743c7caae07f460e3ed71c220440f955a017fa8bd5bf34ab8d31a5ca1fcb297",
+      "checksum": "fe9ebb2fde2f540e7f5ffc020d0b708bfa5e6f0b63fd4d34565e6aa2adb14403",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -2311,7 +2316,7 @@
       "version": "v4"
     },
     {
-      "checksum": "27ad42de0d36c2eb34453faadabae0cdccd84b0a2ccdcce69e8f8fd3b1916c36",
+      "checksum": "637b458299ffb009651ced590f3d5c3f239a81627b44ed0dc225fa321f089051",
       "id": "tax.us.2025.form1040.line-29",
       "version": "v1"
     },
@@ -2433,6 +2438,16 @@
     {
       "checksum": "a85e6313f47edee9a3cc411779d7642d573a6c026a9bf213ac4e3cd87519887a",
       "id": "tax.us.2025.form1065-k1.vocabulary",
+      "version": "v1"
+    },
+    {
+      "checksum": "de572001535d9369026c766fe4681af8797cc599dca8bb4454f016041452dc48",
+      "id": "tax.us.2025.form8863.student-roster",
+      "version": "v1"
+    },
+    {
+      "checksum": "72183f9f31b104cb1e542a7758ba682e6ea05b4e3b84f067379a50e23744816c",
+      "id": "tax.us.2025.form8863.student-roster.vocabulary",
       "version": "v1"
     },
     {
@@ -2896,6 +2911,41 @@
       "version": "v1"
     },
     {
+      "checksum": "67c7e21bb4199052dbaeb77c3059e2ba760b81983909690fa13ce8541554ee56",
+      "id": "tax.us.2025.input-question.form8863-earned-half-of-support",
+      "version": "v1"
+    },
+    {
+      "checksum": "6c1c528a762738b37f362ccef25dc7dd7bda545325b8ae3313dd803c62a41aa2",
+      "id": "tax.us.2025.input-question.form8863-no-living-parent",
+      "version": "v1"
+    },
+    {
+      "checksum": "dfcb59d496f147396d049cc9730762663f3011595e7fbd0eba774c8a015f3fb3",
+      "id": "tax.us.2025.input-question.form8863-student-drug-conviction",
+      "version": "v1"
+    },
+    {
+      "checksum": "96a219276d3f8d145c4ca0ffd43855db7b96ac53460eaf73668b35442133499d",
+      "id": "tax.us.2025.input-question.form8863-student-expenses",
+      "version": "v1"
+    },
+    {
+      "checksum": "9ba687bbebde6575636d536dbad2f6dbcec95dd1f1b27fcc828e23232579a4f3",
+      "id": "tax.us.2025.input-question.form8863-student-four-years-claimed",
+      "version": "v1"
+    },
+    {
+      "checksum": "8763c1e9bb3ff1b54b2d07a694323506e24baa7553134f395b640ac51885965c",
+      "id": "tax.us.2025.input-question.form8863-student-half-time",
+      "version": "v1"
+    },
+    {
+      "checksum": "1038761d504fd8b769dae32dec215b243855b5f1c72a39e2fedca571d690cb2e",
+      "id": "tax.us.2025.input-question.form8863-student-in-first-four-years",
+      "version": "v1"
+    },
+    {
       "checksum": "8edd0257f7e6f548b0cc11a0dc6681e3d2a2e029c0d37097d8de0a86a6a22750",
       "id": "tax.us.2025.input-question.form8880-distributions",
       "version": "v1"
@@ -3073,11 +3123,6 @@
     {
       "checksum": "bc1ee732a2d61e41f92b36a13b6e9c8569736d14a61a8c247b9b84af5091b3e5",
       "id": "tax.us.2025.input-question.odc-taxpayer-tin",
-      "version": "v1"
-    },
-    {
-      "checksum": "fe14d667f956a8c5190061ea84b7ef9a0dd48d69ecf931d59c62dfba71e9b5e3",
-      "id": "tax.us.2025.input-question.payments-american-opportunity-credit",
       "version": "v1"
     },
     {
@@ -3263,11 +3308,6 @@
     {
       "checksum": "1ff963f80f892d03f00361df16c097b1115dff96e6116ec17b9f4a94b5236be4",
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
-      "version": "v1"
-    },
-    {
-      "checksum": "dbab4c9bcd1682d95dbb5830ffd1d1350071ba62b53f65ff348701e220317545",
-      "id": "tax.us.2025.input-question.schedule3-credit-education",
       "version": "v1"
     },
     {
@@ -3608,6 +3648,21 @@
     {
       "checksum": "b003d1ecd59a5f667421f4148c4adb5551abaf09d1b5006e8a6dc3c2700f3ce1",
       "id": "tax.us.2025.parameter.form2441-credit-allowed",
+      "version": "v1"
+    },
+    {
+      "checksum": "769989118e10519ca48ea6ecbe5362d4bc3c123c34734458782ee2e3a621f339",
+      "id": "tax.us.2025.parameter.form8863-credit-allowed",
+      "version": "v1"
+    },
+    {
+      "checksum": "9cd79a28fecaeaf2a430fb0ba6b95d5360be6b46a2d056e0bcc9ed00e1fa5ae2",
+      "id": "tax.us.2025.parameter.form8863-income-limit-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "2013f4f44021f37cbc1fe03ef6b342b062445d6828aea8c3642ff5f7184200bf",
+      "id": "tax.us.2025.parameter.form8863-phaseout-range",
       "version": "v1"
     },
     {
@@ -5816,7 +5871,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ab5263734394b800b06967a3d994d96edf5a4597c48a83781bdc338fe1089f73",
+      "checksum": "6a9d4bcdc8f473ab8b80909aadffb2d0e0fdd27131128aa5f3c626837b6db83f",
       "id": "tax.us.2025.rule.form1040-line29",
       "version": "v1"
     },
@@ -6028,6 +6083,76 @@
     {
       "checksum": "3565819464dc768e30c0cde0005091d8a8dc1572c8092703c632dc1b5e02c1e0",
       "id": "tax.us.2025.rule.form2441.whose-forms-needed",
+      "version": "v1"
+    },
+    {
+      "checksum": "c1ffba5453e4b3bb45d28b8de839c684a2432e06b2f2f5196218ad3554074b94",
+      "id": "tax.us.2025.rule.form8863.age-group",
+      "version": "v1"
+    },
+    {
+      "checksum": "59e68f03272ea24a893095deb390bac15deb95f0008f47578375ae93fc706d66",
+      "id": "tax.us.2025.rule.form8863.credit-allowed",
+      "version": "v1"
+    },
+    {
+      "checksum": "25f6ca3433420caf63b74f3c3cc4d891d41b9ba1b9be91fae27ac3320fd3da27",
+      "id": "tax.us.2025.rule.form8863.income-share",
+      "version": "v1"
+    },
+    {
+      "checksum": "426820d097107d2c117eb81383ddbae78baa91caab57bd6252a9d8b57ba2752c",
+      "id": "tax.us.2025.rule.form8863.line1-american-opportunity",
+      "version": "v1"
+    },
+    {
+      "checksum": "5344e19509696edccc79db1496b94cef8528606cebfb61450bdeeb39f6e692da",
+      "id": "tax.us.2025.rule.form8863.line10-lifetime-learning",
+      "version": "v1"
+    },
+    {
+      "checksum": "425f4c3aa226fd8a181c0eb33d7e11941d8e2cfc3c2b5502d8fc3a23a78346b5",
+      "id": "tax.us.2025.rule.form8863.line7",
+      "version": "v1"
+    },
+    {
+      "checksum": "19e9ff338a9ebc754d7a197471a73914b24377cef9c1eaa1b4c52273f31d3927",
+      "id": "tax.us.2025.rule.form8863.line8-refundable",
+      "version": "v1"
+    },
+    {
+      "checksum": "9b804d4c1db2bccfcb94af000b0ead4f3d0d27919a348ddf12cf77b47be6272f",
+      "id": "tax.us.2025.rule.form8863.nonrefundable",
+      "version": "v1"
+    },
+    {
+      "checksum": "f75144158ba6fd184478550305cf645f6a1150ebca03160ecbd55d989cf25eab",
+      "id": "tax.us.2025.rule.form8863.refundable-allowed",
+      "version": "v1"
+    },
+    {
+      "checksum": "376efca05d5b0a760b739d6511304dfea71624e7b797a5d0301d1e0645ed4bde",
+      "id": "tax.us.2025.rule.form8863.student.american-opportunity-applies",
+      "version": "v1"
+    },
+    {
+      "checksum": "2129d361995dcbea54fbf83696faa17fc6269e65800910949b91d4d1a6f71d37",
+      "id": "tax.us.2025.rule.form8863.student.line30",
+      "version": "v1"
+    },
+    {
+      "checksum": "b7ee3d19e7e86d5de2596c7dac2382ea974d4561d994f4a69789b05ba2eadc68",
+      "id": "tax.us.2025.rule.form8863.student.line31",
+      "version": "v1"
+    },
+    {
+      "checksum": "c34bf66b402544fc4100df4d7ffa5cace30e51ee48b71e6bd17e85a10178543a",
+      "id": "tax.us.2025.rule.form8863.student.other-tests-met",
+      "version": "v1"
+    },
+    {
+      "checksum": "75ca8900f25cc8c3d190939a1180ce12f603e2fa9af815ad1e54488f07944899",
+      "id": "tax.us.2025.rule.form8863.years-known",
       "version": "v1"
     },
     {
@@ -6946,7 +7071,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3e91e6e33cc21a9d9de2d11af4fca4e26ae1e3be872c7bea0f08f4531f79c40d",
+      "checksum": "2164e262b106290e3517c55309e409281b6f263d0fa988c995f839a23ff93a18",
       "id": "tax.us.2025.rule.schedule3-line3",
       "version": "v1"
     },
@@ -6973,11 +7098,6 @@
     {
       "checksum": "14caa0a089e4762fb08d473f8e94983955cb2b742fc2e1d0637c82d2260cc4fc",
       "id": "tax.us.2025.rule.schedule3-scope.no-other-part1-credits-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "83030acd2a47d622877529107932f44fb199030e87e8ca8d50e8816e0e4827f7",
-      "id": "tax.us.2025.rule.schedule3.credit-education-entered",
       "version": "v1"
     },
     {
@@ -7751,7 +7871,7 @@
       "version": "v1"
     },
     {
-      "checksum": "67f1e33594242ecd97c54088c5571e66e3beee8dc65726dd792f908a77c0398e",
+      "checksum": "12c0ec29cc1bced364a41eea72a22cd2194c35b0dc0ea3b6ebbd3c0a2ef6ff5a",
       "id": "tax.us.2025.schedule3.line-3",
       "version": "v1"
     },
@@ -7936,7 +8056,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d8d4c27734c03d8a45678126c9ab19318770f5285f09dd2747c51e61d47430df",
+      "checksum": "ff8a120dd29c4852febfa3649cb502321a454ec06c1b4fc9d67b01985cf91294",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -7953,7 +8073,7 @@
   ],
   "packages": [
     {
-      "checksum": "d48e30770765304606656a22167feb42af7dfe1c89895da14adef34e375ea4a4",
+      "checksum": "7c0dfcd47770660cbf0d1a81f28ed9bafb0ba9e247b5b7ba1da141e79f52cd0e",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

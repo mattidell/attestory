@@ -1,6 +1,6 @@
 {
   "schema": "rule-artifact.v1",
-  "id": "tax.us.2025.rule.schedule3.credit-education-entered",
+  "id": "tax.us.2025.rule.form8863.line1-american-opportunity",
   "version": "v1",
   "scope": {
     "tax_year": 2025,
@@ -11,33 +11,53 @@
   "requires": [],
   "pins": [],
   "when": true,
-  "publishes": "tax.us.2025.schedule3.credit-education-entered",
+  "publishes": "tax.us.2025.form8863.line1-american-opportunity",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": []
   },
   "citations": [],
-  "notes": "1 when the education credits that only reduce tax are entered.",
+  "notes": "Form 8863, line 1: line 30 of every student, before the limit for income.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",
     "paths": [
       {
-        "id": "on-record",
+        "id": "recorded",
         "activity": {
           "kind": "source_nonempty",
           "member_fact_types": [
             {
-              "id": "tax.us.2025.schedule3.credit-education",
+              "id": "tax.us.2025.form8863.student.expenses",
               "version": "v1"
             }
           ]
         },
-        "reads_subject_results": [],
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.form8863.student.line30",
+            "subject": {
+              "id": "tax.us.2025.form8863.student.expenses",
+              "version": "v1"
+            }
+          }
+        ],
         "requires": [],
         "pins": [],
-        "when": true,
-        "value": 1
+        "when": {
+          "op": "require_closed",
+          "source_set": "tax.us.2025.form8863.student-roster"
+        },
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "collect",
+              "name": "tax.us.2025.form8863.student.line30",
+              "source_set": "tax.us.2025.form8863.student-roster"
+            }
+          ]
+        }
       },
       {
         "id": "inert",
@@ -71,7 +91,7 @@
     "refusal": {
       "code": "DEPENDENCY_INVALID",
       "missing": [
-        "schedule3-credit-education-entered-inert-path-conflict"
+        "form8863-line1-american-opportunity-inert-path-conflict"
       ],
       "pins": []
     }

@@ -1,0 +1,48 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.student.line31",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form8863.student.expenses",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form8863.student.american-opportunity-applies",
+    "tax.us.2025.form8863.student.expenses"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.student.american-opportunity-applies"
+      },
+      "right": 1
+    },
+    "then": 0,
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.form8863.student.expenses"
+    }
+  },
+  "publishes": "tax.us.2025.form8863.student.line31",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.student.american-opportunity-applies",
+      "tax.us.2025.form8863.student.expenses"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8863, line 31, for one student whose costs do not count for the American opportunity credit, which is always worth more."
+}
