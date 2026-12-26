@@ -284,6 +284,7 @@ def test_student_loan_closure_is_a_new_page_question_with_one_card() -> None:
     rule = P + "rule.sli-worksheet"
     assert _missing(saved, rule) == [
         "filing_status",
+        "rounding.convention",
         P + "income.total-income",
         P + "sli-scope.legally-obligated-for-interest-effective",
         P + "income-exclusions.no-form-2555-effective",

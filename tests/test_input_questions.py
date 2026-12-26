@@ -267,10 +267,11 @@ class CasesOnV72(unittest.TestCase):
         for line in ("33", "34", "35a", "37"):
             self.assertIsNone(got[line], line)
 
-    def test_e8_a_fact_the_application_supplies_keeps_the_generic_text(self) -> None:
+    def test_e8_a_missing_rounding_answer_is_asked_for_on_every_line_it_blocks(self) -> None:
         got = blocked(loaded("rounding"))
         self.assertTrue(got)
-        self.assertEqual({r for r in got.values() if r}, set())
+        for line, reasons in got.items():
+            self.assertTrue(any(r.startswith("This return rounds every amount to whole dollars") for r in reasons or ()), line)
 
     def test_a_line_held_only_by_an_unconfirmed_family_names_its_closure_question(self) -> None:
         got = blocked(loaded("div-b4"))
