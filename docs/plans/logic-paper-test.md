@@ -723,6 +723,21 @@ Each item is its own reviewed change, and each gets a logic review.
        The app asks anyway.
      - The amount for other money put in used to include box 12. One saved before this
        change isn't corrected. The committed saved returns only have $0 there.
+   - *A box without its form. Built.* A box entered for a form with no main amount, such as
+     tax withheld with no wages, still counted, and the income was left out of the return
+     without a word. Now:
+     - The income line for that form waits and asks for the main amount, so there is no
+       refund or tax due until it is entered or the box is removed.
+     - It covers Forms W-2, 1099-INT, 1099-OID, 1099-DIV, 1099-G, 1099-R for an IRA, and
+       SSA-1099. Where a form has several main amounts, any one of them will do.
+     - Foreign tax paid on Form 1099-DIV, and tax withheld on Form W-2G, were already
+       refused without their main amount. Form 1099-B has its own question for tax withheld
+       with no sale.
+     Decided provisionally:
+     - The question names the box to enter, not which form it is on. Box 12 had its own check
+       for this, from the change before, and now uses this one.
+     - A main amount of $0 is taken as given, beside any amount in another box.
+     - The line for tax withheld still shows what was entered. The refund waits.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1078,13 +1093,17 @@ Each item is its own reviewed change, and each gets a logic review.
   - Someone could count box 12 again in the other total. The question says to leave it out,
     and nothing checks it. *Provisional.*
   - Box 12 on a slip with no wages on record still counted. *Fixed:* it asks for box 1. Tax
-    withheld in box 2 of such a slip still counts. *Planned,* for every box.
+    withheld in box 2 of such a slip still counted. *Fixed* next, for every box.
   - Someone who can be claimed as a dependent was asked whose each form is, and someone too
     young for the credit was asked about IRAs and assumed not to be a student. None of it
     could matter. *Fixed:* both are settled first.
   - On a joint return with an IRA deduction, what a spouse too young for the credit put in is
     still read, and assumed to be $0. It can explain the deduction, so the other spouse
     isn't asked. *Kept,* because leaving it out would assume $0 without saying so.
+- **Step 6, a box without its form.** Each box was entered alone and then with the main
+  amount of its form.
+  - Tax withheld with no income raised the refund and said nothing. *Fixed.*
+  - The first draft stopped a Form 1099-DIV with only capital gains and $0 in box 1b. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
