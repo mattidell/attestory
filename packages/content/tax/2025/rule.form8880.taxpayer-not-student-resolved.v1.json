@@ -41,7 +41,7 @@
       "fails": [
         "no"
       ],
-      "description": "You weren't a full-time student, or in full-time on-farm training, in 2025. A student can't take this credit."
+      "description": "You were neither a full-time student nor in full-time on-farm training in 2025. A student can't take this credit."
     },
     "combine": "all",
     "children": [],

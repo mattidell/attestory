@@ -1491,7 +1491,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3efef86316c6d4454acfd9c9f950b936bfabccf77480a8c75a2d3f5d29a76d87",
+      "checksum": "a8ce3d81d36b28f5e40950abf0c82d15dfed259cea66ce52ba9d08e51c56ce27",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -5941,7 +5941,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fab2d0ac4c611f44c43441c323db76868e1db1622a21ba92543fa8187c048ceb",
+      "checksum": "019fd5ff6494933a78743dacfad500db39713c579df49007c3aaa9019dac10c2",
       "id": "tax.us.2025.rule.form8880.spouse-not-student-resolved",
       "version": "v1"
     },
@@ -5966,7 +5966,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4bf84505228865b214dd699ece29a1e15ab0d77bede46c117aca9b8700b42831",
+      "checksum": "217c896839993f2d26e5bac5d3871d8438db2dd1991b6ef0ee54ff7bd56466a8",
       "id": "tax.us.2025.rule.form8880.taxpayer-not-student-resolved",
       "version": "v1"
     },

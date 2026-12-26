@@ -316,7 +316,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The person who files was not a full-time student, or in full-time on-farm training, in any part of five calendar months of 2025 (Form 8880). yes means they were not.",
+      "title": "The person who files was neither a full-time student nor in full-time on-farm training in any part of five calendar months of 2025 (Form 8880). yes means they were neither.",
       "value_schema": {
         "enum": [
           "yes",
@@ -341,7 +341,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The spouse on a joint return was not a full-time student, or in full-time on-farm training, in any part of five calendar months of 2025 (Form 8880). yes means they were not.",
+      "title": "The spouse on a joint return was neither a full-time student nor in full-time on-farm training in any part of five calendar months of 2025 (Form 8880). yes means they were neither.",
       "value_schema": {
         "enum": [
           "yes",

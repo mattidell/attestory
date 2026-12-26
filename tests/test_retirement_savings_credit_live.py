@@ -152,4 +152,4 @@ def test_a_yes_to_the_student_question_is_the_answer_that_rules_the_credit_out()
     for who, verb in (("taxpayer", "Were you"), ("spouse", "Was your spouse")):
         question = core_v1.load_content(f"input-question.form8880-{who}-student.json")
         assert question["question"].startswith(f"{verb} a full-time student")
-        assert facts[question["fact_type"]["id"]].endswith("yes means they were not.")
+        assert facts[question["fact_type"]["id"]].endswith("yes means they were neither.")
