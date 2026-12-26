@@ -89,4 +89,4 @@ def test_a_child_tax_credit_line_gets_a_reason_that_fits_it() -> None:
     model = _model(100000, {"eic.no-unsupported-situations": "no"}, child=True)
     assert _line(model, "form1040.line-27a")["value"] == 0
     says = _line(model, "form1040.line-19")["says"]
-    assert any("a child tax credit that depends on it" in sentence for sentence in says)
+    assert any("the child tax credit, and the earned income credit if your income is low enough" in sentence for sentence in says)

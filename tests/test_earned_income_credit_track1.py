@@ -359,7 +359,7 @@ class Credit(unittest.TestCase):
         self.assertNotIn(LINE27A, pubs_after)
         row = _row(blocked_after, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_INVALID")
-        self.assertEqual(row["missing"], [])
+        self.assertEqual(row["missing"], ["tax.us.2025.eic.no-unsupported-situations"])
         schemas = DerivationSchemas()
         kernel = compute_currency(
             project(tuple(dict(act) for act in after_acts), schemas.registry)
@@ -420,7 +420,7 @@ class Credit(unittest.TestCase):
         self.assertNotIn(LINE27A, pubs)
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_INVALID")
-        self.assertEqual(row["missing"], [])
+        self.assertEqual(row["missing"], ["tax.us.2025.eic.no-unsupported-situations"])
         self.assertIn(pubs[UNSUP_EFFECTIVE]["id"], {pin["id"] for pin in row["pins"]})
         self.assertIn(_finding_id(raw, UNSUP), _closure(pubs, UNSUP_EFFECTIVE))
 
@@ -513,7 +513,7 @@ class Credit(unittest.TestCase):
         self.assertNotIn(LINE27A, pubs)
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_INVALID")
-        self.assertEqual(row["missing"], [])
+        self.assertEqual(row["missing"], ["tax.us.2025.eic.no-unsupported-situations"])
         self.assertIn(pubs[UNSUP_EFFECTIVE]["id"], {pin["id"] for pin in row["pins"]})
         self.assertIn(_finding_id(raw, UNSUP), _closure(pubs, UNSUP_EFFECTIVE))
 
@@ -578,7 +578,7 @@ class Credit(unittest.TestCase):
         self.assertNotIn(LINE27A, pubs)
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_INVALID")
-        self.assertEqual(row["missing"], [])
+        self.assertEqual(row["missing"], ["tax.us.2025.eic.no-unsupported-situations"])
         self.assertIn(pubs[UNSUP_EFFECTIVE]["id"], {pin["id"] for pin in row["pins"]})
         self.assertIn(_finding_id(raw, UNSUP), _closure(pubs, UNSUP_EFFECTIVE))
 

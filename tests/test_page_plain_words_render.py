@@ -308,6 +308,25 @@ def test_unmapped_attachment_code_fails_closed() -> None:
     assert "NOT_A_REAL_CODE" not in report["first_read_text"]
 
 
+def _waiting_attachment(reasons: list[object]) -> dict[str, Any]:
+    return _render(_model([], attachments=[{
+        "id": "demo.attachment.one", "title": "Synthetic attachment",
+        "resolved": {"disposition": "blocked", "activeCodes": ["DEPENDENCY_ABSENT"], "reasons": reasons},
+    }]))
+
+
+def test_blocked_attachment_shows_its_questions_as_text() -> None:
+    report = _waiting_attachment([{"sentence": "Do you have a demo account <b>abroad</b>?"}])
+    assert report["section_errors"] == 0
+    assert "Do you have a demo account <b>abroad</b>?" in report["first_read_text"]
+
+
+def test_unreadable_attachment_reason_fails_closed() -> None:
+    report = _waiting_attachment([{"sentence": ""}])
+    assert report["section_errors"] == 1
+    assert report["reason_codes"] == ["unrecognized-attachment-reason"]
+
+
 def test_known_mortgage_link_disposition_stays_plain() -> None:
     assert _reader_labels()["affirmed"] == "Confirmed"
 

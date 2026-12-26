@@ -7,5 +7,5 @@
     "version": "v1"
   },
   "value": "no",
-  "explanation": "You said one of the situations that change the earned income credit applies to you, such as self-employment, an earlier year when the credit was reduced or denied, or rental income. If that is wrong, change your answer. If it is right, this return doesn't work out the earned income credit, or a child tax credit that depends on it, so those lines and the ones that use them stay open."
+  "explanation": "You said one of the situations that change the earned income credit applies to you, such as self-employment, an earlier year when the credit was reduced or denied, or rental income. If that is wrong, change your answer. If it is right, this return can't work out the credits that depend on it: the child tax credit, and the earned income credit if your income is low enough for it. The lines that wait on them stay open."
 }

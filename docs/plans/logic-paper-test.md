@@ -764,7 +764,8 @@ Each item is its own reviewed change, and each gets a logic review.
        and without that answer nearly every line was blank.
      - Schedule B asks about a foreign account and a foreign trust, and for the country only
        after a "yes". They are asked, not assumed, because the person signs to them. With
-       $1,500 or less of interest and of dividends, nothing is asked.
+       $1,500 or less of interest and of dividends, and no interest passed on to someone
+       else, nothing is asked.
      - An answer that an unusual situation applies says why the earned income credit stops.
      - A check finds any fact a line can wait for that has no question, and keeps the ones
        left on a list. It can't tell whether a question reaches the line that waits.
@@ -1163,8 +1164,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - The most ordinary was a missing rounding answer. *Fixed.*
   - Some recorded answers stop a line and don't say why: other debt on a home, a ceiling
     below the balance, and interest that is both a nominee's and split. *Planned.*
-  - A "no" about Form 2555 beside a "yes" about the other earned income credit situations
-    stops the credit without saying the two disagree. *Planned.*
+  - Someone who says they file Form 2555, and also that no unusual situation applies, has the
+    earned income credit stopped without being told the two disagree. *Planned.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
