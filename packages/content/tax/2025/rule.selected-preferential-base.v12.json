@@ -1269,20 +1269,52 @@
         "else": {
           "op": "choose",
           "when": {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.schedule-d-required.conclusion",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.schedule-d-required.conclusion",
-                "version": "v1"
+            "op": "any",
+            "args": [
+              {
+                "cmp": "eq",
+                "left": {
+                  "name": "tax.us.2025.schedule-d-required.conclusion",
+                  "op": "ref"
+                },
+                "op": "categorical_compare",
+                "right": {
+                  "fact_type": {
+                    "id": "tax.us.2025.schedule-d-required.conclusion",
+                    "version": "v1"
+                  },
+                  "op": "category_literal",
+                  "value": "no"
+                }
               },
-              "op": "category_literal",
-              "value": "no"
-            }
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused"
+                },
+                "right": 1
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused"
+                },
+                "right": 1
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
+                },
+                "right": 1
+              }
+            ]
           },
           "then": true,
           "else": {

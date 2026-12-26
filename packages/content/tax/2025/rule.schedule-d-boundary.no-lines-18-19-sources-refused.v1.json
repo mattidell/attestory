@@ -100,7 +100,7 @@
     "refusal": {
       "code": "DEPENDENCY_INVALID",
       "missing": [
-        "schedule-d-boundary-form8949-in-class-refused-inert-path-conflict"
+        "schedule-d-boundary-no-lines-18-19-sources-refused-inert-path-conflict"
       ],
       "pins": []
     }

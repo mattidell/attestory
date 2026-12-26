@@ -39,7 +39,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "Line 16 is computed here only when you recorded a sale, or when Schedule D is not required and your qualified dividends and capital gain fit your capital gain distributions answer. Neither is true on this return."
+      "explain": "Line 16 is computed here only when you recorded a sale, or when Schedule D is not required. Neither is true on this return."
     }
   }
 }

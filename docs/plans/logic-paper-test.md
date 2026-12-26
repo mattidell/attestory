@@ -753,7 +753,9 @@ Each item is its own reviewed change, and each gets a logic review.
        D required, a distribution is the only capital gain there can be.
      - Someone who says they have another capital gain, such as one from a Schedule K-1, is
        stopped and told why. Before, that counted only when a sale was also on record, and
-       otherwise the return finished without the gain.
+       otherwise the return finished without the gain. The page no longer says Schedule D
+       isn't needed, or assumes box 2a is the only gain. With assumptions about capital
+       gains turned off, the open questions come first, and this reason only after them.
      - A capital gain distribution that came with no Form 1099-DIV has to be entered as
        if it did. *Provisional.*
    - The rest, most-asked first.
@@ -1133,7 +1135,10 @@ Each item is its own reviewed change, and each gets a logic review.
     here.
   - An answer that there is another capital gain was ignored with no sale on record, and the
     refund came out without it. *Fixed.*
-  - *Planned:* a check that every answer a line can wait for has a question.
+  - *Planned,* next: a check that every answer a line can wait for has a question. Found so
+    far with none: how to round, four answers about a home loan linked to a borrowing, and
+    the foreign account and trust questions on Schedule B. Some recorded answers also stop a
+    line and don't say why, such as an unusual situation for the earned income credit.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

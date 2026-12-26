@@ -109,6 +109,11 @@ def test_another_gain_the_person_reported_stops_the_tax_and_says_why(
         answer: str, forms: tuple[tuple[int, int | None, int | None], ...]) -> None:
     model = _model(90000, *forms, answers={"schedule-d-boundary." + answer: "no"})
     assert _values(model, "7a", "16", "34") == [None, None, None]
-    [line] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + "form1040.line-7a"]
-    assert any("You said" in reason["sentence"] for reason in line["reasons"])
+    for name in ("7a", "16", "34"):
+        [line] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == f"{P}form1040.line-{name}"]
+        assert any("You said" in reason["sentence"] for reason in line["reasons"]), name
+    # Schedule D may be needed, so nothing says it isn't, and nothing assumes box 2a is the only gain.
+    assumed = {item["source"].removeprefix(P): item.get("value") for node in model["assumptionTree"]["nodes"].values()
+               for item in node["assumed"]}
+    assert assumed.get("exception1.only-box2a-capital-gains") != "yes"
     assert _values(_model(90000, *forms, answers={"schedule-d-boundary." + answer: "yes"}), "16") != [None]
