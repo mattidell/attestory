@@ -625,7 +625,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - What one Form W-2 has over $5,000 in box 10 is taken to be in box 1 already, as the
        employer must do.
      - On a joint return, household pay and other pay entered for both aren't given to
-       either spouse. The question about the lower earner asks for them.
+       either spouse. The question about the lower earner asks for them. When both earned
+       the same on Forms W-2, it is about the one with less in box 10.
      - If the lower earner's other earnings make them the higher earner, the limit is the
        other spouse's Forms W-2 alone.
      - A married person filing separately gets no credit, though a few who live apart can.
@@ -637,7 +638,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Benefits carried in from 2024 are read only when box 10 has an amount or care was
        paid for. With neither, they would be taxed, and the app doesn't ask.
      - Taxed benefits count as earnings for the credit, of whoever got them. They are split
-       in proportion to what each spouse has in box 10. Benefits carried in from 2024 with
+       in proportion to what each spouse has in box 10, without what is in box 1 already.
+       Benefits carried in from 2024 with
        nothing in box 10 go to the spouse who earned more, because nobody says whose they
        were.
    - The rest, most-asked first.
