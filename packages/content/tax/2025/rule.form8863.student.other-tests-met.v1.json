@@ -13,7 +13,6 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.credit-possible",
     "tax.us.2025.form8863.student.expenses",
     "tax.us.2025.form8863.student.half-time-in-a-program",
     "tax.us.2025.form8863.student.credit-claimed-four-years",
@@ -23,6 +22,16 @@
   "when": {
     "op": "all",
     "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.credit-possible"
+          }
+        ]
+      },
       {
         "op": "compare",
         "cmp": "eq",
@@ -131,7 +140,6 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.credit-possible",
       "tax.us.2025.form8863.student.expenses",
       "tax.us.2025.form8863.student.half-time-in-a-program",
       "tax.us.2025.form8863.student.credit-claimed-four-years",

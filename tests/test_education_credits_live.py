@@ -131,8 +131,9 @@ def test_a_student_nothing_was_paid_for_is_not_asked_about() -> None:
 
 
 def test_someone_claimed_by_another_person_gets_no_credit() -> None:
-    asked = _line(_model(60000, (_student(4000),), {CLAIMABLE: "yes"}), "schedule3.line-3")["says"]
-    assert asked[0].startswith("Is someone else claiming you")
+    waiting = _model(60000, (_student(4000),), {CLAIMABLE: "yes"})
+    assert _line(waiting, "schedule3.line-3")["says"][0].startswith("Is someone else claiming you")
+    assert _assumed(waiting) == set()
     claimed = _model(60000, (_student(4000, None),), {CLAIMABLE: "yes", NOT_CLAIMED: "no"})
     assert _both(claimed) == (0, 0) and _assumed(claimed) == set()
     assert _both(_model(60000, (_student(4000),), {CLAIMABLE: "yes", NOT_CLAIMED: "yes"})) == (1000, 1500)
