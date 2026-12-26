@@ -1,35 +1,17 @@
-"""Track 3 deliverable 1: declared-absence fact-type citizens and their
-package admission (ADR-0038 decision 1, production condition 1).
+"""Package admission of the facts a ``conditional_dependency_set`` reads as categories.
 
-Covers: the committed capital-gain-distributions fact type validates on the
-ADR-0032/ADR-0036 categorical taxpayer-assertion pattern (bundle-adoption,
-not bare members, per the Track 2 ``scheduleb.bundle.json`` precedent); and
-package admission rejects a ``conditional_dependency_set`` member fact type
-whose domain is not exactly {yes, no} - a boolean encoding, an open string
-domain, and a non-yes/no-labeled two-value enum are each separately proven
-rejected.
+A member fact type whose domain is not exactly {yes, no} is rejected: a boolean, an open
+string and a two-value enum with other names are each shown rejected. So is a category
+literal pinned to a version the package does not select.
 """
 
 from __future__ import annotations
 
-import json
 import unittest
-from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
-from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
-from tests import core_v1
-
-CONTENT = TAX_CONTENT_DIR
-BUNDLE_FILE = "qdcg.bundle.json"
-CG_DIST = "tax.us.2025.capital-gain-distributions"
-SCHED_D_CONCLUSION = "tax.us.2025.schedule-d-required.conclusion"
-
-
-def load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
 
 
 def _demo_fact_type(fact_id: str, value_schema: dict[str, Any]) -> dict[str, Any]:

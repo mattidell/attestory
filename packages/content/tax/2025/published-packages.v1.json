@@ -7011,6 +7011,21 @@
       "version": "v1"
     },
     {
+      "checksum": "576d5861d0d338ebf44d554d97d1bed5f9ab29dc3369268a1ce9f972a375da0e",
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-1099da-or-qof-refused",
+      "version": "v1"
+    },
+    {
+      "checksum": "a048a476320afb36dac17a67c8db5b1296dd4872cc93813690df9088ef52784e",
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-lines-18-19-sources-refused",
+      "version": "v1"
+    },
+    {
+      "checksum": "a22a476440c5b799127a8e75c22249ac4b2262f58058674889e4b9a2a81664b5",
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-other-schedule-d-sources-refused",
+      "version": "v1"
+    },
+    {
       "checksum": "c20058d0c38450ec55acae2c0c8e154c0b44d2825d74bd1ee2818aa084a3d5e6",
       "id": "tax.us.2025.rule.schedule-d-boundary.noncovered-in-class-refused",
       "version": "v1"
@@ -7381,7 +7396,7 @@
       "version": "v3"
     },
     {
-      "checksum": "7413a9df4ec231bfb3b8920395d7d217fe609d2b21a0b900aa054f9d6083ef72",
+      "checksum": "ab13f516aa5a27b4bf5fbd4bda7a6249530805d6ab47e1f2c36b8eccc9c8d0ef",
       "id": "tax.us.2025.rule.selected-preferential-base",
       "version": "v12"
     },
@@ -8363,7 +8378,7 @@
   ],
   "packages": [
     {
-      "checksum": "cbb9885ebffecf9e3f6841282c87c8a807f754258a5a9406c9dba8a46c6f7339",
+      "checksum": "05c065a687421bc7fc7559373f4ff67fd8308555010e0afd9fccb3261e703289",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

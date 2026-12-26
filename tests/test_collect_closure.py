@@ -207,12 +207,7 @@ def _gap_return(family: str, *, close: bool) -> list[dict[str, object]]:
     elif family == P + "ssa1099.benefits":
         _social_security(acts, [12000.0], witness=None)
     else:
-        out = _add_member(acts, family, 1000.0, close=close, tag=family.split(".")[-1])
-        if family == P + "f1099div.2a":
-            # The base return says there are no capital-gain distributions. A recorded
-            # box 2a amount contradicts that, so the return answers yes.
-            _answer(out, P + "capital-gain-distributions", "yes", "demo.cc.cg-dist")
-        return out
+        return _add_member(acts, family, 1000.0, close=close, tag=family.split(".")[-1])
     return acts if close else _strip_closure(acts, mappings[family]["closure_fact_type"]["id"])
 
 
@@ -370,7 +365,6 @@ def _complete_return() -> list[dict[str, object]]:
     _social_security(acts, [12000.0], witness=None)
     for suffix in ("f1099int.b1", "f1099div.2a"):
         acts = _add_member(acts, P + suffix, 1000.0, close=True, tag="cr" + suffix.replace(".", "-"))
-    _answer(acts, P + "capital-gain-distributions", "yes", "demo.cc.complete.cg-dist")
     return acts
 
 

@@ -751,6 +751,9 @@ Each item is its own reviewed change, and each gets a logic review.
      - An answer to "do you have capital gain distributions?" is gone. The line for tax needed
        it, and no question ever asked it. Box 2a already says it: with no sale and no Schedule
        D required, a distribution is the only capital gain there can be.
+     - Someone who says they have another capital gain, such as one from a Schedule K-1, is
+       stopped and told why. Before, that counted only when a sale was also on record, and
+       otherwise the return finished without the gain.
      - A capital gain distribution that came with no Form 1099-DIV has to be entered as
        if it did. *Provisional.*
    - The rest, most-asked first.
@@ -1127,7 +1130,10 @@ Each item is its own reviewed change, and each gets a logic review.
   matched a separate version of the worksheet.
   - A line can wait for an answer that no question asks, and say nothing. The two saved
     returns with qualified dividends had the answer recorded, so nothing showed it. *Fixed*
-    here. *Planned:* a check that every answer a line can wait for has a question.
+    here.
+  - An answer that there is another capital gain was ignored with no sale on record, and the
+    refund came out without it. *Fixed.*
+  - *Planned:* a check that every answer a line can wait for has a question.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

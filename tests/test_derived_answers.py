@@ -34,7 +34,6 @@ SCOPE = P + "f1098-scope.no-mortgage-statement"
 INT = P + "line2a-scope.no-f1099int-tax-exempt"
 ELECTION = P + "direct-ftc.election"
 OID = P + "line2a-scope.no-f1099oid-tax-exempt"
-CG_DIST = P + "capital-gain-distributions"
 EXC = (
     P + "exception1.only-box2a-capital-gains",
     P + "exception1.no-capital-losses",
@@ -105,7 +104,7 @@ def _acts(kind: str) -> list[dict[str, object]]:
     if kind == "exc-silent":
         return miq.drop(_return(), *EXC)
     if kind == "exc-box2a":
-        return miq.drop(ccr._record_members(_set(_return(), CG_DIST, "yes"), P + "f1099div.2a", [40.0], tag="b2a"), *EXC)
+        return miq.drop(ccr._record_members(_return(), P + "f1099div.2a", [40.0], tag="b2a"), *EXC)
     raise KeyError(kind)
 
 

@@ -14366,9 +14366,27 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-other-schedule-d-sources-refused",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-lines-18-19-sources-refused",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-1099da-or-qof-refused",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "cbb9885ebffecf9e3f6841282c87c8a807f754258a5a9406c9dba8a46c6f7339",
+  "package_checksum": "05c065a687421bc7fc7559373f4ff67fd8308555010e0afd9fccb3261e703289",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
