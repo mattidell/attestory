@@ -11,13 +11,36 @@
   "requires": [],
   "pins": [],
   "when": {
-    "op": "require_paired",
-    "key": "statement",
-    "withholding": "tax.us.2025.ssa1099.box6-voluntary-withholding",
-    "income": [
-      "tax.us.2025.ssa1099.box5-net-benefits"
-    ],
-    "income_required": true
+    "op": "all",
+    "args": [
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.ssa1099.box6-voluntary-withholding",
+        "income": [
+          "tax.us.2025.ssa1099.box5-net-benefits"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.ssa1099.box3-benefits-paid",
+        "income": [
+          "tax.us.2025.ssa1099.box5-net-benefits"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.ssa1099.box4-repayment",
+        "income": [
+          "tax.us.2025.ssa1099.box5-net-benefits"
+        ],
+        "income_required": true
+      }
+    ]
   },
   "value": 1,
   "publishes": "tax.us.2025.ssa1099.boxes-on-forms",

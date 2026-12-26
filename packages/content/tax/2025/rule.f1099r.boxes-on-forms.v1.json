@@ -11,13 +11,27 @@
   "requires": [],
   "pins": [],
   "when": {
-    "op": "require_paired",
-    "key": "statement",
-    "withholding": "tax.us.2025.f1099r.ira-box4-withholding",
-    "income": [
-      "tax.us.2025.f1099r.ira-box1-taxable-distribution"
-    ],
-    "income_required": true
+    "op": "all",
+    "args": [
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.ira-box4-withholding",
+        "income": [
+          "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.ira-box2a-taxable-amount",
+        "income": [
+          "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+        ],
+        "income_required": true
+      }
+    ]
   },
   "value": 1,
   "publishes": "tax.us.2025.f1099r.boxes-on-forms",

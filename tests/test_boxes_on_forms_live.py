@@ -15,19 +15,19 @@ from tools.generate_stage3_scenarios import P, Return
 pytestmark = pytest.mark.live
 
 # The entity kinds that name each form, its boxes' families, the main amount and the line it goes on.
-W2 = ({"employer": "employer", "w2-slip": "w2-slip"}, ("w2", "w2.box1-wages"), "form1040.line-1a", "wages in box 1 of each Form W-2")
+W2 = ({"employer": "employer", "w2-slip": "w2-slip"}, ("w2", "w2.box1-wages"), "form1040.line-1a", "A Form W-2 has another box")
 INT = ({"payer": "interest-payer", "statement": "1099int-statement"}, ("f1099int.b1", "f1099int.box1-interest"),
-       "form1040.line-2b", "interest in box 1 of each Form 1099-INT")
+       "form1040.line-2b", "A Form 1099-INT has another box")
 OID = ({"payer": "interest-payer", "statement": "1099oid-statement"}, ("f1099oid.b1", "f1099oid.box1-interest-oid"),
-       "form1040.line-2b", "original issue discount in box 1 of each Form 1099-OID")
+       "form1040.line-2b", "A Form 1099-OID has another box")
 DIV = ({"payer": "dividend-payer", "statement": "1099div-statement"}, ("f1099div.1a", "f1099div.box1a-ordinary"),
-       "form1040.line-3b", "ordinary dividends in box 1a of each Form 1099-DIV")
+       "form1040.line-3b", "A Form 1099-DIV has another box")
 UNEMPLOYMENT = ({"payer": "unemployment-payer", "statement": "1099g-statement"}, ("f1099g.1", "f1099g.box1-unemployment"),
-                "schedule1.line-7", "unemployment compensation in box 1 of each Form 1099-G")
+                "schedule1.line-7", "A Form 1099-G has another box")
 IRA = ({"payer": "ira-payer", "statement": "1099r-statement"},
-       ("f1099r.ira-fully-taxable", "f1099r.ira-box1-taxable-distribution"), "form1040.line-4b", "box 1 of each Form 1099-R")
+       ("f1099r.ira-fully-taxable", "f1099r.ira-box1-taxable-distribution"), "form1040.line-4b", "A Form 1099-R for an IRA, SEP or SIMPLE has another box")
 BENEFITS = ({"statement": "ssa1099-statement"}, ("ssa1099.benefits", "ssa1099.box5-net-benefits"), "form1040.line-6b",
-            "net benefits in box 5 of each Form SSA-1099")
+            "A Form SSA-1099 has another box")
 # What the record already asks for beside an amount on the same form.
 BESIDE: dict[str, dict[str, Any]] = {
     "f1099int.box8-tax-exempt-interest": {"f1099int.box9-specified-pab-authority": None},
@@ -51,7 +51,7 @@ BOXES = [
 ]
 
 
-def _lines(form: Any, *recorded: tuple[str, str, int]) -> dict[str, Any]:
+def _lines(form: Any, *recorded: tuple[str, str, int], also: dict[str, int] | None = None) -> dict[str, Any]:
     """One Form W-2, and another form with only ``recorded``."""
     kinds = form[0]
     r = Return()
@@ -63,6 +63,8 @@ def _lines(form: Any, *recorded: tuple[str, str, int]) -> dict[str, Any]:
         for beside, answer in BESIDE.get(fact, {}).items():
             r.answer(beside, answer, keys)
         r.member(family, fact, keys, value)
+    for fact, value in (also or {}).items():
+        r.answer(fact, value, keys)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", "single")
     r.answer("birth-date.taxpayer", "1985-06-15")
@@ -88,3 +90,18 @@ def test_a_box_with_no_main_amount_holds_the_income_line(form: Any, family: str,
 ])
 def test_any_main_amount_of_the_form_will_do(form: Any, family: str, main: str, box: tuple[str, str, int]) -> None:
     assert _lines(form, box, (family, main, 1000))[form[2]].get("value") is not None
+
+
+@pytest.mark.parametrize(("form", "facts"), [
+    (IRA, {"f1099r.ira-box2a-taxable-amount": 1000}),
+    (BENEFITS, {"ssa1099.box3-benefits-paid": 1000}), (BENEFITS, {"ssa1099.box4-repayment": 100}),
+])
+def test_an_amount_that_goes_with_the_main_one_is_not_left_alone(form: Any, facts: dict[str, int]) -> None:
+    lines = _lines(form, also=facts)
+    [reason] = lines[form[2]]["reasons"]
+    assert form[3] in reason["sentence"]
+
+
+def test_qualified_dividends_wait_for_ordinary_ones() -> None:
+    lines = _lines(DIV, ("f1099div.1b", "f1099div.box1b-qualified", 100))
+    assert lines["form1040.line-3a"].get("value") is None

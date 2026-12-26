@@ -4,7 +4,7 @@
     "version": "v2"
   },
   "id": "tax.us.2025.input-question.w2-box1",
-  "question": "Enter the wages in box 1 of each Form W-2 you or your spouse received for 2025. If box 1 is blank, enter $0.",
+  "question": "A Form W-2 has another box entered but not box 1. Enter the wages in box 1, or $0 if it is blank. If you entered this form by mistake, remove it.",
   "schema": "input-question.v1",
   "version": "v1"
 }

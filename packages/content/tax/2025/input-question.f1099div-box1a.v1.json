@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099div-box1a",
-  "question": "Enter the ordinary dividends in box 1a of each Form 1099-DIV you or your spouse received for 2025. If box 1a is blank, enter $0.",
+  "question": "A Form 1099-DIV has another box entered but no dividends. Enter the ordinary dividends in box 1a, or $0 if it is blank. If you entered this form by mistake, remove it.",
   "schema": "input-question.v1",
   "version": "v1"
 }

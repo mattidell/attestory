@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099g-box1",
-  "question": "Enter the unemployment compensation in box 1 of each Form 1099-G you or your spouse received for 2025. If box 1 is blank, enter $0.",
+  "question": "A Form 1099-G has another box entered but not box 1. Enter the unemployment compensation in box 1, or $0 if it is blank. If you entered this form by mistake, remove it.",
   "schema": "input-question.v1",
   "version": "v1"
 }

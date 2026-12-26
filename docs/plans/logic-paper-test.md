@@ -728,16 +728,22 @@ Each item is its own reviewed change, and each gets a logic review.
      without a word. Now:
      - The income line for that form waits and asks for the main amount, so there is no
        refund or tax due until it is entered or the box is removed.
+     - The question says a form has another box entered but not this one, and that a form
+       entered by mistake can be removed.
+     - Line 3a waits too, since qualified dividends are part of ordinary ones. So do a
+       taxable amount on Form 1099-R and benefits paid on Form SSA-1099 without the main
+       amount.
      - It covers Forms W-2, 1099-INT, 1099-OID, 1099-DIV, 1099-G, 1099-R for an IRA, and
        SSA-1099. Where a form has several main amounts, any one of them will do.
      - Foreign tax paid on Form 1099-DIV, and tax withheld on Form W-2G, were already
-       refused without their main amount. Form 1099-B has its own question for tax withheld
-       with no sale.
+       refused without their main amount. Form 1099-B can have tax withheld with no
+       sale, which has its own question until the amount is entered.
      Decided provisionally:
-     - The question names the box to enter, not which form it is on. Box 12 had its own check
+     - The question says which kind of form and which box, not whose form it is. *Planned.* Box 12 had its own check
        for this, from the change before, and now uses this one.
      - A main amount of $0 is taken as given, beside any amount in another box.
-     - The line for tax withheld still shows what was entered. The refund waits.
+     - The lines for tax withheld and for an early withdrawal penalty still show what was
+       entered. The refund waits.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1104,6 +1110,9 @@ Each item is its own reviewed change, and each gets a logic review.
   amount of its form.
   - Tax withheld with no income raised the refund and said nothing. *Fixed.*
   - The first draft stopped a Form 1099-DIV with only capital gains and $0 in box 1b. *Fixed.*
+  - Qualified dividends stop the tax with no reason given, on a form with nothing wrong. The
+    line needs an answer about capital gain distributions that is never asked for. It was so
+    before this change. *Planned,* next.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
