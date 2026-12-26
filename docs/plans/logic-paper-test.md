@@ -841,10 +841,11 @@ Each item is its own reviewed change, and each gets a logic review.
      - Boxes 17 and 19 are one amount, because Schedule A takes them together.
      - A blank box is assumed to be $0, on record, only when it could matter: when everything
        else that could be itemized and 20% of wages come to more than the standard deduction.
-       State and city together withhold less than that, even from a bonus. Someone single
-       with $75,000 of wages and nothing else to itemize is told nothing about it.
-     - What a state requires for disability, unemployment or family leave insurance, in box 14,
-       is added to the same amount, because it counts as income tax.
+       State and city together withhold less than that, even from a bonus, unless the
+       person asked for more. Someone single with $75,000 of wages and nothing else to
+       itemize is told nothing about it. A larger amount counts once it is entered.
+     - What a state requires for disability, unemployment, family leave or supplemental
+       workers' compensation insurance, in box 14, is added to the same amount, because it counts as income tax.
      - State income tax and sales tax are listed separately, and the larger counts. The person
        had to choose, and nothing checked that they hadn't entered both.
      Left open:
@@ -852,8 +853,14 @@ Each item is its own reviewed change, and each gets a logic review.
        statement. It is listed like any other, and the question says where to look.
      - Someone who lists tax that is also on a Form W-2 has it counted twice. The question says
        to leave it out, and nothing checks.
-     - A blank box is still assumed when listed sales tax is more than 20% of wages, or
-       property tax is already over the limit. It can't matter then.
+     - A blank box is still assumed when property tax is already over the limit. It can't
+       matter then.
+     - Income tax and sales tax are added together to decide whether itemizing could matter,
+       though only one counts. So a deduction's kind is sometimes asked for when it can't.
+     - *Planned:* Schedule A has a box on line 5a to check when sales tax is used. The app
+       doesn't show it.
+     - *Planned:* about 55 other questions ask for forms "you or your spouse received". On a
+       separate return the spouse's forms don't belong. The two new questions say so.
      - *Planned:* state tax withheld on Forms 1099 and W-2G is listed, not taken from the form.
    - The rest, most-asked first.
 

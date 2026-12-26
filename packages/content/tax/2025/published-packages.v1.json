@@ -1471,7 +1471,7 @@
       "version": "v1"
     },
     {
-      "checksum": "abe7fff32d8864968638981ccb654bc43f2d09f228d6366d0010ea5ef4525357",
+      "checksum": "fe3829dbd9600d82bb898a01fd2dd6fa7b35d71cda899e27dc08ac97ed3f5825",
       "id": "tax.us.2025.closure-mapping.w2-box17",
       "version": "v1"
     },
@@ -3576,7 +3576,7 @@
       "version": "v1"
     },
     {
-      "checksum": "123837ebc95d320c8a9f0f005d4cd24107932b4a5c3a748462f7fd6c34b4186d",
+      "checksum": "37184b4932810d58ab40a831bb57aa9e0fe5ca690d604e78a590f0ce8b87d3d8",
       "id": "tax.us.2025.input-question.w2-box17",
       "version": "v1"
     },
@@ -4091,7 +4091,7 @@
       "version": "v6"
     },
     {
-      "checksum": "b0d077835c354b37bd2f0e1f95bab3ccb3c942aad2d6819776037b8e7d8af40e",
+      "checksum": "d67647e6d6272a131f5b4e753c027095a8e33cb0ccf2330482f8806091c232d2",
       "id": "tax.us.2025.rule.attachment.schedule-a",
       "version": "v5"
     },
@@ -7131,7 +7131,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9dcc23e9e3db1dd183201914ad4c51437d51a1d3b826ea88267574da1bc5ff5d",
+      "checksum": "0f18ff763587fb278ca98bc786d181f464e908a0de309b9a02a034a8e7fbabf6",
       "id": "tax.us.2025.rule.schedule-a.withheld-tax-could-matter",
       "version": "v1"
     },
@@ -8066,12 +8066,12 @@
       "version": "v1"
     },
     {
-      "checksum": "301cd344586a73525b80d010ca4353dd13f85a5594151cca41fb5e45c23790f8",
+      "checksum": "68bd6c23eeeaa7075a9eee8b2f257a3dd8a684e1d0906b0be46e92aa251881bc",
       "id": "tax.us.2025.schedule-a.items",
       "version": "v1"
     },
     {
-      "checksum": "6201ee1853e6f2be755252406946151bf5499c6bfff24797dad15bda1d03c087",
+      "checksum": "a5e42c6cfc1c5d4f767b3b50e85783fe46ea3be694e64caaae3c6f063735774e",
       "id": "tax.us.2025.schedule-a.items.vocabulary",
       "version": "v1"
     },
@@ -8461,12 +8461,12 @@
       "version": "v1"
     },
     {
-      "checksum": "c6eaa8c5da03c5e46f69050f5991fb4501a74ff9e95617296f49fa2c5c97380f",
+      "checksum": "f1bfa0feb5cfb56d2cfdf11e3baa8b526161cdc58173a761f7a1c97a03beba26",
       "id": "tax.us.2025.w2-box17",
       "version": "v1"
     },
     {
-      "checksum": "36a98a347d8b62ea0094c908fba8fdc2b74947ca85bac7b6f4be148de2f16d20",
+      "checksum": "8ac0448dcaba45bf60cd856f27f1a2c5eed0bf35999eb603c5f5687004261504",
       "id": "tax.us.2025.w2-box17.vocabulary",
       "version": "v1"
     },

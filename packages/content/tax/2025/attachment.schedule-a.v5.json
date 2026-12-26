@@ -133,7 +133,7 @@
     },
     {
       "part_id": "listed-deductions",
-      "label": "Everything else listed, before any limit",
+      "label": "Everything else listed, before any limit. Income tax or sales tax counts, whichever is more",
       "authority": {
         "kind": "single_family",
         "source_family": {

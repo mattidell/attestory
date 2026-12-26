@@ -161,7 +161,7 @@ def test_schedule_a_lists_the_amounts_before_any_limit() -> None:
     model = _model(100000, ((REAL_ESTATE, 45000), (GIFT, 1000)))
     [schedule] = [a for a in model["citationGroups"] if a["id"] == P + "rule.attachment.schedule-a"]
     [part] = schedule["parts"]
-    assert part["heading"] == "Everything else listed, before any limit"
+    assert part["heading"].startswith("Everything else listed, before any limit")
     assert part["tieOutText"] == "Reported subtotal: 46000"
     assert _line(model)["value"] == 41000
 

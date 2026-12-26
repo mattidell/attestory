@@ -91,7 +91,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Every deduction that could go on Schedule A, apart from Form 1098 interest and gambling losses, is listed, as of the keyed horizon.",
+      "title": "Every deduction that could go on Schedule A, apart from Form 1098 interest, state and local income tax on a Form W-2, and gambling losses, is listed, as of the keyed horizon.",
       "value_schema": {
         "type": "boolean"
       },
