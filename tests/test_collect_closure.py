@@ -138,18 +138,6 @@ def _base_return() -> list[dict[str, object]]:
     return acts
 
 
-def _answer(acts: list[dict[str, object]], fact_type: str, value: object, finding_id: str) -> None:
-    """Assert a return-level answer so completion does not copy the base return's answer."""
-    fact_id = f"{fact_type}|tax-year={YEAR}"
-    for act in acts:
-        payload = act.get("payload")
-        finding = payload.get("finding") if isinstance(payload, dict) else None
-        if isinstance(finding, dict) and finding.get("fact_id") == fact_id:
-            finding["value"] = value
-            return
-    _add(acts, "assertion", {"finding": _attested(finding_id, fact_id, value)})
-
-
 def _adopt(acts: list[dict[str, object]], type_id: str) -> None:
     _, _, _, bundles = _package_index()
     adopted = {t["id"] for a in acts if a["kind"] == "bundle-adoption" for t in a["payload"]["bundle"]["fact_types"]}  # type: ignore[index]
