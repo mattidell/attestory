@@ -1,0 +1,65 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule3.whose-forms-known",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule3.whose-forms-needed"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.whose-forms-needed"
+        },
+        "right": 1
+      },
+      {
+        "op": "any",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.w2"
+              },
+              {
+                "op": "require_paired",
+                "key": "w2-slip",
+                "withholding": "tax.us.2025.w2.is-spouses",
+                "income": [
+                  "tax.us.2025.w2.box1-wages"
+                ]
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.w2.is-spouses"
+          }
+        ]
+      }
+    ]
+  },
+  "value": 1,
+  "publishes": "tax.us.2025.schedule3.whose-forms-known",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule3.whose-forms-needed"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when it is answered for every Form W-2 whether it is the spouse's. Read only when it matters."
+}

@@ -453,12 +453,11 @@ Each item is its own reviewed change, and each gets a logic review.
        could ask for the contributions. *Planned.*
    - *Refundable credits and other payments. Built.* A "yes" to any of them stopped the
      refund. New:
-     - Four are amounts the person enters, assumed $0: the refundable part of the American
-       opportunity credit, the premium tax credit, a payment made with a request for more
-       time, and Social Security tax withheld above the limit.
-     - The last one is asked about when there is more than one Form W-2 and box 1 adds up
-       to more than $176,100. Assuming $0 then would lose the person money. With one Form
-       W-2 it can't apply, so it is never asked.
+     - Three are amounts the person enters, assumed $0: the refundable part of the American
+       opportunity credit, the premium tax credit, and a payment made with a request for
+       more time.
+     - Social Security tax withheld above the limit was a fourth. It is worked out now, as
+       its own topic below.
      - Entering only the refundable part of the American opportunity credit asks for the
        other part, because the two always come together.
      - A payment made with a request for more time no longer counts toward enough having
@@ -466,8 +465,6 @@ Each item is its own reviewed change, and each gets a logic review.
      - A "yes" to what is left still stops the refund: adoption, fuel tax, and line 13.
      Decided provisionally:
      - The amounts are taken as given.
-     - Excess Social Security tax is entered as a total. Box 4 isn't part of each Form W-2
-       unless the child tax credit needs it. *Planned,* with boxes 5 and 6.
      - The limit is on box 3, which can be more than box 1 when pay goes into a retirement
        plan. Within the limit by box 1, none is assumed.
      - Paying back too much premium tax credit is on Schedule 2, and still stops the
@@ -545,8 +542,23 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - A form missing its box 5 waits once any other form has one.
      - Box 5 below box 1 still isn't questioned.
-     - Left open: Social Security tax withheld over the limit is still a total the person
-       works out. Box 4 of each form would give it, with whose form it is. *Planned* next.
+   - *Social Security tax withheld over the limit. Built.* The person added up box 4,
+     subtracted $10,918.20, did it again for a spouse, and entered the result. Now:
+     - The app works it out from box 4 of each Form W-2, counting at most $10,918.20 from
+       any one form. The amount that was entered is gone.
+     - On a joint return it is worked out for each spouse, so the app asks whose form each
+       one is. That is a new answer about each form, asked only when it matters.
+     - A couple with one form each has none, and box 4 isn't asked for. Neither is it when
+       nobody with two forms has more than $176,100 in box 1.
+     - With box 4 of every form on record and no more than $10,918.20 in all, nothing
+       else is asked.
+     Decided provisionally:
+     - The limit is on box 3, which can be more than box 1 when pay goes into a retirement
+       plan. Within the limit by box 1, none is taken to be. The list says so beside the
+       other refundable credits, and entering box 4 settles it.
+     - More than $10,918.20 from one employer is for that employer to give back. The app
+       checks each form, not each employer. Two forms from one employer count as two.
+     - For a railroad job, the question asks for the tier 1 tax from box 14.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -832,6 +844,14 @@ Each item is its own reviewed change, and each gets a logic review.
     *Provisional.*
   - Box 6 isn't checked against 1.45% of box 5 on the same form, so the two can disagree.
     *Planned.*
+- **Step 6, Social Security tax withheld over the limit.** One person and a couple were
+  tried with one to four forms, wages on each side of the limit, and box 4 entered, missing
+  and mixed.
+  - The person did the app's arithmetic, and could count one couple as one person. *Fixed.*
+  - The app asks whose form each one is only for this. Other rules could use it: the
+    educator and tip limits for each spouse, and which spouse has a valid number. *Planned.*
+  - Two forms from one employer can each be within the limit and together over it. That
+    excess is the employer's to return, and is counted here. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -1,0 +1,95 @@
+"""Social Security tax withheld over the limit (Schedule 3, line 11), from box 4 of each Form W-2.
+
+Synthetic ``demo.*`` returns only. For 2025 one person owes at most $10,918.20, on $176,100 of wages.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from tools import reference_outputs as ro
+from tools.generate_stage3_scenarios import P, Return
+
+pytestmark = pytest.mark.live
+
+Form = tuple[int, float | None, str | None]  # box 1, box 4, and whether it is the spouse's
+ASK4 = "Enter the Social Security tax withheld in box 4"
+WHOSE = "For each Form W-2, is it your spouse's? Answer no for your own."
+
+
+def _line(*forms: Form, joint: bool = False) -> dict[str, Any]:
+    r = Return()
+    for index, (wages, box4, spouses) in enumerate(forms):
+        keys = {"employer": r.entity(f"employer-{index}", "employer", f"Demo employer {index}"),
+                "w2-slip": r.entity(f"w2-{index}", "w2-slip", f"Demo W-2 {index}")}
+        r.member("w2", "w2.box1-wages", keys, wages)
+        r.member("w2-box2", "w2.box2-withholding", keys, wages // 4)
+        if box4 is not None:
+            r.member("w2-box4", "w2.box4-social-security", keys, box4)
+        if spouses is not None:
+            r.answer("w2.is-spouses", spouses, keys)
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", "married_filing_jointly" if joint else "single")
+    r.answer("birth-date.taxpayer", "1985-06-15")
+    if joint:
+        r.answer("birth-date.spouse", "1985-06-15")
+    saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+    assert saved["outcome"] == "success", saved
+    [line] = [s["resolved"] for s in saved["model"]["sections"] if s["field"]["id"] == P + "schedule3.line-11"]
+    return {"value": line.get("value"), "says": [reason["sentence"] for reason in line.get("reasons", ())]}
+
+
+@pytest.mark.parametrize(("forms", "asked"), [
+    ((), False),
+    (((190000, None, None),), False),                          # one employer stops by itself
+    (((90000, None, None), (86100, None, None)), False),       # exactly the wages the tax stops at
+    (((90000, None, None), (86101, None, None)), True),
+])
+def test_one_person_is_asked_for_box_4_only_when_too_much_is_possible(forms: tuple[Form, ...], asked: bool) -> None:
+    line = _line(*forms)
+    if asked:
+        assert len(line["says"]) == 1 and line["says"][0].startswith(ASK4)
+    else:
+        assert line == {"value": 0, "says": []}
+
+
+@pytest.mark.parametrize(("forms", "credit"), [
+    (((100000, 6200, None), (100000, 6200, None)), 1482),      # 12,400 less 10,918.20, rounded once
+    (((90000, 5580, None), (86100, 5338.2, None)), 0),         # exactly the limit
+    (((200000, 12000, None), (50000, 3100, None)), 3100),      # one employer took too much: only 10,918.20 counts
+    (((200000, 12000, None),), 0),
+    (((80000, 6200, None), (80000, 6200, None)), 1482),        # box 1 is within the limit and box 4 is not
+])
+def test_the_credit_for_one_person(forms: tuple[Form, ...], credit: int) -> None:
+    assert _line(*forms) == {"value": credit, "says": []}
+
+
+def test_a_couple_with_one_job_each_only_says_whose_is_whose() -> None:
+    assert _line((150000, None, None), (150000, None, None), joint=True)["says"] == [WHOSE]
+    assert _line((150000, None, "no"), (150000, None, "yes"), joint=True) == {"value": 0, "says": []}
+
+
+def test_every_form_needs_its_answer() -> None:
+    assert _line((150000, None, "no"), (150000, None, None), joint=True)["says"] == [WHOSE]
+    assert _line((100000, 6200, None), (100000, 6200, None), joint=True)["says"] == [WHOSE]
+
+
+def test_each_spouse_has_their_own_limit() -> None:
+    forms = ((100000, 6200, "yes"), (100000, 6200, "yes"), (100000, 6200, "no"))
+    assert _line(*forms, joint=True) == {"value": 1482, "says": []}
+    both = ((100000, 6200, "yes"), (100000, 6200, "yes"), (100000, 6200, "no"), (100000, 6200, "no"))
+    assert _line(*both, joint=True) == {"value": 2964, "says": []}
+
+
+def test_a_couple_is_asked_for_box_4_only_when_one_of_them_could_be_over() -> None:
+    jobs = ((100000, None, "yes"), (100000, None, "yes"), (50000, None, "no"))
+    line = _line(*jobs, joint=True)
+    assert len(line["says"]) == 1 and line["says"][0].startswith(ASK4)
+    jobs = ((60000, None, "yes"), (60000, None, "yes"), (100000, None, "no"))
+    assert _line(*jobs, joint=True) == {"value": 0, "says": []}
+
+
+def test_a_couple_within_the_limit_together_is_not_asked_whose_form_it_is() -> None:
+    assert _line((30000, 1860, None), (30000, 1860, None), joint=True) == {"value": 0, "says": []}

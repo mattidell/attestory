@@ -1,0 +1,48 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.w2.spouse-wages",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.w2.box1-wages",
+    "version": "v2"
+  },
+  "requires": [
+    "tax.us.2025.w2.spouse-form",
+    "tax.us.2025.w2.box1-wages"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.w2.spouse-form"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.w2.box1-wages"
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.w2.spouse-wages",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.w2.spouse-form",
+      "tax.us.2025.w2.box1-wages"
+    ]
+  },
+  "citations": [],
+  "notes": "Box 1 of a Form W-2 of the spouse, when it matters whose it is."
+}

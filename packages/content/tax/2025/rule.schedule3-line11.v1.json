@@ -9,7 +9,9 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule3.excess-social-security-tax-entered",
+    "tax.us.2025.schedule3.line11-check",
+    "tax.us.2025.w2.a-box-4-entered",
+    "tax.us.2025.wages.total-w2-box1",
     "rounding.convention"
   ],
   "pins": [],
@@ -18,73 +20,33 @@
     "op": "choose",
     "when": {
       "op": "compare",
-      "cmp": "eq",
+      "cmp": "lte",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.schedule3.excess-social-security-tax-entered"
+        "name": "tax.us.2025.schedule3.line11-check"
       },
       "right": 1
     },
-    "then": {
-      "op": "choose",
-      "when": {
-        "op": "conditional_dependency_set",
-        "condition": true,
-        "members": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.schedule3.excess-social-security-tax"
-          }
-        ]
-      },
-      "then": {
-        "op": "round",
-        "mode": {
-          "op": "ref",
-          "name": "rounding.convention"
-        },
-        "value": {
-          "op": "ref",
-          "name": "tax.us.2025.schedule3.excess-social-security-tax"
-        }
-      },
-      "else": 0
-    },
+    "then": 0,
     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.schedule3.excess-social-security-possible"
-              }
-            ]
-          },
-          {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.excess-social-security-possible"
-            },
-            "right": 0
-          }
-        ]
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line11-check"
+        },
+        "right": 2
       },
-      "then": 0,
-      "else": {
+      "then": {
         "op": "choose",
         "when": {
           "op": "compare",
           "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.schedule3.excess-social-security-possible"
+            "name": "tax.us.2025.w2.a-box-4-entered"
           },
           "right": 1
         },
@@ -96,7 +58,7 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.schedule3.excess-social-security-tax"
+                "name": "tax.us.2025.w2.box4-counted-total"
               }
             ]
           },
@@ -107,8 +69,21 @@
               "name": "rounding.convention"
             },
             "value": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.excess-social-security-tax"
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.w2.box4-counted-total"
+                  },
+                  "right": {
+                    "op": "parameter",
+                    "parameter_id": "tax.us.2025.parameter.social-security-tax-limit-2025"
+                  }
+                },
+                0
+              ]
             }
           },
           "else": 0
@@ -117,8 +92,246 @@
           "op": "block",
           "code": "DEPENDENCY_ABSENT",
           "missing": [
-            "tax.us.2025.schedule3.excess-social-security-tax"
+            "tax.us.2025.w2.box4-social-security"
           ]
+        }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.w2.a-box-4-entered"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.whose-forms-needed"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule3.whose-forms-needed"
+                },
+                "right": 1
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule3.whose-forms-known"
+                    }
+                  ]
+                },
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.w2.box4-counted-total"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.w2.spouse-box4-counted-total"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "op": "round",
+              "mode": {
+                "op": "ref",
+                "name": "rounding.convention"
+              },
+              "value": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "subtract",
+                        "left": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.box4-counted-total"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-box4-counted-total"
+                          }
+                        },
+                        "right": {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.parameter.social-security-tax-limit-2025"
+                        }
+                      },
+                      0
+                    ]
+                  },
+                  {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-box4-counted-total"
+                        },
+                        "right": {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.parameter.social-security-tax-limit-2025"
+                        }
+                      },
+                      0
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": 0
+          },
+          "else": 0
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.whose-forms-known"
+                  }
+                ]
+              },
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.w2.spouse-form-count"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.w2.spouse-wages-total"
+                  }
+                ]
+              },
+              {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-form-count"
+                        },
+                        "right": 1
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-wages-total"
+                        },
+                        "right": {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.parameter.social-security-wage-base-2025"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "count",
+                            "name": "tax.us.2025.w2.box1-wages",
+                            "source_set": "tax.us.2025.w2"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-form-count"
+                          }
+                        },
+                        "right": 1
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.wages.total-w2-box1"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-wages-total"
+                          }
+                        },
+                        "right": {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.parameter.social-security-wage-base-2025"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.w2.box4-social-security"
+            ]
+          },
+          "else": 0
         }
       }
     }
@@ -127,7 +340,9 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule3.excess-social-security-tax-entered",
+      "tax.us.2025.schedule3.line11-check",
+      "tax.us.2025.w2.a-box-4-entered",
+      "tax.us.2025.wages.total-w2-box1",
       "rounding.convention"
     ]
   },
@@ -137,5 +352,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 3, line 11: the amount the person enters. With none entered it is $0 with one Form W-2 or none, assumed $0 while box 1 wages stay within the limit for Social Security tax, and asked for above it."
+  "notes": "Schedule 3, line 11: Social Security tax withheld over $10,918.20 from a person with more than one employer, counting no more than that from any one form. On a joint return each spouse is worked out separately. Box 4 is asked for only when a person has more than one Form W-2 and more than $176,100 in box 1, or when another box 4 is entered."
 }

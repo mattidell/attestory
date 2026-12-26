@@ -164,36 +164,6 @@
         },
         "description": "You paid nothing with a request for more time to file."
       }
-    },
-    {
-      "id": "tax.us.2025.schedule3.excess-social-security-tax",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Social Security tax withheld above the 2025 limit because a person had more than one employer (Schedule 3, line 11). An amount the person enters. $0 means none.",
-      "value_schema": {
-        "type": "number",
-        "minimum": 0
-      },
-      "version": "v1",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "No more Social Security tax was withheld from you than the limit."
-      }
     }
   ],
   "id": "tax.us.2025.ctc-return-questions.vocabulary",

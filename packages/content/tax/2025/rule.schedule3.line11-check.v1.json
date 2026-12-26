@@ -1,0 +1,99 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule3.line11-check",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.wages.total-w2-box1",
+    "tax.us.2025.w2.a-box-4-entered"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "lte",
+      "left": {
+        "op": "count",
+        "name": "tax.us.2025.w2.box1-wages",
+        "source_set": "tax.us.2025.w2"
+      },
+      "right": 1
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.wages.total-w2-box1"
+            },
+            "right": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.social-security-wage-base-2025"
+            }
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.w2.a-box-4-entered"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "filing_status"
+            }
+          ]
+        },
+        "then": {
+          "op": "add",
+          "args": [
+            {
+              "op": "parameter",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              },
+              "parameter_id": "tax.us.2025.parameter.people-on-return"
+            },
+            1
+          ]
+        },
+        "else": 0
+      },
+      "else": 1
+    }
+  },
+  "publishes": "tax.us.2025.schedule3.line11-check",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.wages.total-w2-box1",
+      "tax.us.2025.w2.a-box-4-entered"
+    ]
+  },
+  "citations": [],
+  "notes": "0 with one Form W-2 or none, where no credit is possible. 1 when box 1 stays within the 2025 limit on wages for Social Security tax, $176,100, and no box 4 is entered; box 3 can still be higher, so none is taken, not worked out. Otherwise the number of people whose forms are checked, plus 1: 2 for one person, 3 on a joint return."
+}

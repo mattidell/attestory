@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 3, line 11 waits for the amount.",
+      "explain": "Schedule 3, line 11 waits for box 4 of your Forms W-2, or for whose forms they are.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "No more Social Security tax was withheld than the limit.",
+      "explain": "No more Social Security tax was withheld than the limit. If box 4 of your Forms W-2 is not entered, none is taken to be, because box 1 is within the limit or nobody has more than one form.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "No more Social Security tax was withheld than the limit.",
+      "explain": "No more Social Security tax was withheld than the limit. If box 4 of your Forms W-2 is not entered, none is taken to be, because box 1 is within the limit or nobody has more than one form.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Social Security tax withheld above the limit because you had more than one employer.",
+      "explain": "Social Security tax withheld over $10,918.20 from a person with more than one employer.",
       "render": "{value}"
     }
   },

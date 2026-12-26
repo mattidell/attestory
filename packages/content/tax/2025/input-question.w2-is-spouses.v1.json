@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.w2.is-spouses",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.w2-is-spouses",
+  "question": "For each Form W-2, is it your spouse's? Answer no for your own.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

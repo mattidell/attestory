@@ -18,7 +18,6 @@ COLLEGE = "payments.american-opportunity-credit"
 EDUCATION = "schedule3.credit-education"
 MARKETPLACE = "schedule3.premium-tax-credit"
 EXTENSION = "schedule3.paid-with-extension"
-SOCIAL_SECURITY = "schedule3.excess-social-security-tax"
 OTHER = "lines29-31-scope.no-other-refundable-credits"
 ASKS_ESTIMATED = "Enter the estimated tax payments you made for 2025"
 
@@ -51,25 +50,11 @@ def test_none_is_assumed() -> None:
 
 def test_each_amount_reaches_the_refund() -> None:
     before = _run((48000,), {})
-    after = _run((48000,), {COLLEGE: 1000, MARKETPLACE: 300, EXTENSION: 200, SOCIAL_SECURITY: 50, EDUCATION: 0})
+    after = _run((48000,), {COLLEGE: 1000, MARKETPLACE: 300, EXTENSION: 200, EDUCATION: 0})
     assert after["form1040.line-29"]["value"] == 1000
-    assert [after[f"schedule3.line-{line}"]["value"] for line in ("9", "10", "11", "15")] == [300, 200, 50, 550]
-    assert after["form1040.line-32"]["value"] == 1550
-    assert after["form1040.line-34"]["value"] - before["form1040.line-34"]["value"] == 1550
-
-
-@pytest.mark.parametrize(("jobs", "asked"), [
-    ((90000, 86100), False),    # together exactly the wages Social Security tax stops at
-    ((90000, 86101), True),
-    ((190000,), False),         # one employer stops withholding by itself
-])
-def test_excess_social_security_tax_is_asked_about_only_when_possible(jobs: tuple[int, ...], asked: bool) -> None:
-    line = _run(jobs, {})["schedule3.line-11"]
-    if asked:
-        assert _says(line)[0].startswith("How much Social Security or tier 1 railroad retirement tax over $10,918.20")
-        assert _run(jobs, {SOCIAL_SECURITY: 62})["schedule3.line-11"]["value"] == 62
-    else:
-        assert line["value"] == 0
+    assert [after[f"schedule3.line-{line}"]["value"] for line in ("9", "10", "11", "15")] == [300, 200, 0, 500]
+    assert after["form1040.line-32"]["value"] == 1500
+    assert after["form1040.line-34"]["value"] - before["form1040.line-34"]["value"] == 1500
 
 
 def test_paying_with_an_extension_still_asks_about_estimated_payments() -> None:
@@ -86,12 +71,6 @@ def test_the_refundable_college_credit_asks_for_its_other_part() -> None:
     assert _says(line)[0].startswith("What do lines 9 and 18 of Form 8863 add up to?")
     assert _run((48000,), {COLLEGE: 1000, EDUCATION: 1500})["schedule3.line-3"]["value"] == 1500
     assert _run((48000,), {EDUCATION: 1500})["form1040.line-29"]["value"] == 0
-
-
-def test_with_assumptions_off_one_job_is_not_asked_about_excess_tax() -> None:
-    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]}}
-    assert _run((48000,), off)["schedule3.line-11"]["value"] == 0
-    assert _says(_run((48000, 20000), off)["schedule3.line-11"])[0].startswith("How much Social Security")
 
 
 def test_another_refundable_credit_stops_the_total_and_says_why() -> None:
