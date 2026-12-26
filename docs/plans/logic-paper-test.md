@@ -880,6 +880,10 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - Points in box 6 of Form 1098 are still listed by the person. They are paid once, mostly
        in the year a home is bought, and part of them can be lost to the same limit.
+     - *Planned:* Schedule 1 shows all the interest on Form 1098-E beside line 21, and doesn't
+       say that a limit makes the line smaller.
+     - *Planned:* when a schedule doesn't add up, it is held back with a code and no reason.
+       This was the only known way for that to happen.
    - The rest, most-asked first.
 
 ### Logic reviews

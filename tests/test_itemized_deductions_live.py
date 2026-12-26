@@ -196,6 +196,21 @@ def test_schedule_a_comes_with_mortgage_interest_that_only_partly_counts(counts:
     assert _parts(model) == {"Line 8a: home mortgage interest reported on Form 1098": says}
 
 
+def test_schedule_a_adds_up_two_statements_that_partly_count() -> None:
+    r = Return()
+    for index, (interest, counts) in enumerate(((21400.6, 18000.25), (3599.7, 1000.4))):
+        statement = {"payer": r.entity(f"lender-{index}", "mortgage-lender", f"Demo lender {index}"),
+                     "statement": r.entity(f"1098-{index}", "1098-statement", f"Demo 1098 {index}")}
+        r.member("f1098", "f1098.box1-mortgage-interest", statement, interest)
+        r.answer("f1098.interest-that-qualifies", counts, statement)
+    r.answer("filing-status", "single")
+    r.answer("birth-date.taxpayer", "1985-06-15")
+    model = ro.run_saved(ro.materialize(r.person(), record_settings=False))["model"]
+    assert _line(model)["value"] == 19001
+    assert list(_parts(model).values()) == [
+        "Recorded: 25000.3. Limited to interest that counts of 19000.65. On this line: 19000.65. Not counted: 5999.65."]
+
+
 def test_the_total_is_rounded_once() -> None:
     assert _deduction((GIFT, 16000.3), ("other", 1000.3)) == 17001
 
