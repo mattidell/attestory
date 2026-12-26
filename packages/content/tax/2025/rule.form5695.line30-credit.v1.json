@@ -1,0 +1,542 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form5695.line30-credit",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form5695.tax-left",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form5695.tax-left"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.costs"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.costs"
+            },
+            "right": 0
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.insulation"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.exterior-door"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.window-or-skylight"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.central-air-conditioner"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.water-heater"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.furnace-or-boiler"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.energy-audit"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.heat-pump-or-biomass"
+            }
+          ]
+        },
+        "then": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "add",
+            "args": [
+              {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lt",
+                  "left": {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.insulation"
+                          },
+                          "right": 1200
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.insulation"
+                        },
+                        "else": 1200
+                      },
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.exterior-door"
+                          },
+                          "right": 500
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.exterior-door"
+                        },
+                        "else": 500
+                      },
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.window-or-skylight"
+                          },
+                          "right": 600
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.window-or-skylight"
+                        },
+                        "else": 600
+                      },
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.central-air-conditioner"
+                          },
+                          "right": 600
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.central-air-conditioner"
+                        },
+                        "else": 600
+                      },
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.water-heater"
+                          },
+                          "right": 600
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.water-heater"
+                        },
+                        "else": 600
+                      },
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.furnace-or-boiler"
+                          },
+                          "right": 600
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.furnace-or-boiler"
+                        },
+                        "else": 600
+                      },
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "any",
+                          "args": [
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form5695.window-or-skylight"
+                              },
+                              "right": 0
+                            },
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form5695.central-air-conditioner"
+                              },
+                              "right": 0
+                            },
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form5695.water-heater"
+                              },
+                              "right": 0
+                            },
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form5695.furnace-or-boiler"
+                              },
+                              "right": 0
+                            },
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form5695.heat-pump-or-biomass"
+                              },
+                              "right": 0
+                            }
+                          ]
+                        },
+                        "then": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                            },
+                            "right": 600
+                          },
+                          "then": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                          },
+                          "else": 600
+                        },
+                        "else": 0
+                      },
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.energy-audit"
+                          },
+                          "right": 150
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.energy-audit"
+                        },
+                        "else": 150
+                      }
+                    ]
+                  },
+                  "right": 1200
+                },
+                "then": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.insulation"
+                        },
+                        "right": 1200
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form5695.insulation"
+                      },
+                      "else": 1200
+                    },
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.exterior-door"
+                        },
+                        "right": 500
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form5695.exterior-door"
+                      },
+                      "else": 500
+                    },
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.window-or-skylight"
+                        },
+                        "right": 600
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form5695.window-or-skylight"
+                      },
+                      "else": 600
+                    },
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.central-air-conditioner"
+                        },
+                        "right": 600
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form5695.central-air-conditioner"
+                      },
+                      "else": 600
+                    },
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.water-heater"
+                        },
+                        "right": 600
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form5695.water-heater"
+                      },
+                      "else": 600
+                    },
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.furnace-or-boiler"
+                        },
+                        "right": 600
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form5695.furnace-or-boiler"
+                      },
+                      "else": 600
+                    },
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "any",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.window-or-skylight"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.central-air-conditioner"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.water-heater"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.furnace-or-boiler"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.heat-pump-or-biomass"
+                            },
+                            "right": 0
+                          }
+                        ]
+                      },
+                      "then": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                          },
+                          "right": 600
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                        },
+                        "else": 600
+                      },
+                      "else": 0
+                    },
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form5695.energy-audit"
+                        },
+                        "right": 150
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form5695.energy-audit"
+                      },
+                      "else": 150
+                    }
+                  ]
+                },
+                "else": 1200
+              },
+              {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form5695.heat-pump-or-biomass"
+                  },
+                  "right": 2000
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form5695.heat-pump-or-biomass"
+                },
+                "else": 2000
+              }
+            ]
+          }
+        },
+        "else": 0
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form5695.line30-credit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form5695.tax-left",
+      "rounding.convention"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 5695, line 30: the credit before the limit for tax. Each kind has its own limit, everything but heat pumps and biomass is limited to $1,200 together, and those to $2,000. Electrical work counts only when something it could have been put in to run is listed and counts (line 25b)."
+}

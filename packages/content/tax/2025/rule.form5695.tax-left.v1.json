@@ -1,0 +1,71 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form5695.tax-left",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ctc.sch8812.worksheet-a.line-1",
+    "tax.us.2025.schedule3.line1-direct-ftc",
+    "tax.us.2025.schedule3.line2-child-care-credit",
+    "tax.us.2025.schedule3.line3-education-credit",
+    "tax.us.2025.schedule3.line4-retirement-savings-credit"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "max",
+    "args": [
+      {
+        "op": "subtract",
+        "left": {
+          "op": "subtract",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.line1-direct-ftc"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule3.line2-child-care-credit"
+            }
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule3.line3-education-credit"
+          }
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule3.line4-retirement-savings-credit"
+        }
+      },
+      0
+    ]
+  },
+  "publishes": "tax.us.2025.form5695.tax-left",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ctc.sch8812.worksheet-a.line-1",
+      "tax.us.2025.schedule3.line1-direct-ftc",
+      "tax.us.2025.schedule3.line2-child-care-credit",
+      "tax.us.2025.schedule3.line3-education-credit",
+      "tax.us.2025.schedule3.line4-retirement-savings-credit"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 5695, line 31: the tax on Form 1040, line 18, left after Schedule 3, lines 1 to 4. With none left this credit is $0, and nothing about the home is read. It is not paid back or carried forward."
+}

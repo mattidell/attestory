@@ -2666,10 +2666,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-credit-home-improvement",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.answer-explanation.schedule3-scope-no-other-part1-credits-no",
       "version": "v1"
     },
@@ -2835,6 +2831,30 @@
     },
     {
       "id": "tax.us.2025.input-question.form8863-no-living-parent",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form5695.purchases.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-cost",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-kind",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-meets-standard",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-in-your-home",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-for-a-new-home",
       "version": "v1"
     }
   ],
@@ -4067,15 +4087,6 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.schedule3.credit-home-improvement",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "return-level-lines",
-      "symbol": "tax.us.2025.schedule3.credit-home-improvement"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.schedule3.premium-tax-credit",
         "version": "v1"
       },
@@ -4262,6 +4273,24 @@
       "mode": "optional_default",
       "posture_scope": "about-you",
       "symbol": "tax.us.2025.form8863.no-living-parent"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form5695.item.in-your-home",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form5695.item.in-your-home"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form5695.item.for-a-new-home",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form5695.item.for-a-new-home"
     }
   ],
   "members": [
@@ -12918,12 +12947,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-credit-home-improvement",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation.schedule3.line5b",
       "role": "citation",
       "schema": "citation.v1",
@@ -13948,9 +13971,195 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form5695.purchases.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form5695.purchases",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.form5695-purchases",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-cost",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-kind",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-meets-standard",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-in-your-home",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-item-for-a-new-home",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.tax-left",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.costs",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.counts",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.credit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.insulation",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.insulation",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.exterior-door",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.exterior-door",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.window-or-skylight",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.window-or-skylight",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.central-air-conditioner",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.central-air-conditioner",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.water-heater",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.water-heater",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.furnace-or-boiler",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.furnace-or-boiler",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.electrical-panel-or-wiring",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.electrical-panel-or-wiring",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.energy-audit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.energy-audit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.heat-pump-or-biomass",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.heat-pump-or-biomass",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.line30-credit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "da7cd4d6e737e2615a6c4e4956b5d79b732d19ec7cf959ff94c30c7ff73c0103",
+  "package_checksum": "896c3a5d1aa28cb0b8793f3e3057134192d4c27d0328a5a19f605f8f40e22a38",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

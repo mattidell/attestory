@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 3 line 5b waits for the credit or your tax.",
+      "explain": "Schedule 3 line 5b waits for your tax, a credit above it, or an answer about a home improvement.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
+      "explain": "No credit: there is no tax left for it to reduce, no home improvement is listed, or none listed counts. Electrical work counts only with something it was put in to run.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
+      "explain": "No credit: there is no tax left for it to reduce, no home improvement is listed, or none listed counts. Electrical work counts only with something it was put in to run.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "The credit you entered, up to the tax left after the lines above it. Attach Schedule 3 and Form 5695.",
+      "explain": "30% of what you paid for energy saving improvements to your home, up to a limit for each kind, $1,200 together, and $2,000 more for heat pumps and biomass. It is limited to the tax left after the lines above it. Attach Schedule 3 and Form 5695.",
       "render": "{value}"
     }
   },

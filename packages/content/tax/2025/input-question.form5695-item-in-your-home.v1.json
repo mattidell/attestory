@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form5695.item.in-your-home",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form5695-item-in-your-home",
+  "question": "Was this for a home in the United States where you lived in 2025? For insulation, a door, a window or an energy audit, answer yes only if it was your main home.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}
