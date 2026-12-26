@@ -1,0 +1,71 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8880.whose-forms-needed",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form8880.plan-pay"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8880.plan-pay"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "parameter",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              },
+              "parameter_id": "tax.us.2025.parameter.people-on-return"
+            },
+            "right": 2
+          }
+        ]
+      },
+      "then": 1,
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8880.whose-forms-needed",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8880.plan-pay"
+    ]
+  },
+  "citations": [],
+  "notes": "1 on a joint return with pay put into a retirement plan at work, because each spouse has their own limit. It does not share the rule for dependent care, which feeds the income this credit goes by. Both read the same answer."
+}

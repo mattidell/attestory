@@ -25,12 +25,19 @@ Model = dict[str, Any]
 
 
 def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born: str | None = "1985-06-15",
-           ira: int | None = None) -> Model:
+           ira: int | None = None, plans: tuple[tuple[int | None, str | None], ...] = ((0, None),)) -> Model:
+    """``plans``: for each Form W-2, its plan pay in box 12 and whether it is the spouse's. The first has the wages."""
     r = Return()
-    keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
-    r.member("w2", "w2.box1-wages", keys, wages)
-    r.member("w2-box2", "w2.box2-withholding", keys, wages // 5)
-    r.member("w2-box10", "w2.box10-dependent-care-benefits", keys, 0)
+    for index, (plan, spouses) in enumerate(plans):
+        keys = {"employer": r.entity(f"employer-{index}", "employer", f"Demo employer {index}"),
+                "w2-slip": r.entity(f"w2-{index}", "w2-slip", f"Demo W-2 {index}")}
+        r.member("w2", "w2.box1-wages", keys, 0 if index else wages)
+        r.member("w2-box2", "w2.box2-withholding", keys, 0 if index else wages // 5)
+        r.member("w2-box10", "w2.box10-dependent-care-benefits", keys, 0)
+        if plan is not None:
+            r.member("w2-box12", "w2.box12-retirement-plan-pay", keys, plan)
+        if spouses is not None:
+            r.answer("w2.is-spouses", spouses, keys)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
     if born:
@@ -113,7 +120,7 @@ def test_each_answer_is_asked_only_when_it_matters() -> None:
     def asks(answers: dict[str, Any]) -> list[str]:
         return [says.partition("?")[0] for says in _line(_model(35000, {**OFF, **answers}))["says"]]
 
-    assert asks({}) == ["How much of your own money did you put into retirement plans for 2025"]
+    assert asks({}) == ["Apart from what box 12 of a Form W-2 shows, how much of your own money did you put into retirement plans for 2025"]
     assert asks({MINE: 0}) == []
     assert asks({MINE: 1000}) == ["Were you a full-time student, or in full-time on-farm training, during any part of 5 calendar months of 2025"]
     asked = asks({MINE: 1000, F + "taxpayer-not-student": "yes"})
@@ -123,7 +130,7 @@ def test_each_answer_is_asked_only_when_it_matters() -> None:
 def test_the_record_can_call_an_assumption_into_question() -> None:
     # An IRA deduction means money went in, and a Form 1099-R means money came out.
     says = _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000}))["says"]
-    assert says[0].startswith("How much of your own money did you put into retirement plans")
+    assert "how much of your own money did you put into retirement plans" in says[0]
     assert _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000, MINE: 1000}))["value"] == 100
     says = _line(_model(30000, {MINE: 1000}, ira=2000))["says"]
     assert says[0].startswith("How much did you take out of retirement plans")
@@ -156,3 +163,49 @@ def test_a_yes_to_the_student_question_is_the_answer_that_rules_the_credit_out()
         question = core_v1.load_content(f"input-question.form8880-{who}-student.json")
         assert question["question"].startswith(f"{verb} a full-time student")
         assert facts[question["fact_type"]["id"]].endswith("yes means they were neither.")
+
+
+@pytest.mark.parametrize(("plan", "answers", "credit"), [
+    (1000, {}, 100), (5000, {}, 200),
+    (500, {MINE: 700}, 120), (1500, {MINE: 700}, 200),
+    (2500, {TAKEN: 600}, 190), (2500, {TAKEN: 600, MINE: 500}, 200),
+    (1000, {F + "taxpayer-not-student": "no"}, 0),
+])
+def test_box_12_counts_toward_what_was_put_in(plan: int, answers: dict[str, Any], credit: int) -> None:
+    assert _line(_model(35000, answers, plans=((plan, None),))) == {"value": credit, "says": []}
+
+
+def test_other_contributions_are_read_only_below_the_limit() -> None:
+    assert _assumed(_model(35000, {}, plans=((2000, None),))) == {"distributions", "taxpayer-not-student"}
+    assert "taxpayer-contributions" in _assumed(_model(35000, {}, plans=((1999, None),)))
+    # An IRA deduction can't raise a credit that is already at its limit.
+    assert _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000}, plans=((2000, None),)))["value"] == 200
+    says = _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000}, plans=((500, None),)))["says"]
+    assert "how much of your own money did you put into retirement plans" in says[0]
+
+
+@pytest.mark.parametrize(("plans", "answers", "credit"), [
+    (((3000, "no"),), {}, 200), (((3000, "yes"),), {}, 200),
+    (((3000, "no"), (3000, "yes")), {}, 400), (((3000, "no"), (3000, "no")), {}, 200),
+    (((3000, "yes"),), {F + "spouse-not-student": "no"}, 0), (((3000, "no"),), {F + "spouse-not-student": "no"}, 200),
+    (((1500, "yes"),), {THEIRS: 200, MINE: 300}, 200),
+])
+def test_each_spouse_has_their_own_limit(plans: tuple[tuple[int | None, str | None], ...], answers: dict[str, Any],
+                                         credit: int) -> None:
+    assert _line(_model(60000, answers, status="married_filing_jointly", plans=plans)) == {"value": credit, "says": []}
+
+
+def test_whose_form_is_asked_only_with_plan_pay_and_income_low_enough() -> None:
+    def says(wages: int, plan: int, status: str = "married_filing_jointly") -> list[str]:
+        return [str(s) for s in _line(_model(wages, {}, status=status, plans=((plan, None),)))["says"]]
+
+    assert len(says(60000, 1000)) == 1 and "spouse" in says(60000, 1000)[0]
+    assert says(60000, 0) == says(80000, 1000) == says(35000, 1000, "single") == []
+
+
+def test_a_blank_box_12_is_assumed_only_when_income_allows_a_credit() -> None:
+    def blank(wages: int) -> bool:
+        model = _model(wages, {}, plans=((None, None),))
+        return any("w2.box12" in item["source"] for node in model["assumptionTree"]["nodes"].values() for item in node["assumed"])
+
+    assert blank(35000) and not blank(60000)

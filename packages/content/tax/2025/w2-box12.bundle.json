@@ -1,0 +1,75 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.w2.box12-retirement-plan-pay",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.employer",
+          "kind": "entity",
+          "name": "employer"
+        },
+        {
+          "entity_kind": "tax.us.w2-slip",
+          "kind": "entity",
+          "name": "w2-slip"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "What the employee put into a retirement plan at work: the amounts in box 12 of one Form W-2 with codes D, E, F, G, H, S, AA, BB and EE, added up, on the same slip as box 1 (tax.us.2025.w2.box1-wages). Other codes are not in it.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No Form W-2 with this left blank has pay put into a retirement plan in box 12, with code D, E, F, G, H, S, AA, BB or EE. Check box 12 if you have a plan at work: at your income it can earn a credit."
+      }
+    },
+    {
+      "id": "tax.us.2025.w2-box12.source-closure",
+      "identity_keys": [
+        {
+          "entity_kind": "kernel.family-horizon",
+          "kind": "entity",
+          "name": "family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every retirement plan amount in box 12 of a Form W-2 is recorded, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.w2-box12.vocabulary",
+  "label": "Form W-2 box 12 retirement plan source vocabulary for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

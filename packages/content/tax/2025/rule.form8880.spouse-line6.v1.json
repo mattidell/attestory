@@ -210,7 +210,7 @@
                   "members": [
                     {
                       "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-contributions"
+                      "name": "tax.us.2025.form8880.spouse-put-in"
                     },
                     {
                       "op": "ref",
@@ -230,7 +230,7 @@
                           "op": "subtract",
                           "left": {
                             "op": "ref",
-                            "name": "tax.us.2025.form8880.spouse-contributions"
+                            "name": "tax.us.2025.form8880.spouse-put-in"
                           },
                           "right": {
                             "op": "ref",
@@ -250,7 +250,7 @@
                         "op": "subtract",
                         "left": {
                           "op": "ref",
-                          "name": "tax.us.2025.form8880.spouse-contributions"
+                          "name": "tax.us.2025.form8880.spouse-put-in"
                         },
                         "right": {
                           "op": "ref",

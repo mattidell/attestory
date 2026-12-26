@@ -1,0 +1,83 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.w2.spouse-box12",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.w2.box12-retirement-plan-pay",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form8880.whose-forms-needed",
+    "tax.us.2025.w2.box12-retirement-plan-pay"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8880.whose-forms-needed"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.w2.is-spouses"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.w2.is-spouses"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.w2.is-spouses",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.w2.box12-retirement-plan-pay"
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.w2.spouse-box12",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8880.whose-forms-needed",
+      "tax.us.2025.w2.box12-retirement-plan-pay"
+    ]
+  },
+  "citations": [],
+  "notes": "What box 12 of a Form W-2 of the spouse shows was put into a retirement plan, when it matters whose it is."
+}
