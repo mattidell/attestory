@@ -37,7 +37,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "No Form W-2 with this left blank has pay put into a retirement plan in box 12, with code D, E, F, G, H, S, AA, BB or EE. Check box 12 if you have a plan at work: at your income it can earn a credit."
+        "description": "No Form W-2 with this left blank has pay put into a retirement plan in box 12, with code D, E, F, G, H, S, AA, BB or EE. Code G counts only for a state or local government's plan, without what the employer added. Check box 12 if you have a plan at work: at your income it can earn a credit."
       }
     },
     {

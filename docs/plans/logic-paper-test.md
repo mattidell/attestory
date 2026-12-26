@@ -719,8 +719,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The other codes aren't recorded: health savings (W), adoption (T), Social Security
        tax not collected (A, B, M, N) and the rest. Each is planned with the topic that
        reads it.
-     - With one spouse's form and a small amount, whose it is often can't change the credit,
-       and it never can when both were born after January 1, 2008. The app asks anyway.
+     - With one spouse's form and a small amount, whose it is often can't change the credit.
+       The app asks anyway.
      - The amount for other money put in used to include box 12. One saved before this
        change isn't corrected. The committed saved returns only have $0 there.
    - The rest, most-asked first.
@@ -1080,7 +1080,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - Box 12 on a slip with no wages on record still counted. *Fixed:* it asks for box 1. Tax
     withheld in box 2 of such a slip still counts. *Planned,* for every box.
   - Someone who can be claimed as a dependent was asked whose each form is, and someone too
-    young for the credit was assumed not to be a student. Neither could matter. *Fixed.*
+    young for the credit was asked about IRAs and assumed not to be a student. None of it
+    could matter. *Fixed:* both are settled first.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

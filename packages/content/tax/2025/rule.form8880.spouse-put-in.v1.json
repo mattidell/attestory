@@ -121,6 +121,15 @@
                     "op": "ref",
                     "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
                   },
+                  "right": 0
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                  },
                   "right": {
                     "op": "choose",
                     "when": {

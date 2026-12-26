@@ -25,7 +25,8 @@ Model = dict[str, Any]
 
 
 def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born: str | None = "1985-06-15",
-           ira: int | None = None, plans: tuple[tuple[int | None, str | None], ...] = ((0, None),)) -> Model:
+           ira: int | None = None, plans: tuple[tuple[int | None, str | None], ...] = ((0, None),),
+           spouse_born: str = "1985-06-15") -> Model:
     """``plans``: for each Form W-2, its plan pay in box 12 and whether it is the spouse's. The first has the wages."""
     r = Return()
     for index, (plan, spouses) in enumerate(plans):
@@ -44,7 +45,7 @@ def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born:
     if born:
         r.answer("birth-date.taxpayer", born)
     if status == "married_filing_jointly":
-        r.answer("birth-date.spouse", "1985-06-15")
+        r.answer("birth-date.spouse", spouse_born)
     if status == "head_of_household":
         child = {"child": r.entity("child", "eic-child", "Demo child")}
         r.member("eic.child-roster", "eic.child.relationship", child, "yes")
@@ -223,4 +224,10 @@ def test_nothing_is_read_about_someone_who_can_be_claimed_or_is_too_young() -> N
     model = _model(60000, claimable, status="married_filing_jointly", plans=((1000, None),))
     assert _line(model) == {"value": 0, "says": []} and _assumed(model) == set()
     young = _model(35000, {}, born="2008-01-02", plans=((1000, None),))
-    assert _line(young)["value"] == 0 and "taxpayer-not-student" not in _assumed(young)
+    assert _line(young)["value"] == 0 and _assumed(young) == set()
+    assert _line(_model(35000, OFF, born="2008-01-02")) == {"value": 0, "says": []}
+    # A couple: the spouse, born in 1985, can still get it.
+    couple = _model(60000, {}, status="married_filing_jointly", born="2008-01-02", plans=((1000, "yes"),))
+    assert _line(couple)["value"] == 100 and "taxpayer-contributions" not in _assumed(couple)
+    both = _model(60000, {}, status="married_filing_jointly", born="2008-01-02", spouse_born="2008-01-02", plans=((1000, None),))
+    assert _line(both) == {"value": 0, "says": []} and _assumed(both) == set()

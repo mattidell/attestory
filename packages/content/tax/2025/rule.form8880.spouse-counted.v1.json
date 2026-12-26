@@ -54,52 +54,164 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.form8880.spouse-plan-pay"
+                "name": "tax.us.2025.form8880.spouse-old-enough"
               }
             ]
           },
           {
             "op": "compare",
-            "cmp": "gt",
+            "cmp": "eq",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.form8880.spouse-plan-pay"
+              "name": "tax.us.2025.form8880.spouse-old-enough"
             },
             "right": 0
           }
         ]
       },
-      "then": 1,
+      "then": 0,
       "else": {
         "op": "choose",
         "when": {
           "op": "all",
           "args": [
             {
-              "op": "all",
-              "args": [
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
                 {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-contributions-entered"
-                    }
-                  ]
-                },
-                {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-contributions-entered"
-                  },
-                  "right": 0
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.spouse-plan-pay"
                 }
               ]
             },
             {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.spouse-plan-pay"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": 1,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.spouse-contributions-entered"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.spouse-contributions-entered"
+                    },
+                    "right": 0
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                    },
+                    "right": {
+                      "op": "choose",
+                      "when": {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "conditional_dependency_set",
+                            "condition": true,
+                            "members": [
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
+                            },
+                            "right": 1
+                          },
+                          {
+                            "op": "conditional_dependency_set",
+                            "condition": true,
+                            "members": [
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.form8880.taxpayer-contributions"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.taxpayer-contributions"
+                      },
+                      "else": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.form8880.spouse-contributions"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
               "op": "all",
               "args": [
                 {
@@ -108,7 +220,7 @@
                   "members": [
                     {
                       "op": "ref",
-                      "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                      "name": "tax.us.2025.form8880.spouse-contributions"
                     }
                   ]
                 },
@@ -117,90 +229,15 @@
                   "cmp": "gt",
                   "left": {
                     "op": "ref",
-                    "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                    "name": "tax.us.2025.form8880.spouse-contributions"
                   },
-                  "right": {
-                    "op": "choose",
-                    "when": {
-                      "op": "all",
-                      "args": [
-                        {
-                          "op": "conditional_dependency_set",
-                          "condition": true,
-                          "members": [
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
-                            }
-                          ]
-                        },
-                        {
-                          "op": "compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
-                          },
-                          "right": 1
-                        },
-                        {
-                          "op": "conditional_dependency_set",
-                          "condition": true,
-                          "members": [
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.form8880.taxpayer-contributions"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    "then": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.taxpayer-contributions"
-                    },
-                    "else": 0
-                  }
+                  "right": 0
                 }
               ]
-            }
-          ]
-        },
-        "then": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.form8880.spouse-contributions"
-          ]
-        },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-contributions"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8880.spouse-contributions"
-                },
-                "right": 0
-              }
-            ]
-          },
-          "then": 1,
-          "else": 0
+            },
+            "then": 1,
+            "else": 0
+          }
         }
       }
     },
@@ -215,5 +252,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when income allows the credit and the spouse on a joint return put money into a retirement plan, at work or on their own. An IRA deduction larger than the contributions entered asks for one that is not."
+  "notes": "1 when income allows the credit and the spouse on a joint return put money into a retirement plan, at work or on their own. An IRA deduction larger than the contributions entered asks for one that is not. 0 for someone born after January 1, 2008, who gets no credit, and nothing more is read."
 }

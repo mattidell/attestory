@@ -1511,7 +1511,7 @@
       "version": "v1"
     },
     {
-      "checksum": "87ad41b193278ea1d506f5713e5faca755e30d49aa3b875bc37d3ae2c6d3bd71",
+      "checksum": "77e8a2a25c442f85ed5176b36c5fec6b8e6bf93ef92d960efaa648713e87d606",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -6351,7 +6351,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7e36dbbf19597878eec9153bfd646fe75df3ed15093488e417a8968c70bf797e",
+      "checksum": "4bb052ea1025694b4c4ce6587f6dc20fa2141a3c999635bb1433a6d759ddda52",
       "id": "tax.us.2025.rule.form8880.spouse-counted",
       "version": "v1"
     },
@@ -6376,7 +6376,7 @@
       "version": "v1"
     },
     {
-      "checksum": "080f8700afeec0aa0aeeefb56e4e9f4835234ce86e2f3756b2fe78df927cc65e",
+      "checksum": "e5359a84879d1ed3786187f97d8e5a45e7fc6f581d5f72386119f108620f3fa2",
       "id": "tax.us.2025.rule.form8880.spouse-put-in",
       "version": "v1"
     },
@@ -6386,7 +6386,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e263a8bbdd15e93fdb18b94cfa7c2299d9528281279fe6d1863a0bb9368f0d05",
+      "checksum": "96d302a9a6e374c75762503633614bfeef71b4b7c9b31e34bf565f0920eee405",
       "id": "tax.us.2025.rule.form8880.taxpayer-counted",
       "version": "v1"
     },
@@ -6411,7 +6411,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c5334d927d25efa10b81e47908a282722727406c0238d1f1fefdabd542f4fade",
+      "checksum": "0ecf85d9b0ef11c0438a982909a0ff2ef097f9467b2955eeada10311c1df2f75",
       "id": "tax.us.2025.rule.form8880.taxpayer-put-in",
       "version": "v1"
     },
@@ -6421,7 +6421,7 @@
       "version": "v1"
     },
     {
-      "checksum": "33df066419e617aabef779a1fdded6db7456dcb45b4d4852e4eb2f1c4908c943",
+      "checksum": "9626a4786dfc50df067ada6d587d97841599f7ecd96cca7f1e6ec75bdf367b9e",
       "id": "tax.us.2025.rule.form8880.whose-forms-needed",
       "version": "v1"
     },
@@ -8221,7 +8221,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5795ef5157fa5054efb5c5eb27561c4db21c9d741b89b54868f94eb33ee56e62",
+      "checksum": "53bfde78d9c4cd7df26f6924692c30c8a0fffdeae6c0b8c78141c32ccf195e81",
       "id": "tax.us.2025.w2-box12.vocabulary",
       "version": "v1"
     },

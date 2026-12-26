@@ -54,7 +54,48 @@
           }
         ]
       },
-      "then": 1,
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.taxpayer-old-enough"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.spouse-old-enough"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.taxpayer-old-enough"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.spouse-old-enough"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": 0,
+        "else": 1
+      },
       "else": 0
     },
     "else": 0
@@ -67,5 +108,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 on a joint return with pay put into a retirement plan at work, because each spouse has their own limit. It does not share the rule for dependent care, which feeds the income this credit goes by. Both read the same answer."
+  "notes": "1 on a joint return with pay put into a retirement plan at work, because each spouse has their own limit. 0 when both were born after January 1, 2008, because neither gets the credit. It does not share the rule for dependent care, which feeds the income this credit goes by. Both read the same answer."
 }
