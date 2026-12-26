@@ -179,6 +179,7 @@ _BLANK_BOXES = tuple((f"tax.us.2025.{shown}", f"tax.us.2025.{blank}", f"tax.us.2
     ("f1099div.box1a-ordinary", "f1099div.box5-section-199a-dividends", "f1099div.5", "box5"),
     ("f1099int.box1-interest", "f1099int.box2-early-withdrawal-penalty", "f1099int.b2", "int-box2"),
     ("f1099oid.box1-interest-oid", "f1099oid.box3-early-withdrawal-penalty", "f1099oid.b3", "oid-box3"),
+    ("w2.box1-wages", "w2.box10-dependent-care-benefits", "w2-box10", "w2-box10"),
 ))
 
 
@@ -198,6 +199,7 @@ def _fill_blank(acts: list[Json], shown: str, blank: str, family: str, name: str
     the box itself, or never opens its family, is returned as it is.
     """
     forms: list[str] = []
+    said: set[str] = set()  # the forms whose box is recorded as a plain answer
     genesis: Json | None = None
     for act in acts:
         payload = act.get("payload") or {}
@@ -208,12 +210,15 @@ def _fill_blank(acts: list[Json], shown: str, blank: str, family: str, name: str
             genesis = act
         fact_id = str((_finding(payload) or {}).get("fact_id") or member.get("fact_id", ""))
         kind, _, keys = fact_id.partition("|")
+        if kind == blank:
+            said.add(keys)
         if kind != shown:
             continue
         if member.get("action") == "remove":
             forms.remove(keys)
         elif keys not in forms:
             forms.append(keys)
+    forms = [keys for keys in forms if keys not in said]
     if not forms or genesis is None:
         return list(acts)
     first = horizon = str(genesis["payload"]["horizon_id"])

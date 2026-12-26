@@ -1,0 +1,43 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.birth-date.child-under-13",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.birth-date.child",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.birth-date.child"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "date_compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.birth-date.child"
+      },
+      "date": "2012-01-01"
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.birth-date.child-under-13",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.birth-date.child"
+    ]
+  },
+  "citations": [],
+  "notes": "Under age 13 in some part of 2025: born after January 1, 2012."
+}

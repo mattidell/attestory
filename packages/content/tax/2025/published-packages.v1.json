@@ -1446,6 +1446,11 @@
       "version": "v4"
     },
     {
+      "checksum": "30da4ebdd63e84f8c85b14393dbf805c032413b9f62cffbaba3c8827306a1263",
+      "id": "tax.us.2025.closure-mapping.w2-box10",
+      "version": "v1"
+    },
+    {
       "checksum": "35aa5288ddf9bd39bf86b1dca780fcea5ba4a537e1712dd7c4f3851434339a84",
       "id": "tax.us.2025.closure-mapping.w2-box2",
       "version": "v2"
@@ -1491,7 +1496,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a8ce3d81d36b28f5e40950abf0c82d15dfed259cea66ce52ba9d08e51c56ce27",
+      "checksum": "b743c7caae07f460e3ed71c220440f955a017fa8bd5bf34ab8d31a5ca1fcb297",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -2246,7 +2251,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d1108967c4bcc11e986c41684cbbdd50848b45380300a6295eb203c97cfcc50c",
+      "checksum": "07026247b48740a0fc4fd0ff8049e2b32caf7e9929cc08f7bb213ca41331e91f",
       "id": "tax.us.2025.form1040.line-1e",
       "version": "v1"
     },
@@ -2866,6 +2871,31 @@
       "version": "v1"
     },
     {
+      "checksum": "96bc8a6c7411cd8f6c3c60aa8d97c1f58676252b4a8dc0ca9659aadb86a2d3aa",
+      "id": "tax.us.2025.input-question.form2441-benefits-carried-in",
+      "version": "v1"
+    },
+    {
+      "checksum": "aabb031ce667f0bde0b82da4952a533ed68527a0ce9de01c17175936fad1fd2a",
+      "id": "tax.us.2025.input-question.form2441-benefits-not-used",
+      "version": "v1"
+    },
+    {
+      "checksum": "774695dfee025fa2265b088cadc617cc30f3b8dddd8f90655c6216ca10d2ebd1",
+      "id": "tax.us.2025.input-question.form2441-expenses",
+      "version": "v1"
+    },
+    {
+      "checksum": "987883961897b660007ff110046fe79f6e3079c1f9b52aedfbc3e85bc1663365",
+      "id": "tax.us.2025.input-question.form2441-other-earnings",
+      "version": "v1"
+    },
+    {
+      "checksum": "f6b551de5371912b2f647809a63b57ab9276152f5b5c349c4e5c5c42f1ac51f5",
+      "id": "tax.us.2025.input-question.form2441-others-unable-to-care",
+      "version": "v1"
+    },
+    {
       "checksum": "8edd0257f7e6f548b0cc11a0dc6681e3d2a2e029c0d37097d8de0a86a6a22750",
       "id": "tax.us.2025.input-question.form8880-distributions",
       "version": "v1"
@@ -2918,11 +2948,6 @@
     {
       "checksum": "b262fe2ab9a3b5bd0b333737d142ec63c8b53f8124faaa7d6786def3214a53af",
       "id": "tax.us.2025.input-question.income-exclusions-no-form-4563",
-      "version": "v1"
-    },
-    {
-      "checksum": "ae20283db2bb44860905b9c0db373081cc189e6660cd05b78f4799a885726d78",
-      "id": "tax.us.2025.input-question.line1-dependent-care-benefits",
       "version": "v1"
     },
     {
@@ -3241,11 +3266,6 @@
       "version": "v1"
     },
     {
-      "checksum": "45aec311ba5cff01deb3e4278de5cdcb00e05f45139ee0fbd23a0866c5cdc194",
-      "id": "tax.us.2025.input-question.schedule3-credit-child-care",
-      "version": "v1"
-    },
-    {
       "checksum": "dbab4c9bcd1682d95dbb5830ffd1d1350071ba62b53f65ff348701e220317545",
       "id": "tax.us.2025.input-question.schedule3-credit-education",
       "version": "v1"
@@ -3373,6 +3393,11 @@
     {
       "checksum": "717f80518ffb497207489ad54470f33159b090d5cd4e9b4b48a470c5638094a2",
       "id": "tax.us.2025.input-question.taxpayer-over-65",
+      "version": "v1"
+    },
+    {
+      "checksum": "ff0690676dc15a4195d23cd4d5903d7249880a47943216bff386dc8eba4b5c87",
+      "id": "tax.us.2025.input-question.w2-box10",
       "version": "v1"
     },
     {
@@ -3573,6 +3598,16 @@
     {
       "checksum": "a6728260cc154e48d7c785c7178af5939c80a539ee3a1382c22d3f052ccf9729",
       "id": "tax.us.2025.parameter.f1099k-not-asked-default",
+      "version": "v1"
+    },
+    {
+      "checksum": "86bef86536ba2f5b88bab0006bf6e06b339a4f33c7e552078e5c77b0199ab5fa",
+      "id": "tax.us.2025.parameter.form2441-benefit-limit-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "b003d1ecd59a5f667421f4148c4adb5551abaf09d1b5006e8a6dc3c2700f3ce1",
+      "id": "tax.us.2025.parameter.form2441-credit-allowed",
       "version": "v1"
     },
     {
@@ -3873,6 +3908,11 @@
     {
       "checksum": "858878545254837ddc708cd1387612763052a0f4c51a901a29fbc159ec1a79eb",
       "id": "tax.us.2025.rule.birth-date.age-25-under-65",
+      "version": "v1"
+    },
+    {
+      "checksum": "19abdba3f38732a9572a5e554d3d8d0de669f2b8ea99628bc0f6b68ea26b6ab8",
+      "id": "tax.us.2025.rule.birth-date.child-under-13",
       "version": "v1"
     },
     {
@@ -5716,7 +5756,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e67fa60614803fa0571439ca9d02a783188e917ce5e08eeb4cf6958de837ccdd",
+      "checksum": "4e9dc92af922c223617534efbe9554697a245a20b43bce738342d67ad991d0e3",
       "id": "tax.us.2025.rule.form1040-line1e",
       "version": "v1"
     },
@@ -5909,6 +5949,86 @@
       "checksum": "1e042a20fcc7a61c03448e5e1bfeac6d0cd3c4ee7dd85935b26e67fcccaefaa9",
       "id": "tax.us.2025.rule.form1065-k1-box5-subtotal",
       "version": "v3"
+    },
+    {
+      "checksum": "49f834c514258c89d476dccd4c8aa130763a06ccd0386de2f3a6e93e2627a922",
+      "id": "tax.us.2025.rule.form2441.birth-dates-known",
+      "version": "v1"
+    },
+    {
+      "checksum": "3d14a54fedfe0c3d53c495a7cfca81b8504540fcfdd30f25816bd332b8cbc54a",
+      "id": "tax.us.2025.rule.form2441.child-qualifies",
+      "version": "v1"
+    },
+    {
+      "checksum": "e153ab3ec90383aa7553e6e79e5fcbe7f5bbcac08992091140515e11e9eb42dc",
+      "id": "tax.us.2025.rule.form2441.children-who-qualify",
+      "version": "v1"
+    },
+    {
+      "checksum": "ea0e95936485fb6d6e73c2d88100158ed270b16ccd59c1d5fc9604c377660aac",
+      "id": "tax.us.2025.rule.form2441.credit-earnings",
+      "version": "v1"
+    },
+    {
+      "checksum": "cc3fad225cf527dc8d45afa0d6356665c07cceb007b9eef923004db9401837d4",
+      "id": "tax.us.2025.rule.form2441.earnings",
+      "version": "v1"
+    },
+    {
+      "checksum": "60bc1f9fd348f4bcce5129c7af0b8b82a3135db1f0d2bfc8dea49597400b6d1c",
+      "id": "tax.us.2025.rule.form2441.expenses-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "0693b91c5d862873a5737942fc1c951b5f89038d7b97f4c2a0598c4378a7c92a",
+      "id": "tax.us.2025.rule.form2441.line15",
+      "version": "v1"
+    },
+    {
+      "checksum": "760f0c33ce5c55f74a315087ce50ed3881a8377fcc0d755e3d02dc9c9e2e3fb3",
+      "id": "tax.us.2025.rule.form2441.line25-excluded",
+      "version": "v1"
+    },
+    {
+      "checksum": "6fc8887c5718050a0e2987f27fbc84a057eba9d6043c399a9db7bc4e38fd6e78",
+      "id": "tax.us.2025.rule.form2441.line26-taxable",
+      "version": "v1"
+    },
+    {
+      "checksum": "ca5bfd9f971a4c1b4dbd3eb900c11119360d6a253a1bb911d7e1448b687c7fd0",
+      "id": "tax.us.2025.rule.form2441.line31",
+      "version": "v1"
+    },
+    {
+      "checksum": "ffd1701129cf4c5c572b6db9c8a69bb634ddb956492e98e6a6d739608decae73",
+      "id": "tax.us.2025.rule.form2441.line9-credit",
+      "version": "v1"
+    },
+    {
+      "checksum": "6f4de25ed29c20205914bcd6ac4c333a68d1316e64e9acf3de49e0c4738c4da9",
+      "id": "tax.us.2025.rule.form2441.lower-earnings",
+      "version": "v1"
+    },
+    {
+      "checksum": "51da60a1e6055def7550a9bd8579399a11839b2d48c2ac1ebcabac1a7d381106",
+      "id": "tax.us.2025.rule.form2441.needed",
+      "version": "v1"
+    },
+    {
+      "checksum": "8f75c2cd4a8a11e77c04edec3a95d7bcbb1f04c91daa90230f185408a451599a",
+      "id": "tax.us.2025.rule.form2441.others-unable-to-care-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "115ffe9713fa15eeb9e157ec9e501512b33026c1cc7b3aa7588358733ab0d704",
+      "id": "tax.us.2025.rule.form2441.qualifying-people",
+      "version": "v1"
+    },
+    {
+      "checksum": "3565819464dc768e30c0cde0005091d8a8dc1572c8092703c632dc1b5e02c1e0",
+      "id": "tax.us.2025.rule.form2441.whose-forms-needed",
+      "version": "v1"
     },
     {
       "checksum": "ebd9675d5779770a6a2d342eff39f31f5a0c570c90208b7983184bd38da25378",
@@ -6821,7 +6941,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9f60a14909e8f1e60b63d4e34b2f13f22182ab41e53087f9cba8e80f85da11f6",
+      "checksum": "957a0db8a5214b8529f23ded99246c19619fc492bb7fdce6482f6ab23c51fa4f",
       "id": "tax.us.2025.rule.schedule3-line2",
       "version": "v1"
     },
@@ -6866,7 +6986,7 @@
       "version": "v1"
     },
     {
-      "checksum": "986d1fd33e669f2b7c2212fc7f3f6574f0dee86b7ff871798e48c660e7576723",
+      "checksum": "e5d6d075c8f9ba83cf1a16bc2455ab7018c4e0a97d45b36310895483d11138b6",
       "id": "tax.us.2025.rule.schedule3.whose-forms-known",
       "version": "v1"
     },
@@ -7246,6 +7366,11 @@
       "version": "v2"
     },
     {
+      "checksum": "8443a98f36ffefb5f47109759c1855f4ee501d6b0d3a10d5e2969289c5e03776",
+      "id": "tax.us.2025.rule.w2-box10-total",
+      "version": "v1"
+    },
+    {
       "checksum": "8e2a92452a5dde43cc28fd670ac190fd4cdfa7e0fbbb59f65c9a3df6b2742976",
       "id": "tax.us.2025.rule.w2-box4-total",
       "version": "v2"
@@ -7271,6 +7396,16 @@
       "version": "v1"
     },
     {
+      "checksum": "1982d017d7f3a731bae1b1bddb9faa7a09900d99ead7c6c8752c94feaf8744f1",
+      "id": "tax.us.2025.rule.w2.box10-in-wages",
+      "version": "v1"
+    },
+    {
+      "checksum": "4edb21d6454a8d31d71f54b12df861ee3d80cd64e3cbd65d870b1d85310c5ab1",
+      "id": "tax.us.2025.rule.w2.box10-in-wages-total",
+      "version": "v1"
+    },
+    {
       "checksum": "09ab1b217cffdf3e01b75c250d40beaeec349b35aae0de51ae249bc8cce94a12",
       "id": "tax.us.2025.rule.w2.box3-answered",
       "version": "v1"
@@ -7291,7 +7426,17 @@
       "version": "v1"
     },
     {
-      "checksum": "dd0adb4172d72c3b986b381a45445e03bb71c04dab40469a3b43cfa2844a3b69",
+      "checksum": "80fa97ac375213d3f391b78dac28e6a8ab2bb2c017009a1d51e980653bd67f28",
+      "id": "tax.us.2025.rule.w2.spouse-box10",
+      "version": "v1"
+    },
+    {
+      "checksum": "24397462b6e8c5e405bf506d00f7ab108f1e34963a9e682f5a1935372aa9ad46",
+      "id": "tax.us.2025.rule.w2.spouse-box10-total",
+      "version": "v1"
+    },
+    {
+      "checksum": "3cbdf6d5a161cc372f40bb2b03175d90f6092b0cfc3d467bff897f2ef38afb3c",
       "id": "tax.us.2025.rule.w2.spouse-box4-counted",
       "version": "v1"
     },
@@ -7301,7 +7446,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a009534915e77246de0e8a32e240b1185fd04ca642eed905e646a912b4891efc",
+      "checksum": "a3d59a2edb2189c40d4f50a05b7268435e407c08b549f6bce670c8b9e4ed6bc4",
       "id": "tax.us.2025.rule.w2.spouse-form",
       "version": "v1"
     },
@@ -7318,6 +7463,11 @@
     {
       "checksum": "7e5a62b128fba565bc07ae6b913a1b882ce20a9c9d1ae6f9a07229ca95d43189",
       "id": "tax.us.2025.rule.w2.spouse-wages-total",
+      "version": "v1"
+    },
+    {
+      "checksum": "66224ebeaf84b87060f19cd3f7cb0e994687254c2a18d4a1db9082ec07b51441",
+      "id": "tax.us.2025.rule.w2.whose-forms-needed",
       "version": "v1"
     },
     {
@@ -7596,7 +7746,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e88ac0816c79156f032cb3ffbe6a9fe1daaa0bde67fc1be1566dd8002145d0aa",
+      "checksum": "cd14b92e77539db367c8ab539f778087201bc56838a54e15a84da5fcde768539",
       "id": "tax.us.2025.schedule3.line-2",
       "version": "v1"
     },
@@ -7686,7 +7836,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3dc73915e4555d7ed09de00329ba335a086393964378348c90a02642df99a13d",
+      "checksum": "65b61da91efdc333f0f8fa7065e41ac936b2f1978aa91f91acad5f025b9ae0c5",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },
@@ -7714,6 +7864,16 @@
       "checksum": "258e34ce9b28594f1fdef28fdb74ec5473549942e867afe2e022d29f036d8c2a",
       "id": "tax.us.2025.w2",
       "version": "v2"
+    },
+    {
+      "checksum": "6a6397f682e342a509c2d2f4f96422aeb5c9bbeef830178be847569691e96cf6",
+      "id": "tax.us.2025.w2-box10",
+      "version": "v1"
+    },
+    {
+      "checksum": "b79f435284f1c65e28f7cf370fed87d1029ac0b7bcfb30ca5623ed5981390b66",
+      "id": "tax.us.2025.w2-box10.vocabulary",
+      "version": "v1"
     },
     {
       "checksum": "30195c1b9d50b947f9d4a6456324f6e66fdddd86fddd77baa811e4a5c1a53084",
@@ -7776,7 +7936,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b31b3e5944c3fa8449994ff7a41271be8fd0c53d080b7a32604f3b353b4009a4",
+      "checksum": "d8d4c27734c03d8a45678126c9ab19318770f5285f09dd2747c51e61d47430df",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -7793,7 +7953,7 @@
   ],
   "packages": [
     {
-      "checksum": "2792d62536f3f638bcd5bf232b5a53d9be90ffd658dfab9bcc9f6d5dfae18b71",
+      "checksum": "d48e30770765304606656a22167feb42af7dfe1c89895da14adef34e375ea4a4",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

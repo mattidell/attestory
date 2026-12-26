@@ -1,0 +1,96 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.w2.spouse-box10",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.w2.box10-dependent-care-benefits",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.w2.whose-forms-needed",
+    "tax.us.2025.w2.box10-dependent-care-benefits"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.w2.whose-forms-needed"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.w2.is-spouses"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.w2.is-spouses"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.w2.is-spouses",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.w2.box10-dependent-care-benefits"
+          },
+          "right": 5000
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.w2.box10-dependent-care-benefits"
+        },
+        "else": 5000
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.w2.spouse-box10",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.w2.whose-forms-needed",
+      "tax.us.2025.w2.box10-dependent-care-benefits"
+    ]
+  },
+  "citations": [],
+  "notes": "Box 10 of a Form W-2 of the spouse, up to the $5,000 not already in box 1, when it matters whose it is."
+}

@@ -11,7 +11,7 @@ import pytest
 
 from tests import core_v1
 from tools import reference_outputs as ro
-from tools.generate_stage3_scenarios import P, Return, _wages
+from tools.generate_stage3_scenarios import P, Return
 
 pytestmark = pytest.mark.live
 
@@ -19,7 +19,7 @@ F = "form8880."
 MINE, THEIRS, TAKEN = F + "taxpayer-contributions", F + "spouse-contributions", F + "distributions"
 # Nothing assumed about credits and other pay, and the other pay answered.
 OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]},
-       "line1.household-wages": 0, "line1.dependent-care-benefits": 0, "line1.other-earned-income": 0,
+       "line1.household-wages": 0, "form2441.expenses": 0, "line1.other-earned-income": 0,
        "ss-benefits-scope.no-unsupported-line1-entries": "yes"}
 Model = dict[str, Any]
 
@@ -27,7 +27,10 @@ Model = dict[str, Any]
 def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born: str | None = "1985-06-15",
            ira: int | None = None) -> Model:
     r = Return()
-    _wages(r, wages, wages // 5)
+    keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
+    r.member("w2", "w2.box1-wages", keys, wages)
+    r.member("w2-box2", "w2.box2-withholding", keys, wages // 5)
+    r.member("w2-box10", "w2.box10-dependent-care-benefits", keys, 0)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
     if born:

@@ -1,0 +1,172 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.lower-earnings",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.needed",
+    "tax.us.2025.wages.total-w2-box1",
+    "tax.us.2025.income.line1b-household-wages",
+    "tax.us.2025.income.line1h-other-earned-income"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.needed"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "parameter",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              },
+              "parameter_id": "tax.us.2025.parameter.people-on-return"
+            },
+            "right": 2
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lte",
+          "left": {
+            "op": "count",
+            "name": "tax.us.2025.w2.box1-wages",
+            "source_set": "tax.us.2025.w2"
+          },
+          "right": 1
+        },
+        "then": 0,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.whose-forms-known"
+                  }
+                ]
+              },
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.w2.spouse-wages-total"
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.w2.spouse-wages-total"
+              },
+              "right": {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.wages.total-w2-box1"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.w2.spouse-wages-total"
+                }
+              }
+            },
+            "then": {
+              "op": "ref",
+              "name": "tax.us.2025.w2.spouse-wages-total"
+            },
+            "else": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.wages.total-w2-box1"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.w2.spouse-wages-total"
+              }
+            }
+          },
+          "else": 0
+        }
+      },
+      "else": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.wages.total-w2-box1"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.income.line1b-household-wages"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.income.line1h-other-earned-income"
+          }
+        ]
+      }
+    }
+  },
+  "publishes": "tax.us.2025.form2441.lower-earnings",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.needed",
+      "tax.us.2025.wages.total-w2-box1",
+      "tax.us.2025.income.line1b-household-wages",
+      "tax.us.2025.income.line1h-other-earned-income"
+    ]
+  },
+  "citations": [],
+  "notes": "On a joint return, box 1 of the Forms W-2 of the spouse who earned less; $0 when there is one form or none. On any other return, wages and other pay already on the return, without dependent care benefits."
+}

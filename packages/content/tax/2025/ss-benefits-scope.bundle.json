@@ -239,36 +239,6 @@
       }
     },
     {
-      "id": "tax.us.2025.line1.dependent-care-benefits",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Dependent care benefits that are taxable (Form 2441, line 26; Form 1040, line 1e). An amount the person enters. $0 means none.",
-      "value_schema": {
-        "type": "number",
-        "minimum": 0
-      },
-      "version": "v1",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "You have no taxable dependent care benefits. Check this if box 10 of a Form W-2 has an amount."
-      }
-    },
-    {
       "id": "tax.us.2025.line1.other-earned-income",
       "identity_keys": [
         {

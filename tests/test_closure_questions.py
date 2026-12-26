@@ -49,6 +49,7 @@ ADDED_AFTER_V69 = {
     "tax.us.2025.closure-mapping.w2-box5",
     "tax.us.2025.closure-mapping.f1099int-b2",
     "tax.us.2025.closure-mapping.f1099oid-b3",
+    "tax.us.2025.closure-mapping.w2-box10",
 }
 # One list of children serves every credit, so its question no longer names one.
 REWORDED = {"tax.us.2025.closure-mapping.eic-child-roster", "tax.us.2025.closure-mapping.f1099k"}
@@ -129,7 +130,7 @@ def _mappings() -> list[dict[str, Any]]:
 class EveryMappingInTheCurrentCoreAsksItsQuestion(unittest.TestCase):
     def test_every_closure_mapping_has_a_question(self) -> None:
         mappings = _mappings()
-        self.assertEqual(len(mappings), 47)
+        self.assertEqual(len(mappings), 48)
         for mapping in mappings:
             with self.subTest(mapping["id"]):
                 self.assertEqual(mapping["schema"], "source-closure-mapping.v1")

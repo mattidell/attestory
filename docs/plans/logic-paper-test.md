@@ -436,9 +436,9 @@ Each item is its own reviewed change, and each gets a logic review.
        added back for the income limits. Nothing checks for it here.
    - *Credits that reduce tax. Built.* A "yes" to any other credit on Schedule 3 stopped
      the return. New:
-     - Three are amounts the person enters, assumed $0: child and dependent care,
-       education and home improvement. Retirement savings was a fourth, and is worked out
-       now, as its own topic below.
+     - Two are amounts the person enters, assumed $0: education and home improvement.
+       Dependent care and retirement savings were two more, and are worked out now, as
+       their own topics below.
      - Each is entered as its form gives it before the limit for tax. The app applies the
        limit, in the order of the lines, so the person doesn't need the tax first.
      - The credits come before the child tax credit, so they lower it and can raise its
@@ -486,8 +486,9 @@ Each item is its own reviewed change, and each gets a logic review.
    - *Other pay. Built.* Form 1040 line 1 was only the wages on Forms W-2. Whether there
      was other pay was asked only beside Social Security, so other income was left out
      without a word. New:
-     - Three amounts are entered, each assumed $0: pay for household work, taxable
-       dependent care benefits, and other earned income such as strike pay.
+     - Two amounts are entered, each assumed $0: pay for household work, and other earned
+       income such as strike pay. Taxable dependent care benefits were a third, and are
+       worked out now, as their own topic below.
      - Line 1z adds them up. Total income, the earned income credit, the child tax credit,
        Social Security and a dependent's standard deduction all read it.
      - The question about the rest is asked of everyone it matters to, and assumed "no" on
@@ -497,8 +498,6 @@ Each item is its own reviewed change, and each gets a logic review.
      - Tips not on a Form W-2 stop the return, because they bring Social Security tax
        (Form 4137) that isn't worked out.
      - Pay for household work is left out of the test for Additional Medicare Tax.
-     - Box 10 of a Form W-2 isn't recorded, so taxable dependent care benefits rest on the
-       person. *Planned,* with the other boxes.
    - *REIT dividends. Built.* One question covered every reason for the qualified business
      income deduction, assumed "none", and a "yes" stopped the return. Many ordinary index
      funds pay a few REIT dividends, so the assumption cost money. New:
@@ -611,6 +610,38 @@ Each item is its own reviewed change, and each gets a logic review.
        person adds it up. *Planned,* with the other boxes.
      - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added
        back before the income limit. Nothing checks for it here.
+   - *Dependent care. Built.* The person filled in both pages of Form 2441 and entered two
+     results, taxed benefits and the credit. Now:
+     - The person enters what care cost, and box 10 on each Form W-2. The app works out
+       which benefits are taxed and the credit.
+     - Who needed care comes from the list of children and their dates of birth. Others who
+       couldn't care for themselves are read only below two children.
+     - On a joint return the app works out which spouse earned less, and asks whose each
+       Form W-2 is only then. Earnings not on a Form W-2 are read only when the rest is
+       under $6,000 and under the cost of care.
+     - The record can call an assumption into question. Benefits ask what care cost, and
+       care with no child listed asks who needed it.
+     Decided provisionally:
+     - What one Form W-2 has over $5,000 in box 10 is taken to be in box 1 already, as the
+       employer must do.
+     - On a joint return, household pay and other pay entered for both aren't given to
+       either spouse. The question about the lower earner asks for them. When both earned
+       the same on Forms W-2, it is about the one with less in box 10.
+     - If the lower earner's other earnings make them the higher earner, the limit is the
+       other spouse's Forms W-2 alone.
+     - A married person filing separately gets no credit, though a few who live apart can.
+       Their benefits are limited by their own earnings, not their spouse's.
+     - Left open: care given in 2024 and paid for in 2025, benefits from a business of
+       one's own, a plan with a lower limit, and the care provider's details on Part I.
+     - Left open: months as a full-time student or unable to care for oneself count as
+       $250 or $500 of earnings each. The person adds them up in the other earnings.
+     - Benefits carried in from 2024 are read only when box 10 has an amount or care was
+       paid for. With neither, they would be taxed, and the app doesn't ask.
+     - Taxed benefits count as earnings for the credit, of whoever got them. They are split
+       in proportion to what each spouse has in box 10, without what is in box 1 already.
+       Benefits carried in from 2024 with
+       nothing in box 10 go to the spouse who earned more, because nobody says whose they
+       were.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -924,6 +955,13 @@ Each item is its own reviewed change, and each gets a logic review.
   - The first draft showed a single person an assumption about a spouse. *Fixed.*
   - Assuming nothing was taken out, or that someone wasn't a student, can make the credit
     too large. Both are on the list, and say so. *Provisional.*
+- **Step 6, dependent care.** Cost, benefits, earnings and the number and age of children
+  were tried on each side of every limit, for one person, a couple and a separate return.
+  - The person did two pages of arithmetic with wages, income and children the app already
+    had. *Fixed.*
+  - The two results came from one form and could disagree. *Fixed.*
+  - A child's 13th birthday during the year ends the care that counts. The question says
+    so, and nothing checks the cost against the date. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

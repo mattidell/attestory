@@ -1,0 +1,172 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.qualifying-people",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.needed"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.needed"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.birth-dates-known"
+              }
+            ]
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.children-who-qualify"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "gte",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.children-who-qualify"
+          },
+          "right": 2
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.form2441.children-who-qualify"
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.children-who-qualify"
+                },
+                "right": 0
+              },
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.others-unable-to-care-entered"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.others-unable-to-care-entered"
+                },
+                "right": 0
+              },
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.expenses"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.expenses"
+                },
+                "right": 0
+              }
+            ]
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.form2441.others-unable-to-care"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.others-unable-to-care"
+                }
+              ]
+            },
+            "then": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.children-who-qualify"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.others-unable-to-care"
+                }
+              ]
+            },
+            "else": 0
+          }
+        }
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.form2441.qualifying-people",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.needed"
+    ]
+  },
+  "citations": [],
+  "notes": "How many people qualify for care: listed children under 13, and others who could not care for themselves. Two are as good as more, so others are read only below two. Care paid for with no such child listed asks about others."
+}

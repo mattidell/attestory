@@ -2666,10 +2666,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-credit-child-care",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule3-credit-education",
       "version": "v1"
     },
@@ -2695,10 +2691,6 @@
     },
     {
       "id": "tax.us.2025.input-question.line1-household-wages",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line1-dependent-care-benefits",
       "version": "v1"
     },
     {
@@ -2787,6 +2779,34 @@
     },
     {
       "id": "tax.us.2025.input-question.form8880-spouse-student",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box10.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box10",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-expenses",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-others-unable-to-care",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-benefits-not-used",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-benefits-carried-in",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-other-earnings",
       "version": "v1"
     }
   ],
@@ -4019,15 +4039,6 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.schedule3.credit-child-care",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "return-level-lines",
-      "symbol": "tax.us.2025.schedule3.credit-child-care"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.schedule3.credit-education",
         "version": "v1"
       },
@@ -4079,15 +4090,6 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.line1.household-wages"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.line1.dependent-care-benefits",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "return-level-lines",
-      "symbol": "tax.us.2025.line1.dependent-care-benefits"
     },
     {
       "fact_type": {
@@ -4160,6 +4162,60 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.form8880.distributions"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.w2.box10-dependent-care-benefits",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.w2.box10-dependent-care-benefits"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form2441.expenses",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form2441.expenses"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form2441.others-unable-to-care",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form2441.others-unable-to-care"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form2441.benefits-not-used",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form2441.benefits-not-used"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form2441.benefits-carried-in",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form2441.benefits-carried-in"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form2441.other-earnings",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form2441.other-earnings"
     }
   ],
   "members": [
@@ -12762,12 +12818,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-credit-child-care",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation.schedule3.line2",
       "role": "citation",
       "schema": "citation.v1",
@@ -12999,12 +13049,6 @@
       "id": "tax.us.2025.form1040.line-1b",
       "role": "form-field",
       "schema": "form-field.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line1-dependent-care-benefits",
-      "role": "input-question",
-      "schema": "input-question.v1",
       "version": "v1"
     },
     {
@@ -13510,9 +13554,213 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box10.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box10",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.w2-box10",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2-box10-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box10",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-expenses",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-others-unable-to-care",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-benefits-not-used",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-benefits-carried-in",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-other-earnings",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.form2441-benefit-limit-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.form2441-credit-allowed",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.expenses-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.others-unable-to-care-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box10-in-wages",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box10-in-wages-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.line15",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.needed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.birth-date.child-under-13",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.child-qualifies",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.children-who-qualify",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.birth-dates-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.qualifying-people",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.whose-forms-needed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.whose-forms-needed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-box10",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-box10-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.lower-earnings",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.earnings",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.line25-excluded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.line26-taxable",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.line31",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.credit-earnings",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.line9-credit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "2792d62536f3f638bcd5bf232b5a53d9be90ffd658dfab9bcc9f6d5dfae18b71",
+  "package_checksum": "d48e30770765304606656a22167feb42af7dfe1c89895da14adef34e375ea4a4",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

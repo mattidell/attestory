@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form2441.others-unable-to-care",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form2441-others-unable-to-care",
+  "question": "Besides the children under 13 on your list, how many people who lived with you for more than half of 2025 could not care for themselves? Count a spouse, a dependent or an older child. Enter 0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

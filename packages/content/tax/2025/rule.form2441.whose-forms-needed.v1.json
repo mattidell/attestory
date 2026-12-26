@@ -1,0 +1,81 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.whose-forms-needed",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.needed"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.needed"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "parameter",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              },
+              "parameter_id": "tax.us.2025.parameter.people-on-return"
+            },
+            "right": 2
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "count",
+              "name": "tax.us.2025.w2.box1-wages",
+              "source_set": "tax.us.2025.w2"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": 1,
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form2441.whose-forms-needed",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.needed"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when care or benefits are worked out on a joint return with more than one Form W-2, because the spouse who earned less sets a limit."
+}

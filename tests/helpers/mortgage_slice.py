@@ -38,6 +38,8 @@ _EXPLICIT_IDS = frozenset({
     "tax.us.2025.form1040.line-12e",
     "tax.us.2025.citation.form1040.line-12e",
     "tax.us.2025.workspace-posture.vocabulary",
+    # Read for each Form W-2 by the dependent care benefits in line 1e, so no rule requires it.
+    "tax.us.2025.rule.w2.box10-in-wages",
     "tax.us.2025.parameter.posture-on",
 })
 

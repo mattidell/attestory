@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form2441.benefits-carried-in",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form2441-benefits-carried-in",
+  "question": "How much of your 2024 dependent care benefits did you carry over and use in 2025? Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

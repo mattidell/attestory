@@ -14,7 +14,7 @@ from tools.generate_stage3_scenarios import P, Return, _wages
 
 pytestmark = pytest.mark.live
 
-HOUSEHOLD, CARE, EARNED = "line1.household-wages", "line1.dependent-care-benefits", "line1.other-earned-income"
+HOUSEHOLD, EARNED = "line1.household-wages", "line1.other-earned-income"
 OTHER = "ss-benefits-scope.no-unsupported-line1-entries"
 
 
@@ -42,17 +42,17 @@ def _run(wages: int, answers: dict[str, Any], *, child: bool = False) -> tuple[d
 def test_no_other_pay_is_assumed_and_listed() -> None:
     lines, assumed = _run(48000, {})
     assert lines["form1040.line-1z"]["value"] == lines["form1040.line-1a"]["value"] == 48000
-    assert {HOUSEHOLD, CARE, EARNED, OTHER} <= assumed
+    assert {HOUSEHOLD, EARNED, OTHER} <= assumed
 
 
 def test_other_pay_adds_to_income() -> None:
-    lines, assumed = _run(48000, {HOUSEHOLD: 2000, CARE: 300, EARNED: 50})
-    assert [lines[f"form1040.line-{line}"]["value"] for line in ("1b", "1e", "1h", "1z")] == [2000, 300, 50, 50350]
-    assert lines["form1040.line-9"]["value"] == 50350
-    assert not {HOUSEHOLD, CARE, EARNED} & assumed
+    lines, assumed = _run(48000, {HOUSEHOLD: 2000, EARNED: 50})
+    assert [lines[f"form1040.line-{line}"]["value"] for line in ("1b", "1e", "1h", "1z")] == [2000, 0, 50, 50050]
+    assert lines["form1040.line-9"]["value"] == 50050
+    assert not {HOUSEHOLD, EARNED} & assumed
 
 
-@pytest.mark.parametrize("pay", [HOUSEHOLD, CARE, EARNED])
+@pytest.mark.parametrize("pay", [HOUSEHOLD, EARNED])
 def test_other_pay_is_earned_income_for_the_credits(pay: str) -> None:
     low, more = (_run(5000, answers, child=True)[0] for answers in ({}, {pay: 1000}))
     assert more["form1040.line-27a"]["value"] > low["form1040.line-27a"]["value"]

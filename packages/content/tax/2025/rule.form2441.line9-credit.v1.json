@@ -1,0 +1,162 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.line9-credit",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.line31",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.line31"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.form2441-credit-allowed",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.credit-earnings"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.income.agi"
+            }
+          ]
+        },
+        "then": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "multiply",
+            "left": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "lt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.line31"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.credit-earnings"
+                }
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.line31"
+              },
+              "else": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.credit-earnings"
+              }
+            },
+            "right": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": "0.35",
+                  "right": {
+                    "op": "multiply",
+                    "left": {
+                      "op": "divide",
+                      "left": {
+                        "op": "max",
+                        "args": [
+                          {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.income.agi"
+                            },
+                            "right": 15000
+                          },
+                          0
+                        ]
+                      },
+                      "right": 2000,
+                      "rounding": "up",
+                      "min_decimal_places": 0
+                    },
+                    "right": "0.01"
+                  }
+                },
+                "0.20"
+              ]
+            }
+          }
+        },
+        "else": 0
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form2441.line9-credit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.line31",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule3.line2",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 2441, line 9a: the smaller of line 3 and earnings, times 35% up to $15,000 of adjusted gross income, one point less for each further $2,000 or part of it, and never less than 20%. $0 on a separate return. Care given in 2024 and paid for in 2025 (line 9b) is not worked out."
+}

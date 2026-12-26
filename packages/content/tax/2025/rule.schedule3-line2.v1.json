@@ -9,7 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule3.credit-child-care",
+    "tax.us.2025.form2441.line9-credit",
     "rounding.convention"
   ],
   "pins": [],
@@ -24,7 +24,7 @@
           "cmp": "gt",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.schedule3.credit-child-care"
+            "name": "tax.us.2025.form2441.line9-credit"
           },
           "right": 0
         },
@@ -57,7 +57,7 @@
           },
           "value": {
             "op": "ref",
-            "name": "tax.us.2025.schedule3.credit-child-care"
+            "name": "tax.us.2025.form2441.line9-credit"
           }
         },
         "right": {
@@ -86,7 +86,7 @@
         },
         "value": {
           "op": "ref",
-          "name": "tax.us.2025.schedule3.credit-child-care"
+          "name": "tax.us.2025.form2441.line9-credit"
         }
       },
       "else": {
@@ -113,7 +113,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule3.credit-child-care",
+      "tax.us.2025.form2441.line9-credit",
       "rounding.convention"
     ]
   },
@@ -123,5 +123,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 3, line 2: the credit from Form 2441, line 9c, up to the tax on Form 1040, line 18, left after the credits on the lines above it. The amount before that limit is taken as given."
+  "notes": "Schedule 3, line 2: the credit from Form 2441, line 9c, up to the tax on Form 1040, line 18, left after the credits on the lines above it."
 }
