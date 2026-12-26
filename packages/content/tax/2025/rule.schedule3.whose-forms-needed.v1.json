@@ -1,0 +1,85 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule3.whose-forms-needed",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule3.line11-check",
+    "tax.us.2025.w2.a-box-4-entered"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule3.line11-check"
+      },
+      "right": 3
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.w2.a-box-4-entered"
+        },
+        "right": 0
+      },
+      "then": 1,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.w2.box4-counted-total"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.w2.box4-counted-total"
+              },
+              "right": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.social-security-tax-limit-2025"
+              }
+            }
+          ]
+        },
+        "then": 1,
+        "else": 0
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule3.whose-forms-needed",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule3.line11-check",
+      "tax.us.2025.w2.a-box-4-entered"
+    ]
+  },
+  "citations": [],
+  "notes": "1 on a joint return where the credit is possible: wages are over the limit and no box 4 is entered, or box 4 of all the forms adds up to more than one person can owe."
+}

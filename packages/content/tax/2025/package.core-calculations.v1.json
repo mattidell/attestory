@@ -2710,10 +2710,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-excess-social-security-tax",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.line1-household-wages",
       "version": "v1"
     },
@@ -2771,6 +2767,14 @@
     },
     {
       "id": "tax.us.2025.input-question.w2-box4",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-is-spouses",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box3-within-social-security-limit",
       "version": "v1"
     }
   ],
@@ -4072,15 +4076,6 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.schedule3.paid-with-extension"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.schedule3.excess-social-security-tax",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "return-level-lines",
-      "symbol": "tax.us.2025.schedule3.excess-social-security-tax"
     },
     {
       "fact_type": {
@@ -12851,18 +12846,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule3.excess-social-security-tax-entered",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule3.excess-social-security-possible",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.payments-american-opportunity-credit",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -12932,12 +12915,6 @@
       "id": "tax.us.2025.schedule3.line-10",
       "role": "form-field",
       "schema": "form-field.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule3-excess-social-security-tax",
-      "role": "input-question",
-      "schema": "input-question.v1",
       "version": "v1"
     },
     {
@@ -13215,9 +13192,123 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-is-spouses",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.people-on-return",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.social-security-tax-limit-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.a-box-4-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3.line11-check",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box4-counted",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box4-counted-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3.whose-forms-needed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3.whose-forms-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-form",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-wages",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-box4-counted",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-form-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-wages-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-box4-counted-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box3-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box1-settles-box3",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box3-within-social-security-limit-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box3-within-social-security-limit",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "5b721a7a90476ea101ea487ea0780bc661e707e7a4c5c4c9c43db0ce10388e8b",
+  "package_checksum": "d9ae4f63a7d45b898674e7230e510f64d90b22d268239ad3c95e1d83acb0bd65",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

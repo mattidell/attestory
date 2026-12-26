@@ -166,7 +166,7 @@
       }
     },
     {
-      "id": "tax.us.2025.schedule3.excess-social-security-tax",
+      "id": "tax.us.2025.w2.box3-within-social-security-limit",
       "identity_keys": [
         {
           "kind": "literal",
@@ -181,19 +181,14 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Social Security tax withheld above the 2025 limit because a person had more than one employer (Schedule 3, line 11). An amount the person enters. $0 means none.",
+      "title": "Nobody with more than one Form W-2 has more than $176,100 in box 3 altogether for 2025, so no Social Security tax was withheld over the limit. yes means nobody does.",
       "value_schema": {
-        "type": "number",
-        "minimum": 0
+        "enum": [
+          "yes",
+          "no"
+        ]
       },
-      "version": "v1",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "No more Social Security tax was withheld from you than the limit."
-      }
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.ctc-return-questions.vocabulary",

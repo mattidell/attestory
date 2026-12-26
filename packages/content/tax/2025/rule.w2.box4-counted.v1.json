@@ -1,0 +1,52 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.w2.box4-counted",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.w2.box4-social-security",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.w2.box4-social-security"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.w2.box4-social-security"
+      },
+      "right": {
+        "op": "parameter",
+        "parameter_id": "tax.us.2025.parameter.social-security-tax-limit-2025"
+      }
+    },
+    "then": {
+      "op": "parameter",
+      "parameter_id": "tax.us.2025.parameter.social-security-tax-limit-2025"
+    },
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.w2.box4-social-security"
+    }
+  },
+  "publishes": "tax.us.2025.w2.box4-counted",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.w2.box4-social-security"
+    ]
+  },
+  "citations": [],
+  "notes": "Box 4 of one Form W-2, up to the most Social Security tax one employer can withhold for 2025, $10,918.20. More than that is for the employer to give back."
+}

@@ -42,7 +42,6 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.payments.american-opportunity-credit",
     "tax.us.2025.schedule3.premium-tax-credit",
     "tax.us.2025.schedule3.paid-with-extension",
-    "tax.us.2025.schedule3.excess-social-security-tax",
     "tax.us.2025.schedule3.credit-child-care",
     "tax.us.2025.schedule3.credit-education",
     "tax.us.2025.schedule3.credit-retirement-savings",
