@@ -436,8 +436,9 @@ Each item is its own reviewed change, and each gets a logic review.
        added back for the income limits. Nothing checks for it here.
    - *Credits that reduce tax. Built.* A "yes" to any other credit on Schedule 3 stopped
      the return. New:
-     - Four are amounts the person enters, assumed $0: child and dependent care,
-       education, retirement savings and home improvement.
+     - Three are amounts the person enters, assumed $0: child and dependent care,
+       education and home improvement. Retirement savings was a fourth, and is worked out
+       now, as its own topic below.
      - Each is entered as its form gives it before the limit for tax. The app applies the
        limit, in the order of the lines, so the person doesn't need the tax first.
      - The credits come before the child tax credit, so they lower it and can raise its
@@ -449,8 +450,6 @@ Each item is its own reviewed change, and each gets a logic review.
        ages or a separate return.
      - Solar panels and adoption still stop the return. They come after the child tax
        credit, and their limit depends on it (Schedule 8812, Credit Limit Worksheet B).
-     - Left open: the app holds the income that decides the retirement savings credit, and
-       could ask for the contributions. *Planned.*
    - *Refundable credits and other payments. Built.* A "yes" to any of them stopped the
      refund. New:
      - Three are amounts the person enters, assumed $0: the refundable part of the American
@@ -591,6 +590,26 @@ Each item is its own reviewed change, and each gets a logic review.
      - A publicly traded partnership's loss held back earlier and allowed for 2025 also goes
        on Form 8995, line 7. It is partnership income or loss for 2025 as well, and an
        answer that there is some stops the return.
+   - *Retirement savings credit. Built.* The person filled in Form 8880 and entered the
+     result, though income and filing status decide most of it. Now:
+     - The app works it out from what each person put in. Income is checked first, so over
+       the limit nothing is assumed or asked.
+     - What was taken out since 2023, and whether someone was a full-time student, come up
+       only for a person who put money in.
+     - Age comes from the date of birth, and being claimed as a dependent from the answer
+       already used for the standard deduction.
+     - The record can call an assumption into question. An IRA deduction asks what was put
+       in, and a Form 1099-R from an IRA asks what was taken out.
+     Decided provisionally:
+     - Someone who can be claimed as a dependent is taken to be claimed. Form 8880 rules
+       out only a person who is. The dependent answer is one for both spouses, so on a
+       joint return a "yes" about either gives neither the credit.
+     - On a joint return what both took out counts against each. The form leaves out a year
+       the two didn't file together, and the app doesn't ask about it.
+     - Pay put into a plan at work is in box 12 of Form W-2, which isn't recorded, so the
+       person adds it up. *Planned,* with the other boxes.
+     - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added
+       back before the income limit. Nothing checks for it here.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -896,6 +915,14 @@ Each item is its own reviewed change, and each gets a logic review.
   - The same income was asked about twice, and the two answers could disagree. *Fixed.*
   - Everyone saw an assumption that matters only to someone with REIT dividends. *Fixed.*
   - Any "yes" about a loss stopped the return, even when the loss changed nothing. *Fixed.*
+- **Step 6, retirement savings credit.** Income was tried on each side of every step for
+  each filing status, with money in and out for one person and two.
+  - The person did the form's arithmetic with an income the app already had. *Fixed.*
+  - The assumption that there is no credit was shown at any income. *Fixed:* it is on the
+    list only when income allows one.
+  - The first draft showed a single person an assumption about a spouse. *Fixed.*
+  - Assuming nothing was taken out, or that someone wasn't a student, can make the credit
+    too large. Both are on the list, and say so. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -1,0 +1,121 @@
+"""The retirement savings contributions credit (Form 8880), on Schedule 3, line 4.
+
+Synthetic ``demo.*`` returns only.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from tools import reference_outputs as ro
+from tools.generate_stage3_scenarios import P, Return, _wages
+
+pytestmark = pytest.mark.live
+
+F = "form8880."
+MINE, THEIRS, TAKEN = F + "taxpayer-contributions", F + "spouse-contributions", F + "distributions"
+# Nothing assumed about credits and other pay, and the other pay answered.
+OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]},
+       "line1.household-wages": 0, "line1.dependent-care-benefits": 0, "line1.other-earned-income": 0,
+       "ss-benefits-scope.no-unsupported-line1-entries": "yes"}
+Model = dict[str, Any]
+
+
+def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born: str | None = "1985-06-15",
+           ira: int | None = None) -> Model:
+    r = Return()
+    _wages(r, wages, wages // 5)
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", status)
+    if born:
+        r.answer("birth-date.taxpayer", born)
+    if status == "married_filing_jointly":
+        r.answer("birth-date.spouse", "1985-06-15")
+    if status == "head_of_household":
+        child = {"child": r.entity("child", "eic-child", "Demo child")}
+        r.member("eic.child-roster", "eic.child.relationship", child, "yes")
+        r.answer("birth-date.child", "2015-06-15", child)
+    if ira is not None:
+        keys = {"payer": r.entity("ira", "ira-payer", "Demo IRA"), "statement": r.entity("1099r", "1099r-statement", "Demo 1099-R")}
+        for fact, value in (("ira-box2a-taxable-amount", ira), ("ira-sep-simple-checkbox", True),
+                            ("distribution-code", "7"), ("box2b-not-determined", False)):
+            r.answer("f1099r." + fact, value, keys)
+        r.member("f1099r.ira-fully-taxable", "f1099r.ira-box1-taxable-distribution", keys, ira)
+    for fact, value in answers.items():
+        r.answer(fact, value)
+    saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+    assert saved["outcome"] == "success", saved
+    model: Model = saved["model"]
+    return model
+
+
+def _line(model: Model) -> dict[str, Any]:
+    [line] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + "schedule3.line-4"]
+    return {"value": line.get("value"), "says": [reason["sentence"] for reason in line.get("reasons", ())]}
+
+
+def _assumed(model: Model) -> set[str]:
+    return {item["source"].removeprefix(P + F) for node in model["assumptionTree"]["nodes"].values()
+            for item in node["assumed"] if item["source"].startswith(P + F)}
+
+
+@pytest.mark.parametrize(("status", "income", "credit"), [
+    ("single", 23750, 500), ("single", 23751, 200), ("single", 25500, 200), ("single", 25501, 100),
+    ("single", 39500, 100), ("single", 39501, 0),
+    ("head_of_household", 35625, 500), ("head_of_household", 38250, 200), ("head_of_household", 59250, 100),
+    ("head_of_household", 59251, 0),
+    ("married_filing_jointly", 47500, 500), ("married_filing_jointly", 51000, 200),
+    ("married_filing_jointly", 79000, 100), ("married_filing_jointly", 79001, 0),
+])
+def test_the_part_that_counts_goes_by_income_and_filing_status(status: str, income: int, credit: int) -> None:
+    assert _line(_model(income, {MINE: 1000}, status=status)) == {"value": credit, "says": []}
+
+
+@pytest.mark.parametrize(("answers", "status", "credit"), [
+    ({MINE: 5000}, "single", 200),                                      # up to $2,000 for each person
+    ({MINE: 5000, THEIRS: 1500}, "married_filing_jointly", 350),
+    ({MINE: 1500, TAKEN: 600}, "single", 90),
+    ({MINE: 1500, TAKEN: 1500}, "single", 0),
+    ({MINE: 3000, THEIRS: 3000, TAKEN: 1200}, "married_filing_jointly", 360),   # what was taken out counts against both
+    ({MINE: 1000, "standard-deduction.can-be-claimed-as-dependent": "yes"}, "single", 0),
+    ({MINE: 1000, F + "taxpayer-not-student": "no"}, "single", 0),
+    ({MINE: 1000, THEIRS: 1000, F + "taxpayer-not-student": "no"}, "married_filing_jointly", 100),
+])
+def test_what_counts_for_each_person(answers: dict[str, Any], status: str, credit: int) -> None:
+    income = 60000 if status == "married_filing_jointly" else 35000
+    assert _line(_model(income, answers, status=status)) == {"value": credit, "says": []}
+
+
+def test_someone_born_after_january_1_2008_gets_none() -> None:
+    assert _line(_model(35000, {MINE: 1000}, born="2008-01-01"))["value"] == 100
+    assert _line(_model(35000, {MINE: 1000}, born="2008-01-02"))["value"] == 0
+
+
+def test_nothing_is_assumed_or_asked_when_income_is_over_the_limit() -> None:
+    assert _assumed(_model(39501, {})) == set()
+    assert _line(_model(39501, OFF)) == {"value": 0, "says": []}
+    assert _assumed(_model(39500, {})) == {"taxpayer-contributions"}
+    assert _assumed(_model(35000, {MINE: 1000})) == {"distributions", "taxpayer-not-student"}
+
+
+def test_each_answer_is_asked_only_when_it_matters() -> None:
+    def asks(answers: dict[str, Any]) -> list[str]:
+        return [says.partition("?")[0] for says in _line(_model(35000, {**OFF, **answers}))["says"]]
+
+    assert asks({}) == ["How much of your own money did you put into retirement plans for 2025"]
+    assert asks({MINE: 0}) == []
+    assert asks({MINE: 1000}) == ["Were you a full-time student during any part of 5 calendar months of 2025"]
+    asked = asks({MINE: 1000, F + "taxpayer-not-student": "yes"})
+    assert len(asked) == 1 and asked[0].startswith("How much did you take out of retirement plans")
+
+
+def test_the_record_can_call_an_assumption_into_question() -> None:
+    # An IRA deduction means money went in, and a Form 1099-R means money came out.
+    says = _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000}))["says"]
+    assert says[0].startswith("How much of your own money did you put into retirement plans")
+    assert _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000, MINE: 1000}))["value"] == 100
+    says = _line(_model(30000, {MINE: 1000}, ira=2000))["says"]
+    assert says[0].startswith("How much did you take out of retirement plans")
+    assert _line(_model(30000, {MINE: 1000, TAKEN: 0}, ira=2000))["value"] == 100

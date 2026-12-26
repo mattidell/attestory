@@ -1,0 +1,18 @@
+{
+  "schema": "parameter-declaration.v1",
+  "id": "tax.us.2025.parameter.form8880-fifth-up-to-2025",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax",
+    "effective_from": "2025-01-01"
+  },
+  "values": {
+    "single": "25500",
+    "married_filing_jointly": "51000",
+    "married_filing_separately": "25500",
+    "head_of_household": "38250",
+    "qualifying_surviving_spouse": "25500"
+  }
+}

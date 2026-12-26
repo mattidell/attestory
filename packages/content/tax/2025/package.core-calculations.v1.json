@@ -2674,10 +2674,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-credit-retirement-savings",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule3-credit-home-improvement",
       "version": "v1"
     },
@@ -2771,6 +2767,26 @@
     },
     {
       "id": "tax.us.2025.input-question.form8995-loss-carryforward",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-taxpayer-contributions",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-spouse-contributions",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-distributions",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-taxpayer-student",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-spouse-student",
       "version": "v1"
     }
   ],
@@ -4021,15 +4037,6 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.schedule3.credit-retirement-savings",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "return-level-lines",
-      "symbol": "tax.us.2025.schedule3.credit-retirement-savings"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.schedule3.credit-home-improvement",
         "version": "v1"
       },
@@ -4126,6 +4133,33 @@
       "mode": "optional_default",
       "posture_scope": "additional-deductions",
       "symbol": "tax.us.2025.form8995.loss-carryforward"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8880.taxpayer-contributions",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form8880.taxpayer-contributions"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8880.spouse-contributions",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form8880.spouse-contributions"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8880.distributions",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form8880.distributions"
     }
   ],
   "members": [
@@ -12776,12 +12810,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule3-credit-retirement-savings",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation.schedule3.line4",
       "role": "citation",
       "schema": "citation.v1",
@@ -13356,9 +13384,135 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-taxpayer-contributions",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-spouse-contributions",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-distributions",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-taxpayer-student",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-spouse-student",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.form8880-half-up-to-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.form8880-fifth-up-to-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.form8880-tenth-up-to-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.rate",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.taxpayer-contributions-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.spouse-contributions-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.distributions-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.taxpayer-counted",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.spouse-counted",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.taxpayer-not-student-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.spouse-not-student-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.taxpayer-old-enough",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.taxpayer-line6",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.spouse-old-enough",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.spouse-line6",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.line10-credit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "f13679b52416f09046fbb49f7a22e45345f7dffacde6ef27b426b14bd609e55f",
+  "package_checksum": "2792d62536f3f638bcd5bf232b5a53d9be90ffd658dfab9bcc9f6d5dfae18b71",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -14,7 +14,7 @@ from tools.generate_stage3_scenarios import P, Return, _wages
 
 pytestmark = pytest.mark.live
 
-CREDITS = {"2": "child-care", "3": "education", "4": "retirement-savings", "5b": "home-improvement"}
+CREDITS = {"2": "child-care", "3": "education", "5b": "home-improvement"}
 OTHER = "schedule3-scope.no-other-part1-credits"
 LINE_17 = "direct-ftc-scope.no-line17-schedule2-additional"
 
@@ -32,14 +32,15 @@ def _run(wages: int, credits: dict[str, int], *, child: bool = False, no: str | 
     if no:
         r.answer(no, "no")
     for line, amount in credits.items():
-        r.answer("schedule3.credit-" + CREDITS[line], amount)
+        # At $30,000 a tenth of what went into a retirement plan is the credit.
+        r.answer(*(("form8880.taxpayer-contributions", amount * 10) if line == "4" else ("schedule3.credit-" + CREDITS[line], amount)))
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
     return {s["field"]["id"].removeprefix(P): s["resolved"] for s in saved["model"]["sections"]}
 
 
 def _values(lines: dict[str, Any]) -> list[Any]:
-    return [lines[f"schedule3.line-{line}"].get("value") for line in (*CREDITS, "8")]
+    return [lines[f"schedule3.line-{line}"].get("value") for line in ("2", "3", "4", "5b", "8")]
 
 
 def test_no_credits_is_assumed() -> None:
@@ -55,7 +56,7 @@ def test_the_credits_add_up_and_reduce_the_tax() -> None:
 
 def test_each_credit_stops_at_the_tax_left_after_the_lines_above() -> None:
     tax = _run(30000, {})["form1040.line-24"]["value"]
-    lines = _run(30000, {"2": 600, "3": 2000, "4": 1000, "5b": 1200})
+    lines = _run(30000, {"2": 600, "3": 2000, "4": 200, "5b": 1200})
     assert _values(lines) == [600, tax - 600, 0, 0, tax]
     assert lines["form1040.line-24"]["value"] == 0
 
