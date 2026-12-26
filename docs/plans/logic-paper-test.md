@@ -1082,6 +1082,9 @@ Each item is its own reviewed change, and each gets a logic review.
   - Someone who can be claimed as a dependent was asked whose each form is, and someone too
     young for the credit was asked about IRAs and assumed not to be a student. None of it
     could matter. *Fixed:* both are settled first.
+  - On a joint return with an IRA deduction, what a spouse too young for the credit put in is
+    still read, and assumed to be $0. It can explain the deduction, so the other spouse
+    isn't asked. *Kept,* because leaving it out would assume $0 without saying so.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
