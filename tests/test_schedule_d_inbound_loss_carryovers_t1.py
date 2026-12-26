@@ -153,7 +153,6 @@ def _build_acts(
         "f1099div.bundle.json",
         "f1099div-box2a.bundle.json",
         "exception1.bundle.json",
-        "qdcg.bundle.json",
         "f1099b-covered-lt.bundle.json",
         "f1099b-covered-st.bundle.json",
         "schedule-d-boundary.bundle.json",
@@ -224,11 +223,6 @@ def _build_acts(
             "successor": {"id": "demo.sdilc.t1.div2a.h1", "predecessor": div2a_h},
         })
         div2a_h = "demo.sdilc.t1.div2a.h1"
-        add("assertion", {"finding": _attested(
-            "demo.sdilc.t1.finding.cg-distributions",
-            "tax.us.2025.capital-gain-distributions|tax-year=2025",
-            "yes",
-        )})
 
     div1a_h = "demo.sdilc.t1.div1a.h0"
     if box1a is not None:

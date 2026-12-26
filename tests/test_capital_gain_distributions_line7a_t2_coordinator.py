@@ -31,7 +31,6 @@ C1 = "tax.us.2025.exception1.only-box2a-capital-gains"
 C2 = "tax.us.2025.exception1.no-capital-losses"
 C3 = "tax.us.2025.exception1.no-qof-deferral"
 C4 = "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-CG_DIST = "tax.us.2025.capital-gain-distributions"
 
 
 def _surface() -> PublicationSurface:
@@ -69,7 +68,6 @@ def _cgd_t2_acts(
     box2a: float | None = 1500,
     close_2a: bool = True,
     components: dict[str, str | None] | None = None,
-    cg_dist: str | None = "yes",
     multi_payer_box2a: list[float] | None = None,
     c4_successor: str | None = None,
 ) -> list[dict[str, object]]:
@@ -88,7 +86,6 @@ def _cgd_t2_acts(
         "f1099div.bundle.v2.json",
         "f1099div-box2a.bundle.json",
         "exception1.bundle.json",
-        "qdcg.bundle.json",
     ):
         add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
@@ -207,8 +204,6 @@ def _cgd_t2_acts(
             "demo.cgd.t2.finding.c4.v2", f"{C4}|tax-year=2025", c4_successor,
         )})
 
-    if cg_dist is not None:
-        add("assertion", {"finding": _attested("demo.cgd.t2.finding.cg-dist", f"{CG_DIST}|tax-year=2025", cg_dist)})
 
     closures = [
         ("demo.cgd.t2.closure.w2", "tax.us.2025.w2.source-closure", w2_horizon),
@@ -229,7 +224,7 @@ def _cgd_t2_acts(
 
 
 def _run(acts: list[dict[str, object]], run_id: str, root: Path) -> dict[str, Any]:
-    acts = cast(list[dict[str, object]], finish(acts, note=run_id, withhold=(C1, C2, C3, C4, CG_DIST), actor=USER))
+    acts = cast(list[dict[str, object]], finish(acts, note=run_id, withhold=(C1, C2, C3, C4), actor=USER))
     result = live_coordinate_run(
         WorkspaceCapability(root / "L"),
         repo_root=REPO,
@@ -259,7 +254,7 @@ def _by_artifact(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 class EligibleSinglePayer(unittest.TestCase):
     def test_line7a_publishes_and_line9_includes_once(self) -> None:
-        report = _run_tmp(_cgd_t2_acts(box2a=1500, box1b=0, cg_dist="yes"), "demo.cgd.t2.eligible-single")
+        report = _run_tmp(_cgd_t2_acts(box2a=1500, box1b=0), "demo.cgd.t2.eligible-single")
         rows = _by_artifact(report)
         self.assertEqual(rows[CONCLUSION_RULE]["disposition"], "published")
         self.assertEqual(rows[LINE7A_RULE]["disposition"], "published")
@@ -304,7 +299,7 @@ class ComponentNo(unittest.TestCase):
 class ClosedEmptyFamily(unittest.TestCase):
     def test_closed_empty_publishes_zero(self) -> None:
         report = _run_tmp(
-            _cgd_t2_acts(box2a=None, close_2a=True, cg_dist="no", box1b=0),
+            _cgd_t2_acts(box2a=None, close_2a=True, box1b=0),
             "demo.cgd.t2.closed-empty",
         )
         rows = _by_artifact(report)
@@ -315,7 +310,7 @@ class ClosedEmptyFamily(unittest.TestCase):
 class OpenFamily(unittest.TestCase):
     def test_open_family_blocks_line7a(self) -> None:
         report = _run_tmp(
-            _cgd_t2_acts(box2a=1500, close_2a=False, cg_dist="yes"),
+            _cgd_t2_acts(box2a=1500, close_2a=False),
             "demo.cgd.t2.open-family",
         )
         rows = _by_artifact(report)
@@ -325,7 +320,7 @@ class OpenFamily(unittest.TestCase):
 class MultiPayer(unittest.TestCase):
     def test_multi_payer_sums(self) -> None:
         report = _run_tmp(
-            _cgd_t2_acts(multi_payer_box2a=[1000, 500], box1b=0, cg_dist="yes"),
+            _cgd_t2_acts(multi_payer_box2a=[1000, 500], box1b=0),
             "demo.cgd.t2.multi-payer",
         )
         rows = _by_artifact(report)
@@ -336,7 +331,7 @@ class MultiPayer(unittest.TestCase):
 class QdcgBranches(unittest.TestCase):
     def test_q_zero_l_positive_selects_qdcg(self) -> None:
         report = _run_tmp(
-            _cgd_t2_acts(box2a=1500, box1b=0, cg_dist="yes"),
+            _cgd_t2_acts(box2a=1500, box1b=0),
             "demo.cgd.t2.q0-l-pos",
         )
         rows = _by_artifact(report)
@@ -344,21 +339,19 @@ class QdcgBranches(unittest.TestCase):
         pin_ids = {p["id"] for p in rows[LINE16_RULE]["pins"]}
         self.assertIn(rows[CONCLUSION_RULE]["finding_id"], pin_ids)
 
-    def test_q_positive_l_zero_pins_declaration_no(self) -> None:
+    def test_q_positive_l_zero_publishes(self) -> None:
         report = _run_tmp(
-            _cgd_t2_acts(box2a=None, close_2a=True, box1b=600, box1a=600, cg_dist="no"),
+            _cgd_t2_acts(box2a=None, close_2a=True, box1b=600, box1a=600),
             "demo.cgd.t2.q-pos-l0",
         )
         rows = _by_artifact(report)
         self.assertEqual(rows[LINE16_RULE]["disposition"], "published")
-        pin_ids = {p["id"] for p in rows[LINE16_RULE]["pins"]}
-        self.assertIn("demo.cgd.t2.finding.cg-dist", pin_ids)
 
 
 class CorrectionLifecycle(unittest.TestCase):
     def test_forward_component_correction_displaces_chain(self) -> None:
         report = _run_tmp(
-            _cgd_t2_acts(box2a=1500, box1b=0, cg_dist="yes", c4_successor="no"),
+            _cgd_t2_acts(box2a=1500, box1b=0, c4_successor="no"),
             "demo.cgd.t2.forward-correction",
         )
         rows = _by_artifact(report)

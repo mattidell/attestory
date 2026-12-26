@@ -236,7 +236,6 @@ def _build_acts(
         "f1099div.bundle.v2.json",
         "f1099div-box2a.bundle.json",
         "exception1.bundle.json",
-        "qdcg.bundle.json",
         "f1099b-covered-lt.bundle.json",
         "f1099b-covered-st.bundle.json",
         "schedule-d-boundary.bundle.json",
@@ -353,16 +352,6 @@ def _build_acts(
             },
         )
         horizons["tax.us.2025.f1099div.2a"] = "demo.sdw.t1.div2a.h1"
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    "demo.sdw.t1.finding.cg-distributions",
-                    "tax.us.2025.capital-gain-distributions|tax-year=2025",
-                    "yes",
-                )
-            },
-        )
 
     def add_direct(
         term: str,

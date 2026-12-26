@@ -257,7 +257,6 @@ def _dividends_2a(amounts: list[float]) -> list[dict[str, object]]:
         "collectibles_or_special_rate": "no",
     }
     base = cc._add_member(w2g._w2g_return([]), P + "f1099b.covered-st", cast(Any, sale), close=True, tag="trig")
-    cc._answer(base, P + "capital-gain-distributions", "yes", "demo.ic.capital-gain-distributions")
     h, probe = _load_sale_harness()
     base = cast(list[dict[str, object]], probe.add_standard_answers(
         base, h.CURRENT, h, ccr, has_1099b=True, tag="itemization.cents",

@@ -28,11 +28,14 @@
       "tax.us.2025.f8949.no1099b-lt-count",
       "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
       "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
-      "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+      "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused",
+      "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused",
+      "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused",
+      "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
     ]
   },
   "id": "tax.us.2025.rule.selected-preferential-base",
-  "notes": "Schedule D branch publishes the smaller of line 15 and line 16, or zero when either line is a loss. A blank line is still a missing dependency. The no-Schedule-D branch is unchanged and still publishes Form 1040 line 7a. Core v66 (itemization-cents, Track 2): reads Schedule D line 13 (the box-2a subtotal rounded once) where v5 read the box-2a subtotal, which now carries cents. v7: line 2 and line 9 count as Schedule D activity, and the basis-not-reported boundary is a third arm after Path A and Path B. v8: line 3 and line 10 are Schedule D activity; v80: the form8949-in-class answer (boxes B, C, E and F) admits the return as the v79 answer does. v9: the form8949-code-b-in-class answer admits the return as the v80 answer does, read only when the code B answer is yes. v10: any recorded sale (a sale count above zero) is Schedule D activity, so a sale whose column (h) is zero, or a direct sale with zero proceeds, reaches it. v12: the existing required/no-activity block names exactly the Exception 1 criteria answered no. An answer that Schedule D has a source this return cannot work out blocks and names that answer.",
+  "notes": "Schedule D branch publishes the smaller of line 15 and line 16, or zero when either line is a loss. A blank line is still a missing dependency. The no-Schedule-D branch is unchanged and still publishes Form 1040 line 7a. Core v66 (itemization-cents, Track 2): reads Schedule D line 13 (the box-2a subtotal rounded once) where v5 read the box-2a subtotal, which now carries cents. v7: line 2 and line 9 count as Schedule D activity, and the basis-not-reported boundary is a third arm after Path A and Path B. v8: line 3 and line 10 are Schedule D activity; v80: the form8949-in-class answer (boxes B, C, E and F) admits the return as the v79 answer does. v9: the form8949-code-b-in-class answer admits the return as the v80 answer does, read only when the code B answer is yes. v10: any recorded sale (a sale count above zero) is Schedule D activity, so a sale whose column (h) is zero, or a direct sale with zero proceeds, reaches it. v12: the existing required/no-activity block names exactly the Exception 1 criteria answered no. An answer that Schedule D has a source this return cannot work out blocks and names that answer. With no sale, an answer already on record that there is another gain stops the line the same way.",
   "pins": [],
   "publishes": "tax.us.2025.capital-gains.selected-preferential-base",
   "requires": [
@@ -62,7 +65,10 @@
     "tax.us.2025.f8949.no1099b-lt-count",
     "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
     "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
-    "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+    "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused",
+    "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused",
+    "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused",
+    "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -73,8 +79,65 @@
   },
   "value": {
     "else": {
-      "name": "tax.us.2025.schedule-d.line-13",
-      "op": "ref"
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused"
+        },
+        "right": 1
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources"
+        ]
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
+            },
+            "right": 1
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.schedule-d-boundary.no-1099da-or-qof"
+            ]
+          },
+          "else": {
+            "name": "tax.us.2025.schedule-d.line-13",
+            "op": "ref"
+          }
+        }
+      }
     },
     "op": "choose",
     "then": {
@@ -1206,20 +1269,52 @@
         "else": {
           "op": "choose",
           "when": {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.schedule-d-required.conclusion",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.schedule-d-required.conclusion",
-                "version": "v1"
+            "op": "any",
+            "args": [
+              {
+                "cmp": "eq",
+                "left": {
+                  "name": "tax.us.2025.schedule-d-required.conclusion",
+                  "op": "ref"
+                },
+                "op": "categorical_compare",
+                "right": {
+                  "fact_type": {
+                    "id": "tax.us.2025.schedule-d-required.conclusion",
+                    "version": "v1"
+                  },
+                  "op": "category_literal",
+                  "value": "no"
+                }
               },
-              "op": "category_literal",
-              "value": "no"
-            }
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused"
+                },
+                "right": 1
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused"
+                },
+                "right": 1
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
+                },
+                "right": 1
+              }
+            ]
           },
           "then": true,
           "else": {

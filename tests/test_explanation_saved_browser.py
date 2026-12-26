@@ -47,7 +47,7 @@ def _blocked_run(tmp_path: Path) -> tuple[list[dict[str, Any]], Any]:
     from tests.test_capital_gain_distributions_line7a_t2_coordinator import _cgd_t2_acts
     c4 = 'tax.us.2025.exception1.no-boxes-2b-2c-2d'
     # Left out on purpose: completion would answer it and the line would publish.
-    acts = finish(_cgd_t2_acts(components={'C1': 'yes', 'C2': 'yes', 'C3': 'yes', 'C4': None}, box1b=0, cg_dist='yes'),
+    acts = finish(_cgd_t2_acts(components={'C1': 'yes', 'C2': 'yes', 'C3': 'yes', 'C4': None}, box1b=0),
                   note='demo.cgd.t3.missing-authority', withhold=(c4,), actor=USER)
     outcome = live_coordinate_run(WorkspaceCapability(tmp_path / 'L'), repo_root=ROOT,
         authoritative_acts=acts, workspace_revision=len(acts), run_scope=SCOPE,

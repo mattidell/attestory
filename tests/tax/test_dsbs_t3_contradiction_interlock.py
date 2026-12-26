@@ -1,13 +1,7 @@
-"""Track 3 deliverable 4 / ADR-0050 Track 2 re-home: bidirectional admission-locus
-contradiction interlock between a current "no" capital-gain-distributions
-declaration and the CAPITAL_GAIN_DISTRIBUTION_RECORDED signal.
+"""A declaration and an amount that contradicts it are never both current.
 
-Track 2 re-homes the signal from historical recorded-boxes field "2a" to a
-current non-null successor box-2a family member
-(tax.us.2025.f1099div.box2a-capital-gain-distribution). Residual recorded
-content must not masquerade as the signal. On the current core the
-recorded-boxes fact type (box 7 bundle) records only box 3, so the
-residual is a recorded box 3 amount.
+The pair is "no tax-exempt interest on any Form 1099-INT" answered yes, and an
+amount in box 8 of one. Whichever comes second is refused, in one batch or two.
 """
 
 from __future__ import annotations
@@ -20,18 +14,18 @@ from packages.kernel.findings import FindingModelError, project
 from packages.tax.loader import tax_registry
 from tests import core_v1
 
-CG_DIST = "tax.us.2025.capital-gain-distributions"
-BOX2A = "tax.us.2025.f1099div.box2a-capital-gain-distribution"
-RECORDED_BOXES = "tax.us.2025.f1099div.recorded-boxes"
+NONE_EXEMPT = "tax.us.2025.line2a-scope.no-f1099int-tax-exempt"
+BOX8 = "tax.us.2025.f1099int.box8-tax-exempt-interest"
+BOX9 = "tax.us.2025.f1099int.box9-specified-pab-authority"
 PAYER = "demo.dsbs.t3.payer.alpha"
 STATEMENT = "demo.dsbs.t3.stmt.alpha-1"
-DECLARATION_FACT_ID = f"{CG_DIST}|tax-year=2025"
-BOX2A_FACT_ID = f"{BOX2A}|payer={PAYER},statement={STATEMENT},tax-year=2025"
-RECORDED_BOXES_FACT_ID = f"{RECORDED_BOXES}|payer={PAYER},statement={STATEMENT},tax-year=2025"
-FAMILY_2A = {"id": "tax.us.2025.f1099div.2a", "version": "v1"}
+DECLARATION_FACT_ID = f"{NONE_EXEMPT}|tax-year=2025"
+BOX8_FACT_ID = f"{BOX8}|payer={PAYER},statement={STATEMENT},tax-year=2025"
+BOX9_FACT_ID = f"{BOX9}|payer={PAYER},statement={STATEMENT},tax-year=2025"
+FAMILY_B8 = {"id": "tax.us.2025.f1099int.b8", "version": "v1"}
 SCOPE = {"tax-year": "2025"}
-H0 = "demo.dsbs.t3.box2a.h0"
-H1 = "demo.dsbs.t3.box2a.h1"
+H0 = "demo.dsbs.t3.box8.h0"
+H1 = "demo.dsbs.t3.box8.h1"
 
 
 def _act(index: int, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -63,10 +57,10 @@ def _declaration_act(index: int, finding_id: str, value: str, **extra: Any) -> d
     return _act(index, "assertion", {"finding": _finding(finding_id, DECLARATION_FACT_ID, value, **extra)})
 
 
-def _box2a_member_act(index: int, finding_id: str, amount: float, *, predecessor: str, successor: str, **extra: Any) -> dict[str, Any]:
-    finding = _finding(finding_id, BOX2A_FACT_ID, amount, **extra)
+def _box8_member_act(index: int, finding_id: str, amount: float, *, predecessor: str, successor: str, **extra: Any) -> dict[str, Any]:
+    finding = _finding(finding_id, BOX8_FACT_ID, amount, **extra)
     return _act(index, "member-transition", {
-        "family": FAMILY_2A,
+        "family": FAMILY_B8,
         "scope": SCOPE,
         "member": {"action": "assert", "finding": finding},
         "successor": {"id": successor, "predecessor": predecessor},
@@ -74,91 +68,74 @@ def _box2a_member_act(index: int, finding_id: str, amount: float, *, predecessor
 
 
 class InterlockFixture(unittest.TestCase):
-    """Base acts: qdcg + box2a vocabulary, family horizon, payer/statement."""
+    """Base acts: both vocabularies, the family horizon, and a statement with its box 9 answer."""
 
     def setUp(self) -> None:
         self.registry = tax_registry()
-        qdcg_bundle = core_v1.load_content("qdcg.bundle.json")
-        box2a_bundle = core_v1.load_content("f1099div-box2a.bundle.json")
-        family = core_v1.load_content("family.f1099div-2a.json")
+        line2a_bundle = core_v1.load_content("line2a-scope.bundle.json")
+        box8_bundle = core_v1.load_content("f1099int-box8.bundle.json")
         self.base: tuple[dict[str, Any], ...] = (
-            _act(0, "bundle-adoption", {"bundle": qdcg_bundle}),
-            _act(1, "bundle-adoption", {"bundle": box2a_bundle}),
+            _act(0, "bundle-adoption", {"bundle": line2a_bundle}),
+            _act(1, "bundle-adoption", {"bundle": box8_bundle}),
             _act(2, "entity-introduced", {"entity": {
-                "schema": "entity.v1", "id": PAYER, "kind": "tax.us.dividend-payer", "label": "Demo payer",
+                "schema": "entity.v1", "id": PAYER, "kind": "tax.us.interest-payer", "label": "Demo payer",
             }}),
             _act(3, "entity-introduced", {"entity": {
-                "schema": "entity.v1", "id": STATEMENT, "kind": "tax.us.1099div-statement", "label": "Demo statement",
+                "schema": "entity.v1", "id": STATEMENT, "kind": "tax.us.1099int-statement", "label": "Demo statement",
             }}),
             _act(4, "horizon-genesis", {
-                "family": FAMILY_2A,
+                "family": FAMILY_B8,
                 "scope": SCOPE,
                 "horizon_id": H0,
             }),
+            _act(5, "assertion", {"finding": _finding("demo.dsbs.t3.finding.box9", BOX9_FACT_ID, None)}),
         )
         # family citizen is loaded via tax_registry family_member_predicates
         project(self.base, self.registry)
 
 
 class DeclarationFirstOrder(InterlockFixture):
-    def test_signal_contribution_after_a_current_no_declaration_rejects(self) -> None:
-        decl = _declaration_act(5, "demo.dsbs.t3.finding.decl", "no")
+    def test_signal_contribution_after_a_current_yes_declaration_rejects(self) -> None:
+        decl = _declaration_act(6, "demo.dsbs.t3.finding.decl", "yes")
         state_after_decl = project((*self.base, decl), self.registry)
         self.assertIn("demo.dsbs.t3.finding.decl", state_after_decl.findings)
 
-        signal = _box2a_member_act(6, "demo.dsbs.t3.finding.box2a", 125.5, predecessor=H0, successor=H1)
+        signal = _box8_member_act(7, "demo.dsbs.t3.finding.box8", 125.5, predecessor=H0, successor=H1)
         with self.assertRaisesRegex(FindingModelError, "contradiction"):
             project((*self.base, decl, signal), self.registry)
 
-    def test_a_declared_yes_never_contradicts_the_signal(self) -> None:
-        decl = _declaration_act(5, "demo.dsbs.t3.finding.decl", "yes")
-        signal = _box2a_member_act(6, "demo.dsbs.t3.finding.box2a", 125.5, predecessor=H0, successor=H1)
+    def test_a_declared_no_never_contradicts_the_signal(self) -> None:
+        decl = _declaration_act(6, "demo.dsbs.t3.finding.decl", "no")
+        signal = _box8_member_act(7, "demo.dsbs.t3.finding.box8", 125.5, predecessor=H0, successor=H1)
         state = project((*self.base, decl, signal), self.registry)
         self.assertIn("demo.dsbs.t3.finding.decl", state.findings)
-        self.assertIn("demo.dsbs.t3.finding.box2a", state.findings)
+        self.assertIn("demo.dsbs.t3.finding.box8", state.findings)
 
 
 class SignalFirstOrder(InterlockFixture):
     def test_declaration_contribution_after_a_current_signal_rejects(self) -> None:
-        signal = _box2a_member_act(5, "demo.dsbs.t3.finding.box2a", 125.5, predecessor=H0, successor=H1)
+        signal = _box8_member_act(6, "demo.dsbs.t3.finding.box8", 125.5, predecessor=H0, successor=H1)
         state_after_signal = project((*self.base, signal), self.registry)
-        self.assertIn("demo.dsbs.t3.finding.box2a", state_after_signal.findings)
+        self.assertIn("demo.dsbs.t3.finding.box8", state_after_signal.findings)
 
-        decl = _declaration_act(6, "demo.dsbs.t3.finding.decl", "no")
+        decl = _declaration_act(7, "demo.dsbs.t3.finding.decl", "yes")
         with self.assertRaisesRegex(FindingModelError, "contradiction"):
             project((*self.base, signal, decl), self.registry)
 
 
-class RecordedResidualDoesNotSignal(InterlockFixture):
-    def test_recorded_boxes_residual_does_not_raise_the_box2a_signal(self) -> None:
-        """Residual recorded content may not masquerade as the signal."""
-        recorded_bundle = core_v1.load_content("f1099div-box7.bundle.json")
-        adoption = _act(5, "bundle-adoption", {"bundle": recorded_bundle})
-        decl = _declaration_act(6, "demo.dsbs.t3.finding.decl", "no")
-        residual = _act(7, "assertion", {"finding": _finding(
-            "demo.dsbs.t3.finding.recorded",
-            RECORDED_BOXES_FACT_ID,
-            {"3": 125.5},
-        )})
-        # Must admit: recorded residual is not the successor signal feed.
-        state = project((*self.base, adoption, decl, residual), self.registry)
-        self.assertIn("demo.dsbs.t3.finding.decl", state.findings)
-        self.assertIn("demo.dsbs.t3.finding.recorded", state.findings)
-
-
 class ViolatingPairNeverRecorded(InterlockFixture):
     def test_the_rejecting_runs_second_finding_never_lands_in_a_fresh_projection(self) -> None:
-        decl = _declaration_act(5, "demo.dsbs.t3.finding.decl", "no")
-        signal = _box2a_member_act(6, "demo.dsbs.t3.finding.box2a", 125.5, predecessor=H0, successor=H1)
+        decl = _declaration_act(6, "demo.dsbs.t3.finding.decl", "yes")
+        signal = _box8_member_act(7, "demo.dsbs.t3.finding.box8", 125.5, predecessor=H0, successor=H1)
         with self.assertRaises(FindingModelError):
             project((*self.base, decl, signal), self.registry)
         clean = project((*self.base, decl), self.registry)
-        self.assertNotIn("demo.dsbs.t3.finding.box2a", clean.findings)
+        self.assertNotIn("demo.dsbs.t3.finding.box8", clean.findings)
 
 
 class SameBatchOrdering(InterlockFixture):
     def _batch_state(self) -> Any:
-        evidence_act = _act(5, "evidence-submitted", {"evidence": {
+        evidence_act = _act(6, "evidence-submitted", {"evidence": {
             "schema": "evidence.v1", "id": "demo.dsbs.t3.evidence", "kind": "demo.statement",
             "label": "Demo interlock evidence", "content": {"synthetic": True},
         }})
@@ -170,10 +147,10 @@ class SameBatchOrdering(InterlockFixture):
             "evidence_id": "demo.dsbs.t3.evidence", "content": {"mode": "manual-entry", "synthetic": True},
         }})
 
-    def _box2a_batch_signal(
+    def _box8_batch_signal(
         self, index: int, finding_id: str, amount: float, *, contribution_id: str
     ) -> dict[str, Any]:
-        return _box2a_member_act(
+        return _box8_member_act(
             index,
             finding_id,
             amount,
@@ -186,11 +163,11 @@ class SameBatchOrdering(InterlockFixture):
     def test_declaration_then_signal_in_one_batch_fails_closed(self) -> None:
         state = self._batch_state()
         contribution_id = "demo.dsbs.t3.contribution"
-        contribution_act = self._contribution_act(6, contribution_id)
+        contribution_act = self._contribution_act(7, contribution_id)
         decl = _declaration_act(
-            7, "f.decl", "no", contribution_id=contribution_id, evidence_ids=["demo.dsbs.t3.evidence"]
+            8, "f.decl", "yes", contribution_id=contribution_id, evidence_ids=["demo.dsbs.t3.evidence"]
         )
-        signal = self._box2a_batch_signal(8, "f.box2a", 125.5, contribution_id=contribution_id)
+        signal = self._box8_batch_signal(9, "f.box8", 125.5, contribution_id=contribution_id)
         with self.assertRaisesRegex(ContributionError, "contradiction"):
             apply_contribution_batch(
                 state, contribution_act=contribution_act, successor_acts=[decl, signal],
@@ -200,10 +177,10 @@ class SameBatchOrdering(InterlockFixture):
     def test_signal_then_declaration_in_one_batch_fails_closed(self) -> None:
         state = self._batch_state()
         contribution_id = "demo.dsbs.t3.contribution"
-        contribution_act = self._contribution_act(6, contribution_id)
-        signal = self._box2a_batch_signal(7, "f.box2a", 125.5, contribution_id=contribution_id)
+        contribution_act = self._contribution_act(7, contribution_id)
+        signal = self._box8_batch_signal(8, "f.box8", 125.5, contribution_id=contribution_id)
         decl = _declaration_act(
-            8, "f.decl", "no", contribution_id=contribution_id, evidence_ids=["demo.dsbs.t3.evidence"]
+            9, "f.decl", "yes", contribution_id=contribution_id, evidence_ids=["demo.dsbs.t3.evidence"]
         )
         with self.assertRaisesRegex(ContributionError, "contradiction"):
             apply_contribution_batch(
@@ -214,18 +191,18 @@ class SameBatchOrdering(InterlockFixture):
     def test_conforming_pair_in_one_batch_completes(self) -> None:
         state = self._batch_state()
         contribution_id = "demo.dsbs.t3.contribution"
-        contribution_act = self._contribution_act(6, contribution_id)
+        contribution_act = self._contribution_act(7, contribution_id)
         decl = _declaration_act(
-            7, "f.decl", "yes", contribution_id=contribution_id, evidence_ids=["demo.dsbs.t3.evidence"]
+            8, "f.decl", "no", contribution_id=contribution_id, evidence_ids=["demo.dsbs.t3.evidence"]
         )
-        signal = self._box2a_batch_signal(8, "f.box2a", 125.5, contribution_id=contribution_id)
+        signal = self._box8_batch_signal(9, "f.box8", 125.5, contribution_id=contribution_id)
         result = apply_contribution_batch(
             state, contribution_act=contribution_act, successor_acts=[decl, signal],
             registry=self.registry, record_id="demo.dsbs.t3.record",
         )
         self.assertEqual(result.terminal_record["phase"], "completed")
         self.assertIn("f.decl", result.state.findings)
-        self.assertIn("f.box2a", result.state.findings)
+        self.assertIn("f.box8", result.state.findings)
 
 
 if __name__ == "__main__":

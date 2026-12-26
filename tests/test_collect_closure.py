@@ -138,18 +138,6 @@ def _base_return() -> list[dict[str, object]]:
     return acts
 
 
-def _answer(acts: list[dict[str, object]], fact_type: str, value: object, finding_id: str) -> None:
-    """Assert a return-level answer so completion does not copy the base return's answer."""
-    fact_id = f"{fact_type}|tax-year={YEAR}"
-    for act in acts:
-        payload = act.get("payload")
-        finding = payload.get("finding") if isinstance(payload, dict) else None
-        if isinstance(finding, dict) and finding.get("fact_id") == fact_id:
-            finding["value"] = value
-            return
-    _add(acts, "assertion", {"finding": _attested(finding_id, fact_id, value)})
-
-
 def _adopt(acts: list[dict[str, object]], type_id: str) -> None:
     _, _, _, bundles = _package_index()
     adopted = {t["id"] for a in acts if a["kind"] == "bundle-adoption" for t in a["payload"]["bundle"]["fact_types"]}  # type: ignore[index]
@@ -207,12 +195,7 @@ def _gap_return(family: str, *, close: bool) -> list[dict[str, object]]:
     elif family == P + "ssa1099.benefits":
         _social_security(acts, [12000.0], witness=None)
     else:
-        out = _add_member(acts, family, 1000.0, close=close, tag=family.split(".")[-1])
-        if family == P + "f1099div.2a":
-            # The base return says there are no capital-gain distributions. A recorded
-            # box 2a amount contradicts that, so the return answers yes.
-            _answer(out, P + "capital-gain-distributions", "yes", "demo.cc.cg-dist")
-        return out
+        return _add_member(acts, family, 1000.0, close=close, tag=family.split(".")[-1])
     return acts if close else _strip_closure(acts, mappings[family]["closure_fact_type"]["id"])
 
 
@@ -370,7 +353,6 @@ def _complete_return() -> list[dict[str, object]]:
     _social_security(acts, [12000.0], witness=None)
     for suffix in ("f1099int.b1", "f1099div.2a"):
         acts = _add_member(acts, P + suffix, 1000.0, close=True, tag="cr" + suffix.replace(".", "-"))
-    _answer(acts, P + "capital-gain-distributions", "yes", "demo.cc.complete.cg-dist")
     return acts
 
 

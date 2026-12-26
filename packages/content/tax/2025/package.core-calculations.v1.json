@@ -242,10 +242,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.qdcg.vocabulary",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.quantity.covered-w-lt-adjustment",
       "version": "v1"
     },
@@ -3377,6 +3373,18 @@
           {
             "fact_type": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
             "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof",
+            "value": "no"
           }
         ],
         "fact_types": [
@@ -5925,12 +5933,6 @@
     },
     {
       "id": "tax.us.2025.qbi-schedule1a-scope.vocabulary",
-      "role": "fact-type-bundle",
-      "schema": "bundle.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.qdcg.vocabulary",
       "role": "fact-type-bundle",
       "schema": "bundle.v1",
       "version": "v1"
@@ -14376,9 +14378,27 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-other-schedule-d-sources-refused",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-lines-18-19-sources-refused",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-1099da-or-qof-refused",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "e4ed945fa7a15e34d4db7041c2629e02489342deded3cbf0c5bfe1769fc24485",
+  "package_checksum": "fe3d2bb36c110d9f548e135e9709b5a61a87da00e641a62b32f13bceabbfcb5f",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

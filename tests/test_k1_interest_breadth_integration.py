@@ -62,7 +62,6 @@ def _k1_acts(
         box1b=0,
         box2a=None,
         close_2a=True,
-        cg_dist="no",
     )
     acts.pop()  # Record the interest sources before adopting the current core.
 

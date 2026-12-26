@@ -237,8 +237,6 @@ def _cross() -> list[dict[str, object]]:
 
 
 def _record_other(acts: list[dict[str, object]], spec: dict[str, Any]) -> list[dict[str, object]]:
-    if spec.get("flip") == "cg":
-        _set_answer(acts, P + "capital-gain-distributions", "yes")
     helper = spec.get("helper")
     if helper == "box8":
         return ccr.add_tax_exempt_interest_1099int(acts, [OTHER_AMOUNT])

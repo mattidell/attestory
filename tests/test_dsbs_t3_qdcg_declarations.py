@@ -1,79 +1,17 @@
-"""Track 3 deliverable 1: declared-absence fact-type citizens and their
-package admission (ADR-0038 decision 1, production condition 1).
+"""Package admission of the facts a ``conditional_dependency_set`` reads as categories.
 
-Covers: the committed capital-gain-distributions fact type validates on the
-ADR-0032/ADR-0036 categorical taxpayer-assertion pattern (bundle-adoption,
-not bare members, per the Track 2 ``scheduleb.bundle.json`` precedent); and
-package admission rejects a ``conditional_dependency_set`` member fact type
-whose domain is not exactly {yes, no} - a boolean encoding, an open string
-domain, and a non-yes/no-labeled two-value enum are each separately proven
-rejected.
+A member fact type whose domain is not exactly {yes, no} is rejected: a boolean, an open
+string and a two-value enum with other names are each shown rejected. So is a category
+literal pinned to a version the package does not select.
 """
 
 from __future__ import annotations
 
-import json
 import unittest
-from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
-from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
-from tests import core_v1
-
-CONTENT = TAX_CONTENT_DIR
-BUNDLE_FILE = "qdcg.bundle.json"
-CG_DIST = "tax.us.2025.capital-gain-distributions"
-SCHED_D_CONCLUSION = "tax.us.2025.schedule-d-required.conclusion"
-
-
-def load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
-
-
-class DeclaredAbsenceBundleCitizens(unittest.TestCase):
-    """The committed bundle validates and instantiates the categorical
-    taxpayer-assertion pattern (ADR-0032/ADR-0036), never boolean, no
-    default."""
-
-    def setUp(self) -> None:
-        self.registry = tax_registry()
-
-    def test_bundle_validates_against_the_published_schema(self) -> None:
-        bundle = load(BUNDLE_FILE)
-        self.registry.validate_declared(bundle)
-
-    def test_bundle_carries_exactly_the_capital_gain_declared_absence_fact_type(self) -> None:
-        bundle = load(BUNDLE_FILE)
-        ids = {ft["id"] for ft in bundle["fact_types"]}
-        self.assertEqual(ids, {CG_DIST})
-
-    def test_each_fact_type_is_categorical_yes_no_never_boolean_no_default(self) -> None:
-        bundle = load(BUNDLE_FILE)
-        for fact_type in bundle["fact_types"]:
-            with self.subTest(fact_type=fact_type["id"]):
-                self.registry.validate_declared(fact_type)
-                self.assertEqual(fact_type["value_schema"], {"enum": ["yes", "no"]})
-                self.assertNotIn("optional_default", fact_type)
-                self.assertEqual(fact_type["identity_keys"], [
-                    {"name": "tax-year", "kind": "literal", "values": ["2025"]}
-                ])
-
-    def test_line16_reads_the_bundle_declared_capital_gain_declaration(self) -> None:
-        """Bundle-adoption, not bare members (Track 2 precedent): a bare
-        fact-type member passes package validation but the live kernel
-        fact registry only admits fact types reached via bundle-adoption.
-        The current line 16 reads the capital-gain-distributions declaration;
-        Schedule D's requirement reaches it as the Exception 1 conclusion."""
-        bundle = load(BUNDLE_FILE)
-        bundle_ids = {ft["id"] for ft in bundle["fact_types"]}
-        rule = core_v1.load_content("rule.form1040-line16.json")
-        self.assertIn(CG_DIST, bundle_ids)
-        self.assertEqual(rule["schema"], "rule-artifact.v1")
-        text = json.dumps(rule)
-        self.assertIn(f'"{CG_DIST}"', text)
-        self.assertIn(f'"{SCHED_D_CONCLUSION}"', text)
 
 
 def _demo_fact_type(fact_id: str, value_schema: dict[str, Any]) -> dict[str, Any]:
@@ -244,14 +182,6 @@ class DeclaredAbsenceDomainAdmissionGuard(unittest.TestCase):
         rule = _demo_cds_rule(["demo.fact.missing-entirely"])
         result = self._validate([rule])
         self.assertIn("CONDITIONAL_DEPENDENCY_MEMBER_FACT_TYPE_ABSENT", self._codes(result))
-
-    def test_committed_qdcg_bundle_conforms_to_the_guard(self) -> None:
-        """The committed bundle's remaining fact type, exercised through the same
-        admission path with a demo v3 rule referencing it, is admitted."""
-        bundle = load(BUNDLE_FILE)
-        rule = _demo_cds_rule([CG_DIST])
-        result = self._validate([bundle, rule])
-        self.assertTrue(result.ok, msg=str(result.issues))
 
 
 class CategoryLiteralPinFidelityGuard(unittest.TestCase):

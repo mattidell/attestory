@@ -744,6 +744,20 @@ Each item is its own reviewed change, and each gets a logic review.
      - A main amount of $0 is taken as given, beside any amount in another box.
      - The lines for tax withheld and for an early withdrawal penalty still show what was
        entered. The refund waits.
+   - *Qualified dividends. Fixed.* Anyone with qualified dividends got no tax and no refund,
+     with no reason given. Now:
+     - The tax is worked out from boxes 1a, 1b and 2a of each Form 1099-DIV, and nothing more
+       is asked.
+     - An answer to "do you have capital gain distributions?" is gone. The line for tax needed
+       it, and no question ever asked it. Box 2a already says it: with no sale and no Schedule
+       D required, a distribution is the only capital gain there can be.
+     - Someone who says they have another capital gain, such as one from a Schedule K-1, is
+       stopped and told why. Before, that counted only when a sale was also on record, and
+       otherwise the return finished without the gain. The page no longer says Schedule D
+       isn't needed, or assumes box 2a is the only gain. With assumptions about capital
+       gains turned off, the open questions come first, and this reason only after them.
+     - A capital gain distribution that came with no Form 1099-DIV has to be entered as
+       if it did. *Provisional.*
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1111,8 +1125,20 @@ Each item is its own reviewed change, and each gets a logic review.
   - Tax withheld with no income raised the refund and said nothing. *Fixed.*
   - The first draft stopped a Form 1099-DIV with only capital gains and $0 in box 1b. *Fixed.*
   - Qualified dividends stop the tax with no reason given, on a form with nothing wrong. The
-    line needs an answer about capital gain distributions that is never asked for. It was so
-    before this change. *Planned,* next.
+    line needed an answer about capital gain distributions that was never asked for. It was
+    so before this change. *Fixed* next.
+- **Step 6, qualified dividends.** Qualified dividends and capital gain distributions were
+  tried alone, together and on two forms, at each of the 0%, 15% and 20% rates. The tax
+  matched a separate version of the worksheet.
+  - A line can wait for an answer that no question asks, and say nothing. The two saved
+    returns with qualified dividends had the answer recorded, so nothing showed it. *Fixed*
+    here.
+  - An answer that there is another capital gain was ignored with no sale on record, and the
+    refund came out without it. *Fixed.*
+  - *Planned,* next: a check that every answer a line can wait for has a question. Found so
+    far with none: how to round, four answers about a home loan linked to a borrowing, and
+    the foreign account and trust questions on Schedule B. Some recorded answers also stop a
+    line and don't say why, such as an unusual situation for the earned income credit.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
