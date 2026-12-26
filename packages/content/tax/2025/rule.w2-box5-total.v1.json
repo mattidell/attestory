@@ -62,27 +62,34 @@
         ]
       },
       {
+        "op": "any",
         "args": [
           {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.w2.box5-medicare-wages",
-              "op": "count",
-              "source_set": "tax.us.2025.w2-box5"
-            },
-            "op": "compare",
-            "right": {
-              "name": "tax.us.2025.w2.box1-wages",
-              "op": "count",
-              "source_set": "tax.us.2025.w2"
-            }
+            "op": "all",
+            "args": [
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.w2-box5"
+              },
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.w2"
+              },
+              {
+                "op": "require_paired",
+                "key": "w2-slip",
+                "withholding": "tax.us.2025.w2.box5-medicare-wages",
+                "income": [
+                  "tax.us.2025.w2.box1-wages"
+                ]
+              }
+            ]
           },
           {
-            "name": "tax.us.2025.w2.box5-medicare-wages",
-            "op": "ref"
+            "op": "ref",
+            "name": "tax.us.2025.w2.box5-medicare-wages"
           }
-        ],
-        "op": "any"
+        ]
       }
     ]
   }

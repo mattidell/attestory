@@ -173,6 +173,12 @@ class PartIIBComputed(unittest.TestCase):
         self.assertEqual(value(pubs, L21), 0)
         self.assertEqual(value(pubs, L27), 1875)
 
+    def test_box_6_serves_the_credit_while_form_8959_waits_for_box_5(self) -> None:
+        """Box 6 of 3,135 also means Medicare wages over 200,000, so Form 8959 needs box 5."""
+        pubs, blocked = run_current(build(wages=15000.0, children=3, base_box=(930.0, 3135.0)), "b-both")
+        self.assertEqual(value(pubs, L21), 4065)
+        self.assertIn("tax.us.2025.rule.schedule2-line11", str(blocked))
+
     def test_fewer_than_three_children_never_asks_box_4_or_6(self) -> None:
         """Two children, wages 15,000 without any box answer: Part II-B is not read, so no
         box 4 or box 6 is asked and the credit is line 17 or line 20.

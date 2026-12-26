@@ -402,8 +402,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Net investment income tax is worked out from the interest, dividends, capital
        gains and income already on record. Nothing is asked while assumptions are on.
      - When box 1 wages are over the Additional Medicare Tax limit, or one Form W-2 has
-       more than $200,000 in box 1, the page asks for boxes 5 and 6 of each form. Those
-       amounts give the tax, and what was already withheld for it on line 25c.
+       more than $200,000 in box 1, the page asks for boxes 5 and 6 of each form. So does
+       entering a box 5, or a box 6 over $2,900. Those amounts give the tax, and what was already withheld for it on line 25c.
      - The question about other taxes no longer counts these two.
      Decided provisionally:
      - Box 5 can be over the limit while box 1 is not, because pay put into a retirement
@@ -829,6 +829,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - A box 6 larger than box 1 explains was ignored without box 5. *Fixed* for one form over
     $200,000. Two forms that pass the limit only together still aren't noticed.
     *Provisional.*
+  - Box 6 isn't checked against 1.45% of box 5 on the same form, so the two can disagree.
+    *Planned.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

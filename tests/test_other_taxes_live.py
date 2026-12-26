@@ -60,6 +60,7 @@ def _run(r: Return, **answers: Any) -> tuple[dict[str, Any], dict[str, list[str]
 
 @pytest.mark.parametrize(("jobs", "status"), [
     ((200000,), "single"), ((125000, 125000), "married_filing_jointly"), ((125000,), "married_filing_separately"),
+    ((), "single"),
 ])
 def test_wages_within_the_limit_ask_nothing(jobs: tuple[int, ...], status: str) -> None:
     values, asks = _run(_return(*jobs, status=status))
@@ -69,6 +70,7 @@ def test_wages_within_the_limit_ask_nothing(jobs: tuple[int, ...], status: str) 
 
 @pytest.mark.parametrize(("jobs", "status"), [
     ((200001,), "single"), ((120000, 130001), "married_filing_jointly"), ((210000,), "married_filing_jointly"),
+    ((125001,), "married_filing_separately"), ((200001,), "head_of_household"),
 ])
 def test_wages_over_the_limit_ask_for_boxes_5_and_6(jobs: tuple[int, ...], status: str) -> None:
     _, asks = _run(_return(*jobs, status=status))
@@ -86,6 +88,22 @@ def test_additional_medicare_tax_and_what_was_withheld() -> None:
     # 0.9% of $50,000 over the limit. The employer withheld 1.45% of $250,000 and that same $450.
     values, _ = _run(_return((240000, 250000, 4075)))
     assert values == {"11": 450, "12": 0, "21": 450, "25c": 450}
+
+
+def test_medicare_wages_within_the_limit_owe_nothing_when_box_1_is_over_it() -> None:
+    r = _return((210000, 190000, 2755))
+    saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+    [line] = [s["resolved"] for s in saved["model"]["sections"] if s["field"]["id"] == P + LINES["11"]]
+    assert (line["value"], line["disposition"]) == (0, "computed_zero")
+
+
+def test_recorded_boxes_are_only_confirmed_when_forms_are_not_assumed_complete() -> None:
+    r = _return((210000, 210000, 3135))
+    r.answer("posture.source-completeness", {"default": "on", "overrides": [
+        {"scope": P + "w2-box5", "value": "off"}, {"scope": P + "w2-box6", "value": "off"}]})
+    _, asks = _run(r)
+    assert asks["11"] == ["Have you recorded the Medicare wages and tips in box 5 of every Form W-2 you or your spouse received for 2025?"]
+    assert ASK5 not in asks["25c"] and ASK6 not in asks["25c"]
 
 
 def test_two_jobs_owe_what_neither_employer_withheld() -> None:
