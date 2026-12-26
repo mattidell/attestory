@@ -14,20 +14,27 @@ from tools.generate_stage3_scenarios import P, Return
 
 pytestmark = pytest.mark.live
 
-BOX5 = "form8959.medicare-wages"
-BOX6 = "form8959.medicare-tax-withheld"
+BOX5 = "w2.box5-medicare-wages"
+BOX6 = "w2.box6-medicare"
+Job = int | tuple[int, int | None, int | None]  # box 1, or boxes 1, 5 and 6
 DEDUCTIONS = "form8960.deductions"
 OTHER = "schedule2-partii-scope.no-line21-additional-taxes"
+ASK5 = "Enter the Medicare wages and tips in box 5 of each Form W-2 you or your spouse received for 2025. If box 5 is blank, enter $0."
+ASK6 = "Enter the Medicare tax withheld in box 6 of each Form W-2 you or your spouse received for 2025. If box 6 is blank, enter $0."
 LINES = {"11": "schedule2.line-11", "12": "schedule2.line-12", "21": "schedule2.line-21", "25c": "form1040.line-25c"}
 
 
-def _return(*jobs: int, status: str = "single", interest: int = 0) -> Return:
+def _return(*jobs: Job, status: str = "single", interest: int = 0) -> Return:
     r = Return()
-    for index, wages in enumerate(jobs):
+    for index, job in enumerate(jobs):
+        wages, box5, box6 = job if isinstance(job, tuple) else (job, None, None)
         keys = {"employer": r.entity(f"employer-{index}", "employer", f"Demo employer {index}"),
                 "w2-slip": r.entity(f"w2-{index}", "w2-slip", f"Demo W-2 {index}")}
         r.member("w2", "w2.box1-wages", keys, wages)
         r.member("w2-box2", "w2.box2-withholding", keys, wages // 3)
+        for family, fact, value in (("w2-box5", BOX5, box5), ("w2-box6", BOX6, box6)):
+            if value is not None:
+                r.member(family, fact, keys, value)
     if interest:
         keys = {"payer": r.entity("bank", "interest-payer", "Demo bank"),
                 "statement": r.entity("1099", "1099int-statement", "Demo 1099-INT")}
@@ -41,7 +48,7 @@ def _return(*jobs: int, status: str = "single", interest: int = 0) -> Return:
 
 
 def _run(r: Return, **answers: Any) -> tuple[dict[str, Any], dict[str, list[str]]]:
-    for name, fact in (("box5", BOX5), ("box6", BOX6), ("deductions", DEDUCTIONS)):
+    for name, fact in (("deductions", DEDUCTIONS),):
         if name in answers:
             r.answer(fact, answers[name])
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
@@ -65,25 +72,42 @@ def test_wages_within_the_limit_ask_nothing(jobs: tuple[int, ...], status: str) 
 ])
 def test_wages_over_the_limit_ask_for_boxes_5_and_6(jobs: tuple[int, ...], status: str) -> None:
     _, asks = _run(_return(*jobs, status=status))
-    assert [ask.split(" of all")[0] for ask in asks["11"]] == ["What do the amounts in box 5"]
-    _, asks = _run(_return(*jobs, status=status), box5=sum(jobs))
-    assert asks["11"] == [] and [ask.split(" of all")[0] for ask in asks["25c"]] == ["What do the amounts in box 6"]
+    assert asks["11"] == [ASK5] and set(asks["25c"]) == {ASK5, ASK6}
+    _, asks = _run(_return(*((wages, wages, None) for wages in jobs), status=status))
+    assert asks["11"] == [] and asks["25c"] == [ASK6]
+
+
+def test_a_form_w2_without_box_5_waits_when_another_has_it() -> None:
+    _, asks = _run(_return((150000, 150000, 2175), 100000))
+    assert asks["11"] == [ASK5]
 
 
 def test_additional_medicare_tax_and_what_was_withheld() -> None:
     # 0.9% of $50,000 over the limit. The employer withheld 1.45% of $250,000 and that same $450.
-    values, _ = _run(_return(240000), box5=250000, box6=4075)
+    values, _ = _run(_return((240000, 250000, 4075)))
     assert values == {"11": 450, "12": 0, "21": 450, "25c": 450}
 
 
+def test_two_jobs_owe_what_neither_employer_withheld() -> None:
+    values, _ = _run(_return((150000, 150000, 2175), (100000, 100000, 1450)))
+    assert values == {"11": 450, "12": 0, "21": 450, "25c": 0}
+
+
 def test_a_couple_gets_back_what_one_employer_withheld() -> None:
-    values, _ = _run(_return(210000, status="married_filing_jointly"), box5=210000, box6=3135)
+    values, _ = _run(_return((210000, 210000, 3135), status="married_filing_jointly"))
     assert values == {"11": 0, "12": 0, "21": 0, "25c": 90}
 
 
 def test_box_5_counts_when_box_1_is_within_the_limit() -> None:
-    values, _ = _run(_return(190000), box5=210000, box6=3135)
+    values, _ = _run(_return((190000, 210000, 3135)))
     assert values["11"] == values["25c"] == 90
+
+
+def test_more_tax_in_box_6_than_the_wages_explain_asks_for_box_5() -> None:
+    _, asks = _run(_return((190000, None, 3135)))
+    assert asks["11"] == [ASK5]
+    values, _ = _run(_return((100000, None, 1450)))
+    assert values["11"] == values["25c"] == 0
 
 
 @pytest.mark.parametrize(("wages", "interest", "tax"), [
@@ -116,9 +140,7 @@ def test_another_tax_still_stops_the_total_and_says_so() -> None:
 def test_the_taxes_reach_the_total() -> None:
     totals = []
     for box5 in (200000, 250000):
-        r = _return(200000)
-        r.answer(BOX5, box5)
-        r.answer(BOX6, 2900 if box5 == 200000 else 4075)
+        r = _return((200000, box5, 2900 if box5 == 200000 else 4075))
         saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
         [line] = [s["resolved"] for s in saved["model"]["sections"] if s["field"]["id"] == P + "form1040.line-24"]
         totals.append(line["value"])

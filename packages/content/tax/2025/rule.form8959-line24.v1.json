@@ -9,8 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form8959.medicare-wages-entered",
-    "tax.us.2025.form8959.medicare-tax-withheld-entered",
+    "tax.us.2025.form8959.needed",
     "rounding.convention"
   ],
   "pins": [],
@@ -18,137 +17,62 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "any",
+      "op": "all",
       "args": [
         {
           "op": "compare",
           "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.form8959.medicare-wages-entered"
+            "name": "tax.us.2025.form8959.needed"
           },
           "right": 1
         },
         {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form8959.medicare-tax-withheld-entered"
-          },
-          "right": 1
-        },
-        {
-          "op": "all",
-          "args": [
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
             {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8959.needed"
-                }
-              ]
+              "op": "ref",
+              "name": "tax.us.2025.w2.box5-total"
             },
             {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.form8959.needed"
-              },
-              "right": 1
+              "op": "ref",
+              "name": "tax.us.2025.w2.box6-total"
             }
           ]
         }
       ]
     },
     "then": {
-      "op": "choose",
-      "when": {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.form8959.medicare-wages-entered"
-        },
-        "right": 1
+      "op": "round",
+      "mode": {
+        "op": "ref",
+        "name": "rounding.convention"
       },
-      "then": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form8959.medicare-tax-withheld-entered"
-          },
-          "right": 1
-        },
-        "then": {
-          "op": "choose",
-          "when": {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8959.medicare-wages"
-              },
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8959.medicare-tax-withheld"
-              }
-            ]
-          },
-          "then": {
-            "op": "round",
-            "mode": {
+      "value": {
+        "op": "max",
+        "args": [
+          {
+            "op": "subtract",
+            "left": {
               "op": "ref",
-              "name": "rounding.convention"
+              "name": "tax.us.2025.w2.box6-total"
             },
-            "value": {
-              "op": "max",
-              "args": [
-                {
-                  "op": "subtract",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8959.medicare-tax-withheld"
-                  },
-                  "right": {
-                    "op": "multiply",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8959.medicare-wages"
-                    },
-                    "right": {
-                      "op": "parameter",
-                      "key": "medicare",
-                      "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
-                    }
-                  }
-                },
-                0
-              ]
+            "right": {
+              "op": "multiply",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.w2.box5-total"
+              },
+              "right": {
+                "op": "parameter",
+                "key": "medicare",
+                "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
+              }
             }
           },
-          "else": 0
-        },
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.form8959.medicare-tax-withheld"
-          ]
-        }
-      },
-      "else": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.form8959.medicare-wages"
+          0
         ]
       }
     },
@@ -158,8 +82,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8959.medicare-wages-entered",
-      "tax.us.2025.form8959.medicare-tax-withheld-entered",
+      "tax.us.2025.form8959.needed",
       "rounding.convention"
     ]
   },
