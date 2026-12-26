@@ -784,14 +784,18 @@ Each item is its own reviewed change, and each gets a logic review.
    - *A form that holds the refund is named. Built.* The code that finds a line's reason
      followed a child or a student to what was missing about them, but stopped at a
      statement, which has two names: who sent it, and its own. Now:
-     - Every line that waits on a Form 1099-K or Form 1098 names the form and asks its next
+     - A line that waits on a Form 1099-K or Form 1098 names the form and asks its next
        question, one step at a time.
      - A Form 1098 with its balance in box 2 needs nothing more: the rest is assumed on
        record, as before. With box 2 blank, the page asks how much interest qualifies, or
        for the balance when the debt limit needs it.
-     - When two answers about a Form 1098 disagree, the page asks how much qualifies again.
+     - Two answers that contradict each other are shown side by side in what the return rests
+       on, as decided in Stage 2B. The lines that wait don't repeat it. *Provisional.*
      - *Planned:* two loans linked to two Forms 1098 ask about other debt, and the answer
-       doesn't settle them. Saying how much of each form's interest can be deducted does.
+       doesn't settle them. With one balance blank, the lines say nothing. Saying how much
+       of each form's interest can be deducted settles both.
+     - *Planned:* the balance in box 2 is asked for even when the loans are already over the
+       limit without it.
      - Student loan statements keep their own sentences.
    - The rest, most-asked first.
 

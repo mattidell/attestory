@@ -172,7 +172,7 @@ def test_a_form_1098_that_holds_the_refund_is_named(skip: tuple[str, ...], asks:
 
 
 
-def _statements(balances: tuple[int | None, ...], answers: tuple[str | None, ...], **about: str) -> Callable[[Return], None]:
+def _statements(balances: tuple[int | None, ...], answers: tuple[str | None, ...]) -> Callable[[Return], None]:
     """Forms 1098, each with its balance in box 2 and the answer for the whole statement, or None for no answer."""
     def record(r: Return) -> None:
         for index, (balance, answer) in enumerate(zip(balances, answers)):
@@ -183,8 +183,6 @@ def _statements(balances: tuple[int | None, ...], answers: tuple[str | None, ...
                 r.answer("f1098.box2-outstanding-principal", balance, keys)
             if answer is not None:
                 r.answer("f1098.interest-qualifies", answer, keys)
-            for fact, value in about.items():
-                r.answer("f1098." + fact.replace("_", "-"), value, keys)
     return record
 
 
@@ -193,7 +191,9 @@ def _statements(balances: tuple[int | None, ...], answers: tuple[str | None, ...
     (_statements((None, None), (None, None)), {(0, QUALIFIES), (1, QUALIFIES)}),
     (_statements((300000, None), (None, None)), {(1, QUALIFIES), (1, BALANCE)}),
     (_statements((None, None), ("all", "all")), {(0, BALANCE), (1, BALANCE)}),
-    (_statements((300000,), ("all",), paid_the_interest="no"), {(0, QUALIFIES)}),       # the two answers disagree
+    (_statements((300000, None), ("none", "all")), {(1, BALANCE)}),                      # the other form is settled
+    (_statements((None, None), ("none", "all")), {(0, BALANCE), (1, BALANCE)}),
+    (_statements((None, None), ("all", None)), {(0, BALANCE), (1, BALANCE), (1, QUALIFIES)}),
     (_statements((300000,), ("some",)), {(0, "How much of the interest in box 1 of this Form 1098 can you deduct")}),
 ])
 def test_each_open_form_1098_is_named(record: Callable[[Return], None], asks: set[tuple[int, str]]) -> None:

@@ -334,14 +334,16 @@ class _ClosureWalk:
         )
 
     def left_to_node(self, current: Mapping[str, Any], key: str) -> bool:
-        """A layered child that settles nothing, or disagrees with the answer, leaves the node's own question to ask."""
+        """A layered child that is on record and settles nothing leaves the node's own question to ask.
+
+        Two answers that conflict are shown on the tree instead, so they ask nothing here.
+        """
         resolution = current.get("resolution")
-        if not isinstance(resolution, Mapping):
+        if not isinstance(resolution, Mapping) or "conflict" in resolution:
             return False
         node = resolution.get("node")
         items = {str(item.get("source")): item.get("provenance") for item in resolution.get("items") or ()}
-        unsettled = items.get(str(node)) == "missing" and items.get(key) == "unresolved"
-        if node not in self.input_questions or not (unsettled or ("conflict" in resolution and key in items)):
+        if node not in self.input_questions or items.get(str(node)) != "missing" or items.get(key) != "unresolved":
             return False
         keys = str(current.get("symbol") or "").rpartition("|")[2]
         self.record_about(str(node), keys if "=" in keys else "", current)
@@ -535,7 +537,9 @@ class _ClosureWalk:
             return False
         rows = [r for symbol in self.roster_members.reads(current.get("artifact_id"), subject_type)
                 for r in self.by_symbol.get(f"{symbol}|{key}", []) if r.get("disposition") == "blocked"]
-        return bool(rows) and all(self.walk_member(r, seen | {key}) for r in rows)
+        # The key names the member, not one of its rows: another total may lead back to the
+        # same member for a different row. That total's own symbol ends any cycle.
+        return bool(rows) and all(self.walk_member(r, seen) for r in rows)
 
     def follow_reads(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
         """Walk the blocked per-statement results a total reads, when its own row names nothing."""
