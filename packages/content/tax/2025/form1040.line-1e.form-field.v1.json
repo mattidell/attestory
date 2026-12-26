@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Dependent care benefits that are taxed: more than you paid for care of someone who qualifies, more than the one of you who earned less made, or more than $5,000 ($2,500 on a separate return). Attach Form 2441.",
+      "explain": "Dependent care benefits that are taxed: more than you paid for care of someone who qualifies, more than you (or on a joint return the one who earned less) earned, or more than $5,000 ($2,500 on a separate return). Attach Form 2441.",
       "render": "{value}"
     }
   },

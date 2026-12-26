@@ -632,6 +632,10 @@ Each item is its own reviewed change, and each gets a logic review.
        Their benefits are limited by their own earnings, not their spouse's.
      - Left open: care given in 2024 and paid for in 2025, benefits from a business of
        one's own, a plan with a lower limit, and the care provider's details on Part I.
+     - Left open: months as a full-time student or unable to care for oneself count as
+       $250 or $500 of earnings each. The person adds them up in the other earnings.
+     - Taxed benefits count as earnings for the credit, of whoever got them. When both
+       spouses have some in box 10, the lower earner is given them first, up to their own.
    - The rest, most-asked first.
 
 ### Logic reviews

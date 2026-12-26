@@ -10,8 +10,7 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule3.line11-check",
-    "tax.us.2025.w2.a-box-4-entered",
-    "tax.us.2025.form2441.whose-forms-needed"
+    "tax.us.2025.w2.a-box-4-entered"
   ],
   "pins": [],
   "when": true,
@@ -22,79 +21,65 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.form2441.whose-forms-needed"
+        "name": "tax.us.2025.schedule3.line11-check"
       },
-      "right": 1
+      "right": 3
     },
-    "then": 1,
-    "else": {
+    "then": {
       "op": "choose",
       "when": {
         "op": "compare",
         "cmp": "eq",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.schedule3.line11-check"
+          "name": "tax.us.2025.w2.a-box-4-entered"
         },
-        "right": 3
+        "right": 0
       },
-      "then": {
+      "then": 1,
+      "else": {
         "op": "choose",
         "when": {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.w2.a-box-4-entered"
-          },
-          "right": 0
-        },
-        "then": 1,
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.w2.box4-counted-total"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
                   "op": "ref",
                   "name": "tax.us.2025.w2.box4-counted-total"
-                },
-                "right": {
-                  "op": "parameter",
-                  "parameter_id": "tax.us.2025.parameter.social-security-tax-limit-2025"
                 }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.w2.box4-counted-total"
+              },
+              "right": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.social-security-tax-limit-2025"
               }
-            ]
-          },
-          "then": 1,
-          "else": 0
-        }
-      },
-      "else": 0
-    }
+            }
+          ]
+        },
+        "then": 1,
+        "else": 0
+      }
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.schedule3.whose-forms-needed",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule3.line11-check",
-      "tax.us.2025.w2.a-box-4-entered",
-      "tax.us.2025.form2441.whose-forms-needed"
+      "tax.us.2025.w2.a-box-4-entered"
     ]
   },
   "citations": [],
-  "notes": "1 on a joint return where it matters whose each Form W-2 is: Social Security tax over the limit is possible, or the earnings of the spouse who earned less set a limit on dependent care."
+  "notes": "1 on a joint return where the credit is possible: wages are over the limit and no box 4 is entered, or box 4 of all the forms adds up to more than one person can owe."
 }

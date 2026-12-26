@@ -13,7 +13,7 @@
     "version": "v2"
   },
   "requires": [
-    "tax.us.2025.schedule3.whose-forms-needed"
+    "tax.us.2025.w2.whose-forms-needed"
   ],
   "pins": [],
   "when": true,
@@ -24,7 +24,7 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.schedule3.whose-forms-needed"
+        "name": "tax.us.2025.w2.whose-forms-needed"
       },
       "right": 1
     },
@@ -70,7 +70,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule3.whose-forms-needed"
+      "tax.us.2025.w2.whose-forms-needed"
     ]
   },
   "citations": [],

@@ -63,15 +63,11 @@
           "members": [
             {
               "op": "ref",
-              "name": "tax.us.2025.form2441.earnings"
+              "name": "tax.us.2025.form2441.credit-earnings"
             },
             {
               "op": "ref",
               "name": "tax.us.2025.income.agi"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.form2441.line26-taxable"
             }
           ]
         },
@@ -93,34 +89,8 @@
                   "name": "tax.us.2025.form2441.line31"
                 },
                 "right": {
-                  "op": "add",
-                  "args": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.earnings"
-                    },
-                    {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "parameter",
-                          "key": {
-                            "op": "ref",
-                            "name": "filing_status"
-                          },
-                          "parameter_id": "tax.us.2025.parameter.people-on-return"
-                        },
-                        "right": 1
-                      },
-                      "then": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form2441.line26-taxable"
-                      },
-                      "else": 0
-                    }
-                  ]
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.credit-earnings"
                 }
               },
               "then": {
@@ -128,34 +98,8 @@
                 "name": "tax.us.2025.form2441.line31"
               },
               "else": {
-                "op": "add",
-                "args": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form2441.earnings"
-                  },
-                  {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "parameter",
-                        "key": {
-                          "op": "ref",
-                          "name": "filing_status"
-                        },
-                        "parameter_id": "tax.us.2025.parameter.people-on-return"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.line26-taxable"
-                    },
-                    "else": 0
-                  }
-                ]
+                "op": "ref",
+                "name": "tax.us.2025.form2441.credit-earnings"
               }
             },
             "right": {

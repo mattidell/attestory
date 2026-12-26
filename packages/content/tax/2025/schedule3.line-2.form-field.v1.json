@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "No credit: you paid nothing for care of someone who qualifies, benefits that are not taxed cover it, the one of you who earned less had no earnings, there is no tax left for it to reduce, or it rounds to $0. This return gives none to a married person filing separately.",
+      "explain": "No credit: you paid nothing for care of someone who qualifies, benefits that are not taxed cover it, you (or on a joint return the one who earned less) had no earnings, there is no tax left for it to reduce, or it rounds to $0. This return gives none to a married person filing separately.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "No credit: you paid nothing for care of someone who qualifies, benefits that are not taxed cover it, the one of you who earned less had no earnings, there is no tax left for it to reduce, or it rounds to $0. This return gives none to a married person filing separately.",
+      "explain": "No credit: you paid nothing for care of someone who qualifies, benefits that are not taxed cover it, you (or on a joint return the one who earned less) had no earnings, there is no tax left for it to reduce, or it rounds to $0. This return gives none to a married person filing separately.",
       "render": "0"
     },
     "guard_inapplicable": {

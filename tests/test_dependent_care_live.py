@@ -24,7 +24,7 @@ OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "r
 
 
 def _model(forms: tuple[Form, ...], answers: dict[str, Any], *, born: tuple[str, ...] = ("2018-06-15",),
-           status: str = "single") -> Model:
+           status: str = "single", interest: int = 0) -> Model:
     r = Return()
     for index, (wages, box10, spouses) in enumerate(forms):
         keys = {"employer": r.entity(f"employer-{index}", "employer", f"Demo employer {index}"),
@@ -40,6 +40,10 @@ def _model(forms: tuple[Form, ...], answers: dict[str, Any], *, born: tuple[str,
         r.member("eic.child-roster", "eic.child.relationship", child, "yes")
         if date:
             r.answer("birth-date.child", date, child)
+    if interest:
+        r.member("f1099int.b1", "f1099int.box1-interest", {
+            "payer": r.entity("bank", "interest-payer", "Demo bank"),
+            "statement": r.entity("1099int", "1099int-statement", "Demo 1099-INT")}, interest)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
     r.answer("birth-date.taxpayer", "1985-06-15")
@@ -124,11 +128,39 @@ def test_the_spouse_who_earned_less_sets_a_limit(forms: tuple[Form, ...], answer
     assert _both(_model(forms, {PAID: 3000, **answers}, status="married_filing_jointly")) == (0, credit)
 
 
+@pytest.mark.parametrize(("forms", "paid", "taxed", "credit"), [
+    # The lower earner made $1,000. Taxed benefits count as earnings of whoever got them.
+    (((40000, None, "no"), (1000, 4000, "yes")), 5000, 3000, 400),
+    (((40000, 4000, "no"), (1000, None, "yes")), 5000, 3000, 200),
+    (((1000, 4000, "no"), (40000, None, "yes")), 5000, 3000, 400),
+    (((40000, 4000, "no"), (30000, 4000, "yes")), 9000, 3000, 200),       # $8,000 in all, $5,000 not taxed
+    (((40000, 0, "no"), (1000, 0, "no"), (30000, 0, "yes")), 3000, 0, 600),
+])
+def test_taxed_benefits_are_earnings_for_the_credit(forms: tuple[Form, ...], paid: int, taxed: int, credit: int) -> None:
+    born = ("2018-06-15", "2020-06-15") if paid > 5000 else ("2018-06-15",)
+    assert _both(_model(forms, {PAID: paid}, status="married_filing_jointly", born=born)) == (taxed, credit)
+
+
+def test_one_person_with_taxed_benefits_counts_them_as_earnings() -> None:
+    # $2,000 of wages and $25,000 of interest. $2,000 is not taxed, and $1,000 is left to count at 28%.
+    assert _both(_model(((2000, 4000, None),), {PAID: 4000}, interest=25000)) == (2000, 280)
+
+
+def test_benefits_carried_in_count_with_nothing_in_box_10() -> None:
+    assert _both(_model(((60000, 0, None),), {PAID: 3000, CARRIED: 2000})) == (0, 200)
+
+
+def test_excess_social_security_tax_does_not_wait_for_an_answer_about_care() -> None:
+    forms = ((150000, 3000, "no"), (150000, 0, "yes"))
+    model = _model(forms, {}, status="married_filing_jointly")
+    assert _line(model, "schedule3.line-2")["says"] and _line(model, "schedule3.line-11") == {"value": 0, "says": []}
+
+
 def test_little_is_assumed_until_care_was_paid_for() -> None:
     both = {F + "expenses", "w2.box10-dependent-care-benefits"}
     assert _assumed(_model(((60000, None, None),), {})) == both
-    assert _assumed(_model(((60000, 0, None),), {PAID: 3000})) == {OTHERS}
-    assert _assumed(_model(((60000, 0, None),), {PAID: 3000}, born=("2018-06-15", "2020-06-15"))) == set()
+    assert _assumed(_model(((60000, 0, None),), {PAID: 3000})) == {OTHERS, CARRIED}
+    assert _assumed(_model(((60000, 0, None),), {PAID: 3000}, born=("2018-06-15", "2020-06-15"))) == {CARRIED}
     assert _assumed(_model(((60000, 1000, None),), {PAID: 3000}, born=("2018-06-15", "2020-06-15"))) == {UNUSED, CARRIED}
 
 
@@ -150,6 +182,6 @@ def test_each_answer_is_asked_only_when_it_matters() -> None:
     def asks(answers: dict[str, Any], box10: int = 0, wages: int = 60000) -> list[str]:
         return [says[:40] for says in _line(_model(((wages, box10, None),), {**OFF, **answers}), "form1040.line-1e")["says"]]
 
-    assert asks({PAID: 0}) == [] and asks({PAID: 3000}) == []
+    assert asks({PAID: 0}) == [] and [s[:26] for s in asks({PAID: 3000})] == ["How much of your 2024 depen"[:26]]
     assert {s[:14] for s in asks({PAID: 3000}, box10=1000)} == {"How much of yo"}
     assert asks({PAID: 3000, UNUSED: 0, CARRIED: 0, OTHERS: 0}, box10=1000) == []

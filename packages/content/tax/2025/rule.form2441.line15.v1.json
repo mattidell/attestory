@@ -110,7 +110,52 @@
       },
       "else": 0
     },
-    "else": 0
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.expenses"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.expenses"
+            },
+            "right": 0
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.benefits-carried-in"
+            }
+          ]
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.form2441.benefits-carried-in"
+        },
+        "else": 0
+      },
+      "else": 0
+    }
   },
   "publishes": "tax.us.2025.form2441.line15",
   "blocked": {
@@ -121,5 +166,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 2441, line 15: dependent care benefits in box 10 that are not already in box 1, with what was carried in from 2024 and without what was not used. What was carried and not used is read only when box 10 has an amount."
+  "notes": "Form 2441, line 15: dependent care benefits in box 10 that are not already in box 1, with what was carried in from 2024 and without what was not used. What was not used is read only when box 10 has an amount, and what was carried in only then or when care was paid for."
 }

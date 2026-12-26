@@ -1,0 +1,559 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.credit-earnings",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.line26-taxable",
+    "tax.us.2025.form2441.earnings",
+    "tax.us.2025.form2441.lower-earnings",
+    "tax.us.2025.wages.total-w2-box1",
+    "tax.us.2025.w2.box10-total"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.line26-taxable"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "parameter",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              },
+              "parameter_id": "tax.us.2025.parameter.people-on-return"
+            },
+            "right": 2
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lte",
+          "left": {
+            "op": "count",
+            "name": "tax.us.2025.w2.box1-wages",
+            "source_set": "tax.us.2025.w2"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.form2441.earnings"
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule3.whose-forms-known"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.w2.spouse-wages-total"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.w2.spouse-box10-total"
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.earnings"
+                  },
+                  {
+                    "op": "choose",
+                    "when": {
+                      "op": "compare",
+                      "cmp": "lt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form2441.line26-taxable"
+                      },
+                      "right": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lte",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-wages-total"
+                          },
+                          "right": {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.wages.total-w2-box1"
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.w2.spouse-wages-total"
+                            }
+                          }
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-box10-total"
+                        },
+                        "else": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.box10-total"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-box10-total"
+                          }
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.line26-taxable"
+                    },
+                    "else": {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lte",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-wages-total"
+                        },
+                        "right": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.wages.total-w2-box1"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-wages-total"
+                          }
+                        }
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.w2.spouse-box10-total"
+                      },
+                      "else": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.box10-total"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-box10-total"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "right": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.wages.total-w2-box1"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.lower-earnings"
+                    }
+                  },
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.line26-taxable"
+                    },
+                    "right": {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form2441.line26-taxable"
+                        },
+                        "right": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lte",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.w2.spouse-wages-total"
+                            },
+                            "right": {
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.wages.total-w2-box1"
+                              },
+                              "right": {
+                                "op": "ref",
+                                "name": "tax.us.2025.w2.spouse-wages-total"
+                              }
+                            }
+                          },
+                          "then": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-box10-total"
+                          },
+                          "else": {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.w2.box10-total"
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.w2.spouse-box10-total"
+                            }
+                          }
+                        }
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form2441.line26-taxable"
+                      },
+                      "else": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lte",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-wages-total"
+                          },
+                          "right": {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.wages.total-w2-box1"
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.w2.spouse-wages-total"
+                            }
+                          }
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-box10-total"
+                        },
+                        "else": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.box10-total"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-box10-total"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "then": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.earnings"
+                },
+                {
+                  "op": "choose",
+                  "when": {
+                    "op": "compare",
+                    "cmp": "lt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.line26-taxable"
+                    },
+                    "right": {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lte",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-wages-total"
+                        },
+                        "right": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.wages.total-w2-box1"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-wages-total"
+                          }
+                        }
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.w2.spouse-box10-total"
+                      },
+                      "else": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.box10-total"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-box10-total"
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.line26-taxable"
+                  },
+                  "else": {
+                    "op": "choose",
+                    "when": {
+                      "op": "compare",
+                      "cmp": "lte",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.w2.spouse-wages-total"
+                      },
+                      "right": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.wages.total-w2-box1"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-wages-total"
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "ref",
+                      "name": "tax.us.2025.w2.spouse-box10-total"
+                    },
+                    "else": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.w2.box10-total"
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.w2.spouse-box10-total"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "else": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.wages.total-w2-box1"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.lower-earnings"
+                  }
+                },
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.line26-taxable"
+                  },
+                  "right": {
+                    "op": "choose",
+                    "when": {
+                      "op": "compare",
+                      "cmp": "lt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form2441.line26-taxable"
+                      },
+                      "right": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lte",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-wages-total"
+                          },
+                          "right": {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.wages.total-w2-box1"
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.w2.spouse-wages-total"
+                            }
+                          }
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-box10-total"
+                        },
+                        "else": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.box10-total"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-box10-total"
+                          }
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.line26-taxable"
+                    },
+                    "else": {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lte",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-wages-total"
+                        },
+                        "right": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.wages.total-w2-box1"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.spouse-wages-total"
+                          }
+                        }
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.w2.spouse-box10-total"
+                      },
+                      "else": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.box10-total"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.w2.spouse-box10-total"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "else": 0
+        }
+      },
+      "else": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.earnings"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.line26-taxable"
+          }
+        ]
+      }
+    },
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.form2441.earnings"
+    }
+  },
+  "publishes": "tax.us.2025.form2441.credit-earnings",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.line26-taxable",
+      "tax.us.2025.form2441.earnings",
+      "tax.us.2025.form2441.lower-earnings",
+      "tax.us.2025.wages.total-w2-box1",
+      "tax.us.2025.w2.box10-total"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 2441, lines 4 and 5: earnings for the credit, which count benefits that are taxed as earnings of whoever got them. On a joint return, the smaller of the two spouses, giving the lower earner taxed benefits up to what is in box 10 of their own Forms W-2."
+}
