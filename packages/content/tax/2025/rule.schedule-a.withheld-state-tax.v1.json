@@ -1,0 +1,71 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.withheld-state-tax",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule-a.withheld-tax-could-matter"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.withheld-tax-could-matter"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.withheld-tax-known"
+              }
+            ]
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.w2.box17-total"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.w2.box17-total"
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule-a.withheld-state-tax",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule-a.withheld-tax-could-matter"
+    ]
+  },
+  "citations": [],
+  "notes": "State and local income tax withheld on the Forms W-2, when it could matter."
+}

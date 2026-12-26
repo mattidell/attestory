@@ -1,0 +1,119 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.withheld-tax-could-matter",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.f1098.most-interest-total",
+    "tax.us.2025.schedule-a.line16",
+    "tax.us.2025.schedule-a.items-total",
+    "demo.form1040.standard_deduction"
+  ],
+  "pins": [],
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.w2-box17"
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "count",
+        "name": "tax.us.2025.w2.box17-state-and-local-tax",
+        "source_set": "tax.us.2025.w2-box17"
+      },
+      "right": 0
+    },
+    "then": 1,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.wages.total-w2-box1"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.wages.total-w2-box1"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1098.most-interest-total"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-a.line16"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-a.items-total"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "multiply",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.wages.total-w2-box1"
+                    },
+                    "right": "0.15"
+                  }
+                ]
+              },
+              "right": {
+                "op": "ref",
+                "name": "demo.form1040.standard_deduction"
+              }
+            }
+          ]
+        },
+        "then": 1,
+        "else": 0
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.schedule-a.withheld-tax-could-matter",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1098.most-interest-total",
+      "tax.us.2025.schedule-a.line16",
+      "tax.us.2025.schedule-a.items-total",
+      "demo.form1040.standard_deduction"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when state and local income tax on a Form W-2 could make itemizing worth more than the standard deduction: some is recorded, or everything else on record and 15% of wages come to more. No state and city together withhold that much. Otherwise nothing is assumed about a box left blank."
+}

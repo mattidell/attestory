@@ -2,7 +2,7 @@
   "schema": "attachment-rule.v1",
   "id": "tax.us.2025.rule.attachment.schedule-a",
   "version": "v5",
-  "title": "Schedule A (Itemized Deductions). The line 8a part applies when a Form 1098 is on record, the line 16 part when gambling losses count, and the listed part when any other deduction is listed. The listed part shows each amount before the limits on lines 4, 5e and 14.",
+  "title": "Schedule A (Itemized Deductions). The line 8a part applies when a Form 1098 is on record, the line 16 part when gambling losses count, the withheld tax part when it is recorded for a Form W-2, and the listed part when any other deduction is listed. The last two show each amount before the limits on lines 4, 5e and 14.",
   "scope": {
     "tax_year": 2025,
     "jurisdiction": "US-federal",
@@ -94,6 +94,37 @@
           "symbol": "tax.us.2025.gambling.b1-winnings-subtotal",
           "label": "gambling winnings"
         }
+      }
+    },
+    {
+      "part_id": "withheld-state-tax",
+      "label": "State and local income tax on Forms W-2, boxes 17 and 19, before any limit",
+      "authority": {
+        "kind": "single_family",
+        "source_family": {
+          "id": "tax.us.2025.w2-box17",
+          "version": "v1"
+        }
+      },
+      "applies_when": "family_nonempty",
+      "row_sets": [
+        {
+          "rows": {
+            "op": "collect_members",
+            "member_fact_type": {
+              "id": "tax.us.2025.w2.box17-state-and-local-tax",
+              "version": "v1"
+            },
+            "source_family": {
+              "id": "tax.us.2025.w2-box17",
+              "version": "v1"
+            }
+          },
+          "subtotal_symbol": "tax.us.2025.w2.box17-total"
+        }
+      ],
+      "tie_out": {
+        "line_symbol": "tax.us.2025.w2.box17-total"
       }
     },
     {

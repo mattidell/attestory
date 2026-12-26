@@ -15,18 +15,22 @@ from tools.generate_stage3_scenarios import P, Return
 pytestmark = pytest.mark.live
 
 ITEMS, AMOUNT, KIND = "schedule-a.items", "schedule-a.item.amount", "schedule-a.item.kind"
-MEDICAL, STATE, REAL_ESTATE, CAR = "medical", "state-income-or-sales-tax", "real-estate-tax", "personal-property-tax"
+MEDICAL, STATE, REAL_ESTATE, CAR = "medical", "state-income-tax", "real-estate-tax", "personal-property-tax"
+SALES, WITHHELD = "sales-tax", "w2.box17-state-and-local-tax"
 SPOUSE = "standard-deduction.spouse-itemizes"
 GIFT, PROPERTY, CARRIED = "gift-of-money", "gift-of-property", "gift-carried-over"
 Model = dict[str, Any]
 Item = tuple[str | None, float]  # what it was, and how much
 
 
-def _model(wages: int, items: tuple[Item, ...], answers: dict[str, Any] | None = None, status: str = "single") -> Model:
+def _model(wages: int, items: tuple[Item, ...], answers: dict[str, Any] | None = None, status: str = "single",
+           withheld: float | None = None) -> Model:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
     r.member("w2", "w2.box1-wages", keys, wages)
     r.member("w2-box2", "w2.box2-withholding", keys, 0)
+    if withheld is not None:
+        r.member("w2-box17", WITHHELD, keys, withheld)
     for index, (kind, amount) in enumerate(items):
         what = {"deduction": r.entity(f"deduction-{index}", "itemized-deduction", f"Demo deduction {index}")}
         r.member(ITEMS, AMOUNT, what, amount)
@@ -84,6 +88,27 @@ def test_medical_costs_count_above_a_share_of_income() -> None:
 def test_state_and_local_taxes_share_a_limit(wages: int, status: str, taxes: int, counted: int) -> None:
     items = ((STATE, taxes - 5000), (REAL_ESTATE, 4000), (CAR, 1000), ("other", 20000))
     assert _deduction(*items, wages=wages, status=status) == counted + 20000
+
+
+def test_state_tax_on_a_form_w2_counts_without_being_listed() -> None:
+    assert _line(_model(100000, ((REAL_ESTATE, 10000),), withheld=8000.4))["value"] == 18000
+    assert _line(_model(100000, ((REAL_ESTATE, 10000), (STATE, 2000)), withheld=8000))["value"] == 20000
+    assert _line(_model(100000, (), withheld=16000))["value"] == 16000
+    assert _line(_model(100000, (("other", 5000),), withheld=45000))["value"] == 45000
+    assert _line(_model(100000, (), withheld=5000))["value"] == 15750
+
+
+@pytest.mark.parametrize(("sales", "counted"), [(3000, 8000), (9000, 9000)])
+def test_income_tax_or_sales_tax_counts_and_not_both(sales: int, counted: int) -> None:
+    model = _model(100000, ((SALES, sales), (STATE, 1000), ("other", 20000)), withheld=7000)
+    assert _line(model)["value"] == counted + 20000
+
+
+@pytest.mark.parametrize(("wages", "items", "assumed"), [
+    (105000, (), False), (106000, (), True), (60000, ((GIFT, 6000),), False), (60000, ((GIFT, 7000),), True),
+])
+def test_a_blank_box_17_is_assumed_only_when_it_could_matter(wages: int, items: tuple[Item, ...], assumed: bool) -> None:
+    assert (WITHHELD in _assumed(_model(wages, items))) is assumed
 
 
 def test_gifts_stop_at_a_share_of_income() -> None:

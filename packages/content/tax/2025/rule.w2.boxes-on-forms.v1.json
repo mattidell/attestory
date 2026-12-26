@@ -66,6 +66,15 @@
           "tax.us.2025.w2.box1-wages"
         ],
         "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "w2-slip",
+        "withholding": "tax.us.2025.w2.box17-state-and-local-tax",
+        "income": [
+          "tax.us.2025.w2.box1-wages"
+        ],
+        "income_required": true
       }
     ]
   },

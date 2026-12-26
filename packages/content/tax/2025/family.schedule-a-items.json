@@ -12,5 +12,5 @@
     "fact_type": "tax.us.2025.schedule-a.item.amount"
   },
   "authorizes_subtotal": "tax.us.2025.schedule-a.items-total",
-  "closure_claim": "Everything the person could itemize is listed: state and local income, sales and property tax, gifts to charity, medical bills, and the rest of Schedule A. With nothing listed, the standard deduction is used unless interest on a Form 1098 and gambling losses come to more."
+  "closure_claim": "Everything the person could itemize is listed: property and sales tax, state and local income tax that is not on a Form W-2, gifts to charity, medical bills, and the rest of Schedule A. With nothing listed, the standard deduction is used unless interest on a Form 1098 and gambling losses come to more."
 }

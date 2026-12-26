@@ -42,6 +42,7 @@ BOXES = [
     (W2, "w2-box2", "w2.box2-withholding"), (W2, "w2-box4", "w2.box4-social-security"),
     (W2, "w2-box5", "w2.box5-medicare-wages"), (W2, "w2-box6", "w2.box6-medicare"),
     (W2, "w2-box10", "w2.box10-dependent-care-benefits"), (W2, "w2-box12", "w2.box12-retirement-plan-pay"),
+    (W2, "w2-box17", "w2.box17-state-and-local-tax"),
     (INT, "f1099int.b4", "f1099int.box4-withholding"), (INT, "f1099int.b2", "f1099int.box2-early-withdrawal-penalty"),
     (OID, "f1099oid.b3", "f1099oid.box3-early-withdrawal-penalty"),
     (DIV, "f1099div.b4", "f1099div.box4-withholding"),

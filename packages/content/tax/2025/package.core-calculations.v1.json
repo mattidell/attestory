@@ -2900,6 +2900,14 @@
     {
       "id": "tax.us.2025.input-question.standard-deduction.spouse-itemizes",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box17.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box17",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4357,6 +4365,15 @@
       "mode": "optional_default",
       "posture_scope": "about-you",
       "symbol": "tax.us.2025.standard-deduction.spouse-itemizes"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.w2.box17-state-and-local-tax",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.w2.box17-state-and-local-tax"
     }
   ],
   "members": [
@@ -14529,9 +14546,87 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box17.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box17",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.w2-box17",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2-box17-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box17",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.withheld-tax-could-matter",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.withheld-tax-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.withheld-state-tax",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.item.income-tax",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.income-tax",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.item.sales-tax",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.sales-tax",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.line5d-taxes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "b070dad31cf7061a02f6275145cd5df8b979d39c1e3cbf5fa7f457892e4961c7",
+  "package_checksum": "3c3c426025fb369f4493be4a8ccce6ede706f08d9135acfea14d2ac392f20c00",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
