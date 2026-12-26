@@ -30,6 +30,7 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.f1099int.box4-withholding",
     "tax.us.2025.f1099div.box4-withholding",
     "tax.us.2025.f1099div.box5-section-199a-dividends",
+    "tax.us.2025.form8995.loss-carryforward",
     "tax.us.2025.f1099int.box2-early-withdrawal-penalty",
     "tax.us.2025.f1099oid.box3-early-withdrawal-penalty",
     "tax.us.2025.f1099r.ira-box4-withholding",

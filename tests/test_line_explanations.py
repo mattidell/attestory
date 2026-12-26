@@ -26,11 +26,11 @@ LINE_9 = "tax.us.2025.form1040.line-9"
 LINE_13A = "tax.us.2025.form1040.line-13a"
 LINE_1A_H = "tax.us.2025.schedule-d.line-1a"
 LINE_7 = "tax.us.2025.schedule-d.line-7"
-QBI = "tax.us.2025.qbi.no-qbi-deduction-declared"
+BUSINESS = "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business"
 NEW = {
     LINE_9: "Your total income: lines 1a, 2b, 3b, 4b, 6b, 7, and 8 added together.",
-    LINE_13A + ":blocked": "Your qualified business income deduction has no value yet. It is waiting for whether you have business or partnership income, for the total of box 5 on your Forms 1099-DIV, or for your income.",
-    LINE_13A + ":guard": "This line isn't worked out for business, partnership, estate or trust income, or for a loss of that kind left over from an earlier year, and you said you have some.",
+    LINE_13A + ":blocked": "Your qualified business income deduction has no value yet. It is waiting for an answer about business, rental, partnership or farm income, about box 5 of your Forms 1099-DIV, or about your income.",
+    LINE_13A + ":guard": "This line isn't worked out for business, farm, rental, partnership, S corporation, estate or trust income, and you said you have some.",
     LINE_1A_H: "You said you have no short-term sales reported directly on Schedule D, so line 1a, column (h), is zero.",
     LINE_7: "Schedule D line 7 is zero because lines 1a, 1b, 2, 3, and 6 add to zero.",
 }
@@ -124,16 +124,16 @@ def test_wages_schedule_d_and_closed_empty_show_the_sentences() -> None:
     assert line7["explain"] == NEW[LINE_7]
 
 
-def test_unanswered_qbi_input_shows_the_blocked_sentence() -> None:
-    new = _run(_drop(ccr.base_return(), QBI), "demo.le.t1.unanswered", withhold=(QBI,))
+def test_unanswered_business_input_shows_the_blocked_sentence() -> None:
+    new = _run(_drop(ccr.base_return(), BUSINESS), "demo.le.t1.unanswered", withhold=(BUSINESS,))
     row = _one(new, LINE_13A)
     assert row["disposition"] == "blocked"
     assert row["explain"] == NEW[LINE_13A + ":blocked"]
 
 
-def test_qbi_guard_that_does_not_apply_shows_the_sentence() -> None:
+def test_business_guard_that_does_not_apply_shows_the_sentence() -> None:
     acts = copy.deepcopy(ccr.base_return())
-    _set_answer(acts, QBI, "no")
+    _set_answer(acts, BUSINESS, "no")
     new = _run(acts, "demo.le.t1.guard")
     row = _one(new, LINE_13A)
     assert row["disposition"] == "guard_inapplicable"

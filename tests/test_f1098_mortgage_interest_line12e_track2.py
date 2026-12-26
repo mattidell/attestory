@@ -47,7 +47,7 @@ AUTHORITY = (
 )
 
 # Mandatory absence declarations for the seven Schedule A boundary categories,
-# QBI (line 13a), and Schedule 1-A Parts II-IV (line 13b).
+# and Schedule 1-A Parts II-IV (line 13b).
 SCHEDULE_A_BOUNDARY_CATEGORIES = (
     "no-medical",
     "no-salt",
@@ -60,7 +60,6 @@ SCHEDULE_A_BOUNDARY_CATEGORIES = (
 SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS = tuple(
     f"tax.us.2025.schedule-a-boundary.{cat}-declared" for cat in SCHEDULE_A_BOUNDARY_CATEGORIES
 )
-QBI_NO_DEDUCTION_DECLARED = "tax.us.2025.qbi.no-qbi-deduction-declared"
 SCHEDULE1A_AMOUNTS = tuple(
     f"tax.us.2025.schedule1a.{name}" for name in ("qualified-tips", "qualified-overtime", "vehicle-loan-interest")
 )
@@ -111,8 +110,7 @@ def _f1098_acts(
     scope_flag_value: bool = False,
     boundary_declarations: dict[str, str] | None = None,
     assert_boundary_declarations: bool = True,
-    qbi_declaration: str = "yes",
-    assert_qbi_schedule1a_declarations: bool = True,
+    assert_schedule1a_amounts: bool = True,
     wash_sale_version: str = "v1",
 ) -> list[dict[str, object]]:
     """Record the Form 1098 family and its statement boxes on an SSA base.
@@ -241,7 +239,7 @@ def _f1098_acts(
         )
 
     # Mandatory absence declarations for Schedule A boundaries (required for
-    # attachment completeness) and QBI / Schedule 1-A (required for lines 13a/13b).
+    # attachment completeness) and Schedule 1-A (required for line 13b).
     if assert_boundary_declarations:
         declared = dict.fromkeys(SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS, "yes")
         if boundary_declarations:
@@ -253,17 +251,7 @@ def _f1098_acts(
                 {"finding": _attested(f"demo.{short}", f"{symbol}|tax-year=2025", value)},
             )
 
-    if assert_qbi_schedule1a_declarations:
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    "demo.qbi-no-deduction-declared",
-                    f"{QBI_NO_DEDUCTION_DECLARED}|tax-year=2025",
-                    qbi_declaration,
-                )
-            },
-        )
+    if assert_schedule1a_amounts:
         for fact in SCHEDULE1A_AMOUNTS:
             add("assertion", {"finding": _attested(f"demo.{fact.rsplit('.', 1)[-1]}", f"{fact}|tax-year=2025", 0)})
 
@@ -348,7 +336,6 @@ def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], di
         withhold=(
             NO_MORTGAGE_STATEMENT_FLAG,
             *SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS,
-            QBI_NO_DEDUCTION_DECLARED,
             *SCHEDULE1A_AMOUNTS,
         ),
     ))
@@ -672,24 +659,18 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         rows = _by_artifact(report)
         self.assertEqual(rows[ATTACHMENT_ID]["disposition"], "published")
 
-    def test_qbi_schedule1a_missing_declaration_blocks_line13a_line13b(self) -> None:
-        """Omitting the QBI declaration and Schedule 1-A amounts blocks
-        lines 13a and 13b with DEPENDENCY_ABSENT instead of publishing zero."""
-        acts = _qualified_f1098_acts(interest=20000.0, assert_qbi_schedule1a_declarations=False)
-        report, model = _run(acts, "demo.f1098.t2.qbi-missing")
+    def test_missing_schedule1a_amounts_block_line13b(self) -> None:
+        """Omitting the Schedule 1-A amounts blocks line 13b with DEPENDENCY_ABSENT
+        instead of publishing zero."""
+        acts = _qualified_f1098_acts(interest=20000.0, assert_schedule1a_amounts=False)
+        report, model = _run(acts, "demo.f1098.t2.schedule1a-missing")
 
         rows = _by_artifact(report)
-        line13a_row = rows["tax.us.2025.rule.form1040-line13a"]
-        self.assertEqual(line13a_row["disposition"], "blocked")
-        self.assertEqual(line13a_row["code"], "DEPENDENCY_ABSENT")
-        self.assertIn(QBI_NO_DEDUCTION_DECLARED + "-resolved", line13a_row["missing"])
-
         line13b_row = rows["tax.us.2025.rule.form1040-line13b"]
         self.assertEqual(line13b_row["disposition"], "blocked")
         self.assertEqual(line13b_row["code"], "DEPENDENCY_ABSENT")
         self.assertIn("tax.us.2025.schedule1a.line38-additional-deductions", line13b_row["missing"])
 
-        self.assertEqual(_disposition(model, "line-13a"), "blocked")
         self.assertEqual(_disposition(model, "line-13b"), "blocked")
 
     def test_citations_explanations_and_presentation(self) -> None:

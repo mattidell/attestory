@@ -56,11 +56,6 @@
       "version": "v1"
     },
     {
-      "checksum": "b81c82f34bd3a6fac66befb876c27b1a1ff30a207cf8090138bf0b4de2157932",
-      "id": "tax.us.2025.answer-explanation.qbi-no-qbi-deduction-declared-no",
-      "version": "v1"
-    },
-    {
       "checksum": "f4fd24c2a0ab7e903e4b2acf71d620d436bdb1aa29adeb3142e1170b98eb8048",
       "id": "tax.us.2025.answer-explanation.qss-tests-met-no",
       "version": "v1"
@@ -438,11 +433,6 @@
     {
       "checksum": "be978f235afac2d66b03227fb06e15f1f8fc2e6e03da3785eefce691257c819a",
       "id": "tax.us.2025.citation-name.payments.estimated-and-prior-year-applied",
-      "version": "v1"
-    },
-    {
-      "checksum": "9f6bf5d52440a46c385dce0b4478b6d04120352ae3b7828683429eee558d2190",
-      "id": "tax.us.2025.citation-name.qbi.no-qbi-deduction-declared",
       "version": "v1"
     },
     {
@@ -2216,7 +2206,7 @@
       "version": "v2"
     },
     {
-      "checksum": "b0898fc0d864adcd509e1a0ba485e7d49ac7abd79fbe9f836166cd78d55c256d",
+      "checksum": "8928e100a456d5393047ae662d9ad9330ef5bdc0617d680ba622aea66531fd00",
       "id": "tax.us.2025.form1040.line-13a",
       "version": "v2"
     },
@@ -2881,6 +2871,11 @@
       "version": "v1"
     },
     {
+      "checksum": "6f26ddffd98b17666f58819e530d075ce97755d3e1f41e3a2baf26bd86b48818",
+      "id": "tax.us.2025.input-question.form8995-loss-carryforward",
+      "version": "v1"
+    },
+    {
       "checksum": "ef909a75e60ad439a3106c87484c3b440f2c0427d2af328f6ab5fc2120c9ebce",
       "id": "tax.us.2025.input-question.hoh-tests-met",
       "version": "v1"
@@ -3058,11 +3053,6 @@
     {
       "checksum": "24fda6c4ff47c35e3c620aa2fa69915b2508ecf2c0284c1fd733f34351f706fc",
       "id": "tax.us.2025.input-question.prior-return-schedule-d-line-7",
-      "version": "v1"
-    },
-    {
-      "checksum": "887afacc3a1df5bf0b75720b495ae89c687a2ebca9bccbeaa744dd236d15dcd4",
-      "id": "tax.us.2025.input-question.qbi-no-qbi-deduction-declared",
       "version": "v1"
     },
     {
@@ -3711,7 +3701,7 @@
       "version": "v1"
     },
     {
-      "checksum": "820f630266dba5dc4082d5c5a798ca62fe7c4b3a9cc6edf906416fcba6d33723",
+      "checksum": "c3cffd26ee3b76104ba0712f3cbd5e1f1cabd5d19e2554b8a612556b0186993b",
       "id": "tax.us.2025.qbi-schedule1a-scope.vocabulary",
       "version": "v1"
     },
@@ -5661,7 +5651,7 @@
       "version": "v5"
     },
     {
-      "checksum": "6474fd9c0495f5766be3aa0d0a3a092c5bb8eb9d62a00686bd2ca49a980c2229",
+      "checksum": "13ac8ac5be0beb5ef2f7f6981c0cadc25c8df0951047dfe45463647f0eaf8325",
       "id": "tax.us.2025.rule.form1040-line13a",
       "version": "v1"
     },
@@ -5921,7 +5911,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9d24f9c6684e948d845778b909092766b50d24cde8d2d063a532cd5f191fd2da",
+      "checksum": "37a79cddfa4b9e5377f92ae2aebbe0e5906dc26408845c2327d0e25a14460be5",
       "id": "tax.us.2025.rule.form8995-line15",
       "version": "v1"
     },
@@ -6223,11 +6213,6 @@
     {
       "checksum": "2f58260906e15594667538037b0fd6ff514014ff8d8ea3bb919b00c9b477a61e",
       "id": "tax.us.2025.rule.payments.estimated-tax-short",
-      "version": "v1"
-    },
-    {
-      "checksum": "198e4d39b6e0094372261b01a7a5863e85960309d9bf4efb2e9b5c5ef8a3bf1d",
-      "id": "tax.us.2025.rule.qbi.no-qbi-deduction-declared-resolved",
       "version": "v1"
     },
     {
@@ -7708,7 +7693,7 @@
   ],
   "packages": [
     {
-      "checksum": "250e100f06603b9b209b0b25f5dc9560342776468c8ddc805eaaf10c41eca4ae",
+      "checksum": "f13679b52416f09046fbb49f7a22e45345f7dffacde6ef27b426b14bd609e55f",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

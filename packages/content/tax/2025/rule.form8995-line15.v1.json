@@ -85,6 +85,10 @@
             {
               "op": "ref",
               "name": "tax.us.2025.capital-gains.selected-preferential-base"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form8995.loss-carryforward"
             }
           ]
         }
@@ -104,15 +108,35 @@
           "value": {
             "op": "multiply",
             "left": {
-              "op": "round",
-              "mode": {
-                "op": "ref",
-                "name": "rounding.convention"
-              },
-              "value": {
-                "op": "ref",
-                "name": "tax.us.2025.dividends.box5-subtotal"
-              }
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
+                      "op": "ref",
+                      "name": "tax.us.2025.dividends.box5-subtotal"
+                    }
+                  },
+                  "right": {
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8995.loss-carryforward"
+                    }
+                  }
+                },
+                0
+              ]
             },
             "right": {
               "op": "parameter",
@@ -182,15 +206,35 @@
         "value": {
           "op": "multiply",
           "left": {
-            "op": "round",
-            "mode": {
-              "op": "ref",
-              "name": "rounding.convention"
-            },
-            "value": {
-              "op": "ref",
-              "name": "tax.us.2025.dividends.box5-subtotal"
-            }
+            "op": "max",
+            "args": [
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "round",
+                  "mode": {
+                    "op": "ref",
+                    "name": "rounding.convention"
+                  },
+                  "value": {
+                    "op": "ref",
+                    "name": "tax.us.2025.dividends.box5-subtotal"
+                  }
+                },
+                "right": {
+                  "op": "round",
+                  "mode": {
+                    "op": "ref",
+                    "name": "rounding.convention"
+                  },
+                  "value": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8995.loss-carryforward"
+                  }
+                }
+              },
+              0
+            ]
           },
           "right": {
             "op": "parameter",
@@ -267,5 +311,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of them and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way. Every Form 1099-DIV with box 1a needs its box 5, entered or assumed blank."
+  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of them, less the loss left over from 2024 on line 7, and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way. Every Form 1099-DIV with box 1a needs its box 5, entered or assumed blank."
 }
