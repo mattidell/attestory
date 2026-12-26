@@ -163,3 +163,11 @@ def test_the_questions_for_someone_under_24_come_one_at_a_time() -> None:
     assert asks({EARNED_HALF: "no"}).startswith("Were you a full-time student")
     assert asks({}, None) == "What is your date of birth?"
     assert _both(_model(60000, (_student(4000),), status="married_filing_jointly", born="2004-06-15")) == (1000, 1500)
+
+
+@pytest.mark.parametrize("students", [(), (_student(4000),)])
+def test_a_list_not_known_to_be_complete_is_asked_about(students: tuple[Student, ...]) -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "form8863.student-roster", "value": "off"}]}}
+    for line in ("form1040.line-29", "schedule3.line-3"):
+        assert _line(_model(60000, students, off), line)["says"][0].startswith("Have you listed everyone on your 2025 return")
+    assert _both(_model(95000, students, off)) == (0, 0)

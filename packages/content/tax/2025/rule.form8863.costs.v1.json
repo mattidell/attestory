@@ -29,5 +29,8 @@
     "op": "add"
   },
   "version": "v1",
-  "when": true
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.form8863.student-roster"
+  }
 }
