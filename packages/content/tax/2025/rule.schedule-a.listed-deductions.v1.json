@@ -10,7 +10,6 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule-a.could-exceed-standard",
-    "tax.us.2025.schedule-a.items-total",
     "tax.us.2025.schedule-a.line4-medical",
     "tax.us.2025.schedule-a.line5e-taxes",
     "tax.us.2025.schedule-a.line14-gifts"
@@ -20,27 +19,13 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "all",
-      "args": [
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.could-exceed-standard"
-          },
-          "right": 1
-        },
-        {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.items-total"
-          },
-          "right": 0
-        }
-      ]
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.could-exceed-standard"
+      },
+      "right": 1
     },
     "then": {
       "op": "choose",
@@ -84,7 +69,6 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule-a.could-exceed-standard",
-      "tax.us.2025.schedule-a.items-total",
       "tax.us.2025.schedule-a.line4-medical",
       "tax.us.2025.schedule-a.line5e-taxes",
       "tax.us.2025.schedule-a.line14-gifts"

@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "Listed deductions for state income or sales tax, real estate tax, personal property tax, before any limit.",
+  "notes": "Listed real estate tax and personal property tax, before any limit (Schedule A, lines 5b and 5c).",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",

@@ -15,18 +15,26 @@ from tools.generate_stage3_scenarios import P, Return
 pytestmark = pytest.mark.live
 
 ITEMS, AMOUNT, KIND = "schedule-a.items", "schedule-a.item.amount", "schedule-a.item.kind"
-MEDICAL, STATE, REAL_ESTATE, CAR = "medical", "state-income-or-sales-tax", "real-estate-tax", "personal-property-tax"
+MEDICAL, STATE, REAL_ESTATE, CAR = "medical", "state-income-tax", "real-estate-tax", "personal-property-tax"
+SALES, WITHHELD = "sales-tax", "w2.box17-state-and-local-tax"
 SPOUSE = "standard-deduction.spouse-itemizes"
 GIFT, PROPERTY, CARRIED = "gift-of-money", "gift-of-property", "gift-carried-over"
 Model = dict[str, Any]
 Item = tuple[str | None, float]  # what it was, and how much
 
 
-def _model(wages: int, items: tuple[Item, ...], answers: dict[str, Any] | None = None, status: str = "single") -> Model:
+def _model(wages: int | None, items: tuple[Item, ...], answers: dict[str, Any] | None = None, status: str = "single",
+           withheld: float | None = None, second: int | None = None) -> Model:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
-    r.member("w2", "w2.box1-wages", keys, wages)
-    r.member("w2-box2", "w2.box2-withholding", keys, 0)
+    if wages is not None:
+        r.member("w2", "w2.box1-wages", keys, wages)
+        r.member("w2-box2", "w2.box2-withholding", keys, 0)
+    if withheld is not None:
+        r.member("w2-box17", WITHHELD, keys, withheld)
+    if second is not None:
+        other = {"employer": r.entity("employer-2", "employer", "Demo employer 2"), "w2-slip": r.entity("w2-2", "w2-slip", "Demo W-2 2")}
+        r.member("w2", "w2.box1-wages", other, second)
     for index, (kind, amount) in enumerate(items):
         what = {"deduction": r.entity(f"deduction-{index}", "itemized-deduction", f"Demo deduction {index}")}
         r.member(ITEMS, AMOUNT, what, amount)
@@ -86,6 +94,38 @@ def test_state_and_local_taxes_share_a_limit(wages: int, status: str, taxes: int
     assert _deduction(*items, wages=wages, status=status) == counted + 20000
 
 
+def test_state_tax_on_a_form_w2_counts_without_being_listed() -> None:
+    assert _line(_model(100000, ((REAL_ESTATE, 10000),), withheld=8000.4))["value"] == 18000
+    assert _line(_model(100000, ((REAL_ESTATE, 10000), (STATE, 2000)), withheld=8000))["value"] == 20000
+    assert _line(_model(100000, (), withheld=16000))["value"] == 16000
+    assert _line(_model(100000, (("other", 5000),), withheld=45000))["value"] == 45000
+    assert _line(_model(100000, (), withheld=5000))["value"] == 15750
+
+
+@pytest.mark.parametrize(("sales", "counted"), [(3000, 8000), (9000, 9000)])
+def test_income_tax_or_sales_tax_counts_and_not_both(sales: int, counted: int) -> None:
+    model = _model(100000, ((SALES, sales), (STATE, 1000), ("other", 20000)), withheld=7000)
+    assert _line(model)["value"] == counted + 20000
+
+
+@pytest.mark.parametrize(("wages", "items", "assumed"), [
+    (78750, (), False), (79000, (), True), (60000, ((GIFT, 3750),), False), (60000, ((GIFT, 4000),), True),
+])
+def test_a_blank_box_17_is_assumed_only_when_it_could_matter(wages: int, items: tuple[Item, ...], assumed: bool) -> None:
+    assert (WITHHELD in _assumed(_model(wages, items))) is assumed
+
+
+def test_a_small_amount_on_one_form_does_not_make_a_blank_on_another_matter() -> None:
+    assert WITHHELD not in _assumed(_model(30000, (), withheld=5, second=20000))
+    assert WITHHELD in _assumed(_model(60000, (), withheld=5, second=20000))
+
+
+@pytest.mark.parametrize(("wages", "asked"), [(None, False), (50000, True)])
+def test_whether_box_17_is_complete_is_asked_only_with_a_form_w2(wages: int | None, asked: bool) -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "w2-box17", "value": "off"}]}}
+    assert bool(_line(_model(wages, (), off))["reasons"]) is asked
+
+
 def test_gifts_stop_at_a_share_of_income() -> None:
     assert _deduction((GIFT, 30000), (PROPERTY, 20000), (CARRIED, 5000)) == 55000
     assert _deduction((GIFT, 60000), (PROPERTY, 20000), (CARRIED, 5000)) == 60000
@@ -121,9 +161,24 @@ def test_schedule_a_lists_the_amounts_before_any_limit() -> None:
     model = _model(100000, ((REAL_ESTATE, 45000), (GIFT, 1000)))
     [schedule] = [a for a in model["citationGroups"] if a["id"] == P + "rule.attachment.schedule-a"]
     [part] = schedule["parts"]
-    assert part["heading"] == "Everything else listed, before any limit"
+    assert part["heading"].startswith("Everything else listed, before any limit")
     assert part["tieOutText"] == "Reported subtotal: 46000"
     assert _line(model)["value"] == 41000
+
+
+def _parts(model: Model) -> dict[str, str]:
+    return {part["heading"].partition(",")[0]: part["tieOutText"] for a in model["citationGroups"]
+            if a["id"] == P + "rule.attachment.schedule-a" for part in a["parts"]}
+
+
+def test_schedule_a_shows_tax_on_a_form_w2_only_when_it_is_used() -> None:
+    withheld, listed = "State and local income tax on Forms W-2", "Everything else listed"
+    model = _model(100000, (("other", 20000),), withheld=8000)
+    assert _parts(model) == {withheld: "Reported subtotal: 8000", listed: "Reported subtotal: 20000"}
+    model = _model(100000, (("other", 20000), (SALES, 9000)), withheld=8000)
+    assert _parts(model) == {listed: "Reported subtotal: 29000"}
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "w2-box17", "value": "off"}]}}
+    assert _parts(_model(None, ((REAL_ESTATE, 20000),), off)) == {listed: "Reported subtotal: 20000"}
 
 
 def test_the_total_is_rounded_once() -> None:

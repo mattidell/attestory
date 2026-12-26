@@ -1,0 +1,88 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.withheld-tax-used",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule-a.could-exceed-standard",
+    "tax.us.2025.schedule-a.withheld-state-tax"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.could-exceed-standard"
+          },
+          "right": 1
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.income-tax"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.sales-tax"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "gte",
+        "left": {
+          "op": "add",
+          "args": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.income-tax"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.withheld-state-tax"
+            }
+          ]
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule-a.sales-tax"
+        }
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.withheld-state-tax"
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule-a.withheld-tax-used",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule-a.could-exceed-standard",
+      "tax.us.2025.schedule-a.withheld-state-tax"
+    ]
+  },
+  "citations": [],
+  "notes": "State and local income tax on the Forms W-2 that Schedule A uses. $0 when sales tax comes to more than income tax, because only one of them counts."
+}

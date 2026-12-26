@@ -819,12 +819,12 @@ Each item is its own reviewed change, and each gets a logic review.
      - The larger deduction is always taken. Someone can choose to itemize for less, which can
        help on a state return. That isn't offered.
      Left open:
-     - *Planned:* state tax on Form W-2, box 17, and property tax on Form 1098, box 10, are on
-       forms the person has. Neither box is recorded, so they are typed in again.
+     - State tax on Form W-2, box 17, is on a form the person has, and was typed in again.
+       *Fixed* next.
      - *Planned:* taxes deducted here can bring on the alternative minimum tax, which is
        assumed not to apply.
-     - Only one of state income tax and sales tax can be deducted, and foreign tax can be
-       deducted or credited but not both. The questions say so, and nothing checks it.
+     - Foreign tax can be deducted or credited but not both. The question says so, and nothing
+       checks it.
      - *Planned:* Form 1040 has a box to check when a spouse who files separately itemizes
        (line 12b). The app doesn't show it. Line 12c is for a dual-status alien, who gets no
        standard deduction either, and the app doesn't ask about that.
@@ -836,6 +836,32 @@ Each item is its own reviewed change, and each gets a logic review.
        counts as $40,000 can find that only in the explanation.
      - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added back
        before the limit on state and local taxes. It isn't.
+   - *State tax on Form W-2. Built.* State and local income tax is entered with the Form W-2
+     it is on, and Schedule A takes it from there. New:
+     - Boxes 17 and 19 are one amount, because Schedule A takes them together.
+     - A blank box is assumed to be $0, on record, only when it could matter: when everything
+       else that could be itemized and 20% of wages come to more than the standard deduction.
+       The 20% is an estimate: state and city together normally withhold less, even from a
+       bonus, but someone can ask for more. Someone single with $75,000 of wages and nothing else to
+       itemize is told nothing about it. A larger amount counts once it is entered.
+     - What a state requires for disability, unemployment, paid leave or supplemental
+       workers' compensation insurance, in box 14, is added to the same amount, because it counts as income tax.
+     - State income tax and sales tax are listed separately, and the larger counts. The person
+       had to choose, and nothing checked that they hadn't entered both.
+     Left open:
+     - Property tax a lender paid may be in box 10 of Form 1098, or only on its yearly
+       statement. It is listed like any other, and the question says where to look.
+     - Someone who lists tax that is also on a Form W-2 has it counted twice. The question says
+       to leave it out, and nothing checks.
+     - A blank box is still assumed when property tax is already over the limit. It can't
+       matter then.
+     - Income tax and sales tax are added together to decide whether itemizing could matter,
+       though only one counts. So a deduction's kind is sometimes asked for when it can't.
+     - *Planned:* Schedule A has a box on line 5a to check when sales tax is used. The app
+       doesn't show it.
+     - *Planned:* about 55 other questions ask for forms "you or your spouse received". On a
+       separate return the spouse's forms don't belong. The two new questions say so.
+     - *Planned:* state tax withheld on Forms 1099 and W-2G is listed, not taken from the form.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1243,6 +1269,19 @@ Each item is its own reviewed change, and each gets a logic review.
     deduction, though it can't matter. *Kept,* because nobody needs to list one.
   - The assumption that nothing else could be itemized is wrong for most people, and costs
     them money only when the total beats the standard deduction. *Kept,* on record.
+- **Step 6, state tax on Form W-2.** The tax was tried alone, with a listed deduction, beside
+  sales tax, and left blank. 600 returns made up at random matched a separate version of the
+  form.
+  - Saying "count only one of them" left it to the person to work out which was larger.
+    *Fixed.*
+  - The first draft assumed the box was blank on every return with a Form W-2, though it
+    can't matter to most. *Fixed.*
+  - A small amount on one Form W-2 made a blank on another matter. With "lists are complete"
+    off, someone with no Form W-2 was asked whether box 17 was recorded for all of them.
+    *Fixed* in both. With a Form W-2, that is still asked, because only a complete list shows that
+    no large amount was left out.
+  - Schedule A listed withheld tax even when sales tax was used instead. *Fixed:* it is shown
+    only when it counts.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

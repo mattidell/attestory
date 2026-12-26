@@ -44,7 +44,8 @@ LINE8A, LINE16, TOTAL, LINE12E = (P + "schedule-a.line8a", P + "schedule-a.line1
 WINNINGS = P + "gambling.b1-winnings-subtotal"
 LOSSES = P + "gambling.losses-subtotal"
 PART_8A, PART_16 = "line-8a-home-mortgage-interest", "line-16-gambling-losses"
-NONE_LISTED = {"part_id": "listed-deductions", "reason": "family_empty"}
+NONE_LISTED = ({"part_id": "withheld-state-tax", "reason": "line_is_zero"}, {"part_id": "listed-deductions", "reason": "family_empty"})
+WITHHELD = P + "schedule-a.withheld-tax-used"
 
 
 class Run:
@@ -119,7 +120,7 @@ class HandValues(unittest.TestCase):
         self.assertEqual(new.blocked(), set())
         self.assertEqual(list(new.parts()), [PART_8A, PART_16])
         value = new.pubs[SCHEDULE_A]["value"]
-        self.assertEqual(value["omitted_parts"], [NONE_LISTED])
+        self.assertEqual(value["omitted_parts"], [*NONE_LISTED])
         self.assertEqual(dec(new.parts()[PART_8A]["tie_out"]["line_value"]), 20000)
         sixteen = new.parts()[PART_16]
         self.assertEqual((dec(sixteen["part_sum"]), dec(sixteen["limited_to"]["value"]), dec(sixteen["tie_out"]["line_value"]), dec(sixteen["not_counted"])),
@@ -133,7 +134,7 @@ class HandValues(unittest.TestCase):
         new = run(acts, "demo.alp.c2")
         self.assertEqual(new.blocked(), set())
         self.assertEqual(list(new.parts()), [PART_16])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_8A, "reason": "family_empty"}, NONE_LISTED])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_8A, "reason": "family_empty"}, *NONE_LISTED])
         sixteen = new.parts()[PART_16]
         self.assertEqual((dec(sixteen["part_sum"]), dec(sixteen["limited_to"]["value"]), dec(sixteen["tie_out"]["line_value"]), dec(sixteen["not_counted"])),
                          (20000, 20000, 20000, 0))
@@ -142,7 +143,7 @@ class HandValues(unittest.TestCase):
     def test_case_3_no_losses_itemizes_only_line_8a(self) -> None:
         new = run(itemizer([]), "demo.alp.c3")
         self.assertEqual(list(new.parts()), [PART_8A])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, NONE_LISTED])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, *NONE_LISTED])
         self.assertEqual(dec(new.parts()[PART_8A]["tie_out"]["line_value"]), 20000)
         self.assertEqual(new.value(LINE12E), 20000)
 
@@ -175,7 +176,7 @@ class HandValues(unittest.TestCase):
         acts = c.add_gambling_losses(c.add_mortgage_itemizer(c.base_return(), 20000.0), [2000.0])
         new = run(acts, "demo.alp.nowin")
         self.assertEqual(list(new.parts()), [PART_8A])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, NONE_LISTED])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, *NONE_LISTED])
         self.assertEqual(new.value(LINE16), 0)
 
     def test_the_limited_part_pins_the_winnings_subtotal(self) -> None:
@@ -228,7 +229,7 @@ def _fake_run(*, line8a: str | None, line16: str | None, mortgage: list[str], lo
                              {"id": FAMILY_LISTED, "member_predicate": {"fact_type": LISTED}}],
     )
     run_.schemas = _Schemas()
-    symbols = {P + "schedule-a.excess-over-standard": "100"}
+    symbols = {P + "schedule-a.excess-over-standard": "100", WITHHELD: "0"}
     for name, value in ((LINE8A, line8a), (LINE16, line16), (LOSSES, losses_subtotal if losses else None), (WINNINGS, winnings)):
         if value is not None:
             symbols[name] = value

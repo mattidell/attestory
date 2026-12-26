@@ -40,6 +40,8 @@ _EXPLICIT_IDS = frozenset({
     "tax.us.2025.workspace-posture.vocabulary",
     # Read for each Form W-2 by the dependent care benefits in line 1e, so no rule requires it.
     "tax.us.2025.rule.w2.box10-in-wages",
+    # Read only when tax on a Form W-2 could matter, so no rule requires it.
+    "tax.us.2025.rule.w2-box17-total",
     "tax.us.2025.parameter.posture-on",
 })
 
@@ -67,6 +69,9 @@ def _topic(text: str) -> bool:
     if "f1098" in text or "mortgage" in text:
         return True
     if text in {"tax.us.2025.schedule-a.line8a", "tax.us.2025.schedule-a.total"}:
+        return True
+    # Schedule A reads its own lines only when itemizing could matter, so they aren't required.
+    if ".rule.schedule-a." in text:
         return True
     # Line 12e reads the age boxes, which a rule now settles from a birth date or an answer.
     if text.endswith(("-over-65", "-over-65-effective")) and ".rule." in text:

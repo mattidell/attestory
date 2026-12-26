@@ -1,0 +1,36 @@
+{
+  "blocked": {
+    "code": "SOURCE_SET_UNCLOSED",
+    "missing": [
+      "tax.us.2025.w2-box17"
+    ]
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.w2-box17-total",
+  "notes": "State and local income tax withheld on the Forms W-2, boxes 17 and 19 and the state insurance in box 14 that counts as income tax, added up with cents.",
+  "pins": [],
+  "publishes": "tax.us.2025.w2.box17-total",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "args": [
+      {
+        "name": "tax.us.2025.w2.box17-state-and-local-tax",
+        "op": "collect",
+        "source_set": "tax.us.2025.w2-box17"
+      }
+    ],
+    "op": "add"
+  },
+  "version": "v1",
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.w2-box17"
+  }
+}
