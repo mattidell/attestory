@@ -86,7 +86,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "One energy saving improvement was new, meets the energy standard for its kind, and has a product ID number (QMID) from its maker where Form 5695 asks for one. For an energy audit, a certified auditor made or supervised it. No ordinary answer: many products sold don't meet the standard.",
+      "title": "One energy saving improvement was new, is expected to last at least 5 years, meets the energy standard for its kind, and has a product ID number (QMID) from its maker where Form 5695 asks for one. Electrical work also meets the National Electrical Code and carries at least 200 amps. For an energy audit, a certified auditor made or supervised it. No ordinary answer: many products sold don't meet the standard.",
       "value_schema": {
         "enum": [
           "yes",
@@ -116,7 +116,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "One energy saving improvement was made to a home in the United States the person lived in: their main home for insulation, a door, a window or an energy audit, and any home of theirs for the rest (Form 5695, lines 17a, 21a and 26a).",
+      "title": "One energy saving improvement was made to a home in the United States the person lived in: a main home they owned for insulation, a door or a window, their main home for an energy audit, and any home of theirs for the rest (Form 5695, lines 17a, 21a and 26a).",
       "value_schema": {
         "enum": [
           "yes",
@@ -129,7 +129,7 @@
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
         },
-        "description": "Everything on your list of home improvements was for your main home, in the United States."
+        "description": "Everything on your list of home improvements was for a home in the United States where you lived. Insulation, doors and windows were for a main home you owned, and an energy audit was for your main home."
       }
     },
     {

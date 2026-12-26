@@ -436,11 +436,10 @@ Each item is its own reviewed change, and each gets a logic review.
        added back for the income limits. Nothing checks for it here.
    - *Credits that reduce tax. Built.* A "yes" to any other credit on Schedule 3 stopped
      the return. New:
-     - Two are amounts the person enters, assumed $0: education and home improvement.
-       Dependent care and retirement savings were two more, and are worked out now, as
-       their own topics below.
-     - Each is entered as its form gives it before the limit for tax. The app applies the
-       limit, in the order of the lines, so the person doesn't need the tax first.
+     - Four were amounts the person entered: dependent care, education, retirement savings
+       and home improvement. All are worked out now, as their own topics below.
+     - The app applies the limit for tax, in the order of the lines, so the person doesn't
+       need the tax first.
      - The credits come before the child tax credit, so they lower it and can raise its
        refundable part.
      - The question about other credits covers only what is left, and a "yes" says which
@@ -688,15 +687,19 @@ Each item is its own reviewed change, and each gets a logic review.
      - Electrical work counts only when something it could have been put in to run is on the
        list and counts. The list settles this, so it isn't asked.
      Decided provisionally:
-     - Being new, meeting the standard and having the maker's product ID number are one
-       question, because the maker's certificate answers them together. The number itself
+     - Being new, lasting five years, meeting the standard and having the maker's product ID
+       number are one question, because the maker's certificate answers them together. The number itself
        isn't recorded, and Form 5695 needs it.
      - The question about cost says when to include installation, and to take off what a
        utility paid. Nothing checks either.
-     - What something was is asked even when another answer already rules it out.
+     - What something was, and whether it meets the standard, are asked even when another
+       answer already rules it out. So is the standard for electrical work with nothing it
+       could run. Reading the other answers first would put two assumptions on the record
+       for something that fails the standard.
      - Until the tax is known the line waits, even with nothing listed.
      - Left open: a home shared with someone on another return, a home used partly for
-       business, and electrical work put in a year before what it runs.
+       business, a share of a condominium's costs, a couple with two main homes, costs
+       covered by a subsidized energy loan, and electrical work put in a year before what it runs.
      - Solar panels, batteries and the rest of Part I still stop the return.
    - The rest, most-asked first.
 
@@ -1040,6 +1043,10 @@ Each item is its own reviewed change, and each gets a logic review.
   - The assumption that there is no credit was shown with no tax to reduce. *Fixed.*
   - The first draft assumed that everything listed meets the energy standard, while saying
     most products don't. *Fixed:* it is asked.
+  - Someone renting could have counted insulation, a door or a window, and the assumption
+    said "main home" even for a heat pump, which can go in any home of theirs. *Fixed.*
+  - Electrical work is taken to be for whatever it could run on the list. The person can't
+    say otherwise except by taking it off. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -123,8 +123,8 @@ def test_what_is_asked_and_assumed_about_a_purchase() -> None:
         90000, (_item(WINDOW, 1000), _item(None, 1000), _item(DOOR, 1000, None))))["reasons"]]
     assert sorted(asks) == [
         ("Demo purchase 1", "What was this improvement"),
-        ("Demo purchase 2", "Was this new when you got it, does it meet the 2025 energy standard for its kind, and do you have "
-                            "the product ID number (QMID) Form 5695 asks for"),
+        ("Demo purchase 2", "Was this new when you got it, made to last at least 5 years, and up to the 2025 energy standard for "
+                            "its kind, and do you have the product ID number (QMID) Form 5695 asks for"),
     ]
     assert _credit(_item(None, 0, None)) == 0
 

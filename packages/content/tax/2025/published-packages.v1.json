@@ -2451,7 +2451,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1f41eccbeb363c848473baa06b39655c1b1053bb9d1f892807838dcaf36cbbab",
+      "checksum": "cb4e150cee6934eb5e53f0124aa68104b65c7bba2dacd2bd6ec3012488602553",
       "id": "tax.us.2025.form5695.purchases.vocabulary",
       "version": "v1"
     },
@@ -2936,17 +2936,17 @@
       "version": "v1"
     },
     {
-      "checksum": "12713265138f99df57225bce6859e5591951ab86ebf30ed3fd1e8a53c9a0d939",
+      "checksum": "21c50f0e5530b55ed68eb2fb7c86fb30b6c9e3f24a2f73c3cf08f1552a32c074",
       "id": "tax.us.2025.input-question.form5695-item-in-your-home",
       "version": "v1"
     },
     {
-      "checksum": "5aa0c493084a24a3919ca450e2d18dbe6140c0298df86690e2a48b41864dcad3",
+      "checksum": "edd0fea229f86c74b62e69c4f8f1b047d44a3badaae5a6d34eca2fd44d377b18",
       "id": "tax.us.2025.input-question.form5695-item-kind",
       "version": "v1"
     },
     {
-      "checksum": "8848d011bc80dfc80adc61e48b448a2670ff1ca77d43ffeb81b6fbf656abbae3",
+      "checksum": "d307acb405a1bfc0b1453788fac4310946ddd217f7d5fa135e28ba42041a5688",
       "id": "tax.us.2025.input-question.form5695-item-meets-standard",
       "version": "v1"
     },
