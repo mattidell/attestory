@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 3 line 4 waits for the credit or your tax.",
+      "explain": "Schedule 3 line 4 waits for your income, your tax, or an answer about money put into or taken out of retirement plans.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
+      "explain": "No credit: your income is over the limit, nothing was put into a retirement plan or as much was taken out, there is no tax left for it to reduce, or it rounds to $0. A full-time student (which counts on-farm training), someone who can be claimed as a dependent, and someone born after January 1, 2008, get none for what they put in.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
+      "explain": "No credit: your income is over the limit, nothing was put into a retirement plan or as much was taken out, there is no tax left for it to reduce, or it rounds to $0. A full-time student (which counts on-farm training), someone who can be claimed as a dependent, and someone born after January 1, 2008, get none for what they put in.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "The credit you entered, up to the tax left after the lines above it. Attach Schedule 3 and Form 8880.",
+      "explain": "Part of what you put into retirement plans, up to $2,000 each, going by your income and up to the tax left after the lines above it. Attach Schedule 3 and Form 8880.",
       "render": "{value}"
     }
   },

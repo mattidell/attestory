@@ -1,0 +1,88 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8880.rate",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.income.agi",
+    "filing_status"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "lte",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.income.agi"
+      },
+      "right": {
+        "op": "parameter",
+        "key": {
+          "op": "ref",
+          "name": "filing_status"
+        },
+        "parameter_id": "tax.us.2025.parameter.form8880-half-up-to-2025"
+      }
+    },
+    "then": "0.5",
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lte",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.income.agi"
+        },
+        "right": {
+          "op": "parameter",
+          "key": {
+            "op": "ref",
+            "name": "filing_status"
+          },
+          "parameter_id": "tax.us.2025.parameter.form8880-fifth-up-to-2025"
+        }
+      },
+      "then": "0.2",
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lte",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.income.agi"
+          },
+          "right": {
+            "op": "parameter",
+            "key": {
+              "op": "ref",
+              "name": "filing_status"
+            },
+            "parameter_id": "tax.us.2025.parameter.form8880-tenth-up-to-2025"
+          }
+        },
+        "then": "0.1",
+        "else": 0
+      }
+    }
+  },
+  "publishes": "tax.us.2025.form8880.rate",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.income.agi",
+      "filing_status"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8880, line 9: the part of the contributions that counts, from adjusted gross income and filing status. 0 above the income limit, where there is no credit."
+}

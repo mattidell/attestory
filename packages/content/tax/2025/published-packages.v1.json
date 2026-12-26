@@ -1491,7 +1491,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e2933534496f0123707ded5e02f56a544ece4b1a4ed77b89b6146bd871c74b7c",
+      "checksum": "a8ce3d81d36b28f5e40950abf0c82d15dfed259cea66ce52ba9d08e51c56ce27",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -2866,6 +2866,31 @@
       "version": "v1"
     },
     {
+      "checksum": "8edd0257f7e6f548b0cc11a0dc6681e3d2a2e029c0d37097d8de0a86a6a22750",
+      "id": "tax.us.2025.input-question.form8880-distributions",
+      "version": "v1"
+    },
+    {
+      "checksum": "43815df86c4f6537ff61533aed6bdf9220efeec17c92a568c4c79914e8fb936d",
+      "id": "tax.us.2025.input-question.form8880-spouse-contributions",
+      "version": "v1"
+    },
+    {
+      "checksum": "58826a04001878df494fdd664bb5c1cd4460e362f34e207e0353385c769221a0",
+      "id": "tax.us.2025.input-question.form8880-spouse-student",
+      "version": "v1"
+    },
+    {
+      "checksum": "7f06a01aafde136837e6e3ef8ef5cda467d8c607408c7906cff900c185cde5ff",
+      "id": "tax.us.2025.input-question.form8880-taxpayer-contributions",
+      "version": "v1"
+    },
+    {
+      "checksum": "4bd652c315f8ad02f255d56d9cbe6b93473ead2e0a2cc9710c7415dc6c486875",
+      "id": "tax.us.2025.input-question.form8880-taxpayer-student",
+      "version": "v1"
+    },
+    {
       "checksum": "7b492956f217aeeab3de2ead9afb9e001b940b04812edd51518f15e586b6feb1",
       "id": "tax.us.2025.input-question.form8960-deductions",
       "version": "v1"
@@ -3231,11 +3256,6 @@
       "version": "v1"
     },
     {
-      "checksum": "58aec673b89a5ab943b6a70a919be8cf98838840dda85d3ed886137cb5ea50fa",
-      "id": "tax.us.2025.input-question.schedule3-credit-retirement-savings",
-      "version": "v1"
-    },
-    {
       "checksum": "0d8a9f1649bc739c4520ff8d9dc34f766b615f3b9bb07613e370bda7da08130a",
       "id": "tax.us.2025.input-question.schedule3-paid-with-extension",
       "version": "v1"
@@ -3553,6 +3573,21 @@
     {
       "checksum": "a6728260cc154e48d7c785c7178af5939c80a539ee3a1382c22d3f052ccf9729",
       "id": "tax.us.2025.parameter.f1099k-not-asked-default",
+      "version": "v1"
+    },
+    {
+      "checksum": "7bebac234ca8c15b6aa730ba16ad44275e4874fd1267dfbd1f69c9f69c1a2b53",
+      "id": "tax.us.2025.parameter.form8880-fifth-up-to-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "2c3cb1f25948400c9c19b9409bd8011795e8c8eec88b89ab2a3be6b27786b23a",
+      "id": "tax.us.2025.parameter.form8880-half-up-to-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "de4459e343da26d64ec27f9190eee3aa7c2a9a80bac60778720805b404bb9358",
+      "id": "tax.us.2025.parameter.form8880-tenth-up-to-2025",
       "version": "v1"
     },
     {
@@ -5876,6 +5911,71 @@
       "version": "v3"
     },
     {
+      "checksum": "ebd9675d5779770a6a2d342eff39f31f5a0c570c90208b7983184bd38da25378",
+      "id": "tax.us.2025.rule.form8880.distributions-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "acda3bfdb9e850b21781488c21cfed4a12ef9271d6ce03ab998454aa8576cd60",
+      "id": "tax.us.2025.rule.form8880.line10-credit",
+      "version": "v1"
+    },
+    {
+      "checksum": "59a2fce263da654d93bfd30b6b9e9979916b1852f2bfeb85aa0653c8206d4eff",
+      "id": "tax.us.2025.rule.form8880.rate",
+      "version": "v1"
+    },
+    {
+      "checksum": "dda1e03c3798f5a79d355b51f834d713845587b271ef311da708ad8c60f74852",
+      "id": "tax.us.2025.rule.form8880.spouse-contributions-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "80c2836ce2e710c01d5fec3bc36c24d7437e8bdc334cd1525a7ae46d7d2a6376",
+      "id": "tax.us.2025.rule.form8880.spouse-counted",
+      "version": "v1"
+    },
+    {
+      "checksum": "7ab03f865de68db84a3d26904c536b693c85c43bd46905b8b0f875306beba942",
+      "id": "tax.us.2025.rule.form8880.spouse-line6",
+      "version": "v1"
+    },
+    {
+      "checksum": "019fd5ff6494933a78743dacfad500db39713c579df49007c3aaa9019dac10c2",
+      "id": "tax.us.2025.rule.form8880.spouse-not-student-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "bacfb396091e15642594fb119f10709b160c36e4993c4705eebe29078a6ba885",
+      "id": "tax.us.2025.rule.form8880.spouse-old-enough",
+      "version": "v1"
+    },
+    {
+      "checksum": "51efece4a5a6ba5ad20563b5d39bccdad6bcfa86b6ce731f835eb1760cd12683",
+      "id": "tax.us.2025.rule.form8880.taxpayer-contributions-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "ab4e07544f65ce2ff2d3b30884906f273ca082e3628901067c6ae33134e62826",
+      "id": "tax.us.2025.rule.form8880.taxpayer-counted",
+      "version": "v1"
+    },
+    {
+      "checksum": "f521e28dd820390d4395cd1a4660d949e017fcae59611ceb1e9364ca5747303f",
+      "id": "tax.us.2025.rule.form8880.taxpayer-line6",
+      "version": "v1"
+    },
+    {
+      "checksum": "217c896839993f2d26e5bac5d3871d8438db2dd1991b6ef0ee54ff7bd56466a8",
+      "id": "tax.us.2025.rule.form8880.taxpayer-not-student-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "2b60beb73d393195bafcb8b95a2535ea6f45f158de901a67946bba274a872ecb",
+      "id": "tax.us.2025.rule.form8880.taxpayer-old-enough",
+      "version": "v1"
+    },
+    {
       "checksum": "3e6c861daa03767d74cac6221b7b5de98c31351ddf1091ca5ce91b42f68eaf78",
       "id": "tax.us.2025.rule.form8959-line24",
       "version": "v1"
@@ -6731,7 +6831,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0d9b2e3d464a329b0b6ca9b1e7b84af7fe776a7bbcb64e8764b54dfca763726c",
+      "checksum": "de2ea7765f420ba4bd192c11e8457480cbe99313197e7264d07a91199b48f079",
       "id": "tax.us.2025.rule.schedule3-line4",
       "version": "v1"
     },
@@ -7506,7 +7606,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0aad7de4ccc2c5743de7af70278a5369913228efe6cd4c200a47ef5e8af62ad1",
+      "checksum": "433b0dbe8b06a33e4f627dbdb15c3ec180a09fcaf77f7fb97608cd0caa106e84",
       "id": "tax.us.2025.schedule3.line-4",
       "version": "v1"
     },
@@ -7693,7 +7793,7 @@
   ],
   "packages": [
     {
-      "checksum": "f13679b52416f09046fbb49f7a22e45345f7dffacde6ef27b426b14bd609e55f",
+      "checksum": "2792d62536f3f638bcd5bf232b5a53d9be90ffd658dfab9bcc9f6d5dfae18b71",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -1,0 +1,284 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8880.taxpayer-line6",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form8880.taxpayer-counted"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8880.taxpayer-counted"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.taxpayer-not-student-resolved"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.taxpayer-not-student-resolved"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.form8880.taxpayer-not-student",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.taxpayer-old-enough"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.taxpayer-old-enough"
+                },
+                "right": 2
+              }
+            ]
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.birth-date.taxpayer"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.taxpayer-old-enough"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.taxpayer-old-enough"
+                  },
+                  "right": 1
+                }
+              ]
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.distributions-entered"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.distributions-entered"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.distributions.line4b"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.distributions.line4b"
+                    },
+                    "right": 0
+                  }
+                ]
+              },
+              "then": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.form8880.distributions"
+                ]
+              },
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.taxpayer-contributions"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.distributions"
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "choose",
+                  "when": {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "max",
+                      "args": [
+                        {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.taxpayer-contributions"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.distributions"
+                          }
+                        },
+                        0
+                      ]
+                    },
+                    "right": 2000
+                  },
+                  "then": 2000,
+                  "else": {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.taxpayer-contributions"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.distributions"
+                        }
+                      },
+                      0
+                    ]
+                  }
+                },
+                "else": 0
+              }
+            },
+            "else": 0
+          }
+        },
+        "else": 0
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.form8880.taxpayer-line6",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8880.taxpayer-counted"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8880, line 6: what was put in less what was taken out, up to $2,000. $0 for someone who can be claimed as a dependent, was a full-time student, or was born after January 1, 2008. A Form 1099-R on record with nothing entered as taken out asks for it."
+}

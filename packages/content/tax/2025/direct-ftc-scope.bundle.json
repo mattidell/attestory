@@ -211,7 +211,7 @@
       }
     },
     {
-      "id": "tax.us.2025.schedule3.credit-retirement-savings",
+      "id": "tax.us.2025.form8880.taxpayer-contributions",
       "identity_keys": [
         {
           "kind": "literal",
@@ -226,7 +226,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The retirement savings contributions credit before the limit for tax (Form 8880, line 10). An amount the person enters. $0 means none.",
+      "title": "Money the person who files put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax or Roth, or their own ABLE account for 2025, leaving out rollovers (Form 8880, line 3, column a). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -237,8 +237,118 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You have no credit for retirement savings. Check this if your income is low and you put money into a retirement plan."
+        "description": "You put no money of your own into a retirement plan or ABLE account for 2025. Check this if you have an IRA or a plan at work: at your income it can earn a credit."
       }
+    },
+    {
+      "id": "tax.us.2025.form8880.spouse-contributions",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Money the spouse on a joint return put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax or Roth, or their own ABLE account for 2025, leaving out rollovers (Form 8880, line 3, column b). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "Your spouse put no money of their own into a retirement plan or ABLE account for 2025. Check this if they have an IRA or a plan at work: at your income it can earn a credit."
+      }
+    },
+    {
+      "id": "tax.us.2025.form8880.distributions",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Money taken out of retirement plans and ABLE accounts from 2023 until the 2025 return is due, with any extension, by both spouses on a joint return, leaving out what Form 8880 leaves out, such as rollovers (Form 8880, line 4). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No money was taken out of a retirement plan or ABLE account after 2022. Money taken out lowers this credit."
+      }
+    },
+    {
+      "id": "tax.us.2025.form8880.taxpayer-not-student",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The person who files was neither a full-time student nor in full-time on-farm training in any part of five calendar months of 2025 (Form 8880). yes means they were neither.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8880.spouse-not-student",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The spouse on a joint return was neither a full-time student nor in full-time on-farm training in any part of five calendar months of 2025 (Form 8880). yes means they were neither.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
     },
     {
       "id": "tax.us.2025.schedule3.credit-home-improvement",

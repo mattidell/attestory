@@ -31,8 +31,8 @@ fact keyed on the scenario's own entities is never invented. A scenario that
 leaves a return-level answer out on purpose names it in ``withhold``; the
 completion can otherwise supply the very fact or bundle a test is about, so a
 test of an absence should withhold it and assert it stayed absent. A joint
-return that never states the spouse's age and blindness states them false
-(the base return is single, so it has no answer to copy).
+return that never states the spouse's age, blindness and retirement contributions
+states them as none (the base return is single, so it has no answer to copy).
 
 Synthetic ``demo.*`` data only; test code only.
 """
@@ -137,13 +137,15 @@ def _horizons_of(payload: Mapping[str, Any]) -> list[str]:
 
 _CLAIMED = "tax.us.2025.ctc.child.claimed-as-dependent"
 _OTHER_DEPENDENT_BOX = "tax.us.2025.odc.child.other-dependent-box"
-_SPOUSE_FACTS = ("tax.us.2025.spouse-over-65", "tax.us.2025.spouse-blind")
+_SPOUSE_FACTS: dict[str, bool | int] = {
+    "tax.us.2025.spouse-over-65": False, "tax.us.2025.spouse-blind": False, "tax.us.2025.form8880.spouse-contributions": 0,
+}
 
 
 def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str, ...]) -> list[Json]:
-    """A joint return's spouse age and blindness, stated false when the scenario leaves them out.
+    """A joint return's spouse age, blindness and retirement contributions, stated as none when left out.
 
-    The current core reads both on a joint return (the base return is single, so it has no
+    The current core reads them on a joint return (the base return is single, so it has no
     answer to copy); a scenario written for an earlier core never stated them.
     """
     joint = any(
@@ -155,7 +157,7 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
     if not joint:
         return []
     out: list[Json] = []
-    for fact_type in _SPOUSE_FACTS:
+    for fact_type, value in _SPOUSE_FACTS.items():
         fact_id = f"{fact_type}|tax-year=2025"
         if fact_id in asserted or fact_type.startswith(withhold):
             continue
@@ -164,7 +166,7 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
             "actor": ro.SCOPE_USER, "at": "2026-01-01T00:00:00Z", "committed_against": 0,
             "payload": {"finding": {
                 "schema": ro.newest_finding_schema(), "id": f"demo.upgrade.{fact_type.rsplit('.', 1)[-1]}",
-                "fact_id": fact_id, "value": False, "basis": "attested", "evidence_ids": [],
+                "fact_id": fact_id, "value": value, "basis": "attested", "evidence_ids": [],
             }},
         })
     return out

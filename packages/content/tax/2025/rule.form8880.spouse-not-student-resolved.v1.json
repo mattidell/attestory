@@ -1,0 +1,59 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8880.spouse-counted"
+    ]
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.form8880.spouse-not-student-resolved",
+  "pins": [],
+  "publishes": "tax.us.2025.form8880.spouse-not-student-resolved",
+  "requires": [
+    "tax.us.2025.form8880.spouse-counted"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.form8880.spouse-counted"
+    },
+    "right": 1
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.form8880.spouse-not-student",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "Your spouse was neither a full-time student nor in full-time on-farm training in 2025. A student can't take this credit."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "return-level-lines",
+      "value": "yes"
+    }
+  },
+  "notes": "Read only when that person put money into a retirement plan and income allows the credit."
+}

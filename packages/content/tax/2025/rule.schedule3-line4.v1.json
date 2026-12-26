@@ -9,7 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule3.credit-retirement-savings",
+    "tax.us.2025.form8880.line10-credit",
     "rounding.convention"
   ],
   "pins": [],
@@ -24,7 +24,7 @@
           "cmp": "gt",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.schedule3.credit-retirement-savings"
+            "name": "tax.us.2025.form8880.line10-credit"
           },
           "right": 0
         },
@@ -65,7 +65,7 @@
           },
           "value": {
             "op": "ref",
-            "name": "tax.us.2025.schedule3.credit-retirement-savings"
+            "name": "tax.us.2025.form8880.line10-credit"
           }
         },
         "right": {
@@ -108,7 +108,7 @@
         },
         "value": {
           "op": "ref",
-          "name": "tax.us.2025.schedule3.credit-retirement-savings"
+          "name": "tax.us.2025.form8880.line10-credit"
         }
       },
       "else": {
@@ -149,7 +149,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule3.credit-retirement-savings",
+      "tax.us.2025.form8880.line10-credit",
       "rounding.convention"
     ]
   },
@@ -159,5 +159,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 3, line 4: the credit from Form 8880, line 10, up to the tax on Form 1040, line 18, left after the credits on the lines above it. The amount before that limit is taken as given."
+  "notes": "Schedule 3, line 4: the credit from Form 8880, line 10, up to the tax on Form 1040, line 18, left after the credits on the lines above it."
 }
