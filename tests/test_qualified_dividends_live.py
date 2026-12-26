@@ -116,4 +116,8 @@ def test_another_gain_the_person_reported_stops_the_tax_and_says_why(
     assumed = {item["source"].removeprefix(P): item.get("value") for node in model["assumptionTree"]["nodes"].values()
                for item in node["assumed"]}
     assert assumed.get("exception1.only-box2a-capital-gains") != "yes"
+    said_both = _model(90000, *forms, answers={"schedule-d-boundary." + answer: "no", "exception1.only-box2a-capital-gains": "yes"})
+    for page, checked in ((model, False), (said_both, False), (_model(90000, *forms), True)):
+        [line] = [s["resolved"] for s in page["sections"] if s["field"]["id"] == P + "form1040.line-7b"]
+        assert (line["disposition"] == "published_categorical") is checked
     assert _values(_model(90000, *forms, answers={"schedule-d-boundary." + answer: "yes"}), "16") != [None]
