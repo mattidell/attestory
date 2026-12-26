@@ -260,11 +260,6 @@ def _keep_pins(resolved: Sequence[dict[str, Any]], *, name: str) -> set[tuple[st
         if mid in _EXPLICIT_IDS or (name != "mortgage" and _return_line(mid)):
             chosen.add(pin)
             continue
-        if name != "mortgage" and "schedule-a-boundary" in mid and schema in {
-            "rule-artifact.v1", "attachment-rule.v1",
-        }:
-            chosen.add(pin)
-            continue
         if schema == "source-closure-mapping.v1" and _matches(name, mid):
             chosen.add(pin)
             continue

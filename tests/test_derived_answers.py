@@ -172,7 +172,7 @@ def _rows(run: Run, token: str) -> list[dict[str, Any]]:
 def test_line_12e_reads_the_derived_answer() -> None:
     rule = core_v1.load_content("rule.form1040-line12e.json")
     assert SCOPE not in rule["requires"]
-    assert "f1098.box1-mortgage-interest" in json.dumps(rule["value"])
+    assert "f1098-scope.mortgage-statement-effective" in json.dumps(rule["when"])
 
 
 def test_a_recorded_form_1098_publishes_without_the_question_at_the_agreed_amounts() -> None:

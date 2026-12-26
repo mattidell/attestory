@@ -98,11 +98,6 @@ LINE_CODES = {
         "Support for this adjustment is not established.",
         "Add the records that show this adjustment is supported.",
     ),
-    "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES": (
-        "You entered an itemized-deduction total and also recorded gambling losses. This line needs one itemized figure, so it cannot use both.",
-        "A typed-in itemized total and gambling losses are both recorded.",
-        "Remove the typed itemized total and keep the gambling losses, or remove the gambling losses and keep the typed total.",
-    ),
     "FAMILY_VALIDATION_BLOCKED": (
         "A sale you recorded did not pass one of the checks this line makes on its entries.",
         "A recorded sale needs a correction.",

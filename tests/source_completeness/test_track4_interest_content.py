@@ -306,6 +306,8 @@ class DataSafety(unittest.TestCase):
         # taxpayer/account data; the other amounts in this parameter are
         # below six digits.
         "tax.us.2025.parameter.ctc-2025",
+        # Income above which the limit on state and local taxes falls (Schedule A line 5e, 2025: $500,000).
+        "tax.us.2025.parameter.schedule-a-tax-limit-income-2025",
         # Additional Medicare Tax and net investment income tax thresholds
         # (Schedule 2 lines 11 and 12, 2025 instructions; $250,000 on a joint
         # return), and the wages above which an employer withholds the first.

@@ -76,7 +76,6 @@ B1_CLOSURE = P + "w2g.b1.source-closure"
 B4_CLOSURE = P + "w2g.b4.source-closure"
 SCOPE_ANSWER = P + "w2g-scope.no-sch1-other-income-except-w2g"
 OLD_OTHER_INCOME = P + "schedule1-part1-scope.no-sch1-other-income"
-GAMBLING_DECLARED = P + "schedule-a-boundary.no-gambling-other-declared"
 LOSSES_FAMILY = P + "gambling.losses"
 LOSSES_CLOSURE = LOSSES_FAMILY + ".source-closure"
 LOSSES_EMPTY = "demo.w2g.losses.h0"
@@ -332,12 +331,6 @@ class W2GWinningsAndWithholding(unittest.TestCase):
         old_yes = _w2g_return([], other_income="no", losses=True)
         _set_answer(old_yes, OLD_OTHER_INCOME, "yes")
         self.assertNotIn(AGI, _run(old_yes, "demo.w2g.c5a.old-yes").pubs)
-
-    def test_the_loss_declaration_is_not_read_when_no_w2g_is_recorded(self) -> None:
-        acts = _w2g_return([], losses=True)
-        _set_answer(acts, GAMBLING_DECLARED, "no")
-        run = _run(acts, "demo.w2g.c5b.empty")
-        _expect(run, l8b="0", l10="0", agi="50000", taxable="34250", l24="3875", refund="625")
 
     def test_line_8b_adds_to_line_10_on_the_form_1099k_statement_path(self) -> None:
         # P0's "Track 1 must prove": line 7 + line 8b inside the 1099-K path's `choose` branch.

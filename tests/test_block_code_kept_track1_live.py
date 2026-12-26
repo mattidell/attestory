@@ -25,7 +25,6 @@ from tools import recorded_replay as rr
 ROOT = Path(__file__).resolve().parents[1]
 CENSUS = ROOT / "docs/phases/engine-breadth/milestones/block-code-kept-evidence/census.py"
 LINE_12E = "tax.us.2025.form1040.line-12e"
-ITEMIZED = "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES"
 FAMILY = "FAMILY_VALIDATION_BLOCKED"
 
 
@@ -34,16 +33,6 @@ def _cases() -> tuple[Any, dict[str, list[dict[str, Any]]]]:
     core = rr.resolve_core("v1")
     built = {
         "base-return": census._v117_ready(list(ccr.base_return())),
-        "itemized-total-with-gambling-losses": census._v117_ready(ccr.add_itemized_assertion(
-            ccr.add_gambling_losses(w2g._w2g_return([(6000.0, 1440.0)]), [2000.0]),
-            20000.0,
-        )),
-        "gambling-losses-no-itemized-assertion": census._v117_ready(
-            ccr.add_gambling_losses(w2g._w2g_return([(6000.0, 1440.0)]), [2000.0])
-        ),
-        "itemized-assertion-no-losses": census._v117_ready(
-            ccr.add_itemized_assertion(w2g._w2g_return([(6000.0, 1440.0)]), 20000.0)
-        ),
         "family-validation-code-w-on-gain": census._sale_case(core, "w", "st", "CODE_W_ON_GAIN"),
         "family-validation-valid-loss-control": census._sale_case(core, "w", "st", "valid_loss"),
     }
@@ -105,28 +94,6 @@ def _closing(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _closing_codes(records: list[dict[str, Any]]) -> set[str]:
     return {str(row.get("code")) for row in _closing(records).get("dispositions", [])}
-
-
-def test_line_12e_records_and_shows_the_itemized_gambling_code() -> None:
-    core, cases = _cases()
-    observed = _run(core, "itemized-total-with-gambling-losses", cases["itemized-total-with-gambling-losses"])
-    rows = _blocked(observed["report"], ITEMIZED)
-    assert rows, observed["report"]["dispositions"]
-    assert _closing(observed["records"])["schema"] == RECORD_SCHEMA
-    assert ITEMIZED in _closing_codes(observed["records"])
-    assert all(row["schema"] == "derivation-record.v1" for row in observed["records"] if row["phase"] == "started")
-    section = next(s for s in observed["model"]["sections"] if s["field"]["id"] == LINE_12E)
-    assert ITEMIZED in section["resolved"]["activeCodes"]
-    assert section["resolved"]["disposition"] == "blocked"
-    assert not section["resolved"].get("reasons")
-
-
-def test_the_itemized_and_gambling_controls_do_not_record_that_code() -> None:
-    core, cases = _cases()
-    for name in ("base-return", "gambling-losses-no-itemized-assertion", "itemized-assertion-no-losses"):
-        observed = _run(core, name, cases[name])
-        assert _blocked(observed["report"], ITEMIZED) == [], name
-        assert ITEMIZED not in _closing_codes(observed["records"]), name
 
 
 def test_wash_on_gain_records_family_validation_and_keeps_the_constraint_names() -> None:

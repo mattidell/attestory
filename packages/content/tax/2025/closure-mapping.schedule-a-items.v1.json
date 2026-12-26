@@ -1,0 +1,23 @@
+{
+  "admission": {
+    "condition": "current-literal-true"
+  },
+  "admits_symbol": "tax.us.2025.schedule-a.items-total",
+  "closure_fact_type": {
+    "id": "tax.us.2025.schedule-a.items.source-closure",
+    "version": "v1"
+  },
+  "closure_horizon_key": "family-horizon",
+  "closure_question": "Have you listed everything you could itemize for 2025, such as state and local income or sales tax, property tax, gifts to charity and medical bills, other than interest on a Form 1098 and gambling losses?",
+  "family": {
+    "id": "tax.us.2025.schedule-a.items",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.closure-mapping.schedule-a-items",
+  "member_fact_type": {
+    "id": "tax.us.2025.schedule-a.item.amount",
+    "version": "v1"
+  },
+  "schema": "source-closure-mapping.v1",
+  "version": "v1"
+}

@@ -1,0 +1,104 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.schedule-a.item.amount",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "deduction",
+          "entity_kind": "tax.us.itemized-deduction"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "What was paid or given in 2025 for one thing that can be itemized on Schedule A, before any limit there. Interest on a Form 1098 and gambling losses have their own place and are not in it.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule-a.item.kind",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "deduction",
+          "entity_kind": "tax.us.itemized-deduction"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "What one itemized deduction is, which decides its line on Schedule A. No ordinary answer.",
+      "value_schema": {
+        "enum": [
+          "medical",
+          "state-income-or-sales-tax",
+          "real-estate-tax",
+          "personal-property-tax",
+          "gift-of-money",
+          "gift-of-property",
+          "gift-carried-over",
+          "other-tax",
+          "mortgage-interest-without-form-1098",
+          "points-without-form-1098",
+          "investment-interest",
+          "casualty-or-theft-loss",
+          "other"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule-a.items.source-closure",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "family-horizon",
+          "entity_kind": "kernel.family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every deduction that could go on Schedule A, apart from Form 1098 interest and gambling losses, is listed, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.schedule-a.items.vocabulary",
+  "label": "Schedule A itemized deductions vocabulary for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

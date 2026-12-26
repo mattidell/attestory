@@ -221,7 +221,7 @@ The sentence mixes a useful clause with unpublished-authority jargon. The page s
 
 The sentence is the filer's own account: it has no value yet, it is waiting, or it waits for something named in the sentence.
 
-> Line 12e has no value yet. It is waiting for your standard deduction and your itemized deductions.
+> Line 12e has no value yet. It is waiting for your standard deduction, or an answer about something you could itemize.
 
 > Line 14 has no value yet. It is waiting for lines 12e, 13a, and 13b.
 

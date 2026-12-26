@@ -29,7 +29,6 @@ SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 
 FAMILY_ID = "tax.us.2025.f1098"
-ITEMIZED_ASSERTION = "tax.us.2025.deductions.itemized"
 NO_MORTGAGE_STATEMENT_FLAG = "tax.us.2025.f1098-scope.no-mortgage-statement"
 MORTGAGE_STATEMENT_EFFECTIVE = "tax.us.2025.f1098-scope.mortgage-statement-effective"
 MORTGAGE_STATEMENT_RULE = "tax.us.2025.rule.f1098-scope.mortgage-statement-effective"
@@ -46,20 +45,7 @@ AUTHORITY = (
     "no-mortgage-interest-credit",
 )
 
-# Mandatory absence declarations for the seven Schedule A boundary categories,
-# and Schedule 1-A Parts II-IV (line 13b).
-SCHEDULE_A_BOUNDARY_CATEGORIES = (
-    "no-medical",
-    "no-salt",
-    "no-other-interest",
-    "no-investment-interest",
-    "no-charitable",
-    "no-casualty-theft",
-    "no-other-line16",
-)
-SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS = tuple(
-    f"tax.us.2025.schedule-a-boundary.{cat}-declared" for cat in SCHEDULE_A_BOUNDARY_CATEGORIES
-)
+# Schedule 1-A Parts II-IV (line 13b).
 SCHEDULE1A_AMOUNTS = tuple(
     f"tax.us.2025.schedule1a.{name}" for name in ("qualified-tips", "qualified-overtime", "vehicle-loan-interest")
 )
@@ -103,13 +89,10 @@ def _f1098_acts(
     box9: float = 1.0,
     box11: float = 0.0,
     authority_overrides: dict[str, str] | None = None,
-    itemized_assertion: float | None = None,
     second_statement_interest: float | None = None,
     wages: float = 90000,
     assert_scope_flag: bool = True,
     scope_flag_value: bool = False,
-    boundary_declarations: dict[str, str] | None = None,
-    assert_boundary_declarations: bool = True,
     assert_schedule1a_amounts: bool = True,
     wash_sale_version: str = "v1",
 ) -> list[dict[str, object]]:
@@ -136,7 +119,6 @@ def _f1098_acts(
 
     add("bundle-adoption", {"bundle": _load("f1098.bundle.json")})
     add("bundle-adoption", {"bundle": _load("f1098-scope.bundle.json")})
-    add("bundle-adoption", {"bundle": _load("schedule-a-boundary.bundle.json")})
     add("bundle-adoption", {"bundle": _load("qbi-schedule1a-scope.bundle.json")})
 
     statements: list[tuple[str, str, float]] = []
@@ -232,25 +214,6 @@ def _f1098_acts(
             },
         )
 
-    if itemized_assertion is not None:
-        add(
-            "assertion",
-            {"finding": _attested("demo.f1098.itemized-assertion", f"{ITEMIZED_ASSERTION}|tax-year=2025", itemized_assertion)},
-        )
-
-    # Mandatory absence declarations for Schedule A boundaries (required for
-    # attachment completeness) and Schedule 1-A (required for line 13b).
-    if assert_boundary_declarations:
-        declared = dict.fromkeys(SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS, "yes")
-        if boundary_declarations:
-            declared.update(boundary_declarations)
-        for symbol, value in declared.items():
-            short = symbol.rsplit(".", 1)[-1]
-            add(
-                "assertion",
-                {"finding": _attested(f"demo.{short}", f"{symbol}|tax-year=2025", value)},
-            )
-
     if assert_schedule1a_amounts:
         for fact in SCHEDULE1A_AMOUNTS:
             add("assertion", {"finding": _attested(f"demo.{fact.rsplit('.', 1)[-1]}", f"{fact}|tax-year=2025", 0)})
@@ -335,7 +298,6 @@ def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], di
         actor=USER,
         withhold=(
             NO_MORTGAGE_STATEMENT_FLAG,
-            *SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS,
             *SCHEDULE1A_AMOUNTS,
         ),
     ))
@@ -402,41 +364,6 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertEqual(status["resolved"]["disposition"], "guard_inapplicable")
         row = _by_artifact(report)[LINE8A_RULE]
         self.assertEqual(row["disposition"], "published")
-
-    def test_no_f1098_statement_uses_legacy_itemized_assertion(self) -> None:
-        """A closed-empty family leaves the generic itemized assertion available."""
-        acts = _qualified_f1098_acts(interest=None, itemized_assertion=20000.0, scope_flag_value=True)
-        report, model = _run(acts, "demo.f1098.t2.no-statement")
-        self.assertEqual(_published_numeric(model, "line-12e"), 20000.0)
-        status = _attachment_status(model, ATTACHMENT_ID)
-        self.assertEqual(status["resolved"]["disposition"], "guard_inapplicable")
-
-    def test_no_f1098_statement_below_standard_uses_standard(self) -> None:
-        acts = _qualified_f1098_acts(interest=None, itemized_assertion=1000.0, scope_flag_value=True)
-        report, model = _run(acts, "demo.f1098.t2.no-statement-below")
-        self.assertEqual(_published_numeric(model, "line-12e"), STANDARD_DEDUCTION_SINGLE)
-
-    def test_an_entered_itemized_total_beside_a_form_1098_is_asked_about(self) -> None:
-        """The total can't be built from the statement, so it is neither used nor dropped in silence."""
-        acts = _qualified_f1098_acts(interest=5000.0, itemized_assertion=500000.0)
-        report, model = _run(acts, "demo.f1098.t2.guard")
-        self.assertEqual(_disposition(model, "line-12e"), "blocked")
-        row = _by_artifact(report)["tax.us.2025.rule.form1040-line12e"]
-        self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", ["tax.us.2025.deductions.itemized"]))
-
-    def test_an_entered_itemized_total_beside_an_open_statement_is_asked_about_or_loses(self) -> None:
-        """The interest can't beat the standard deduction, so nothing about the loan is asked."""
-        for entered, expected in ((9000.0, STANDARD_DEDUCTION_SINGLE), (21000.0, None)):
-            with self.subTest(entered=entered):
-                # A balance over the debt limit leaves open how much of the interest counts.
-                acts = _qualified_f1098_acts(interest=9000.0, box2=900000.0, itemized_assertion=entered)
-                report, model = _run(acts, f"demo.f1098.t2.open-{int(entered)}")
-                self.assertEqual(_by_artifact(report)[LINE8A_RULE]["disposition"], "blocked")
-                if expected is None:
-                    row = _by_artifact(report)["tax.us.2025.rule.form1040-line12e"]
-                    self.assertEqual(row["missing"], ["tax.us.2025.deductions.itemized"])
-                else:
-                    self.assertEqual(_published_numeric(model, "line-12e"), expected)
 
     def test_multiple_statements_without_borrowing_links_add_up(self) -> None:
         acts = _qualified_f1098_acts(interest=15000.0, second_statement_interest=5000.0)
@@ -548,7 +475,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
             self.assertEqual(_disposition(model, line), "blocked")
 
     def test_closed_statement_proves_receipt_without_the_scope_answer(self) -> None:
-        acts = _qualified_f1098_acts(interest=20000.0, itemized_assertion=0.0, assert_scope_flag=False)
+        acts = _qualified_f1098_acts(interest=20000.0, assert_scope_flag=False)
         report, model = _run(acts, "demo.f1098.t2.receipt-proved")
         rows = _by_artifact(report)
         scope = rows[MORTGAGE_STATEMENT_RULE]
@@ -557,10 +484,9 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertEqual(_published_numeric(model, "line-12e"), 20000.0)
 
     def test_no_statement_answer_conflicts_with_a_closed_statement(self) -> None:
-        """A contradictory scope declaration cannot unlock the raw itemized amount."""
+        """A contradictory scope declaration stops the deduction."""
         acts = _qualified_f1098_acts(
             interest=40000.0,
-            itemized_assertion=500000.0,
             assert_scope_flag=True,
             scope_flag_value=True,
         )
@@ -576,88 +502,12 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertIn(MORTGAGE_STATEMENT_EFFECTIVE, line12e_row["missing"])
 
         self.assertEqual(_disposition(model, "line-12e"), "blocked")
-        self.assertNotEqual(_published_numeric(model, "line-12e"), 500000.0)
 
         # The independently-derived Schedule A figure is unaffected - it
         # still derives $40,000 and Schedule A is still marked required;
         # the contradiction is caught at mortgage-statement-effective, not by silencing line8a.
         line8a_row = rows[LINE8A_RULE]
         self.assertEqual(line8a_row["disposition"], "published")
-
-    def test_schedule_a_boundary_missing_declaration_blocks_attachment(self) -> None:
-        """Omitting the Schedule A boundary absence declarations blocks the
-        attachment as incomplete even when mortgage interest exceeds the
-        standard deduction."""
-        acts = _qualified_f1098_acts(interest=20000.0, boundary_declarations={}, assert_boundary_declarations=False)
-        report, model = _run(acts, "demo.f1098.t2.boundary-missing")
-
-        status = _attachment_status(model, ATTACHMENT_ID)
-        self.assertEqual(status["resolved"]["disposition"], "blocked")
-
-        rows = _by_artifact(report)
-        attachment_row = rows[ATTACHMENT_ID]
-        self.assertEqual(attachment_row["disposition"], "blocked")
-        self.assertEqual(attachment_row["code"], "DEPENDENCY_ABSENT")
-        for symbol in SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS:
-            self.assertIn(symbol, attachment_row["missing"])
-
-        # The individual boundary rule for the undeclared category blocks
-        # too, exactly like every other now-mandatory declaration in this
-        # corpus - never a silent "true".
-        boundary_row = rows["tax.us.2025.rule.schedule-a-boundary-no-charitable"]
-        self.assertEqual(boundary_row["disposition"], "blocked")
-        self.assertEqual(boundary_row["code"], "DEPENDENCY_ABSENT")
-
-    def test_schedule_a_boundary_declared_present_blocks_attachment(self) -> None:
-        """A category declared present (real, unreported medical expenses -
-        "no" rather than "yes") must never be silently excluded: the
-        attachment's completeness.required_answers value-checks "yes"
-        specifically, so a genuine "no" (a real category the milestone does
-        not support deriving) also blocks required-and-incomplete, rather
-        than passing merely because *something* was asserted."""
-        acts = _qualified_f1098_acts(interest=20000.0, boundary_declarations={SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS[0]: "no"})
-        report, model = _run(acts, "demo.f1098.t2.boundary-present")
-
-        status = _attachment_status(model, ATTACHMENT_ID)
-        self.assertEqual(status["resolved"]["disposition"], "blocked")
-        rows = _by_artifact(report)
-        attachment_row = rows[ATTACHMENT_ID]
-        self.assertEqual(attachment_row["disposition"], "blocked")
-        self.assertEqual(attachment_row["code"], "COMPLETENESS_VALUE_VIOLATION")
-
-    def test_schedule_a_boundary_corrected_declaration_lifecycle(self) -> None:
-        """A return that first declares a category present ("no") and later
-        corrects it to absent ("yes") - a genuine lifecycle correction, not
-        a bypass - reaches required-and-complete on the corrected value,
-        exactly like this corpus's other free-supersession categorical
-        facts (compare the Form 1098 box1 same-identity correction test)."""
-        acts = _qualified_f1098_acts(interest=20000.0, boundary_declarations={SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS[0]: "no"})
-        adoption = acts.pop()
-        acts.append(
-            {
-                "schema": "act.v1",
-                "act_id": f"demo.f1098.t2.act.{len(acts):03d}",
-                "kind": "assertion",
-                "actor": USER,
-                "at": "2026-08-09T13:30:00Z",
-                "committed_against": len(acts),
-                "payload": {
-                    "finding": _attested(
-                        "demo.no-medical-declared.correction",
-                        f"{SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS[0]}|tax-year=2025",
-                        "yes",
-                    )
-                },
-            }
-        )
-        adoption["committed_against"] = len(acts)
-        acts.append(adoption)
-        report, model = _run(acts, "demo.f1098.t2.boundary-corrected")
-
-        status = _attachment_status(model, ATTACHMENT_ID)
-        self.assertEqual(status["resolved"]["disposition"], "published")
-        rows = _by_artifact(report)
-        self.assertEqual(rows[ATTACHMENT_ID]["disposition"], "published")
 
     def test_missing_schedule1a_amounts_block_line13b(self) -> None:
         """Omitting the Schedule 1-A amounts blocks line 13b with DEPENDENCY_ABSENT

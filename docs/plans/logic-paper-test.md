@@ -259,9 +259,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - Two statements are taken to report different payments, not a copy or a
        correction of the same ones. The node says so.
-     - An itemized total the person enters beside a Form 1098 is asked about, unless
-       it equals the total worked out here or neither one could beat the standard
-       deduction. It was ignored without a word.
+     - An itemized total the person entered beside a Form 1098 was asked about. There is no
+       such total now: each deduction is listed, and adds to the interest.
      - The app doesn't work out the Publication 936 limit itself. *Planned.*
    - *Form 1099-K. Built.* The entry at the top of Schedule 1 takes payments that were
      included in error or were for personal items sold at a loss. New: the page asks
@@ -776,8 +775,8 @@ Each item is its own reviewed change, and each gets a logic review.
        whatever their interest. Today a "yes" below the limit is ignored.
      - *Planned:* the other half of line 7a, whether FinCEN Form 114 is required, isn't
        recorded. Line 7b takes "another country" without its name.
-     - *Planned:* Schedule A needs seven answers that nobody is asked for, such as "no
-       charitable gifts". Most people who itemize have some, so they can't be assumed.
+     - Schedule A needs seven answers that nobody is asked for, such as "no charitable
+       gifts". Most people who itemize have some, so they can't be assumed. *Fixed* below.
      - *Planned:* a home loan linked to its Form 1098 is asked about on its own card. When it
        has no yearly balance limit, or no word that it is one continuing loan, the lines
        that wait say nothing. Nor do they when there is other debt on the home.
@@ -797,6 +796,33 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* the balance in box 2 is asked for even when the loans are already over the
        limit without it.
      - Student loan statements keep their own sentences.
+   - *Itemized deductions (Schedule A). Built.* The app took mortgage interest and gambling
+     losses, or one total the person worked out. Schedule A was held back until the person
+     declared that they had none of seven other kinds, and no question asked for that. Now:
+     - The person lists each deduction with what it is and how much it was. The app applies
+       the limits: medical costs above 7.5% of income, state and local taxes up to $40,000
+       (less at high incomes, half on a separate return), and gifts up to 60% of income.
+     - One assumption on record, that everything is listed, replaces the declarations. It
+       names property tax, state tax, gifts and medical bills, because most people have one.
+     - If everything listed, all of the mortgage interest and the gambling losses can't beat
+       the standard deduction together, it is used. What each deduction is isn't asked then,
+       and income isn't read.
+     - Listed deductions add to a Form 1098 and to gambling losses. A total entered beside
+       either one used to stop the return.
+     - Schedule A comes with the return whenever itemizing is larger, and lists the amounts.
+     Decided provisionally:
+     - The person applies four limits before entering an amount: the lower limits on some
+       gifts (Publication 526), investment interest (Form 4952), a disaster loss (Form 4684),
+       and mortgage interest with no Form 1098 (Publication 936). The questions say so.
+     - The larger deduction is always taken. Someone can choose to itemize for less, which can
+       help on a state return. That isn't offered.
+     Left open:
+     - *Planned:* state tax on Form W-2, box 17, and property tax on Form 1098, box 10, are on
+       forms the person has. Neither box is recorded, so they are typed in again.
+     - *Planned:* taxes deducted here can bring on the alternative minimum tax, which is
+       assumed not to apply.
+     - Only one of state income tax and sales tax can be deducted. The question says so, and
+       nothing checks it.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1182,6 +1208,18 @@ Each item is its own reviewed change, and each gets a logic review.
     below the balance, and interest that is both a nominee's and split. *Planned.*
   - Someone who says they file Form 2555, and also that no unusual situation applies, has the
     earned income credit stopped without being told the two disagree. *Planned.*
+- **Step 6, itemized deductions.** Each kind was tried below and above its limit, at incomes
+  around each threshold and with each filing status. 600 returns made up at random matched a
+  separate version of the form.
+  - Someone with a mortgage and property tax had to add the two up, and the return then
+    stopped, because the total disagreed with the form. *Fixed.*
+  - Saying "no" to "no charitable gifts" stopped Schedule A with nowhere to enter the gift.
+    *Fixed.*
+  - Gambling losses with cents put cents on line 12e. *Fixed.*
+  - The question about what a deduction is would have been asked of everyone who lists one.
+    It is asked only when the total could beat the standard deduction. *Fixed.*
+  - The assumption that nothing else could be itemized is wrong for most people, and costs
+    them money only when the total beats the standard deduction. *Kept,* on record.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

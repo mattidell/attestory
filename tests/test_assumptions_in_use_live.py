@@ -13,7 +13,7 @@ import pytest
 
 from tests import core_v1
 from tools import reference_outputs as ro
-from tools.generate_stage3_scenarios import P, Return, _mortgage, _wages
+from tools.generate_stage3_scenarios import P, Return, _wages
 
 pytestmark = pytest.mark.live
 
@@ -108,9 +108,3 @@ def test_a_blank_box_is_listed_beside_a_filled_one(withheld: tuple[int | None, .
     lines, assumed = _run(_interest(*withheld))
     assert lines[P + "form1040.line-25b"][1] == sum(box4 or 0 for box4 in withheld)
     assert ("f1099int.box4-withholding" in assumed) is listed
-
-
-def test_no_itemized_total_is_listed_beside_a_mortgage_statement() -> None:
-    r = Return()
-    _mortgage(r)
-    assert "deductions.itemized" in _run(r)[1]

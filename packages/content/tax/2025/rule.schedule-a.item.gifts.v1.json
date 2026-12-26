@@ -1,0 +1,102 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.item.gifts",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.schedule-a.item.amount",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.schedule-a.could-exceed-standard",
+    "tax.us.2025.schedule-a.item.amount",
+    "tax.us.2025.schedule-a.item.kind"
+  ],
+  "pins": [],
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule-a.could-exceed-standard"
+    },
+    "right": 1
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.schedule-a.item.kind",
+              "version": "v1"
+            },
+            "value": "gift-of-money"
+          }
+        },
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.schedule-a.item.kind",
+              "version": "v1"
+            },
+            "value": "gift-of-property"
+          }
+        },
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.schedule-a.item.kind",
+              "version": "v1"
+            },
+            "value": "gift-carried-over"
+          }
+        }
+      ]
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule-a.item.amount"
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule-a.item.gifts",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule-a.could-exceed-standard",
+      "tax.us.2025.schedule-a.item.amount",
+      "tax.us.2025.schedule-a.item.kind"
+    ]
+  },
+  "citations": [],
+  "notes": "One listed deduction's amount if it is one of gift of money, gift of property, gift carried over."
+}

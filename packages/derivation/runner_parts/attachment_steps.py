@@ -249,8 +249,8 @@ def attachment_completeness(
     # Completeness: every required answer's presence is checked
     # independently before any value is read (ADR-0036 decision 4) - a
     # missing answer never masks, nor is masked by, another's presence.
-    completeness = rule["completeness"]
-    answer_specs: dict[str, dict[str, Any]] = {a["symbol"]: a for a in completeness["required_answers"]}
+    completeness = rule.get("completeness", {})
+    answer_specs: dict[str, dict[str, Any]] = {a["symbol"]: a for a in completeness.get("required_answers", [])}
     required_answers: list[str] = list(answer_specs)
     branch_requirements = completeness.get("branch_requirements", [])
 

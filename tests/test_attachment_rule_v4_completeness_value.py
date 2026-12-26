@@ -3,7 +3,7 @@
 Hand-written positive and negative instances for the `check: "value"`
 required-answer shape, plus package_validation's equals-in-domain guard.
 ADR-0055 introduced the shape as attachment-rule.v4; it is part of the one
-squashed ``attachment-rule.v1``. On the current core (v1) the Schedule A
+squashed ``attachment-rule.v1``. On the current core (v1) the Schedule D
 attachment carries value-checked answers, so it is the committed instance.
 This module covers the static shape only.
 """
@@ -19,8 +19,8 @@ from packages.derivation.package_validation import validate_package
 from tests import core_v1
 from tools.package_successor import load_corpus
 
-ATTACHMENT = "attachment.schedule-a.json"
-ANSWER = "tax.us.2025.schedule-a-boundary.no-medical-declared"
+ATTACHMENT = "attachment.schedule-d.json"
+ANSWER = "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources"
 
 
 def _answer(**fields: Any) -> dict[str, Any]:

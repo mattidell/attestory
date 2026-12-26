@@ -44,6 +44,7 @@ LINE8A, LINE16, TOTAL, LINE12E = (P + "schedule-a.line8a", P + "schedule-a.line1
 WINNINGS = P + "gambling.b1-winnings-subtotal"
 LOSSES = P + "gambling.losses-subtotal"
 PART_8A, PART_16 = "line-8a-home-mortgage-interest", "line-16-gambling-losses"
+NONE_LISTED = {"part_id": "listed-deductions", "reason": "family_empty"}
 
 
 class Run:
@@ -103,7 +104,7 @@ def itemizer(losses: list[float], *, mortgage: float | None = 20000.0, winnings:
     acts = w2g_return(winnings, withheld)
     if mortgage is not None:
         acts = c.add_mortgage_itemizer(acts, mortgage)
-    return c.declare_no_other_line16(c.add_gambling_losses(acts, losses))
+    return c.add_gambling_losses(acts, losses)
 
 
 def dec(text: Any) -> Decimal:
@@ -118,7 +119,7 @@ class HandValues(unittest.TestCase):
         self.assertEqual(new.blocked(), set())
         self.assertEqual(list(new.parts()), [PART_8A, PART_16])
         value = new.pubs[SCHEDULE_A]["value"]
-        self.assertEqual(value["omitted_parts"], [])
+        self.assertEqual(value["omitted_parts"], [NONE_LISTED])
         self.assertEqual(dec(new.parts()[PART_8A]["tie_out"]["line_value"]), 20000)
         sixteen = new.parts()[PART_16]
         self.assertEqual((dec(sixteen["part_sum"]), dec(sixteen["limited_to"]["value"]), dec(sixteen["tie_out"]["line_value"]), dec(sixteen["not_counted"])),
@@ -132,7 +133,7 @@ class HandValues(unittest.TestCase):
         new = run(acts, "demo.alp.c2")
         self.assertEqual(new.blocked(), set())
         self.assertEqual(list(new.parts()), [PART_16])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_8A, "reason": "family_empty"}])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_8A, "reason": "family_empty"}, NONE_LISTED])
         sixteen = new.parts()[PART_16]
         self.assertEqual((dec(sixteen["part_sum"]), dec(sixteen["limited_to"]["value"]), dec(sixteen["tie_out"]["line_value"]), dec(sixteen["not_counted"])),
                          (20000, 20000, 20000, 0))
@@ -141,7 +142,7 @@ class HandValues(unittest.TestCase):
     def test_case_3_no_losses_itemizes_only_line_8a(self) -> None:
         new = run(itemizer([]), "demo.alp.c3")
         self.assertEqual(list(new.parts()), [PART_8A])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, NONE_LISTED])
         self.assertEqual(dec(new.parts()[PART_8A]["tie_out"]["line_value"]), 20000)
         self.assertEqual(new.value(LINE12E), 20000)
 
@@ -171,10 +172,10 @@ class HandValues(unittest.TestCase):
         self.assertEqual(new.disposition("rule.attachment.schedule-a")["guard_result"], False)
 
     def test_losses_with_no_winnings_leave_the_line_16_part_out(self) -> None:
-        acts = c.declare_no_other_line16(c.add_gambling_losses(c.add_mortgage_itemizer(c.base_return(), 20000.0), [2000.0]))
+        acts = c.add_gambling_losses(c.add_mortgage_itemizer(c.base_return(), 20000.0), [2000.0])
         new = run(acts, "demo.alp.nowin")
         self.assertEqual(list(new.parts()), [PART_8A])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, NONE_LISTED])
         self.assertEqual(new.value(LINE16), 0)
 
     def test_the_limited_part_pins_the_winnings_subtotal(self) -> None:
@@ -209,8 +210,8 @@ class _Schemas:
         return None
 
 
-FAMILY_8A, FAMILY_16 = P + "f1098", P + "gambling.losses"
-BOX1, LOSS = P + "f1098.box1-mortgage-interest", P + "gambling.loss"
+FAMILY_8A, FAMILY_16, FAMILY_LISTED = P + "f1098", P + "gambling.losses", P + "schedule-a.items"
+BOX1, LOSS, LISTED = P + "f1098.box1-mortgage-interest", P + "gambling.loss", P + "schedule-a.item.amount"
 
 
 def _rule() -> dict[str, Any]:
@@ -218,18 +219,16 @@ def _rule() -> dict[str, Any]:
 
 
 def _fake_run(*, line8a: str | None, line16: str | None, mortgage: list[str], losses: list[str], losses_subtotal: str = "0",
-              winnings: str | None = "6000", admitted: tuple[str, ...] = (FAMILY_8A, FAMILY_16)) -> _Run:
-    rule = _rule()
+              winnings: str | None = "6000", admitted: tuple[str, ...] = (FAMILY_8A, FAMILY_16, FAMILY_LISTED)) -> _Run:
     run_: Any = object.__new__(_Run)
     run_.ctx = SimpleNamespace(
         run_id="demo.run.alp", adoption_pin={"role": "adoption", "id": "demo.package", "version": "v1"}, governance_pins=[],
         parameters={P + "parameter.default-zero": {"values": "0"}},
-        family_declarations=[{"id": FAMILY_8A, "member_predicate": {"fact_type": BOX1}}, {"id": FAMILY_16, "member_predicate": {"fact_type": LOSS}}],
+        family_declarations=[{"id": FAMILY_8A, "member_predicate": {"fact_type": BOX1}}, {"id": FAMILY_16, "member_predicate": {"fact_type": LOSS}},
+                             {"id": FAMILY_LISTED, "member_predicate": {"fact_type": LISTED}}],
     )
     run_.schemas = _Schemas()
     symbols = {P + "schedule-a.excess-over-standard": "100"}
-    for answer in rule["completeness"]["required_answers"]:
-        symbols[answer["symbol"]] = answer["equals"]
     for name, value in ((LINE8A, line8a), (LINE16, line16), (LOSSES, losses_subtotal if losses else None), (WINNINGS, winnings)):
         if value is not None:
             symbols[name] = value
@@ -237,8 +236,8 @@ def _fake_run(*, line8a: str | None, line16: str | None, mortgage: list[str], lo
         symbols.setdefault(LOSSES, losses_subtotal)
     run_.symbols = symbols
     run_.symbol_pin = {name: (f"finding:{name}", "v1", "input", "assertion") for name in symbols}
-    run_.sources = {BOX1: list(mortgage), LOSS: list(losses)}
-    run_.source_fids = {BOX1: [f"demo.m.{i}" for i in range(len(mortgage))], LOSS: [f"demo.l.{i}" for i in range(len(losses))]}
+    run_.sources = {BOX1: list(mortgage), LOSS: list(losses), LISTED: []}
+    run_.source_fids = {BOX1: [f"demo.m.{i}" for i in range(len(mortgage))], LOSS: [f"demo.l.{i}" for i in range(len(losses))], LISTED: []}
     run_.source_finding_versions = {fid: "v1" for ids in run_.source_fids.values() for fid in ids}
     run_.admissions = {family: SimpleNamespace() for family in admitted}
     run_.publications, run_.dispositions, run_.blocked, run_.resolved = [], [], [], set()
@@ -286,7 +285,7 @@ class Guards(unittest.TestCase):
         r = _fake_run(line8a=None, line16=None, mortgage=[], losses=[], winnings=None)
         self.assertEqual(r.attempt_attachment(_rule()), "blocked")
         self.assertEqual((r.dispositions[-1]["code"], r.dispositions[-1]["missing"]), ("DEPENDENCY_ABSENT", [LINE16]))
-        r2 = _fake_run(line8a=None, line16="0", mortgage=[], losses=[], admitted=(FAMILY_16,))
+        r2 = _fake_run(line8a=None, line16="0", mortgage=[], losses=[], admitted=(FAMILY_16, FAMILY_LISTED))
         self.assertEqual(r2.attempt_attachment(_rule()), "blocked")
         self.assertEqual((r2.dispositions[-1]["code"], r2.dispositions[-1]["missing"]), ("DEPENDENCY_ABSENT", [FAMILY_8A]))
 
@@ -331,7 +330,6 @@ def _schedule_a_package() -> str:
     keep = {SCHEDULE_A_RULE} | families
     keep |= {m["id"] for m in package["members"] if corpus[(m["id"], m["version"])].get("publishes") in symbols}
     fact_types = {corpus[(f, pins[f]["version"])]["member_predicate"]["fact_type"] for f in families}
-    fact_types |= {a["fact_type"]["id"] for a in citizen["completeness"]["required_answers"]}
     keep |= {
         m["id"] for m in package["members"]
         if corpus[(m["id"], m["version"])].get("schema") == "bundle.v1"

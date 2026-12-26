@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-a.item.kind",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule-a-item-kind",
+  "question": "What is this deduction? Choose medical and dental costs; state and local income tax, or sales tax instead (count only one of them); real estate tax; tax on personal property, such as a car, that goes by its value; another tax, such as foreign income tax if you take no credit for it; home mortgage interest not on a Form 1098; points not on a Form 1098; investment interest; a gift of money to charity; a gift of property to charity; a gift carried over from an earlier year; a loss from a federally declared disaster; or something else on the list for line 16, other than gambling losses.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

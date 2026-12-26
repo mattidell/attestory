@@ -2,7 +2,7 @@
   "schema": "attachment-rule.v1",
   "id": "tax.us.2025.rule.attachment.schedule-a",
   "version": "v5",
-  "title": "Schedule A (Itemized Deductions): a conditional two-part itemization. The line 8a part applies only when the Form 1098 family is closed with a statement, so a losses-only itemizer is no longer blocked on line 8a. The line 16 part applies only when line 16 is nonzero; it shows the recorded gambling losses as reported and ties line 16 to the lesser of those losses and the gambling winnings (Form W-2G box 1 subtotal), with the amount not counted recorded. Losses with no Form W-2G leave line 16 at 0 and the part out.",
+  "title": "Schedule A (Itemized Deductions). The line 8a part applies when a Form 1098 is on record, the line 16 part when gambling losses count, and the listed part when any other deduction is listed. The listed part shows each amount before the limits on lines 4, 5e and 14.",
   "scope": {
     "tax_year": 2025,
     "jurisdiction": "US-federal",
@@ -95,73 +95,37 @@
           "label": "gambling winnings"
         }
       }
-    }
-  ],
-  "completeness": {
-    "required_answers": [
-      {
-        "symbol": "tax.us.2025.schedule-a-boundary.no-medical-declared",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-a-boundary.no-medical-declared",
+    },
+    {
+      "part_id": "listed-deductions",
+      "label": "Everything else listed, before any limit",
+      "authority": {
+        "kind": "single_family",
+        "source_family": {
+          "id": "tax.us.2025.schedule-a.items",
           "version": "v1"
-        },
-        "check": "value",
-        "equals": "yes"
+        }
       },
-      {
-        "symbol": "tax.us.2025.schedule-a-boundary.no-salt-declared",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-a-boundary.no-salt-declared",
-          "version": "v1"
-        },
-        "check": "value",
-        "equals": "yes"
-      },
-      {
-        "symbol": "tax.us.2025.schedule-a-boundary.no-other-interest-declared",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-a-boundary.no-other-interest-declared",
-          "version": "v1"
-        },
-        "check": "value",
-        "equals": "yes"
-      },
-      {
-        "symbol": "tax.us.2025.schedule-a-boundary.no-investment-interest-declared",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-a-boundary.no-investment-interest-declared",
-          "version": "v1"
-        },
-        "check": "value",
-        "equals": "yes"
-      },
-      {
-        "symbol": "tax.us.2025.schedule-a-boundary.no-charitable-declared",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-a-boundary.no-charitable-declared",
-          "version": "v1"
-        },
-        "check": "value",
-        "equals": "yes"
-      },
-      {
-        "symbol": "tax.us.2025.schedule-a-boundary.no-casualty-theft-declared",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-a-boundary.no-casualty-theft-declared",
-          "version": "v1"
-        },
-        "check": "value",
-        "equals": "yes"
-      },
-      {
-        "symbol": "tax.us.2025.schedule-a-boundary.no-other-line16-declared",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-a-boundary.no-other-line16-declared",
-          "version": "v1"
-        },
-        "check": "value",
-        "equals": "yes"
+      "applies_when": "family_nonempty",
+      "row_sets": [
+        {
+          "rows": {
+            "op": "collect_members",
+            "member_fact_type": {
+              "id": "tax.us.2025.schedule-a.item.amount",
+              "version": "v1"
+            },
+            "source_family": {
+              "id": "tax.us.2025.schedule-a.items",
+              "version": "v1"
+            }
+          },
+          "subtotal_symbol": "tax.us.2025.schedule-a.items-total"
+        }
+      ],
+      "tie_out": {
+        "line_symbol": "tax.us.2025.schedule-a.items-total"
       }
-    ]
-  }
+    }
+  ]
 }

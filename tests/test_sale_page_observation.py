@@ -2,7 +2,7 @@
 
 The noncovered sales matrix already covers the covered sale and its correction.
 Here we check the extra details from the capture, including attachment totals,
-the absence of an answer versus a stale answer and the two Schedule A boundaries.
+the absence of an answer versus a stale answer, and Schedule A.
 """
 
 from __future__ import annotations
@@ -25,19 +25,7 @@ SCHEDULE_A = ccr.P + "rule.attachment.schedule-a"
 
 def _saved(acts: list[dict[str, Any]], case: str) -> tuple[dict[str, Any], dict[str, Any]]:
     run_id = "demo.sale." + case
-    withhold = (ccr.NO_OTHER_LINE16,) if case.startswith("itemized") else (CLOSURE,)
-    finished = _finish_sale(acts, run_id, withhold=withhold)
-    if case.startswith("itemized"):
-        declared = {
-            f["fact_id"].split("|")[0] for act in finished
-            if (f := act["payload"].get("finding")) and f["value"] == "yes"
-        }
-        assert {ccr.P + "schedule-a-boundary.no-" + name + "-declared" for name in (
-            "medical", "salt", "other-interest", "investment-interest", "charitable",
-            "casualty-theft", "gambling-other",
-        )} <= declared
-        assert ccr.P + "schedule1a.no-additional-deductions-declared" in declared
-        assert (ccr.NO_OTHER_LINE16 in declared) == (case == "itemized-complete")
+    finished = _finish_sale(acts, run_id, withhold=() if case == "itemized" else (CLOSURE,))
     return saved_projection(finished, run_id, subject_id=ccr.USER)
 
 
@@ -73,18 +61,15 @@ def test_noncovered_answer_targets(world: SimpleNamespace, case: str) -> None:
 
 @pytest.mark.parametrize("case,interest,deduction,status", [
     ("one_mortgage", 4000, 15750, "guard_inapplicable"),
-    ("itemized-missing", 20000, 20000, "blocked"),
-    ("itemized-complete", 20000, 20000, "published"),
+    ("itemized", 20000, 20000, "published"),
 ])
-def test_schedule_a_boundary_on_the_saved_return(
+def test_schedule_a_on_the_saved_return(
     world: SimpleNamespace, case: str, interest: int, deduction: int, status: str,
 ) -> None:
     if case == "one_mortgage":
         acts = world.cases[case]
     else:
         acts = ccr.add_mortgage_itemizer(ccr.base_return(), float(interest))
-        if case == "itemized-complete":
-            acts = ccr.declare_no_other_line16(acts)
     model, report = _saved(acts, case)
     findings = model["mortgageBorrowingExplanation"]["line8aFindings"]
     assert [f["value"] for f in findings if f["symbol"] == ccr.P + "schedule-a.line8a"] == [interest]
@@ -92,11 +77,7 @@ def test_schedule_a_boundary_on_the_saved_return(
     assert line["value"] == deduction
     attachment, = (a for a in model["attachments"] if a["id"] == SCHEDULE_A)
     assert attachment["resolved"]["disposition"] == status
-    if case.startswith("itemized"):
+    if case == "itemized":
         row, = (r for r in report["dispositions"] if r["artifact_id"] == SCHEDULE_A)
         assert row["disposition"] == status
-        if status == "blocked":
-            assert row["code"] == "DEPENDENCY_ABSENT"
-            assert row["missing"] == [ccr.NO_OTHER_LINE16]
-        else:
-            assert not row.get("missing")
+        assert not row.get("missing")

@@ -300,7 +300,7 @@ def test_form1098_paths() -> None:
     """Recorded statement (single or joint), agreed, nothing recorded, and family open with nothing recorded."""
     for case in ("m1-stmt-silent", "m1-stmt-agreed", "m1-joint-stmt-silent"):
         result = run(case)
-        assert result["blocked"] == {} and result["values"][LINE_12E] == "40000.0", case
+        assert result["blocked"] == {} and result["values"][LINE_12E] == "40000", case
     assert _asks(run("m1-none-silent"), "12e", Q_1098)
     # Decision 9: nothing recorded, family open, unanswered asks completeness only.
     open_new = run("m1-none-open-silent")

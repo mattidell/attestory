@@ -17,16 +17,7 @@
     "args": [
       {
         "op": "conditional_dependency_set",
-        "condition": {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "count",
-            "name": "tax.us.2025.f1098.box1-mortgage-interest",
-            "source_set": "tax.us.2025.f1098"
-          },
-          "right": 0
-        },
+        "condition": true,
         "members": [
           {
             "op": "ref",
@@ -37,28 +28,13 @@
       {
         "op": "conditional_dependency_set",
         "condition": {
-          "op": "any",
-          "args": [
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "count",
-                "name": "tax.us.2025.f1098.box1-mortgage-interest",
-                "source_set": "tax.us.2025.f1098"
-              },
-              "right": 0
-            },
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.schedule-a.could-exceed-standard"
-              },
-              "right": 1
-            }
-          ]
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.could-exceed-standard"
+          },
+          "right": 1
         },
         "members": [
           {
@@ -72,28 +48,13 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "all",
-      "args": [
-        {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "count",
-            "name": "tax.us.2025.f1098.box1-mortgage-interest",
-            "source_set": "tax.us.2025.f1098"
-          },
-          "right": 0
-        },
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.could-exceed-standard"
-          },
-          "right": 0
-        }
-      ]
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.could-exceed-standard"
+      },
+      "right": 0
     },
     "then": 0,
     "else": {

@@ -45,10 +45,7 @@ INTERNAL = {
     "interest.current-year-adjustment.pairing-scoped",
 }
 # Known gaps, each planned in docs/plans/logic-paper-test.md. Remove one here when it gets a question.
-PLANNED = {
-    f"schedule-a-boundary.no-{name}-declared" for name in (
-        "medical", "salt", "other-interest", "investment-interest", "charitable", "casualty-theft", "other-line16")
-} | {  # Asked on the card for a home loan, but the lines that wait for them give no reason.
+PLANNED = {  # Asked on the card for a home loan, but the lines that wait for them give no reason.
     "mortgage.continuing-borrowing", "f1098.borrowing-year-ceiling",
 }
 

@@ -82,10 +82,10 @@ def test_a_scenario_reaches_its_bottom_line_on_visible_assumptions(
     assert (P + assumed).encode() in page
 
 
-def test_an_answer_replaces_the_assumed_standard_deduction(tmp_path: Path) -> None:
+def test_a_listed_deduction_replaces_the_standard_deduction(tmp_path: Path) -> None:
     model, _ = _open("exception-itemized", tmp_path)
     assert str(_lines(model)["12e"]["value"]) == "17900"
-    assert not [n for n in model["assumptionTree"]["nodes"].values() if n["symbol"] == P + "deductions.itemized"]
+    assert _node(model, "schedule-a.total")["value"] == "17900"
 
 
 def test_a_cosigner_withholds_the_mortgage_and_the_lines_after_it(tmp_path: Path) -> None:

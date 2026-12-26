@@ -27,7 +27,6 @@ import pytest
 # Codes the record keeps that an earlier record schema collapsed to
 # DEPENDENCY_INVALID.
 KEPT_BLOCK_CODES = frozenset({
-    "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
     "FAMILY_VALIDATION_BLOCKED",
     "LOOKUP_MISS",
     "EXCLUSIVE_PRESENCE_CONFLICT",

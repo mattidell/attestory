@@ -482,30 +482,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-casualty-theft",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-charitable",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-investment-interest",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-medical",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-other-interest",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-salt",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.schedule-a-excess-over-standard",
       "version": "v1"
     },
@@ -651,10 +627,6 @@
     },
     {
       "id": "tax.us.2025.rule.ssa1099-benefits-subtotal",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule-a-boundary.vocabulary",
       "version": "v1"
     },
     {
@@ -2478,10 +2450,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.deductions-itemized",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.f1099k-error-or-personal-loss-amount",
       "version": "v1"
     },
@@ -2916,6 +2884,18 @@
     {
       "id": "tax.us.2025.input-question.f1098-box2-outstanding-principal",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule-a.items.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-a-item-amount",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-a-item-kind",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -3076,15 +3056,6 @@
       },
       "mode": "optional_default",
       "symbol": "tax.us.2025.posture.source-completeness"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.deductions.itemized",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "itemized-deductions",
-      "symbol": "tax.us.2025.deductions.itemized"
     },
     {
       "fact_type": {
@@ -4792,12 +4763,6 @@
     },
     {
       "id": "tax.us.2025.citation.publication-550.tax-exempt-interest",
-      "role": "citation",
-      "schema": "citation.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation.schedule-a-boundary",
       "role": "citation",
       "schema": "citation.v1",
       "version": "v1"
@@ -7155,42 +7120,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-casualty-theft",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-charitable",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-investment-interest",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-medical",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-other-interest",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-salt",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.schedule-a-excess-over-standard",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -7615,12 +7544,6 @@
       "role": "field-mapping",
       "schema": "rule-artifact.v1",
       "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.schedule-a-boundary.vocabulary",
-      "role": "fact-type-bundle",
-      "schema": "bundle.v1",
-      "version": "v1"
     },
     {
       "id": "tax.us.2025.schedule-d-boundary.form8949-w.vocabulary",
@@ -12105,18 +12028,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.deductions-itemized-total-entered",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.deductions-itemized",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.f1099k-error-or-personal-loss-amount",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -14473,9 +14384,129 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule-a.items.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule-a.items",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.schedule-a-items",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-a-item-amount",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-a-item-kind",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.items-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.item.medical",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.medical",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.item.taxes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.taxes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.item.gifts",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.gifts",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.item.unlimited",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.unlimited",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.line4-medical",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule-a-tax-limit-income-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.schedule-a-tax-limit-share",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.line5e-taxes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.line14-gifts",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.listed-deductions",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "912cfeeb066dac0fcfde16ba21542ebe1768985326a090c07b979a60ff469a49",
+  "package_checksum": "4e548098a39e672d306bb039a81febdc76644a82dfb3a340d76de77270e85831",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

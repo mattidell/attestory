@@ -26,6 +26,7 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
 
 from tests import core_v1, test_tax_on_taxable_income_track1 as toti
+from tests.helpers.current_core_returns import add_listed_deduction
 from tests.helpers.current_core_upgrade import finish as _upgrade_finish
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,7 +47,6 @@ LINE_37 = "tax.us.2025.schedule1a.line37-enhanced-deduction-total"
 TIPS = "tax.us.2025.schedule1a.qualified-tips"
 TAXPAYER_SSN = "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
 SPOUSE_SSN = "tax.us.2025.senior-deduction.spouse-valid-ssn"
-ITEMIZED = "tax.us.2025.deductions.itemized"
 CAN_BE_CLAIMED = "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
 
 
@@ -70,7 +70,6 @@ def _senior_acts(
     spouse_blind: bool = False,
     taxpayer_ssn: str | None = None,
     spouse_ssn: str | None = None,
-    itemized: float | None = None,
     can_be_claimed: str | None = "no",
 ) -> list[dict[str, object]]:
     probe = toti._probe()
@@ -104,11 +103,6 @@ def _senior_acts(
         add(
             "assertion",
             {"finding": probe._attested("demo.sdd.spouse-ssn", f"{SPOUSE_SSN}|tax-year=2025", spouse_ssn)},
-        )
-    if itemized is not None:
-        add(
-            "assertion",
-            {"finding": probe._attested("demo.sdd.itemized", f"{ITEMIZED}|tax-year=2025", itemized)},
         )
     if can_be_claimed is not None:
         add(
@@ -280,7 +274,7 @@ class SeniorDeductionTrack1Tests(unittest.TestCase):
 
     def test_case_itemizing_still_applies(self) -> None:
         acts = _finish_v51(
-            _senior_acts(wages=60000, taxpayer_over_65=True, taxpayer_ssn="yes", itemized=20000),
+            add_listed_deduction(_senior_acts(wages=60000, taxpayer_over_65=True, taxpayer_ssn="yes"), 20000),
             "synthetic case: itemizing return with a 66-year-old",
         )
         pubs, blocked = _run(acts, "demo.sdd.case.itemize")

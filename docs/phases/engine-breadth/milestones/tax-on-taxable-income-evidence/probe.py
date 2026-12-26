@@ -202,29 +202,6 @@ def _base_acts(
         },
     )
 
-    # Schedule A boundary: no itemizable category declared (so the standard
-    # deduction path is taken cleanly).
-    add("bundle-adoption", {"bundle": _load_content("schedule-a-boundary.bundle.json")})
-    for cat in (
-        "no-medical",
-        "no-salt",
-        "no-other-interest",
-        "no-investment-interest",
-        "no-charitable",
-        "no-casualty-theft",
-        "no-gambling-other",
-    ):
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    f"demo.probe.schedule-a-boundary.{cat}",
-                    f"tax.us.2025.schedule-a-boundary.{cat}-declared|tax-year=2025",
-                    "yes",
-                )
-            },
-        )
-
     # QBI / Schedule 1-A: neither deduction declared.
     add("bundle-adoption", {"bundle": _load_content("qbi-schedule1a-scope.bundle.json")})
     add(

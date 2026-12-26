@@ -1,0 +1,95 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.listed-deductions",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule-a.could-exceed-standard",
+    "tax.us.2025.schedule-a.items-total",
+    "tax.us.2025.schedule-a.line4-medical",
+    "tax.us.2025.schedule-a.line5e-taxes",
+    "tax.us.2025.schedule-a.line14-gifts"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.could-exceed-standard"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.items-total"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.unlimited"
+          }
+        ]
+      },
+      "then": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.line4-medical"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.line5e-taxes"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.line14-gifts"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.unlimited"
+          }
+        ]
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule-a.listed-deductions",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule-a.could-exceed-standard",
+      "tax.us.2025.schedule-a.items-total",
+      "tax.us.2025.schedule-a.line4-medical",
+      "tax.us.2025.schedule-a.line5e-taxes",
+      "tax.us.2025.schedule-a.line14-gifts"
+    ]
+  },
+  "citations": [],
+  "notes": "Everything on Schedule A, line 17, but interest on a Form 1098 and gambling losses: lines 4, 5e and 14, and what has no limit here."
+}

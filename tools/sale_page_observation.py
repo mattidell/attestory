@@ -1425,16 +1425,7 @@ def main(argv: list[str] | None = None) -> int:
                     MORTGAGE_ITEMIZATION_COMPLETE_SCOPE_CASE["id"],
                 }
             ):
-                boundary_symbols = (
-                    "no-medical", "no-salt", "no-other-interest", "no-investment-interest",
-                    "no-charitable", "no-casualty-theft", "no-gambling-other",
-                )
-                for boundary in boundary_symbols:
-                    symbol = f"tax.us.2025.schedule-a-boundary.{boundary}-declared"
-                    helper._assert(acts, f"demo.spo.{boundary}", symbol, (), "yes")
                 helper._assert(acts, "demo.spo.schedule1a-no-additional", "tax.us.2025.schedule1a.no-additional-deductions-declared", (), "yes")
-            if complete_scope_supplement_mode or spec["id"] == MORTGAGE_ITEMIZATION_COMPLETE_SCOPE_CASE["id"]:
-                acts = helper.declare_no_other_line16(acts)
         else:
             acts = world.cases.get(spec["source_case"])
         if not isinstance(acts, list):
@@ -1587,7 +1578,6 @@ def main(argv: list[str] | None = None) -> int:
                     finished, "tax.us.2025.f1099b.noncovered-sold.source-closure|"
                 ),
                 "source_scope_declarations": [
-                    *_matching_fact_rows(finished, "tax.us.2025.schedule-a-boundary."),
                     *_matching_fact_rows(finished, "tax.us.2025.schedule1a.no-additional-deductions-declared|"),
                 ],
                 "principal_field": spec["principal_field"],

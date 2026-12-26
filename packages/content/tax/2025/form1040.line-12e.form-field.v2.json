@@ -19,7 +19,7 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "Line 12e is the larger of your standard deduction and your itemized deductions."
+      "explain": "Line 12e is the larger of your standard deduction and your itemized deductions on Schedule A: Form 1098 interest, gambling losses, and everything you listed, after the limits on medical costs, state and local taxes and gifts."
     },
     "computed_zero": {
       "render": "0",
@@ -31,7 +31,7 @@
     },
     "blocked": {
       "render": "",
-      "explain": "Line 12e has no value yet. It is waiting for your standard deduction and your itemized deductions.",
+      "explain": "Line 12e has no value yet. It is waiting for your standard deduction, or an answer about something you could itemize.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID",

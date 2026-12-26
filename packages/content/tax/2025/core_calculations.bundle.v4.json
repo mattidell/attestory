@@ -221,35 +221,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.deductions.itemized",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "You entered no total for itemized deductions. The return uses the standard deduction, unless interest on a recorded Form 1098 and gambling losses come to more. Check this if you gave to charity, paid state or property tax, or had large medical bills."
-      },
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Taxpayer asserted itemized deductions for 2025",
-      "value_schema": {
-        "type": "number"
-      },
-      "version": "v1"
-    },
-    {
       "id": "rounding.convention",
       "identity_keys": [
         {

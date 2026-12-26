@@ -1155,11 +1155,6 @@ const BLOCKED_CODE_COPY = Object.freeze({
     lineHeading: "Support for this adjustment is not established.",
     lineRemedy: "Add the records that show this adjustment is supported.",
   },
-  ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES: {
-    sentence: "You entered an itemized-deduction total and also recorded gambling losses. This line needs one itemized figure, so it cannot use both.",
-    lineHeading: "A typed-in itemized total and gambling losses are both recorded.",
-    lineRemedy: "Remove the typed itemized total and keep the gambling losses, or remove the gambling losses and keep the typed total.",
-  },
   FAMILY_VALIDATION_BLOCKED: {
     sentence: "A sale you recorded did not pass one of the checks this line makes on its entries.",
     lineHeading: "A recorded sale needs a correction.",
@@ -1533,9 +1528,7 @@ function renderLine(container, section) {
       if (reason && typeof reason.sentence === "string" && reason.sentence) unlinkedReasonTexts.add(reason.sentence);
     });
     const ownExplain = instruction.explain;
-    const omitFieldExplain = shownCodes.includes("ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES");
-    const showQuestionExplain = !omitFieldExplain
-      && questionTexts.size > 0
+    const showQuestionExplain = questionTexts.size > 0
       && typeof ownExplain === "string" && ownExplain
       && !questionTexts.has(ownExplain)
       && !unlinkedReasonTexts.has(ownExplain)
@@ -1556,7 +1549,7 @@ function renderLine(container, section) {
       el("div", null, [
         el("p", { class: "line-value blocked-value" }, ["This line has no result."]),
         ...(items.length ? [] : codeHeadings.map((heading) => el("p", { class: "blocked-heading" }, [heading]))),
-        ...(!items.length && !omitFieldExplain ? [el("p", null, [instruction.explain])] : (showQuestionExplain ? [el("p", { class: "explain" }, [ownExplain])] : [])),
+        ...(!items.length ? [el("p", null, [instruction.explain])] : (showQuestionExplain ? [el("p", { class: "explain" }, [ownExplain])] : [])),
         ...(items.length || !codeSentences.length ? [] : [el("p", null, [codeSentences.join(" ")])]),
         ...(isLine21 && items.length ? [] : [techDetails]),
       ]),
