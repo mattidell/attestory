@@ -45,20 +45,48 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "filing_status"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.filing-status",
-          "version": "v1"
+      "op": "choose",
+      "when": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "filing_status"
         },
-        "value": "married_filing_separately"
-      }
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "value": "married_filing_separately"
+        }
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "spouse_separate_condition"
+                }
+              ]
+            },
+            {
+              "op": "ref",
+              "name": "spouse_separate_condition"
+            }
+          ]
+        },
+        "then": false,
+        "else": true
+      },
+      "else": false
     },
     "then": {
       "op": "choose",

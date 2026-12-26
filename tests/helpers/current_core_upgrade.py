@@ -32,7 +32,8 @@ leaves a return-level answer out on purpose names it in ``withhold``; the
 completion can otherwise supply the very fact or bundle a test is about, so a
 test of an absence should withhold it and assert it stayed absent. A joint
 return that never states the spouse's age, blindness and retirement contributions
-states them as none (the base return is single, so it has no answer to copy).
+states them as none, and a separate return that the spouse doesn't itemize (the base
+return is single, so it has no answer to copy).
 
 Synthetic ``demo.*`` data only; test code only.
 """
@@ -137,27 +138,29 @@ def _horizons_of(payload: Mapping[str, Any]) -> list[str]:
 
 _CLAIMED = "tax.us.2025.ctc.child.claimed-as-dependent"
 _OTHER_DEPENDENT_BOX = "tax.us.2025.odc.child.other-dependent-box"
-_SPOUSE_FACTS: dict[str, bool | int] = {
-    "tax.us.2025.spouse-over-65": False, "tax.us.2025.spouse-blind": False, "tax.us.2025.form8880.spouse-contributions": 0,
+_SPOUSE_FACTS: dict[str, dict[str, bool | int | str]] = {
+    "married_filing_jointly": {
+        "tax.us.2025.spouse-over-65": False, "tax.us.2025.spouse-blind": False,
+        "tax.us.2025.form8880.spouse-contributions": 0},
+    "married_filing_separately": {"tax.us.2025.standard-deduction.spouse-itemizes": "no"},
 }
 
 
 def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str, ...]) -> list[Json]:
-    """A joint return's spouse age, blindness and retirement contributions, stated as none when left out.
+    """A joint return's spouse age, blindness and retirement contributions, stated as none when left out,
+    and on a separate return, that the spouse doesn't itemize.
 
-    The current core reads them on a joint return (the base return is single, so it has no
+    The current core reads them on a married return (the base return is single, so it has no
     answer to copy); a scenario written for an earlier core never stated them.
     """
-    joint = any(
-        (f := _finding(act.get("payload") or {})) is not None
+    said = {
+        str(f["value"]) for act in kept
+        if (f := _finding(act.get("payload") or {})) is not None
         and str(f.get("fact_id", "")).startswith("tax.us.2025.filing-status|")
-        and f.get("value") == "married_filing_jointly"
-        for act in kept
-    )
-    if not joint:
-        return []
+    }
+    facts = {fact: value for status, values in _SPOUSE_FACTS.items() if status in said for fact, value in values.items()}
     out: list[Json] = []
-    for fact_type, value in _SPOUSE_FACTS.items():
+    for fact_type, value in facts.items():
         fact_id = f"{fact_type}|tax-year=2025"
         if fact_id in asserted or fact_type.startswith(withhold):
             continue

@@ -23,7 +23,7 @@
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Line 12e is zero because neither your standard deduction nor your itemized deductions is above zero."
+      "explain": "Line 12e is zero because your spouse itemizes on their own return, so you can't take the standard deduction, and nothing you could itemize comes to more than $0."
     },
     "closure_backed_zero": {
       "render": "0",

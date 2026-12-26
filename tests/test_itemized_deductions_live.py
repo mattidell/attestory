@@ -103,6 +103,8 @@ def test_a_spouse_who_itemizes_takes_away_the_standard_deduction() -> None:
     assert SPOUSE in _assumed(assumed)
     assert _line(_model(100000, items, yes, status))["value"] == 9000
     assert _line(_model(100000, (), yes, status))["value"] == 0
+    # A spouse who isn't filing a return can't itemize on one.
+    assert SPOUSE not in _assumed(_model(100000, items, {"standard-deduction.spouse-separate-condition": True}, status))
     # It says nothing about any other return.
     assert SPOUSE not in _assumed(_model(100000, items))
 

@@ -2226,7 +2226,7 @@
       "version": "v2"
     },
     {
-      "checksum": "9b7944a02b019f8e493d9eea1bddc3c3b4445611dba93905d0f27aa784e9d5ed",
+      "checksum": "b9365160887af315727266d9835c49a23059b3ef283bf87ee7f752362cc9bb2d",
       "id": "tax.us.2025.form1040.line-12e",
       "version": "v2"
     },
@@ -6151,7 +6151,7 @@
       "version": "v2"
     },
     {
-      "checksum": "cc8422c77db3831ecb83399290035baa7841d612ad0a5493500332ff8c8ef48b",
+      "checksum": "81569fa597fcd782b194fef00293f64fbd3ad64423d9872705725281b5413dec",
       "id": "tax.us.2025.rule.form1040-standard-deduction",
       "version": "v3"
     },
@@ -7826,7 +7826,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a454e0fd917efbca67e5787668226a18ea601624f3e8b97c401c2c6f12305a5a",
+      "checksum": "355f4055ea0f8800c57db7645ae9d750259e7acc5e4cc3ad71dcaa2270ec4e96",
       "id": "tax.us.2025.rule.standard-deduction.none-on-separate-return",
       "version": "v1"
     },

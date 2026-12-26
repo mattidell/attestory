@@ -825,6 +825,11 @@ Each item is its own reviewed change, and each gets a logic review.
        assumed not to apply.
      - Only one of state income tax and sales tax can be deducted, and foreign tax can be
        deducted or credited but not both. The questions say so, and nothing checks it.
+     - *Planned:* line 12 of Form 1040 has a box to check when a spouse who files separately
+       itemizes. The app doesn't show it. The same box is for a dual-status alien, who gets no
+       standard deduction either, and the app doesn't ask about that.
+     - An answer that the spouse isn't filing a return settles that they don't itemize. Someone
+       who says both isn't told that the two disagree.
      - *Planned:* points in box 6 of Form 1098 are recorded there and not used, so the person
        lists them again.
      - *Planned:* lines 4, 5e and 14 aren't shown on the page. Someone whose $45,000 of taxes

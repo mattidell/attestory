@@ -272,6 +272,16 @@ def _b7_acts(
                 )
             },
         )
+        add(
+            "assertion",
+            {
+                "finding": _attested(
+                    "demo.b7.mfs-spouse-itemizes",
+                    "tax.us.2025.standard-deduction.spouse-itemizes|tax-year=2025",
+                    "no",
+                )
+            },
+        )
 
     payers_stmts: list[tuple[str, str]] = [("demo.sdcyl.t1.payer", "demo.sdcyl.t1.stmt")]
     for index in range(1, max(len(box7_values), 1)):
