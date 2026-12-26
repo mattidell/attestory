@@ -32,7 +32,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
         "issue_count": 0,
         "codes": {},
         "issues_sha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "members_sha": "070ff2b0f776cc631b11454b941164af44978283430b081d2b38d5f41dc3aeb7",
+        "members_sha": "340d3c7b22d41c9aa3cb6b88bd0c41cac99b874b5f1ee365ecb5420993367e07",
         "owners_sha": "89b3e8d0f6aee2cc85058675a04ff45354de4b22f957c3f05fa9227b824e0eb9",
     },
     "mutation_remove_source_families": {
@@ -108,7 +108,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "SUCCESSION_PACKAGE_INCOMPLETE": 1,
         },
         "issues_sha": "7833baf99d3fa27b84cd2a3e6e09f617e5067f087663de04bdbb70d01b668b3a",
-        "members_sha": "d3f4629621c4e84b6a301a92be82456cf31631684c061d2ff6c72b00e6ef9722",
+        "members_sha": "0537dc2d78ac748636672faed210b83c5421153c63ebaa9ebfb82a9de8634679",
         "owners_sha": "28474fb5e54062d6b7617599ce3c4bd9f43e212de1ca4e725ede22a5b7494ea1",
     },
     "mutation_unknown_versions": {
@@ -120,7 +120,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "ca13579bf73ca0ab3f2184304b28dbde2541838c75b7f3d27abf7bf9145fea34",
-        "members_sha": "ad5a2664e6ba789b8f6ff7705f568bbbd5025e1f2977ac68fbdcfd82a6b7556b",
+        "members_sha": "f480564d33b3015aeeeded06491b13ec97efa7f3e20f94908ef43ec4686ebc70",
         "owners_sha": "97ae338d257c840789b7c0a37852cf2f0d5f16494ff7d4a1a603419d5fd14c62",
     },
     "mutation_tampered_citizens": {
@@ -134,7 +134,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "865f55e9c29615e6073b9aa8b662ec8402300d40913e33ce9e84dda464401146",
-        "members_sha": "f0a28a5d5a831910bf9cb75bb2e2d764cb890d0db1e05a842a3ac88bb701a311",
+        "members_sha": "e790cef31cc1eb31731482cb73c7fec3ebf3dcd3ce8028266e7b7b41487656b7",
         "owners_sha": "89b3e8d0f6aee2cc85058675a04ff45354de4b22f957c3f05fa9227b824e0eb9",
     },
 }
