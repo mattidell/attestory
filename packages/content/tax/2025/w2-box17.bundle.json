@@ -26,7 +26,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "State and local income tax withheld: boxes 17 and 19 of one Form W-2, and payments in box 14 that a state requires for disability, unemployment, family leave or supplemental workers' compensation insurance, added up, on the same slip as box 1 (tax.us.2025.w2.box1-wages).",
+      "title": "State and local income tax withheld: boxes 17 and 19 of one Form W-2, and payments in box 14 that a state requires for disability, unemployment, paid leave or supplemental workers' compensation insurance, added up, on the same slip as box 1 (tax.us.2025.w2.box1-wages).",
       "value_schema": {
         "minimum": 0,
         "type": "number"
@@ -37,7 +37,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "No Form W-2 with this left blank had state or local income tax withheld in box 17 or 19, or paid state insurance in box 14. Check these boxes: the tax can raise your itemized deductions."
+        "description": "No Form W-2 with this left blank had state or local income tax withheld in box 17 or 19, or a payment in box 14 the state requires for disability, unemployment, paid leave or supplemental workers' compensation insurance. Check these boxes: the tax can raise your itemized deductions."
       }
     },
     {
@@ -61,7 +61,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "State and local income tax, and required state insurance payments, are recorded for every Form W-2, as of the keyed horizon.",
+      "title": "State and local income tax, and payments a state requires for disability, unemployment, paid leave or supplemental workers' compensation insurance, are recorded for every Form W-2, as of the keyed horizon.",
       "value_schema": {
         "type": "boolean"
       },

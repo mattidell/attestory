@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.w2-box17",
-  "question": "Enter the state and local income tax withheld on each Form W-2 you received for 2025, and on a joint return each one your spouse received: boxes 17 and 19, added up. If box 14 shows a payment your state requires for disability, unemployment, family leave or supplemental workers' compensation insurance, add that too. If there is none, enter $0.",
+  "question": "Enter the state and local income tax withheld on each Form W-2 you received for 2025, and on a joint return each one your spouse received: boxes 17 and 19, added up. If box 14 shows a payment your state requires for disability, unemployment, paid leave or supplemental workers' compensation insurance, add that too. If there is none, enter $0.",
   "schema": "input-question.v1",
   "version": "v1"
 }

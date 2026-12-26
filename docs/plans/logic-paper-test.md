@@ -841,10 +841,10 @@ Each item is its own reviewed change, and each gets a logic review.
      - Boxes 17 and 19 are one amount, because Schedule A takes them together.
      - A blank box is assumed to be $0, on record, only when it could matter: when everything
        else that could be itemized and 20% of wages come to more than the standard deduction.
-       State and city together withhold less than that, even from a bonus, unless the
-       person asked for more. Someone single with $75,000 of wages and nothing else to
+       The 20% is an estimate: state and city together normally withhold less, even from a
+       bonus, but someone can ask for more. Someone single with $75,000 of wages and nothing else to
        itemize is told nothing about it. A larger amount counts once it is entered.
-     - What a state requires for disability, unemployment, family leave or supplemental
+     - What a state requires for disability, unemployment, paid leave or supplemental
        workers' compensation insurance, in box 14, is added to the same amount, because it counts as income tax.
      - State income tax and sales tax are listed separately, and the larger counts. The person
        had to choose, and nothing checked that they hadn't entered both.
