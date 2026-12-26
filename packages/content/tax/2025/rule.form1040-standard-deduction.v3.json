@@ -12,13 +12,34 @@
     "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
     "tax.us.2025.dependents-worksheet.line4c",
     "tax.us.2025.dependents-worksheet.line3",
-    "tax.us.2025.dependents-worksheet.line4b"
+    "tax.us.2025.dependents-worksheet.line4b",
+    "filing_status"
   ],
   "pins": [
-    { "role": "input", "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent", "version": "v1", "origin": "assertion" },
-    { "role": "input", "id": "tax.us.2025.dependents-worksheet.line4c", "version": "v1", "origin": "assertion" },
-    { "role": "input", "id": "tax.us.2025.dependents-worksheet.line3", "version": "v1", "origin": "assertion" },
-    { "role": "input", "id": "tax.us.2025.dependents-worksheet.line4b", "version": "v1", "origin": "assertion" }
+    {
+      "role": "input",
+      "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.dependents-worksheet.line4c",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.dependents-worksheet.line3",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.dependents-worksheet.line4b",
+      "version": "v1",
+      "origin": "assertion"
+    }
   ],
   "when": true,
   "value": {
@@ -26,20 +47,118 @@
     "when": {
       "op": "categorical_compare",
       "cmp": "eq",
-      "left": { "op": "ref", "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent" },
+      "left": {
+        "op": "ref",
+        "name": "filing_status"
+      },
       "right": {
         "op": "category_literal",
-        "fact_type": { "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent", "version": "v1" },
-        "value": "yes"
+        "fact_type": {
+          "id": "tax.us.2025.filing-status",
+          "version": "v1"
+        },
+        "value": "married_filing_separately"
       }
     },
-    "then": { "op": "ref", "name": "tax.us.2025.dependents-worksheet.line4c" },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.standard-deduction.none-on-separate-return"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.standard-deduction.none-on-separate-return"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": 0,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
+              "version": "v1"
+            },
+            "value": "yes"
+          }
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.dependents-worksheet.line4c"
+        },
+        "else": {
+          "op": "add",
+          "args": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.dependents-worksheet.line3"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.dependents-worksheet.line4b"
+            }
+          ]
+        }
+      }
+    },
     "else": {
-      "op": "add",
-      "args": [
-        { "op": "ref", "name": "tax.us.2025.dependents-worksheet.line3" },
-        { "op": "ref", "name": "tax.us.2025.dependents-worksheet.line4b" }
-      ]
+      "op": "choose",
+      "when": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.dependents-worksheet.line4c"
+      },
+      "else": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.dependents-worksheet.line3"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.dependents-worksheet.line4b"
+          }
+        ]
+      }
     }
   },
   "publishes": "demo.form1040.standard_deduction",
@@ -49,20 +168,25 @@
       "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
       "tax.us.2025.dependents-worksheet.line4c",
       "tax.us.2025.dependents-worksheet.line3",
-      "tax.us.2025.dependents-worksheet.line4b"
+      "tax.us.2025.dependents-worksheet.line4b",
+      "filing_status"
     ]
   },
   "citations": [
-    { "id": "tax.us.2025.citation.form1040.line-12", "version": "v1" }
+    {
+      "id": "tax.us.2025.citation.form1040.line-12",
+      "version": "v1"
+    }
   ],
-  "notes": "2025 standard deduction, v3 successor to v2 (Track 2, Contract item 3; repair round 1). When someone can claim the taxpayer, or the spouse on a joint return, as a dependent, publishes the Standard Deduction Worksheet for Dependents' line 4c. Otherwise publishes worksheet line 3 + line 4b -- not a copy of v2's own expression tree. This equals v2's computation exactly, for every filing status, because line 3 reuses the same tax.us.2025.parameter.standard-deduction-base lookup v2 used for its base amount, and line 4b is line 1's box count (now gated on filing_status exactly as v2 gates its own additions for the spouse's age and blindness, repair round 1) times the same tax.us.2025.parameter.additional-standard-deduction lookup v2 used for each of its four conditional additions -- summing one indicator per box and multiplying once by the shared per-box rate is the same total as adding that rate once per true box, for every filing status, with no case-by-case difference to reconcile. v2 is retired from package membership (replaced, not edited; presentation_projection's one-row-per-symbol join forbids two producers of demo.form1040.standard_deduction at once, per rule.form1040-line12e's own notes on tax.us.2025.deductions.line-12e). The dependent answer is a mandatory pin (requires/pins, no optional_default): a return that adopts this package without answering it blocks DEPENDENCY_ABSENT naming the fact, never silently taking the non-dependent branch.",
+  "notes": "The 2025 standard deduction: the amount for the filing status, plus the amount for each box checked for age or blindness. Someone who can be claimed as a dependent takes the amount from the Standard Deduction Worksheet for Dependents, line 4c. On a separate return whose other spouse itemizes it is $0.",
   "basis": {
     "said": [
-      "Filing status, whether the taxpayer or spouse is 65 or older or blind, and whether someone can claim the taxpayer or spouse as a dependent, are the return's own facts."
+      "Filing status, whether a spouse who files separately itemizes, whether the taxpayer or spouse is 65 or older or blind, and whether someone can claim the taxpayer or spouse as a dependent, are the return's own facts."
     ],
     "derived": [
       "When someone can claim the taxpayer or spouse as a dependent, the standard deduction is the Standard Deduction Worksheet for Dependents' line 4c.",
-      "Otherwise, the standard deduction is the worksheet's own line 3 (the 2025 base amount for the filing status) plus line 4b (the age/blindness addition), which equals the base amount plus each applicable age-65 or blindness box's 2025 additional amount for that filing status."
+      "Otherwise, the standard deduction is the worksheet's own line 3 (the 2025 base amount for the filing status) plus line 4b (the age/blindness addition), which equals the base amount plus each applicable age-65 or blindness box's 2025 additional amount for that filing status.",
+      "On a separate return, the standard deduction is $0 when the spouse itemizes."
     ],
     "assumed": [
       "This line does not compute the senior deduction."

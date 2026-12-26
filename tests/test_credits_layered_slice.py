@@ -29,10 +29,7 @@ SCOPE = "child-and-earned-income-credits"
 ON: dict[str, Any] = {"default": "on", "overrides": []}
 OFF: dict[str, Any] = {"default": "off", "overrides": []}
 TOPIC_OFF: dict[str, Any] = {"default": "on", "overrides": [{"scope": SCOPE, "value": "off"}]}
-# This topic, plus the itemized deduction amount every return's tax reads.
-TOPIC_ON: dict[str, Any] = {"default": "off", "overrides": [
-    {"scope": SCOPE, "value": "on"}, {"scope": "itemized-deductions", "value": "on"},
-]}
+TOPIC_ON: dict[str, Any] = {"default": "off", "overrides": [{"scope": SCOPE, "value": "on"}]}
 
 EIC = "eic.no-unsupported-situations"
 AMOUNTS = "ctc.sch8812.no-form-2555-line45-or-line50-amount"

@@ -1079,7 +1079,7 @@ def _render_mortgage_supplement(
             "",
             "## Interpretation limit",
             "",
-            "In the baseline, $4,000 mortgage interest was below the observed $15,750 line-12e amount and the Schedule A attachment was `guard_inapplicable`; that is consistent with the standard deduction being larger, not evidence by itself of a Schedule A defect. The first $20,000-interest case remained blocked specifically for the missing `tax.us.2025.schedule-a-boundary.no-other-line16-declared` input. The complete-scope variant adds that synthetic no-other-line16 declaration through the existing helper and observes Schedule A `published` in the model and DOM. The ordinary Schedule A8a section row is reported separately from the mortgage borrowing explanation and the Schedule A attachment; absence of that ordinary row is not called a defect without a contract requiring it.",
+            "In the baseline, $4,000 mortgage interest was below the observed $15,750 line-12e amount and the Schedule A attachment was `guard_inapplicable`; that is consistent with the standard deduction being larger, not evidence by itself of a Schedule A defect. The ordinary Schedule A8a section row is reported separately from the mortgage borrowing explanation and the Schedule A attachment; absence of that ordinary row is not called a defect without a contract requiring it.",
             "",
         ]
     )

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.standard-deduction.spouse-itemizes",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.standard-deduction.spouse-itemizes",
+  "question": "Does your spouse itemize deductions on their own separate 2025 return? If they do, you can't take the standard deduction.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

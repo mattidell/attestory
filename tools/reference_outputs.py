@@ -130,7 +130,6 @@ _CORPUS_SETTINGS: Json = {
         "overrides": [
             {"scope": "f1098-statement", "value": "on"},
             {"scope": "f1099k-statement", "value": "on"},
-            {"scope": "itemized-deductions", "value": "on"},
         ],
     },
     "tax.us.2025.posture.source-completeness": {"default": "off", "overrides": []},

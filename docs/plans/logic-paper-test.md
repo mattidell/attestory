@@ -810,6 +810,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Listed deductions add to a Form 1098 and to gambling losses. A total entered beside
        either one used to stop the return.
      - Schedule A comes with the return whenever itemizing is larger, and lists the amounts.
+     - On a separate return, the standard deduction is $0 if the spouse itemizes. That they
+       don't is assumed on record. Before, nothing said so.
      Decided provisionally:
      - The person applies four limits before entering an amount: the lower limits on some
        gifts (Publication 526), investment interest (Form 4952), a disaster loss (Form 4684),
@@ -821,8 +823,14 @@ Each item is its own reviewed change, and each gets a logic review.
        forms the person has. Neither box is recorded, so they are typed in again.
      - *Planned:* taxes deducted here can bring on the alternative minimum tax, which is
        assumed not to apply.
-     - Only one of state income tax and sales tax can be deducted. The question says so, and
-       nothing checks it.
+     - Only one of state income tax and sales tax can be deducted, and foreign tax can be
+       deducted or credited but not both. The questions say so, and nothing checks it.
+     - *Planned:* points in box 6 of Form 1098 are recorded there and not used, so the person
+       lists them again.
+     - *Planned:* lines 4, 5e and 14 aren't shown on the page. Someone whose $45,000 of taxes
+       counts as $40,000 can find that only in the explanation.
+     - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added back
+       before the limit on state and local taxes. It isn't.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1210,7 +1218,7 @@ Each item is its own reviewed change, and each gets a logic review.
     earned income credit stopped without being told the two disagree. *Planned.*
 - **Step 6, itemized deductions.** Each kind was tried below and above its limit, at incomes
   around each threshold and with each filing status. 600 returns made up at random matched a
-  separate version of the form.
+  separate version of the form, written in Python and not kept.
   - Someone with a mortgage and property tax had to add the two up, and the return then
     stopped, because the total disagreed with the form. *Fixed.*
   - Saying "no" to "no charitable gifts" stopped Schedule A with nowhere to enter the gift.
@@ -1218,6 +1226,13 @@ Each item is its own reviewed change, and each gets a logic review.
   - Gambling losses with cents put cents on line 12e. *Fixed.*
   - The question about what a deduction is would have been asked of everyone who lists one.
     It is asked only when the total could beat the standard deduction. *Fixed.*
+  - A spouse who itemizes takes away the other's standard deduction, and nothing asked or
+    assumed it. *Fixed.*
+  - Income below zero raised the medical deduction above what was paid. *Fixed.*
+  - Points on a Form 1098 had nowhere to go: the first draft took only points that weren't on
+    one. *Fixed:* they are listed.
+  - A $0 deduction with no kind is asked about once the rest could beat the standard
+    deduction, though it can't matter. *Kept,* because nobody needs to list one.
   - The assumption that nothing else could be itemized is wrong for most people, and costs
     them money only when the total beats the standard deduction. *Kept,* on record.
 

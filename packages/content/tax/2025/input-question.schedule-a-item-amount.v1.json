@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule-a-item-amount",
-  "question": "How much was this deduction in 2025? Enter what you paid or gave, before any limit on Schedule A. For medical bills, leave out what insurance or anyone else paid, and premiums deducted elsewhere on the return. For home mortgage interest or points not on a Form 1098, enter only the part Publication 936 lets you deduct. For investment interest, enter what Form 4952 allows. For a gift of property, or one carried over from an earlier year, enter what Publication 526 lets you count this year. For a casualty or theft loss, enter line 18 of Form 4684.",
+  "question": "How much was this deduction in 2025? Enter what you paid or gave, before any limit on Schedule A. For medical bills, leave out what insurance or anyone else paid, and premiums deducted elsewhere on the return. For home mortgage interest not on a Form 1098, or for points, enter only the part Publication 936 lets you deduct. For investment interest, enter what Form 4952 allows. For a gift of property, or one carried over from an earlier year, enter what Publication 526 lets you count this year. For a casualty or theft loss, enter line 18 of Form 4684.",
   "schema": "input-question.v1",
   "version": "v1"
 }

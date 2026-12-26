@@ -16,6 +16,7 @@ pytestmark = pytest.mark.live
 
 ITEMS, AMOUNT, KIND = "schedule-a.items", "schedule-a.item.amount", "schedule-a.item.kind"
 MEDICAL, STATE, REAL_ESTATE, CAR = "medical", "state-income-or-sales-tax", "real-estate-tax", "personal-property-tax"
+SPOUSE = "standard-deduction.spouse-itemizes"
 GIFT, PROPERTY, CARRIED = "gift-of-money", "gift-of-property", "gift-carried-over"
 Model = dict[str, Any]
 Item = tuple[str | None, float]  # what it was, and how much
@@ -49,12 +50,17 @@ def _line(model: Model, line: str = "form1040.line-12e") -> dict[str, Any]:
     return {"value": found.get("value"), "reasons": found.get("reasons", [])}
 
 
+def _assumed(model: Model) -> set[str]:
+    return {item["source"].removeprefix(P).partition("|")[0] for node in model["assumptionTree"]["nodes"].values()
+            for item in node["assumed"]}
+
+
 def _deduction(*items: Item, wages: int = 100000, status: str = "single") -> Any:
     return _line(_model(wages, items, status=status))["value"]
 
 
 def test_kinds_without_a_limit_are_added_up() -> None:
-    assert _deduction(("other-tax", 1000), ("mortgage-interest-without-form-1098", 9000), ("points-without-form-1098", 2000),
+    assert _deduction(("other-tax", 1000), ("mortgage-interest-without-form-1098", 9000), ("points", 2000),
                       ("investment-interest", 3000), ("casualty-or-theft-loss", 4000), ("other", 5000)) == 24000
 
 
@@ -83,6 +89,31 @@ def test_state_and_local_taxes_share_a_limit(wages: int, status: str, taxes: int
 def test_gifts_stop_at_a_share_of_income() -> None:
     assert _deduction((GIFT, 30000), (PROPERTY, 20000), (CARRIED, 5000)) == 55000
     assert _deduction((GIFT, 60000), (PROPERTY, 20000), (CARRIED, 5000)) == 60000
+
+
+def test_income_below_zero_adds_nothing_to_medical_costs() -> None:
+    model = _model(0, ((MEDICAL, 20000), (GIFT, 5000)), {"schedule1-adjustments.educator-expenses": 300})
+    assert _line(model)["value"] == 20000
+
+
+def test_a_spouse_who_itemizes_takes_away_the_standard_deduction() -> None:
+    items, status, yes = ((REAL_ESTATE, 9000),), "married_filing_separately", {SPOUSE: "yes"}
+    assumed = _model(100000, items, status=status)
+    assert _line(assumed)["value"] == 15750
+    assert SPOUSE in _assumed(assumed)
+    assert _line(_model(100000, items, yes, status))["value"] == 9000
+    assert _line(_model(100000, (), yes, status))["value"] == 0
+    # It says nothing about any other return.
+    assert SPOUSE not in _assumed(_model(100000, items))
+
+
+def test_schedule_a_lists_the_amounts_before_any_limit() -> None:
+    model = _model(100000, ((REAL_ESTATE, 45000), (GIFT, 1000)))
+    [schedule] = [a for a in model["citationGroups"] if a["id"] == P + "rule.attachment.schedule-a"]
+    [part] = schedule["parts"]
+    assert part["heading"] == "Everything else listed, before any limit"
+    assert part["tieOutText"] == "Reported subtotal: 46000"
+    assert _line(model)["value"] == 41000
 
 
 def test_the_total_is_rounded_once() -> None:

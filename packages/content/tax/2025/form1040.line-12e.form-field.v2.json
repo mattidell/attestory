@@ -10,7 +10,7 @@
   },
   "line": "12e",
   "label": "Standard deduction or itemized deductions",
-  "description": "Form 1040 Line 12e standard deduction or itemized deductions (successor to line 12; guards the itemized side to the derived Schedule A composition whenever a Form 1098 statement is on record).",
+  "description": "Form 1040, line 12e: the larger of the standard deduction and the itemized deductions on Schedule A.",
   "binds_symbol": "tax.us.2025.deductions.line-12e",
   "citation": {
     "id": "tax.us.2025.citation.form1040.line-12e",

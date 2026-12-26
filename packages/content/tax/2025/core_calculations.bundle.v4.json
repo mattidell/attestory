@@ -221,6 +221,38 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.standard-deduction.spouse-itemizes",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        },
+        "description": "Your spouse takes the standard deduction on their own return. If they itemize, you can't take it, and your own itemized deductions are used instead."
+      },
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The person files separately from their spouse, and the spouse itemizes deductions on their own 2025 return.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
       "id": "rounding.convention",
       "identity_keys": [
         {

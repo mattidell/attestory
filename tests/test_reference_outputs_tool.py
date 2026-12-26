@@ -160,7 +160,6 @@ def test_materialize_appends_ordinary_defaults_posture_only_when_absent() -> Non
         "overrides": [
             {"scope": "f1098-statement", "value": "on"},
             {"scope": "f1099k-statement", "value": "on"},
-            {"scope": "itemized-deductions", "value": "on"},
         ],
     }
     bundle_ids = [

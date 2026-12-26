@@ -87,12 +87,18 @@
                 "name": "tax.us.2025.schedule-a.medical"
               },
               "right": {
-                "op": "multiply",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.income.agi"
-                },
-                "right": "0.075"
+                "op": "max",
+                "args": [
+                  {
+                    "op": "multiply",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.income.agi"
+                    },
+                    "right": "0.075"
+                  },
+                  0
+                ]
               }
             },
             0

@@ -2896,6 +2896,10 @@
     {
       "id": "tax.us.2025.input-question.schedule-a-item-kind",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.standard-deduction.spouse-itemizes",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4344,6 +4348,15 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.w2.box12-retirement-plan-pay"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.standard-deduction.spouse-itemizes",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "symbol": "tax.us.2025.standard-deduction.spouse-itemizes"
     }
   ],
   "members": [
@@ -14504,9 +14517,21 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.standard-deduction.spouse-itemizes",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.standard-deduction.none-on-separate-return",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "4e548098a39e672d306bb039a81febdc76644a82dfb3a340d76de77270e85831",
+  "package_checksum": "b070dad31cf7061a02f6275145cd5df8b979d39c1e3cbf5fa7f457892e4961c7",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

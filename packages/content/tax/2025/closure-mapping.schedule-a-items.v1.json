@@ -8,7 +8,7 @@
     "version": "v1"
   },
   "closure_horizon_key": "family-horizon",
-  "closure_question": "Have you listed everything you could itemize for 2025, such as state and local income or sales tax, property tax, gifts to charity and medical bills, other than interest on a Form 1098 and gambling losses?",
+  "closure_question": "Have you listed everything you could itemize for 2025, such as state and local income or sales tax, property tax, points on a home loan, gifts to charity and medical bills, other than interest on a Form 1098 and gambling losses?",
   "family": {
     "id": "tax.us.2025.schedule-a.items",
     "version": "v1"

@@ -77,7 +77,7 @@
               "id": "tax.us.2025.schedule-a.item.kind",
               "version": "v1"
             },
-            "value": "points-without-form-1098"
+            "value": "points"
           }
         },
         {
@@ -146,5 +146,5 @@
     ]
   },
   "citations": [],
-  "notes": "One listed deduction's amount if it is one of other tax, mortgage interest without form 1098, points without form 1098, investment interest, casualty or theft loss, other."
+  "notes": "One listed deduction's amount if it is one of other tax, mortgage interest without form 1098, points, investment interest, casualty or theft loss, other."
 }

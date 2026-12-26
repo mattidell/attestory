@@ -105,7 +105,7 @@ def _rule(
 
 
 def _build_gated_slice() -> RuleSlice:
-    """Slice with one gated default per scope: itemized-deductions, f1099k-statement, f1098-statement."""
+    """Slice with one gated default per scope: schedule1, f1099k-statement, f1098-statement."""
     posture_bundle, posture_param = _load_posture_citizens()
     p_zero = _param("demo.param.zero", 0)
     p_one = _param("demo.param.one", 1)
@@ -191,7 +191,7 @@ def _build_gated_slice() -> RuleSlice:
                 "symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
                 "fact_type": {"id": "tax.us.2025.schedule1-adjustments.educator-expenses", "version": "v1"},
                 "mode": "optional_default",
-                "posture_scope": "itemized-deductions",
+                "posture_scope": "schedule1",
             },
             {
                 "symbol": "demo.k.flag",
@@ -356,12 +356,12 @@ def test_binding_posture_scope_validation() -> None:
 
     assert "BINDING_POSTURE_SCOPE_INVALID_MODE" in check([
         {"symbol": "demo.numeric.fact", "fact_type": {"id": "demo.numeric.fact", "version": "v1"},
-         "mode": "required", "posture_scope": "itemized-deductions"},
+         "mode": "required", "posture_scope": "schedule1"},
     ])
     assert "BINDING_POSTURE_ABSENT" in check([
         {"symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
          "fact_type": {"id": "tax.us.2025.schedule1-adjustments.educator-expenses", "version": "v1"},
-         "mode": "optional_default", "posture_scope": "itemized-deductions"},
+         "mode": "optional_default", "posture_scope": "schedule1"},
     ], include_posture=False)
     assert "BINDING_POSTURE_SCOPE_UNKNOWN" in check([
         {"symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
@@ -370,11 +370,11 @@ def test_binding_posture_scope_validation() -> None:
     ])
     assert "BINDING_STANDING_DEFAULT_REFUSED" in check([
         {"symbol": "demo.numeric.fact", "fact_type": {"id": "demo.numeric.fact", "version": "v1"},
-         "mode": "optional_default", "posture_scope": "itemized-deductions"},
+         "mode": "optional_default", "posture_scope": "schedule1"},
     ])
     assert "BINDING_STANDING_DEFAULT_REFUSED" in check([
         {"symbol": "demo.elective.fact", "fact_type": {"id": "demo.elective.fact", "version": "v1"},
-         "mode": "optional_default", "posture_scope": "itemized-deductions"},
+         "mode": "optional_default", "posture_scope": "schedule1"},
     ])
     # New non-exempt numeric fact is refused even with a "not-asked" sentinel default.
     assert "BINDING_STANDING_DEFAULT_REFUSED" in check([
@@ -390,7 +390,7 @@ def test_binding_posture_scope_validation() -> None:
     assert check([
         {"symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
          "fact_type": {"id": "tax.us.2025.schedule1-adjustments.educator-expenses", "version": "v1"},
-         "mode": "optional_default", "posture_scope": "itemized-deductions"},
+         "mode": "optional_default", "posture_scope": "schedule1"},
         {"symbol": "tax.us.2025.f1099k.box4-federal-withholding",
          "fact_type": {"id": "tax.us.2025.f1099k.box4-federal-withholding", "version": "v1"},
          "mode": "optional_default", "posture_scope": "f1099k-statement"},
@@ -413,7 +413,7 @@ def test_binding_posture_scope_validation() -> None:
     [
         (None, {"demo.out.itemized", "demo.out.k", "demo.out.1098"}),
         ({"default": "off", "overrides": []}, set()),
-        ({"default": "off", "overrides": [{"scope": "itemized-deductions", "value": "on"}]}, {"demo.out.itemized"}),
+        ({"default": "off", "overrides": [{"scope": "schedule1", "value": "on"}]}, {"demo.out.itemized"}),
         ({"default": "off", "overrides": [{"scope": "f1099k-statement", "value": "on"}]}, {"demo.out.k"}),
         ({"default": "off", "overrides": [{"scope": "f1098-statement", "value": "on"}]}, {"demo.out.1098"}),
         (
@@ -457,7 +457,7 @@ def test_gated_declared_defaults_slice_grid_both_runners(
         assert default_pub["resolution"]["level"] == "standing_default"
         assert default_pub["resolution"]["posture"] == {
             "posture": ORDINARY_DEFAULTS,
-            "scope": "itemized-deductions",
+            "scope": "schedule1",
             "finding_id": posture_id,
         }
         assert {
@@ -478,7 +478,7 @@ def test_gated_declared_defaults_slice_grid_both_runners(
         assert node["defaultParameter"] == {"id": "demo.param.zero", "version": "v1"}
         assert node["assumed"][0]["posture"] == {
             "posture": ORDINARY_DEFAULTS,
-            "scope": "itemized-deductions",
+            "scope": "schedule1",
             "findingId": posture_id,
         }
 
@@ -562,7 +562,7 @@ def test_f1099k_statement_explanation_carries_posture_on_gated_default() -> None
 
 
 # ---------------------------------------------------------------------------
-# Live witness on core v1 (W-2 return + itemized-deductions toggle + currency)
+# Live witness on core v1 (W-2 return + schedule1 toggle + currency)
 # ---------------------------------------------------------------------------
 
 
