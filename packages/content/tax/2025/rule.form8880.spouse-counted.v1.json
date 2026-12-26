@@ -81,30 +81,6 @@
                 "members": [
                   {
                     "op": "ref",
-                    "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
-                },
-                "right": 0
-              }
-            ]
-          },
-          {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
                     "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
                   }
                 ]
@@ -116,7 +92,48 @@
                   "op": "ref",
                   "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
                 },
-                "right": 0
+                "right": {
+                  "op": "choose",
+                  "when": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
+                        },
+                        "right": 1
+                      },
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.taxpayer-contributions"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "then": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.taxpayer-contributions"
+                  },
+                  "else": 0
+                }
               }
             ]
           }
@@ -170,5 +187,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when income allows the credit and the spouse on a joint return put money into a retirement plan."
+  "notes": "1 when income allows the credit and the spouse on a joint return put money into a retirement plan. An IRA deduction larger than the contributions entered asks for one that is not."
 }

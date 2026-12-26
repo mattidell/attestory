@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "No credit: your income is over the limit, nothing you put into a retirement plan counts, there is no tax left for it to reduce, or it rounds to $0.",
+      "explain": "No credit: your income is over the limit, nothing was put into a retirement plan or as much was taken out, there is no tax left for it to reduce, or it rounds to $0. A full-time student, someone who can be claimed as a dependent, and someone born after January 1, 2008, get none for what they put in.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "No credit: your income is over the limit, nothing you put into a retirement plan counts, there is no tax left for it to reduce, or it rounds to $0.",
+      "explain": "No credit: your income is over the limit, nothing was put into a retirement plan or as much was taken out, there is no tax left for it to reduce, or it rounds to $0. A full-time student, someone who can be claimed as a dependent, and someone born after January 1, 2008, get none for what they put in.",
       "render": "0"
     },
     "guard_inapplicable": {

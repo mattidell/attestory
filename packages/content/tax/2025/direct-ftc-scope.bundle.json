@@ -286,7 +286,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Money taken out of retirement plans and ABLE accounts from 2023 until the 2025 return is due, by both spouses on a joint return, leaving out what Form 8880 leaves out, such as rollovers (Form 8880, line 4). $0 means none.",
+      "title": "Money taken out of retirement plans and ABLE accounts from 2023 until the 2025 return is due, with any extension, by both spouses on a joint return, leaving out what Form 8880 leaves out, such as rollovers (Form 8880, line 4). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -297,7 +297,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You took no money out of a retirement plan or ABLE account after 2022, and neither did your spouse on a joint return. Money taken out lowers this credit."
+        "description": "No money was taken out of a retirement plan or ABLE account after 2022. Money taken out lowers this credit."
       }
     },
     {

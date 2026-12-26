@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.form8880-taxpayer-contributions",
-  "question": "How much of your own money did you put into retirement plans for 2025? Count an IRA, traditional or Roth, a 401(k), 403(b), 457(b), SIMPLE or similar plan at work, and an ABLE account in your own name. Pay put into a plan at work is in box 12 of Form W-2. Leave out rollovers and what an employer added. Enter $0 if none.",
+  "question": "How much of your own money did you put into retirement plans for 2025? Count an IRA, traditional or Roth, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax or Roth, and an ABLE account in your own name. Pay put into a plan at work is in box 12 of Form W-2. Leave out rollovers and what an employer added. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }

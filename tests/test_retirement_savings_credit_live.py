@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests import core_v1
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return, _wages
 
@@ -37,6 +38,8 @@ def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born:
         child = {"child": r.entity("child", "eic-child", "Demo child")}
         r.member("eic.child-roster", "eic.child.relationship", child, "yes")
         r.answer("birth-date.child", "2015-06-15", child)
+    if status == "qualifying_surviving_spouse":
+        r.answer("qss.tests-met", "yes")
     if ira is not None:
         keys = {"payer": r.entity("ira", "ira-payer", "Demo IRA"), "statement": r.entity("1099r", "1099r-statement", "Demo 1099-R")}
         for fact, value in (("ira-box2a-taxable-amount", ira), ("ira-sep-simple-checkbox", True),
@@ -66,6 +69,8 @@ def _assumed(model: Model) -> set[str]:
     ("single", 39500, 100), ("single", 39501, 0),
     ("head_of_household", 35625, 500), ("head_of_household", 38250, 200), ("head_of_household", 59250, 100),
     ("head_of_household", 59251, 0),
+    ("married_filing_separately", 23750, 500), ("married_filing_separately", 25501, 100), ("married_filing_separately", 39501, 0),
+    ("qualifying_surviving_spouse", 39500, 100), ("qualifying_surviving_spouse", 39501, 0),
     ("married_filing_jointly", 47500, 500), ("married_filing_jointly", 51000, 200),
     ("married_filing_jointly", 79000, 100), ("married_filing_jointly", 79001, 0),
 ])
@@ -76,6 +81,7 @@ def test_the_part_that_counts_goes_by_income_and_filing_status(status: str, inco
 @pytest.mark.parametrize(("answers", "status", "credit"), [
     ({MINE: 5000}, "single", 200),                                      # up to $2,000 for each person
     ({MINE: 5000, THEIRS: 1500}, "married_filing_jointly", 350),
+    ({MINE: 1004}, "single", 100), ({MINE: 1005}, "single", 101),
     ({MINE: 1500, TAKEN: 600}, "single", 90),
     ({MINE: 1500, TAKEN: 1500}, "single", 0),
     ({MINE: 3000, THEIRS: 3000, TAKEN: 1200}, "married_filing_jointly", 360),   # what was taken out counts against both
@@ -106,7 +112,7 @@ def test_each_answer_is_asked_only_when_it_matters() -> None:
 
     assert asks({}) == ["How much of your own money did you put into retirement plans for 2025"]
     assert asks({MINE: 0}) == []
-    assert asks({MINE: 1000}) == ["Were you a full-time student during any part of 5 calendar months of 2025"]
+    assert asks({MINE: 1000}) == ["Were you a full-time student, or in full-time on-farm training, during any part of 5 calendar months of 2025"]
     asked = asks({MINE: 1000, F + "taxpayer-not-student": "yes"})
     assert len(asked) == 1 and asked[0].startswith("How much did you take out of retirement plans")
 
@@ -119,3 +125,31 @@ def test_the_record_can_call_an_assumption_into_question() -> None:
     says = _line(_model(30000, {MINE: 1000}, ira=2000))["says"]
     assert says[0].startswith("How much did you take out of retirement plans")
     assert _line(_model(30000, {MINE: 1000, TAKEN: 0}, ira=2000))["value"] == 100
+
+
+@pytest.mark.parametrize(("entered", "asked"), [
+    ({}, {"your own money", "their own money"}),
+    ({MINE: 1000}, set()),                       # explains the whole deduction
+    ({MINE: 400}, {"their own money"}),
+    ({THEIRS: 0}, {"your own money"}),
+])
+def test_an_ira_deduction_larger_than_what_was_entered_asks_for_the_rest(entered: dict[str, Any], asked: set[str]) -> None:
+    answers = {"schedule1-adjustments.ira-deduction": 1000, **entered}
+    says = _line(_model(60000, answers, status="married_filing_jointly"))["says"]
+    assert {who for who in ("your own money", "their own money") if any(who in sentence for sentence in says)} == asked
+
+
+def test_a_couple_is_asked_about_each_of_them_when_nothing_is_assumed() -> None:
+    says = _line(_model(60000, OFF, status="married_filing_jointly"))["says"]
+    assert len(says) == 2 and any("your own money" in s for s in says) and any("their own money" in s for s in says)
+    says = _line(_model(60000, {**OFF, MINE: 1000, THEIRS: 0}, status="married_filing_jointly"))["says"]
+    assert len(says) == 1 and says[0].startswith("Were you a full-time student")
+
+
+def test_a_yes_to_the_student_question_is_the_answer_that_rules_the_credit_out() -> None:
+    """The question asks about being a student, and the fact says the person was not one."""
+    facts = {fact["id"]: fact["title"] for fact in core_v1.load_content("direct-ftc-scope.bundle.json")["fact_types"]}
+    for who, verb in (("taxpayer", "Were you"), ("spouse", "Was your spouse")):
+        question = core_v1.load_content(f"input-question.form8880-{who}-student.json")
+        assert question["question"].startswith(f"{verb} a full-time student")
+        assert facts[question["fact_type"]["id"]].endswith("yes means they were not.")

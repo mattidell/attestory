@@ -598,8 +598,9 @@ Each item is its own reviewed change, and each gets a logic review.
        only for a person who put money in.
      - Age comes from the date of birth, and being claimed as a dependent from the answer
        already used for the standard deduction.
-     - The record can call an assumption into question. An IRA deduction asks what was put
-       in, and a Form 1099-R from an IRA asks what was taken out.
+     - The record can call an assumption into question. An IRA deduction larger than what
+       was entered asks what else was put in, and a Form 1099-R from an IRA asks what was
+       taken out.
      Decided provisionally:
      - Someone who can be claimed as a dependent is taken to be claimed. Form 8880 rules
        out only a person who is. The dependent answer is one for both spouses, so on a

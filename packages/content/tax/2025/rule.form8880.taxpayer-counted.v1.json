@@ -58,65 +58,124 @@
             "op": "any",
             "args": [
               {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "parameter",
-                  "key": {
-                    "op": "ref",
-                    "name": "filing_status"
-                  },
-                  "parameter_id": "tax.us.2025.parameter.people-on-return"
-                },
-                "right": 1
-              },
-              {
                 "op": "all",
                 "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "parameter",
+                      "key": {
+                        "op": "ref",
+                        "name": "filing_status"
+                      },
+                      "parameter_id": "tax.us.2025.parameter.people-on-return"
+                    },
+                    "right": 1
+                  },
                   {
                     "op": "conditional_dependency_set",
                     "condition": true,
                     "members": [
                       {
                         "op": "ref",
-                        "name": "tax.us.2025.form8880.spouse-contributions-entered"
+                        "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
                       }
                     ]
                   },
                   {
                     "op": "compare",
-                    "cmp": "eq",
+                    "cmp": "gt",
                     "left": {
                       "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-contributions-entered"
+                      "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
                     },
                     "right": 0
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
-                  }
-                ]
               },
               {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
-                },
-                "right": 0
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "parameter",
+                      "key": {
+                        "op": "ref",
+                        "name": "filing_status"
+                      },
+                      "parameter_id": "tax.us.2025.parameter.people-on-return"
+                    },
+                    "right": 2
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                        },
+                        "right": {
+                          "op": "choose",
+                          "when": {
+                            "op": "all",
+                            "args": [
+                              {
+                                "op": "conditional_dependency_set",
+                                "condition": true,
+                                "members": [
+                                  {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form8880.spouse-contributions-entered"
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form8880.spouse-contributions-entered"
+                                },
+                                "right": 1
+                              },
+                              {
+                                "op": "conditional_dependency_set",
+                                "condition": true,
+                                "members": [
+                                  {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form8880.spouse-contributions"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "then": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.spouse-contributions"
+                          },
+                          "else": 0
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -170,5 +229,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when income allows the credit and the person who files put money into a retirement plan. An IRA deduction with no contribution entered asks for it."
+  "notes": "1 when income allows the credit and the person who files put money into a retirement plan. An IRA deduction larger than the contributions entered asks for one that is not."
 }

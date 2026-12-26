@@ -1491,7 +1491,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b7a9e6a6c2b2a252f5a28fcf25fd02ca461d59d2f5441b7815026244906c2362",
+      "checksum": "0e311f6b85d373e76c8689e2176ab939791a3823fafd9c5c39f77e03588a7bb9",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -2866,27 +2866,27 @@
       "version": "v1"
     },
     {
-      "checksum": "ea74952884ae7ef8be1c7f5b8be65659670542d5b546cf809ba0879f1951a7db",
+      "checksum": "8edd0257f7e6f548b0cc11a0dc6681e3d2a2e029c0d37097d8de0a86a6a22750",
       "id": "tax.us.2025.input-question.form8880-distributions",
       "version": "v1"
     },
     {
-      "checksum": "436e05f801a7b2c4045608662c479ae35203fdddb08220ae37048b768727d334",
+      "checksum": "43815df86c4f6537ff61533aed6bdf9220efeec17c92a568c4c79914e8fb936d",
       "id": "tax.us.2025.input-question.form8880-spouse-contributions",
       "version": "v1"
     },
     {
-      "checksum": "683883c7e30ce2fe761675947660b022b5465a2adb3f4a99e54bc51cc3ff10ce",
+      "checksum": "58826a04001878df494fdd664bb5c1cd4460e362f34e207e0353385c769221a0",
       "id": "tax.us.2025.input-question.form8880-spouse-student",
       "version": "v1"
     },
     {
-      "checksum": "51b3404a7cb1b04cfa9816db980c580935df8a752b8de68c817aaaf8e4c74e4a",
+      "checksum": "7f06a01aafde136837e6e3ef8ef5cda467d8c607408c7906cff900c185cde5ff",
       "id": "tax.us.2025.input-question.form8880-taxpayer-contributions",
       "version": "v1"
     },
     {
-      "checksum": "5e4a269f7bf57e65ea63f601cb270accae30c8496678ad4900c4cc105de851a3",
+      "checksum": "4bd652c315f8ad02f255d56d9cbe6b93473ead2e0a2cc9710c7415dc6c486875",
       "id": "tax.us.2025.input-question.form8880-taxpayer-student",
       "version": "v1"
     },
@@ -5931,7 +5931,7 @@
       "version": "v1"
     },
     {
-      "checksum": "599e73c959fc0f105151a89d108baa295ddd70084febfcf218939ac15d286cac",
+      "checksum": "80c2836ce2e710c01d5fec3bc36c24d7437e8bdc334cd1525a7ae46d7d2a6376",
       "id": "tax.us.2025.rule.form8880.spouse-counted",
       "version": "v1"
     },
@@ -5956,7 +5956,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7b93c1ff0ab19b364dfd4d6173f010c4631236eb78dd02605e5b3d84e29d0d37",
+      "checksum": "ab4e07544f65ce2ff2d3b30884906f273ca082e3628901067c6ae33134e62826",
       "id": "tax.us.2025.rule.form8880.taxpayer-counted",
       "version": "v1"
     },
@@ -7606,7 +7606,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4f70e0af2c639445389cdc2a4b80a6b45c523a8faecd8b2f3522603ca809032a",
+      "checksum": "cbc94db8a28ff6103f5bdb2d2c00f3cab88d49ecc08c6e4fbed3f4ee107bd315",
       "id": "tax.us.2025.schedule3.line-4",
       "version": "v1"
     },
