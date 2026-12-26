@@ -1,0 +1,16 @@
+{
+  "schema": "source-family.v1",
+  "id": "tax.us.2025.form5695.purchases",
+  "version": "v1",
+  "title": "Form 5695 home improvements, tax year 2025",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "member_predicate": {
+    "fact_type": "tax.us.2025.form5695.item.cost"
+  },
+  "authorizes_subtotal": "tax.us.2025.form5695.costs",
+  "closure_claim": "Every energy saving improvement made in 2025 to a home the person lived in, such as insulation, a window or a skylight, a door or a heat pump, is listed with its cost."
+}

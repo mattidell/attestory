@@ -14,7 +14,6 @@ from tools.generate_stage3_scenarios import P, Return, _wages
 
 pytestmark = pytest.mark.live
 
-CREDITS = {"5b": "home-improvement"}
 OTHER = "schedule3-scope.no-other-part1-credits"
 LINE_17 = "direct-ftc-scope.no-line17-schedule2-additional"
 
@@ -41,8 +40,11 @@ def _run(wages: int, credits: dict[str, int], *, child: bool = False, no: str | 
             r.answer("form8863.student.in-first-four-years", "no", student)
         elif line == "4":  # And a tenth of what went into a retirement plan.
             r.answer("form8880.taxpayer-contributions", amount * 10)
-        else:
-            r.answer("schedule3.credit-" + CREDITS[line], amount)
+        elif line == "5b":  # And 30% of what insulation cost.
+            purchase = {"purchase": r.entity("purchase", "home-improvement", "Demo insulation")}
+            r.member("form5695.purchases", "form5695.item.cost", purchase, round(amount / 0.3))
+            r.answer("form5695.item.kind", "insulation", purchase)
+            r.answer("form5695.item.meets-standard", "yes", purchase)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
     return {s["field"]["id"].removeprefix(P): s["resolved"] for s in saved["model"]["sections"]}

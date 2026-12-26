@@ -1,0 +1,133 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form5695.item.counts",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form5695.item.cost",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form5695.item.cost",
+    "tax.us.2025.form5695.item.in-your-home",
+    "tax.us.2025.form5695.item.for-a-new-home"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.tax-left"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form5695.tax-left"
+        },
+        "right": 0
+      },
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form5695.item.cost"
+        },
+        "right": 0
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.item.meets-standard"
+          }
+        ]
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form5695.item.meets-standard"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.form5695.item.meets-standard",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.item.in-your-home"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.form5695.item.in-your-home",
+              "version": "v1"
+            },
+            "value": "yes"
+          }
+        },
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.item.for-a-new-home"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.form5695.item.for-a-new-home",
+              "version": "v1"
+            },
+            "value": "no"
+          }
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form5695.item.counts",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form5695.item.cost",
+      "tax.us.2025.form5695.item.in-your-home",
+      "tax.us.2025.form5695.item.for-a-new-home"
+    ]
+  },
+  "citations": [],
+  "notes": "1 for a listed improvement that was made to the right home and was not part of building a new one. Read only when there is tax left to reduce, for an improvement that meets its energy standard."
+}

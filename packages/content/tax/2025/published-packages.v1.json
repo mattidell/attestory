@@ -1406,6 +1406,11 @@
       "version": "v2"
     },
     {
+      "checksum": "c78baff2a6b87d82fb849452bffaade2e2ce10e1c5ee39e7d4f2f6517a846e52",
+      "id": "tax.us.2025.closure-mapping.form5695-purchases",
+      "version": "v1"
+    },
+    {
       "checksum": "9e1576e19d84b618636bcfab341a875f66c8133bb4219060c961d228422030cd",
       "id": "tax.us.2025.closure-mapping.form8863-student-roster",
       "version": "v1"
@@ -1501,7 +1506,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fe9ebb2fde2f540e7f5ffc020d0b708bfa5e6f0b63fd4d34565e6aa2adb14403",
+      "checksum": "39cc24742c2fdd6ab876f9a08aac69f3ac841d77faee1485857c15980dda7f38",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -2441,6 +2446,16 @@
       "version": "v1"
     },
     {
+      "checksum": "83b1a77b97a5dd6c2dfc6d570811bddafa4dd030dd32f687407d8209aeb936bb",
+      "id": "tax.us.2025.form5695.purchases",
+      "version": "v1"
+    },
+    {
+      "checksum": "4f633e3ae93477b74757593f4658e2fe0f27feb6432f1582a46731c38dd7af61",
+      "id": "tax.us.2025.form5695.purchases.vocabulary",
+      "version": "v1"
+    },
+    {
       "checksum": "175d519eb1500f55d70c7f025bfed00fd0e5b48d04ce80fb9c48245284f037a6",
       "id": "tax.us.2025.form8863.student-roster",
       "version": "v1"
@@ -2911,6 +2926,31 @@
       "version": "v1"
     },
     {
+      "checksum": "7cad911d92358c791d12a80cc448170b72dd173b63bc1fe3809cf7e789d9e4e6",
+      "id": "tax.us.2025.input-question.form5695-item-cost",
+      "version": "v1"
+    },
+    {
+      "checksum": "282767e76d4739dce865966acf272ab6e2d6ed6e6a48cf52962ea21c2b8f5e5a",
+      "id": "tax.us.2025.input-question.form5695-item-for-a-new-home",
+      "version": "v1"
+    },
+    {
+      "checksum": "7c8851af99bfc2ebd0150d9396994996c65f4a450f25e74f9e6e849bb8762e36",
+      "id": "tax.us.2025.input-question.form5695-item-in-your-home",
+      "version": "v1"
+    },
+    {
+      "checksum": "fabafa2e8ce1f2c97cbd570680ee9343fd4f626241687a61bbd652e3fb0dda7d",
+      "id": "tax.us.2025.input-question.form5695-item-kind",
+      "version": "v1"
+    },
+    {
+      "checksum": "2bd9c7474219cd071e0237851d648b2dee909c141dbf8124a6f37f98456bfe06",
+      "id": "tax.us.2025.input-question.form5695-item-meets-standard",
+      "version": "v1"
+    },
+    {
       "checksum": "67c7e21bb4199052dbaeb77c3059e2ba760b81983909690fa13ce8541554ee56",
       "id": "tax.us.2025.input-question.form8863-earned-half-of-support",
       "version": "v1"
@@ -3313,11 +3353,6 @@
     {
       "checksum": "1ff963f80f892d03f00361df16c097b1115dff96e6116ec17b9f4a94b5236be4",
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
-      "version": "v1"
-    },
-    {
-      "checksum": "ba0b9f2c9854a35a3e76052f213c37e545f49ef72745eebbc57eb0ee3a26bad3",
-      "id": "tax.us.2025.input-question.schedule3-credit-home-improvement",
       "version": "v1"
     },
     {
@@ -6086,6 +6121,121 @@
       "version": "v1"
     },
     {
+      "checksum": "202529a9593a96fb243775af0d6c30a5fbfe2a717a719993b36e3cf30eb8125c",
+      "id": "tax.us.2025.rule.form5695.central-air-conditioner",
+      "version": "v1"
+    },
+    {
+      "checksum": "3215bac6ec86d796bfbb71a75dfa9ee368425281ea49de6ed87f6bae5b14a5ec",
+      "id": "tax.us.2025.rule.form5695.costs",
+      "version": "v1"
+    },
+    {
+      "checksum": "6f56a8daa66239db5c9e09f80e0fdac5e6baeff68265b1dbb7ceb6fac4569ee7",
+      "id": "tax.us.2025.rule.form5695.electrical-panel-or-wiring",
+      "version": "v1"
+    },
+    {
+      "checksum": "cd7646d5956f3a412b7f1901e3c5035c43c7c3ca65bbef38e3ba87fee5509813",
+      "id": "tax.us.2025.rule.form5695.energy-audit",
+      "version": "v1"
+    },
+    {
+      "checksum": "3a840bd984908dbd9b2e12c5ac04cf2367451cf154fbea314639bdb36a8c481d",
+      "id": "tax.us.2025.rule.form5695.exterior-door",
+      "version": "v1"
+    },
+    {
+      "checksum": "2cff7309dddd3b519f1c477679d60a98846261df39298493e3da3cc6e3939e31",
+      "id": "tax.us.2025.rule.form5695.furnace-or-boiler",
+      "version": "v1"
+    },
+    {
+      "checksum": "211998848b8435f4c9ca7633396c324dc89bddca819a2a935f16013a8c839198",
+      "id": "tax.us.2025.rule.form5695.heat-pump-or-biomass",
+      "version": "v1"
+    },
+    {
+      "checksum": "e334f33a1f349abb343a4db8e22ed9bce41d8a4f86a8fc0a983af9be83fc494d",
+      "id": "tax.us.2025.rule.form5695.insulation",
+      "version": "v1"
+    },
+    {
+      "checksum": "a1d6cbf9d6b208f19e9cf27043bc580d8f1b6dc8f35a44c257b1cb86441f90ba",
+      "id": "tax.us.2025.rule.form5695.item.central-air-conditioner",
+      "version": "v1"
+    },
+    {
+      "checksum": "617077109c3eb28280e4645cf849f4daa40caa96a4756d2c21a9f2e0493a318b",
+      "id": "tax.us.2025.rule.form5695.item.counts",
+      "version": "v1"
+    },
+    {
+      "checksum": "c826dd0be6082499d3f7730a568318c587b6c4c3db1ebd282f17f354268887ad",
+      "id": "tax.us.2025.rule.form5695.item.credit",
+      "version": "v1"
+    },
+    {
+      "checksum": "446ff6a2c337b2af111d9eebdf792a2a632d95947207ff7e66f4f886e9c636c2",
+      "id": "tax.us.2025.rule.form5695.item.electrical-panel-or-wiring",
+      "version": "v1"
+    },
+    {
+      "checksum": "9242ea9c39625017a7f0afc24a51f0e6a0205fe98c64409e93a5e0150471b285",
+      "id": "tax.us.2025.rule.form5695.item.energy-audit",
+      "version": "v1"
+    },
+    {
+      "checksum": "283911f2430ddae60ab3a49f6638982b66a9a4ef623b5d969619478aa9ad8979",
+      "id": "tax.us.2025.rule.form5695.item.exterior-door",
+      "version": "v1"
+    },
+    {
+      "checksum": "07c798667628b6129760f55720d6e9cbe55e62212c13cb1c4689e0cbb07a4288",
+      "id": "tax.us.2025.rule.form5695.item.furnace-or-boiler",
+      "version": "v1"
+    },
+    {
+      "checksum": "5c3be21138376a4a510404565f842934f264ffccec160c355220914ab8d3210c",
+      "id": "tax.us.2025.rule.form5695.item.heat-pump-or-biomass",
+      "version": "v1"
+    },
+    {
+      "checksum": "7586cc7f5c12bd812068035e486158bf77e5f8729854c23974877b727e4a22bf",
+      "id": "tax.us.2025.rule.form5695.item.insulation",
+      "version": "v1"
+    },
+    {
+      "checksum": "95f20caa5655cef6580e1012f2e2eebe653df54c1639cf410b8653cc21e9816a",
+      "id": "tax.us.2025.rule.form5695.item.water-heater",
+      "version": "v1"
+    },
+    {
+      "checksum": "c81888158e05f352327ba9b0e63c7ed25e2c50f558855230a8c3de4d1e66059f",
+      "id": "tax.us.2025.rule.form5695.item.window-or-skylight",
+      "version": "v1"
+    },
+    {
+      "checksum": "efe8677e5dfd0cece72dfeaa36a9e05c00f2455aaf7c16ce48d776f22f037768",
+      "id": "tax.us.2025.rule.form5695.line30-credit",
+      "version": "v1"
+    },
+    {
+      "checksum": "76dfa1d96b90ee99ab278eb7941bda65181ebf296caa7adf78cb32ff0c6bc427",
+      "id": "tax.us.2025.rule.form5695.tax-left",
+      "version": "v1"
+    },
+    {
+      "checksum": "f29f4f702c50c3eebc19044f7029c049095eda27cac82bfdb75b87eef4837faa",
+      "id": "tax.us.2025.rule.form5695.water-heater",
+      "version": "v1"
+    },
+    {
+      "checksum": "64b6d7fae6f07c7301eac29804f591a9273e1dc577dafc860da7229e03561968",
+      "id": "tax.us.2025.rule.form5695.window-or-skylight",
+      "version": "v1"
+    },
+    {
       "checksum": "c1ffba5453e4b3bb45d28b8de839c684a2432e06b2f2f5196218ad3554074b94",
       "id": "tax.us.2025.rule.form8863.age-group",
       "version": "v1"
@@ -7081,7 +7231,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6830de673e5c95995fc210ef8bf4bf2b1be4ece79513a02a1adaa4fb61fceb10",
+      "checksum": "2af500ce2ccbaaa990d9bac69367804e638168711ec4f837dc46a3bd7a4518cc",
       "id": "tax.us.2025.rule.schedule3-line5b",
       "version": "v1"
     },
@@ -7881,7 +8031,7 @@
       "version": "v1"
     },
     {
-      "checksum": "322be13061f8e933e5cb844a1c86c15ff639c6b99e0750588b99c972fcd9bcdb",
+      "checksum": "e4b2585fc1c7a988da35976f9b7630953d221a3ad8ca12537c18fe08953a2ae0",
       "id": "tax.us.2025.schedule3.line-5b",
       "version": "v1"
     },
@@ -8056,7 +8206,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ff8a120dd29c4852febfa3649cb502321a454ec06c1b4fc9d67b01985cf91294",
+      "checksum": "5cefaa4f2ae48f2afe37e52dca9906f15626be71f0f64b63ce9ee0d2a3bbef7b",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -8073,7 +8223,7 @@
   ],
   "packages": [
     {
-      "checksum": "da7cd4d6e737e2615a6c4e4956b5d79b732d19ec7cf959ff94c30c7ff73c0103",
+      "checksum": "896c3a5d1aa28cb0b8793f3e3057134192d4c27d0328a5a19f605f8f40e22a38",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

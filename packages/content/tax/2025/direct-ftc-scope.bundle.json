@@ -291,36 +291,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule3.credit-home-improvement",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "The energy efficient home improvement credit before the limit for tax (Form 5695, line 30). An amount the person enters. $0 means none.",
-      "value_schema": {
-        "type": "number",
-        "minimum": 0
-      },
-      "version": "v1",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "You have no credit for making your home more energy efficient. Check this if you put in insulation, windows, doors or a heat pump."
-      }
-    },
-    {
       "id": "tax.us.2025.form2441.expenses",
       "identity_keys": [
         {

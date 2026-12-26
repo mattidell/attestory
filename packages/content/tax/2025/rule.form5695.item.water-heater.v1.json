@@ -1,0 +1,69 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form5695.item.water-heater",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form5695.item.cost",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form5695.item.credit",
+    "tax.us.2025.form5695.item.kind"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.item.credit"
+          },
+          "right": 0
+        },
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.form5695.item.kind",
+              "version": "v1"
+            },
+            "value": "water-heater"
+          }
+        }
+      ]
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.form5695.item.credit"
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form5695.item.water-heater",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form5695.item.credit",
+      "tax.us.2025.form5695.item.kind"
+    ]
+  },
+  "citations": [],
+  "notes": "One listed improvement's credit if it is of this kind (Form 5695, line 23d)."
+}

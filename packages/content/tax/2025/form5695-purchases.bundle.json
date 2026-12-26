@@ -1,0 +1,204 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.form5695.item.cost",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "purchase",
+          "entity_kind": "tax.us.home-improvement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "What one energy saving improvement cost, after subsidies (Form 5695, lines 18a to 29f), before any limit. It was installed, or for an energy audit paid for, in 2025.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form5695.item.kind",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "purchase",
+          "entity_kind": "tax.us.home-improvement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "What one energy saving improvement was, which decides its line on Form 5695, Part II. No ordinary answer.",
+      "value_schema": {
+        "enum": [
+          "insulation",
+          "exterior-door",
+          "window-or-skylight",
+          "central-air-conditioner",
+          "water-heater",
+          "furnace-or-boiler",
+          "electrical-panel-or-wiring",
+          "energy-audit",
+          "heat-pump-or-biomass"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form5695.item.meets-standard",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "purchase",
+          "entity_kind": "tax.us.home-improvement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "One energy saving improvement was new, meets the energy standard for its kind, and has a product ID number (QMID) from its maker where Form 5695 asks for one. Insulation, a door, a window or a skylight is also expected to last at least 5 years. Electrical work also meets the National Electrical Code, with a load capacity of at least 200 amps. For an energy audit, only that a certified auditor made or supervised it and gave a written report. No ordinary answer: many products sold don't meet the standard.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form5695.item.in-your-home",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "purchase",
+          "entity_kind": "tax.us.home-improvement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "One energy saving improvement was made to a home in the United States the person lived in: a main home they owned for insulation, a door, a window or a skylight, their main home for an energy audit, and any home they lived in for the rest (Form 5695, lines 17a, 21a and 26a).",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        },
+        "description": "Everything on your list of home improvements was for a home in the United States where you lived. Insulation, doors, windows and skylights were for a main home you owned, and an energy audit was for your main home."
+      }
+    },
+    {
+      "id": "tax.us.2025.form5695.item.for-a-new-home",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "purchase",
+          "entity_kind": "tax.us.home-improvement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "One energy saving improvement was part of building a new home (Form 5695, line 17e).",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        },
+        "description": "Nothing on your list of home improvements was part of building a new home."
+      }
+    },
+    {
+      "id": "tax.us.2025.form5695.purchases.source-closure",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "family-horizon",
+          "entity_kind": "kernel.family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every energy saving improvement to a home in 2025 is listed, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.form5695.purchases.vocabulary",
+  "label": "Form 5695 home improvement vocabulary for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

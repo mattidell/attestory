@@ -287,7 +287,7 @@ def test_an_open_list_of_dependents_asks_only_its_completeness() -> None:
 
 def test_form1098_contradiction_blocks_again() -> None:
     new = run("m1-stmt-contradict")
-    assert len(new["blocked"]) == 19 and LINE_12E not in new["values"]
+    assert len(new["blocked"]) == 20 and LINE_12E not in new["values"]
     assert new["rows"]["f1098-scope.mortgage-statement-effective"] == ("blocked", "LAYER_CONFLICT")
     assert new["rows"]["form1040-line12e"] == ("blocked", "DEPENDENCY_ABSENT")
     # Decision 10: the conflict block shows the generic text, not a question.
