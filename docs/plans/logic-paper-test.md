@@ -557,6 +557,9 @@ Each item is its own reviewed change, and each gets a logic review.
        plan. Within the limit by box 1, box 3 is assumed to be too. That is its own answer:
        it is on the list only for someone with more than one form, and is asked when
        nothing is assumed.
+     - When box 1 adds up to $88,050 or less, half the limit, that is settled without an
+       answer. Box 3 runs ahead of box 1 mostly by pay put into a retirement plan, which
+       has yearly limits well under the other half.
      - More than $10,918.20 from one employer is for that employer to give back. The app
        checks each form, not each employer. Two forms from one employer count as two.
      - For a railroad job, the question asks for the tier 1 tax from box 14.

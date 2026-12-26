@@ -121,7 +121,8 @@ def test_box_3_within_the_limit_is_an_assumption_only_with_more_than_one_form() 
         return any(str(n["symbol"]).startswith(P + "w2.box3-within") and n["assumed"] for n in nodes)
 
     assert not assumed((48000, None, None))
-    assert assumed((80000, None, None), (80000, None, None))
+    assert not assumed((44000, None, None), (44050, None, None))  # half the limit
+    assert assumed((44000, None, None), (44051, None, None))
     assert not assumed((80000, 4960, None), (80000, 4960, None))
 
 
@@ -130,7 +131,8 @@ def test_box_3_is_asked_about_when_nothing_is_assumed() -> None:
     jobs = ((80000, None, None), (80000, None, None))
     says = _line(*jobs, answers=off)["says"]
     assert len(says) == 1 and says[0].startswith(BOX3)
-    assert _line((160000, None, None), answers=off) == {"value": 0, "says": []}
+    for enough in (((160000, None, None),), ((30000, None, None), (20000, None, None))):
+        assert _line(*enough, answers=off) == {"value": 0, "says": []}
     says = _line(*jobs, answers={"w2.box3-within-social-security-limit": "no"})["says"]
     assert says[0].startswith(ASK4)
 
