@@ -141,6 +141,17 @@ def test_taxed_benefits_are_earnings_for_the_credit(forms: tuple[Form, ...], pai
     assert _both(_model(forms, {PAID: paid}, status="married_filing_jointly", born=born)) == (taxed, credit)
 
 
+@pytest.mark.parametrize(("forms", "other", "credit"), [
+    (((1000, 5000, None),), 4000, 800),                                   # $4,000, against $1,000 and $4,000 taxed
+    (((500, 0, "no"), (1000, 5000, "yes")), 2000, 500),                   # other earnings change who earned less
+    (((500, 0, "no"), (1000, 5000, "yes")), 0, 100),
+])
+def test_each_spouse_is_added_up_before_the_smaller_is_taken(forms: tuple[Form, ...], other: int, credit: int) -> None:
+    model = _model(forms, {PAID: 8000, EARNED: other}, status="married_filing_jointly", interest=60000,
+                   born=("2018-06-15", "2020-06-15"))
+    assert _line(model, "schedule3.line-2")["value"] == credit
+
+
 def test_one_person_with_taxed_benefits_counts_them_as_earnings() -> None:
     # $2,000 of wages and $25,000 of interest. $2,000 is not taxed, and $1,000 is left to count at 28%.
     assert _both(_model(((2000, 4000, None),), {PAID: 4000}, interest=25000)) == (2000, 280)

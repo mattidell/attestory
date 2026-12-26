@@ -1496,7 +1496,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6fff3cc45cac44a4c69eb8aebd6fcab2a583b49d3b02ad61e32d21422de8e5ec",
+      "checksum": "b743c7caae07f460e3ed71c220440f955a017fa8bd5bf34ab8d31a5ca1fcb297",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -5966,7 +5966,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5fc26e75690de2ab9818dbdae866f062883b4ecfbaad33d48c00c3655bb98308",
+      "checksum": "5271c5bbeca167bf381bc35ef251cbee0652204030cfbe2f700463588b06dc35",
       "id": "tax.us.2025.rule.form2441.credit-earnings",
       "version": "v1"
     },

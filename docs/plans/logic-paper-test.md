@@ -638,6 +638,8 @@ Each item is its own reviewed change, and each gets a logic review.
        paid for. With neither, they would be taxed, and the app doesn't ask.
      - Taxed benefits count as earnings for the credit, of whoever got them. When both
        spouses have some in box 10, the lower earner is given them first, up to their own.
+       Benefits carried in from 2024 go to the other spouse, because nobody says whose
+       they were.
    - The rest, most-asked first.
 
 ### Logic reviews

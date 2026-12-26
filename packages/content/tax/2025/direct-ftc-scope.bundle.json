@@ -497,7 +497,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "The one of you who earned less had no earnings besides Forms W-2, and was not a full-time student or unable to care for themselves in 2025. On your own, that is you."
+        "description": "Nothing needs to be added to earnings on Forms W-2 for this limit: no other earnings, and no month as a full-time student or unable to care for yourself. On a joint return, this is about the spouse who earned less."
       }
     }
   ],
