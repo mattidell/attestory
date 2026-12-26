@@ -109,6 +109,14 @@ def test_a_spouse_who_itemizes_takes_away_the_standard_deduction() -> None:
     assert SPOUSE not in _assumed(_model(100000, items))
 
 
+def test_whether_a_spouse_itemizes_is_asked_once_they_are_known_to_file() -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "about-you", "value": "off"}]}}
+    condition, question = "standard-deduction.spouse-separate-condition", "Does your spouse itemize deductions"
+    for known, asked in (({}, False), ({condition: True}, False), ({condition: False}, True), ({condition: False, SPOUSE: "no"}, False)):
+        reasons = _line(_model(100000, (), off | known, "married_filing_separately"))["reasons"]
+        assert any(r["sentence"].startswith(question) for r in reasons) is asked, known
+
+
 def test_schedule_a_lists_the_amounts_before_any_limit() -> None:
     model = _model(100000, ((REAL_ESTATE, 45000), (GIFT, 1000)))
     [schedule] = [a for a in model["citationGroups"] if a["id"] == P + "rule.attachment.schedule-a"]

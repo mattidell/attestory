@@ -825,8 +825,8 @@ Each item is its own reviewed change, and each gets a logic review.
        assumed not to apply.
      - Only one of state income tax and sales tax can be deducted, and foreign tax can be
        deducted or credited but not both. The questions say so, and nothing checks it.
-     - *Planned:* line 12 of Form 1040 has a box to check when a spouse who files separately
-       itemizes. The app doesn't show it. The same box is for a dual-status alien, who gets no
+     - *Planned:* Form 1040 has a box to check when a spouse who files separately itemizes
+       (line 12b). The app doesn't show it. Line 12c is for a dual-status alien, who gets no
        standard deduction either, and the app doesn't ask about that.
      - An answer that the spouse isn't filing a return settles that they don't itemize. Someone
        who says both isn't told that the two disagree.
@@ -1236,6 +1236,9 @@ Each item is its own reviewed change, and each gets a logic review.
   - Income below zero raised the medical deduction above what was paid. *Fixed.*
   - Points on a Form 1098 had nowhere to go: the first draft took only points that weren't on
     one. *Fixed:* they are listed.
+  - With assumptions off, someone whose spouse itemizes is still asked about blindness and
+    being claimed as a dependent, though the standard deduction is $0 either way. *Kept,*
+    because separate returns with every assumption off are rare.
   - A $0 deduction with no kind is asked about once the rest could beat the standard
     deduction, though it can't matter. *Kept,* because nobody needs to list one.
   - The assumption that nothing else could be itemized is wrong for most people, and costs
