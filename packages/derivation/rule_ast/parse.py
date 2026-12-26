@@ -605,8 +605,8 @@ def _attachment_required_symbols(raw: Mapping[str, Any]) -> tuple[str, ...]:
     for trigger in requirement.get("triggers", []):
         if isinstance(trigger, dict):
             symbols.extend(trigger.get("subtotals", []))
-    completeness = raw["completeness"]
-    symbols.extend(answer["symbol"] for answer in completeness["required_answers"])
+    completeness = raw.get("completeness", {})
+    symbols.extend(answer["symbol"] for answer in completeness.get("required_answers", []))
     for branch in completeness.get("branch_requirements", []):
         symbols.append(branch["when_answer"]["symbol"])
         symbols.extend(answer["symbol"] for answer in branch.get("adds_required", []))

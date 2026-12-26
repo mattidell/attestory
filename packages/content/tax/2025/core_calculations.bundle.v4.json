@@ -221,7 +221,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.deductions.itemized",
+      "id": "tax.us.2025.standard-deduction.spouse-itemizes",
       "identity_keys": [
         {
           "kind": "literal",
@@ -234,18 +234,21 @@
       "nature": "determinable",
       "optional_default": {
         "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
+          "id": "tax.us.2025.parameter.default-no",
           "version": "v1"
         },
-        "description": "You entered no total for itemized deductions. The return uses the standard deduction, unless interest on a recorded Form 1098 and gambling losses come to more. Check this if you gave to charity, paid state or property tax, or had large medical bills."
+        "description": "Your spouse takes the standard deduction on their own return. If they itemize, you can't take it, and your own itemized deductions are used instead."
       },
       "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
-      "title": "Taxpayer asserted itemized deductions for 2025",
+      "title": "The person files separately from their spouse, and the spouse itemizes deductions on their own 2025 return.",
       "value_schema": {
-        "type": "number"
+        "enum": [
+          "yes",
+          "no"
+        ]
       },
       "version": "v1"
     },

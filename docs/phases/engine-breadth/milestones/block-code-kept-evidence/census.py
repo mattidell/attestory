@@ -423,19 +423,8 @@ def synthetic_cases(core: Any) -> dict[str, Any]:
     cases: list[tuple[str, rr.Acts]] = []
     cases.append(("synthetic/base-return", _v117_ready(list(ccr.base_return()))))
     cases.append((
-        "synthetic/itemized-total-with-gambling-losses",
-        _v117_ready(ccr.add_itemized_assertion(
-            ccr.add_gambling_losses(w2g._w2g_return([(6000.0, 1440.0)]), [2000.0]),
-            20000.0,
-        )),
-    ))
-    cases.append((
         "synthetic/gambling-losses-no-itemized-assertion",
         _v117_ready(ccr.add_gambling_losses(w2g._w2g_return([(6000.0, 1440.0)]), [2000.0])),
-    ))
-    cases.append((
-        "synthetic/itemized-assertion-no-losses",
-        _v117_ready(ccr.add_itemized_assertion(w2g._w2g_return([(6000.0, 1440.0)]), 20000.0)),
     ))
     cases.append((
         "synthetic/family-validation-code-w-on-gain",

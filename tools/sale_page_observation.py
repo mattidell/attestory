@@ -1079,7 +1079,7 @@ def _render_mortgage_supplement(
             "",
             "## Interpretation limit",
             "",
-            "In the baseline, $4,000 mortgage interest was below the observed $15,750 line-12e amount and the Schedule A attachment was `guard_inapplicable`; that is consistent with the standard deduction being larger, not evidence by itself of a Schedule A defect. The first $20,000-interest case remained blocked specifically for the missing `tax.us.2025.schedule-a-boundary.no-other-line16-declared` input. The complete-scope variant adds that synthetic no-other-line16 declaration through the existing helper and observes Schedule A `published` in the model and DOM. The ordinary Schedule A8a section row is reported separately from the mortgage borrowing explanation and the Schedule A attachment; absence of that ordinary row is not called a defect without a contract requiring it.",
+            "In the baseline, $4,000 mortgage interest was below the observed $15,750 line-12e amount and the Schedule A attachment was `guard_inapplicable`; that is consistent with the standard deduction being larger, not evidence by itself of a Schedule A defect. The ordinary Schedule A8a section row is reported separately from the mortgage borrowing explanation and the Schedule A attachment; absence of that ordinary row is not called a defect without a contract requiring it.",
             "",
         ]
     )
@@ -1425,16 +1425,7 @@ def main(argv: list[str] | None = None) -> int:
                     MORTGAGE_ITEMIZATION_COMPLETE_SCOPE_CASE["id"],
                 }
             ):
-                boundary_symbols = (
-                    "no-medical", "no-salt", "no-other-interest", "no-investment-interest",
-                    "no-charitable", "no-casualty-theft", "no-gambling-other",
-                )
-                for boundary in boundary_symbols:
-                    symbol = f"tax.us.2025.schedule-a-boundary.{boundary}-declared"
-                    helper._assert(acts, f"demo.spo.{boundary}", symbol, (), "yes")
                 helper._assert(acts, "demo.spo.schedule1a-no-additional", "tax.us.2025.schedule1a.no-additional-deductions-declared", (), "yes")
-            if complete_scope_supplement_mode or spec["id"] == MORTGAGE_ITEMIZATION_COMPLETE_SCOPE_CASE["id"]:
-                acts = helper.declare_no_other_line16(acts)
         else:
             acts = world.cases.get(spec["source_case"])
         if not isinstance(acts, list):
@@ -1587,7 +1578,6 @@ def main(argv: list[str] | None = None) -> int:
                     finished, "tax.us.2025.f1099b.noncovered-sold.source-closure|"
                 ),
                 "source_scope_declarations": [
-                    *_matching_fact_rows(finished, "tax.us.2025.schedule-a-boundary."),
                     *_matching_fact_rows(finished, "tax.us.2025.schedule1a.no-additional-deductions-declared|"),
                 ],
                 "principal_field": spec["principal_field"],

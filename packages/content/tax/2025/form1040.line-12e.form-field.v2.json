@@ -10,7 +10,7 @@
   },
   "line": "12e",
   "label": "Standard deduction or itemized deductions",
-  "description": "Form 1040 Line 12e standard deduction or itemized deductions (successor to line 12; guards the itemized side to the derived Schedule A composition whenever a Form 1098 statement is on record).",
+  "description": "Form 1040, line 12e: the larger of the standard deduction and the itemized deductions on Schedule A.",
   "binds_symbol": "tax.us.2025.deductions.line-12e",
   "citation": {
     "id": "tax.us.2025.citation.form1040.line-12e",
@@ -19,11 +19,11 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "Line 12e is the larger of your standard deduction and your itemized deductions."
+      "explain": "Line 12e is the larger of your standard deduction and your itemized deductions on Schedule A: Form 1098 interest, gambling losses, and everything you listed, after the limits on medical costs, state and local taxes and gifts."
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Line 12e is zero because neither your standard deduction nor your itemized deductions is above zero."
+      "explain": "Line 12e is zero because your spouse itemizes on their own return, so you can't take the standard deduction, and nothing you could itemize comes to more than $0."
     },
     "closure_backed_zero": {
       "render": "0",
@@ -31,7 +31,7 @@
     },
     "blocked": {
       "render": "",
-      "explain": "Line 12e has no value yet. It is waiting for your standard deduction and your itemized deductions.",
+      "explain": "Line 12e has no value yet. It is waiting for your standard deduction, or an answer about something you could itemize.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID",

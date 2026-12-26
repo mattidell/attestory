@@ -128,17 +128,15 @@ other way: every row of `withholding` needs a row of at least one `income` fact
 type on the same key, so a box can't count without its form.
 
 The core bindings gated this way are sixteen Form 1099-K
-(`f1099k-statement`), three Form 1098 (`f1098-statement`),
-`deductions.itemized` (`itemized-deductions`) and seventeen capital gains
-facts (`capital-gains`). Validation
+(`f1099k-statement`), three Form 1098 (`f1098-statement`) and seventeen
+capital gains facts (`capital-gains`). Validation
 (`validation/passes_bindings.py`) requires `posture_scope` only on
 `optional_default`, and only for a scope of the ordinary-defaults posture.
 It applies the tier guard to the bound fact, with two exact-id exemptions
 that skip only the numeric check:
 
-- the three grandfathered numeric defaults:
-  `deductions.itemized` = 0, `f1099k.box4-federal-withholding` = 0,
-  `f1098.box9-number-of-properties` = 1;
+- the numeric defaults named there, such as
+  `f1099k.box4-federal-withholding` = 0 and `f1098.box9-number-of-properties` = 1;
 - the seven Form 1099-K facts whose schema is
   `oneOf(number, "cannot-tell" | "not-asked")` and whose declared default is
   `"not-asked"`: `agreed-item-price`, `buyer-paid-shipping`,

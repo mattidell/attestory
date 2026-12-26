@@ -117,7 +117,7 @@ def _upgrade_bundles_in_place(acts: list[dict[str, Any]]) -> list[dict[str, Any]
     return ordered
 
 
-def _add_line12e_base_answers(acts: list[dict[str, Any]], *, missing_boundary: str | None = None) -> None:
+def _add_line12e_base_answers(acts: list[dict[str, Any]]) -> None:
     """Add explicit synthetic unrelated current-return declarations; infer no defaults."""
     adoption = acts.pop() if acts and acts[-1].get("kind") == "package-adoption" else None
     seen_bundles = {
@@ -152,12 +152,6 @@ def _add_line12e_base_answers(acts: list[dict[str, Any]], *, missing_boundary: s
             "committed_against": len(acts),
             "payload": {"finding": _attested(f"demo.mortgage.base.{name}", fact_id, value)},
         })
-    if missing_boundary is not None:
-        target = f"tax.us.2025.schedule-a-boundary.{missing_boundary}|tax-year=2025"
-        acts[:] = [row for row in acts if not (
-            row.get("kind") == "assertion"
-            and row.get("payload", {}).get("finding", {}).get("fact_id") == target
-        )]
     for index, row in enumerate(acts):
         row["committed_against"] = index
     if adoption is not None:
@@ -258,7 +252,6 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                        second_box2: float | None = None,
                        second_box3: str | None = None,
                        include_line12e_base_answers: bool = False,
-                       missing_schedule_a_boundary: str | None = None,
                        shared_overrides: dict[str, str] | None = None,
                        local_overrides: dict[str, str] | None = None,
                        withdraw_link: int | None = None,
@@ -311,7 +304,7 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
             second_box3,
         )
     if include_line12e_base_answers:
-        _add_line12e_base_answers(acts, missing_boundary=missing_schedule_a_boundary)
+        _add_line12e_base_answers(acts)
     late_member_acts: list[dict[str, Any]] = []
     late_reclose_act: dict[str, Any] | None = None
     if unlinked_third_report:
@@ -1218,9 +1211,7 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
                             observed_publications: list[dict[str, Any]] | None = None,
                             engine: str = "live") -> tuple[dict[str, Any], dict[str, Any]]:
     """Run the mortgage successor over a genuinely empty or unclosed source family."""
-    acts = cast(list[dict[str, Any]], _f1098_acts(
-        interest=None, itemized_assertion=1000.0, scope_flag_value=True,
-    ))
+    acts = cast(list[dict[str, Any]], _f1098_acts(interest=None, scope_flag_value=True))
     acts = _upgrade_bundles_in_place(acts)
     if omit_closure:
         acts = [row for row in acts if not (
@@ -1382,11 +1373,6 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         # Read only when the itemized deductions could exceed the standard deduction.
         self.assertNotIn("tax.us.2025.schedule-a.total", line12e["requires"])
         self.assertIn("tax.us.2025.schedule-a.total", json.dumps(line12e["when"]))
-        attachment = corpus[("tax.us.2025.rule.attachment.schedule-a", "v5")]
-        required = attachment["completeness"]["required_answers"]
-        self.assertEqual(len(required), 7)
-        self.assertTrue(all(row["check"] == "value" and row["equals"] == "yes" for row in required))
-        self.assertNotIn("tax.us.2025.f1098.liable-and-paid", {row["symbol"] for row in required})
 
         calculation = corpus[("tax.us.2025.mortgage-borrowing-calculation", "v1")]
         linked = [fact for fact in calculation["fact_types"] if fact["id"].startswith("tax.us.2025.f1098.effective-")]
@@ -2018,22 +2004,6 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         current_line8a = next(row for row in report["dispositions"]
                               if row.get("symbol") == "tax.us.2025.schedule-a.line8a")
         self.assertEqual(current_line8a["disposition"], "published")
-
-    def test_connected_schedule_a_missing_one_boundary_blocks_attachment(self) -> None:
-        report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, include_line12e_base_answers=True,
-            missing_schedule_a_boundary="no-charitable-declared", engine="slice",
-        )
-        explanation = model["mortgageBorrowingExplanation"]
-        self.assertEqual(explanation["line8aFindings"][0]["value"], 25500.0)
-        attachment = next(row for row in model["attachments"]
-                          if row["id"] == "tax.us.2025.rule.attachment.schedule-a")
-        self.assertEqual(attachment["resolved"]["disposition"], "blocked")
-        attachment_row = next(row for row in report["dispositions"]
-                              if row.get("artifact_id") == "tax.us.2025.rule.attachment.schedule-a")
-        self.assertEqual(attachment_row["disposition"], "blocked")
-        self.assertIn("tax.us.2025.schedule-a-boundary.no-charitable-declared",
-                      attachment_row.get("missing", []))
 
     def _assert_uncertain_shared_claim_withholds_line8a(self, question: str) -> None:
         report, model, _local_ids, shared_ids = _run_connected_case(

@@ -447,9 +447,6 @@ def part_ii_b_return(*, box4: float, box6: float, wages: float = 15000.0, childr
 LOSSES_FAMILY = P + "gambling.losses"
 LOSS = P + "gambling.loss"
 LOSSES_CLOSURE = P + "gambling.losses.source-closure"
-NO_OTHER_LINE16 = P + "schedule-a-boundary.no-other-line16-declared"
-OLD_GAMBLING_DECLARED = P + "schedule-a-boundary.no-gambling-other-declared"
-ITEMIZED_ASSERTION = P + "deductions.itemized"
 NO_MORTGAGE_STATEMENT = P + "f1098-scope.no-mortgage-statement"
 
 # A Form 1098 purchase mortgage as the current core reads it: the statement's box companions, the
@@ -524,14 +521,6 @@ def _transition_member(acts: list[dict[str, object]], pred: str, succ: str, find
     return _transition(acts, (LOSSES_FAMILY, "v1"), pred, succ, finding_id, LOSS, keys, amount)
 
 
-def declare_no_other_line16(acts: list[dict[str, object]], answer: str = "yes") -> list[dict[str, object]]:
-    """The Schedule A answer: apart from the recorded gambling losses, no line 16 deduction."""
-    out = copy.deepcopy(acts)
-    _adopt_losses_bundle(out)
-    _add(out, "assertion", {"finding": _attested("demo.gl.no-other-line16", f"{NO_OTHER_LINE16}|tax-year={YEAR}", answer)})
-    return out
-
-
 def add_mortgage_itemizer(acts: list[dict[str, object]], interest: float) -> list[dict[str, object]]:
     """A Form 1098 statement of ``interest`` that makes the filer an itemizer through Schedule A line 8a.
 
@@ -547,8 +536,18 @@ def add_mortgage_itemizer(acts: list[dict[str, object]], interest: float) -> lis
     return _renumbered(out)
 
 
-def add_itemized_assertion(acts: list[dict[str, object]], amount: float) -> list[dict[str, object]]:
-    """The hand-entered itemized-deductions total (the route with no Form 1098 statement)."""
+def add_listed_deduction(acts: list[dict[str, object]], amount: float, kind: str = "other") -> list[dict[str, object]]:
+    """One deduction on the Schedule A list, and the list closed after it. Does not change ``acts``."""
+    from tests.test_form_1099_withholding import _transition
     out = copy.deepcopy(acts)
-    _add(out, "assertion", {"finding": _attested("demo.gl.itemized", f"{ITEMIZED_ASSERTION}|tax-year={YEAR}", amount)})
-    return out
+    family, horizon, entry = P + "schedule-a.items", "demo.sa.items.h0", "demo.sa.deduction"
+    _add(out, "bundle-adoption", {"bundle": _load("schedule-a-items.bundle.json")})
+    _add(out, "horizon-genesis", {"family": {"id": family, "version": "v1"},
+                                  "scope": {"tax-year": YEAR, "subject": "demo.primary"}, "horizon_id": horizon})
+    _introduce(out, entry, "tax.us.itemized-deduction")
+    head = _transition(out, (family, "v1"), horizon, "demo.sa.items.h1", "demo.sa.amount",
+                       P + "schedule-a.item.amount", (("deduction", entry),), amount)
+    _add(out, "assertion", {"finding": _attested(
+        "demo.sa.kind", f"{P}schedule-a.item.kind|deduction={entry},tax-year={YEAR}", kind)})
+    _close(out, family + ".source-closure", head, "demo.sa.closure")
+    return _renumbered(out)

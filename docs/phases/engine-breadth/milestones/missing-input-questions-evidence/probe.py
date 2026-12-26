@@ -165,7 +165,7 @@ def _adder(name: str) -> list[dict[str, object]]:
     if name == "part-ii-b":
         return c.part_ii_b_return(box4=300.0, box6=200.0)
     if name == "gambling-losses":
-        return c.declare_no_other_line16(c.add_gambling_losses(base(), [400.0]))
+        return c.add_gambling_losses(base(), [400.0])
     raise KeyError(name)
 
 

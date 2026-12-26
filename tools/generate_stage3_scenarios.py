@@ -179,9 +179,6 @@ def _mortgage(r: Return) -> tuple[Json, Json]:
     r.answer("f1098.borrowing-year-ceiling", 395000, borrowing)
     r.answer("mortgage.other-secured-home-debt", "no", borrowing)
     r.answer("f1098.borrowing-inclusion", "affirmed", {**statement, **borrowing})
-    r.answers("schedule-a-boundary.", "yes", *(f"no-{kind}-declared" for kind in (
-        "medical", "salt", "other-interest", "investment-interest", "charitable", "casualty-theft",
-        "gambling-other", "other-line16")))
     return statement, borrowing
 
 
@@ -204,7 +201,9 @@ def _wages_interest_student_loan(*, itemized: int | None = None, ordinary: Mappi
     _about_the_person(r)
     r.postures(ordinary=ordinary)
     if itemized is not None:
-        r.answer("deductions.itemized", itemized)
+        what = {"deduction": r.entity("deduction", "itemized-deduction", "Demo gift to charity")}
+        r.member("schedule-a.items", "schedule-a.item.amount", what, itemized)
+        r.answer("schedule-a.item.kind", "gift-of-money", what)
     return r
 
 

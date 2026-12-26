@@ -1,0 +1,16 @@
+{
+  "schema": "source-family.v1",
+  "id": "tax.us.2025.schedule-a.items",
+  "version": "v1",
+  "title": "Schedule A itemized deductions, tax year 2025",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "member_predicate": {
+    "fact_type": "tax.us.2025.schedule-a.item.amount"
+  },
+  "authorizes_subtotal": "tax.us.2025.schedule-a.items-total",
+  "closure_claim": "Everything the person could itemize is listed: state and local income, sales and property tax, gifts to charity, medical bills, and the rest of Schedule A. With nothing listed, the standard deduction is used unless interest on a Form 1098 and gambling losses come to more."
+}

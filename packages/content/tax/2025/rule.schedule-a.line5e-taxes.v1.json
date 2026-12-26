@@ -1,0 +1,245 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.line5e-taxes",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule-a.could-exceed-standard",
+    "tax.us.2025.schedule-a.items-total"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.could-exceed-standard"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.items-total"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.taxes"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.taxes"
+            },
+            "right": 0
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "filing_status"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "lte",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.taxes"
+              },
+              "right": {
+                "op": "multiply",
+                "left": 10000,
+                "right": {
+                  "op": "parameter",
+                  "parameter_id": "tax.us.2025.parameter.schedule-a-tax-limit-share",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule-a.taxes"
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.income.agi"
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.taxes"
+              },
+              "right": {
+                "op": "multiply",
+                "left": {
+                  "op": "max",
+                  "args": [
+                    {
+                      "op": "subtract",
+                      "left": 40000,
+                      "right": {
+                        "op": "multiply",
+                        "left": {
+                          "op": "max",
+                          "args": [
+                            {
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.income.agi"
+                              },
+                              "right": {
+                                "op": "parameter",
+                                "parameter_id": "tax.us.2025.parameter.schedule-a-tax-limit-income-2025",
+                                "key": {
+                                  "op": "ref",
+                                  "name": "filing_status"
+                                }
+                              }
+                            },
+                            0
+                          ]
+                        },
+                        "right": "0.3"
+                      }
+                    },
+                    10000
+                  ]
+                },
+                "right": {
+                  "op": "parameter",
+                  "parameter_id": "tax.us.2025.parameter.schedule-a-tax-limit-share",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  }
+                }
+              }
+            },
+            "then": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.taxes"
+            },
+            "else": {
+              "op": "multiply",
+              "left": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": 40000,
+                    "right": {
+                      "op": "multiply",
+                      "left": {
+                        "op": "max",
+                        "args": [
+                          {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.income.agi"
+                            },
+                            "right": {
+                              "op": "parameter",
+                              "parameter_id": "tax.us.2025.parameter.schedule-a-tax-limit-income-2025",
+                              "key": {
+                                "op": "ref",
+                                "name": "filing_status"
+                              }
+                            }
+                          },
+                          0
+                        ]
+                      },
+                      "right": "0.3"
+                    }
+                  },
+                  10000
+                ]
+              },
+              "right": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.schedule-a-tax-limit-share",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                }
+              }
+            }
+          },
+          "else": 0
+        }
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule-a.line5e-taxes",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule-a.could-exceed-standard",
+      "tax.us.2025.schedule-a.items-total"
+    ]
+  },
+  "citations": [],
+  "notes": "Schedule A, line 5e: state and local taxes, up to $40,000. Above $500,000 of adjusted gross income ($250,000 on a separate return) the limit falls by 30% of the rest, to no less than $10,000. A separate return gets half of the limit. Income is read only when the taxes are more than the smallest limit."
+}

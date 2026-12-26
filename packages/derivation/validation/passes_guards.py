@@ -202,8 +202,9 @@ def check_attachment_answer_encoding(ctx: ValidationContext) -> None:
     for pin, citizen in resolved:
         if not is_attachment(citizen):
             continue
-        answers = list(citizen["completeness"]["required_answers"])
-        for branch in citizen["completeness"].get("branch_requirements", []):
+        completeness = citizen.get("completeness", {})
+        answers = list(completeness.get("required_answers", []))
+        for branch in completeness.get("branch_requirements", []):
             answers.extend(branch.get("adds_required", []))
         for answer in answers:
             answer_pin = answer["fact_type"]

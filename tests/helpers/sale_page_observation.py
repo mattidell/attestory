@@ -18,7 +18,6 @@ PARKED_ALERTS = {
 }
 QUESTION = "Did you sell any securities whose basis was not reported to the IRS?"
 SCHEDULE_A = "tax.us.2025.rule.attachment.schedule-a"
-SCHEDULE_A_BOUNDARY = "tax.us.2025.schedule-a-boundary.no-other-line16-declared"
 SCHEDULE1_TOP_SYMBOL = "tax.us.2025.schedule1.top-entry"
 SCHEDULE1_TOP_FIELD = "tax.us.2025.schedule1.top-entry.form-field"
 SCHEDULE1_TOP_ZERO_EXPLANATION = "No Form 1099-K statements were received for 2025."

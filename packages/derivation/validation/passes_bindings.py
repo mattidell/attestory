@@ -24,7 +24,6 @@ ORDINARY_DEFAULTS_POSTURE = "tax.us.2025.posture.ordinary-defaults"
 # the seven existing Form 1099-K oneOf(number, "cannot-tell"|"not-asked")
 # bindings whose default is the non-numeric "not-asked" sentinel.
 EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
-    "tax.us.2025.deductions.itemized",
     "tax.us.2025.f1099k.box4-federal-withholding",
     "tax.us.2025.f1098.box9-number-of-properties",
     "tax.us.2025.f1099int.box4-withholding",

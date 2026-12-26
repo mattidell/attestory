@@ -10,7 +10,9 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule-a.line8a",
-    "tax.us.2025.schedule-a.line16"
+    "tax.us.2025.schedule-a.line16",
+    "tax.us.2025.schedule-a.listed-deductions",
+    "rounding.convention"
   ],
   "pins": [
     {
@@ -46,29 +48,39 @@
     ]
   },
   "value": {
-    "op": "add",
-    "args": [
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule-a.line8a"
-      },
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule-a.line16"
-      }
-    ]
+    "op": "round",
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
+    },
+    "value": {
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule-a.line8a"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule-a.line16"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule-a.listed-deductions"
+        }
+      ]
+    }
   },
   "publishes": "tax.us.2025.schedule-a.total",
   "citations": [],
   "blocked": {
     "code": "SOURCE_SET_UNCLOSED",
     "missing": [
-      "tax.us.2025.f1098"
+      "tax.us.2025.schedule-a.line8a",
+      "tax.us.2025.schedule-a.line16",
+      "tax.us.2025.schedule-a.listed-deductions",
+      "rounding.convention"
     ]
   },
-  "composition": {
-    "id": "tax.us.2025.schedule-a",
-    "version": "v1"
-  },
-  "notes": "Track 0 Sec 8/9: the Schedule A composition total is computed whenever a Form 1098 statement is on record (needed for the attachment's required-vs-not-required comparison itself, independent of whether it wins the line-12e max()). Line 8a is the only populated category for this bounded class, so this rule's own value is exactly tax.us.2025.schedule-a.line8a. This is the count > 0 producer of tax.us.2025.schedule-a.total; rule.schedule-a-total-closed-empty.json is the count == 0 producer of the same symbol (mutually exclusive guards, so exactly one of the two ever publishes for a given return - the runner's ordinary same-symbol multi-producer handling, not a conflict). requires makes tax.us.2025.schedule-a.line8a a true saturation-order dependency (not just a value-level ref) so this rule is correctly deferred to a later saturation pass rather than attempted eagerly before line8a.rule has published in the same pass. Core v67 (gambling-losses): the total is line 8a plus Schedule A line 16 (gambling losses limited to winnings), so it requires both."
+  "notes": "Schedule A, line 17: interest on Form 1098, gambling losses and everything listed. Rounded once."
 }

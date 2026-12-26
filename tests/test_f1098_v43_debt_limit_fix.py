@@ -217,7 +217,6 @@ def _case_acts(
     filing_status: str | None = None,
     omit_box2: bool = False,
     authority_overrides: dict[str, str] | None = None,
-    itemized_assertion: float | None = None,
     omit_acquisition_confirmation: bool = False,
     wash_sale_version: str = "v1",
     include_circumstances: bool = True,
@@ -231,7 +230,6 @@ def _case_acts(
             box2=box2,
             wages=90000,
             authority_overrides=authority_overrides,
-            itemized_assertion=itemized_assertion,
             wash_sale_version=wash_sale_version,
         )
     if omit_acquisition_confirmation:

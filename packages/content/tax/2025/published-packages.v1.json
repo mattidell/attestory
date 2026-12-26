@@ -946,11 +946,6 @@
       "version": "v1"
     },
     {
-      "checksum": "8be8db18493d3884f4994032aad6cae3736bd63259e3c44db8b3b6ef9556b170",
-      "id": "tax.us.2025.citation.schedule-a-boundary",
-      "version": "v1"
-    },
-    {
       "checksum": "0c39212c5faa0aacb8329664dd4467de5602d337a39ac19e12517563fcf90e44",
       "id": "tax.us.2025.citation.schedule-b",
       "version": "v1"
@@ -1436,6 +1431,11 @@
       "version": "v2"
     },
     {
+      "checksum": "1c0fa0526f7df0cb17e0468ef195304b8b9d081c13fb9048d9e0d29d5e4b8f5b",
+      "id": "tax.us.2025.closure-mapping.schedule-a-items",
+      "version": "v1"
+    },
+    {
       "checksum": "66e34f817cda120bdedbe18c3a1f719b78d1c32c4340aa54f2bbf407dac30e1e",
       "id": "tax.us.2025.closure-mapping.scheduleb-adjustment.abp-adjustment",
       "version": "v2"
@@ -1501,7 +1501,7 @@
       "version": "v2"
     },
     {
-      "checksum": "f76010822dc49a6910d656ebd480c01f3d8c54207491f7b423a78808b21cc74e",
+      "checksum": "11c9e5e918a9b3cba639a9e9f3c200ee0eaec6bfab343aed006e31b2b83bdfd6",
       "id": "tax.us.2025.core_calculations.vocabulary",
       "version": "v4"
     },
@@ -2226,7 +2226,7 @@
       "version": "v2"
     },
     {
-      "checksum": "b399190f287465b7d08f26529706c57f1b07309ad3b13f42845a187e4f1ac483",
+      "checksum": "b9365160887af315727266d9835c49a23059b3ef283bf87ee7f752362cc9bb2d",
       "id": "tax.us.2025.form1040.line-12e",
       "version": "v2"
     },
@@ -2476,7 +2476,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d93211f6ce7df5bd0e89c094517c5c5c183ab8ca6d367c60a30fa067f0eb4baf",
+      "checksum": "694c7f124165b4ee65e707fb0da5c721802d0efd16eac3063cbb83419e30b408",
       "id": "tax.us.2025.gambling-losses.vocabulary",
       "version": "v1"
     },
@@ -2553,11 +2553,6 @@
     {
       "checksum": "b79b36f31fd5b1d769f576f790326487866420f30e73fa524e27ea30cd1d6ee8",
       "id": "tax.us.2025.input-question.ctc-spouse-ssn-or-itin",
-      "version": "v1"
-    },
-    {
-      "checksum": "bd256f6df6838b0af82eb35e510228148e633d29fcbbb09c37fc841618d619ef",
-      "id": "tax.us.2025.input-question.deductions-itemized",
       "version": "v1"
     },
     {
@@ -3256,6 +3251,16 @@
       "version": "v1"
     },
     {
+      "checksum": "0375ba35e58a55eb5834329fafdb28036086c9c89cb66b4e0e1cc243aad9915d",
+      "id": "tax.us.2025.input-question.schedule-a-item-amount",
+      "version": "v1"
+    },
+    {
+      "checksum": "517f78f6590a9d433704b17de2a26fa81d07fa7c465f978c936ce157df3367c1",
+      "id": "tax.us.2025.input-question.schedule-a-item-kind",
+      "version": "v1"
+    },
+    {
       "checksum": "faad66cc4e7f6c9c39927cca35bac310f88780e0063c7a3e160e7a66df95636d",
       "id": "tax.us.2025.input-question.schedule-d-boundary-form8949-code-b-in-class",
       "version": "v1"
@@ -3518,6 +3523,11 @@
     {
       "checksum": "895161e6eb54efc2161cfbdc30f8b1dbb8830c665c60e8242e2b7be8aa9f93f8",
       "id": "tax.us.2025.input-question.standard-deduction-can-be-claimed-as-dependent",
+      "version": "v1"
+    },
+    {
+      "checksum": "fb3acc1c2819f2bd8541c1512f3f003fbf5e6a9a1df34121a308d3c873fd71ea",
+      "id": "tax.us.2025.input-question.standard-deduction.spouse-itemizes",
       "version": "v1"
     },
     {
@@ -3851,6 +3861,16 @@
       "version": "v1"
     },
     {
+      "checksum": "e162aa801fd7fadba20e122dbb2fcd9eecf7cc4ea935419d67d152e582e3c983",
+      "id": "tax.us.2025.parameter.schedule-a-tax-limit-income-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "e5d67a14a325019ffab7a23d77c973ac3f8c97891a67378fae32fc455a32244a",
+      "id": "tax.us.2025.parameter.schedule-a-tax-limit-share",
+      "version": "v1"
+    },
+    {
       "checksum": "96e49736ec1a32093cba3cb46f327b8d88e751c0ff786f96157a66316976718b",
       "id": "tax.us.2025.parameter.schedule-b-threshold",
       "version": "v1"
@@ -4061,7 +4081,7 @@
       "version": "v6"
     },
     {
-      "checksum": "2d1f92f350737d835c29662c6500684d54163fc0dc74503164d8572a35b7db5a",
+      "checksum": "2b7e6e5cdf0e223854c5c688f2bf445fcae768e0937cf2fa5cdc9d1df6118938",
       "id": "tax.us.2025.rule.attachment.schedule-a",
       "version": "v5"
     },
@@ -4496,11 +4516,6 @@
       "version": "v1"
     },
     {
-      "checksum": "6829b1a4639f1bda289c0daac308dc484dfac00313ea73454b3bb6c7901369d6",
-      "id": "tax.us.2025.rule.deductions-itemized-total-entered",
-      "version": "v1"
-    },
-    {
       "checksum": "cc9b37b38dabe8d8e26a8519300d0549a74f3ffbab45458aecf4262c199969e3",
       "id": "tax.us.2025.rule.dependents-worksheet-line-1",
       "version": "v2"
@@ -4861,7 +4876,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8660b922d23432bf868aa0d4c4b611affd4fc53ab72cf117aecbce1cb7933a9e",
+      "checksum": "5826dfad265430e14cc81631572109d5205aa6403c1665d1bbfb699660f935dc",
       "id": "tax.us.2025.rule.f1098-line8a",
       "version": "v6"
     },
@@ -5921,7 +5936,7 @@
       "version": "v1"
     },
     {
-      "checksum": "248068cbcbaf24aea42bdae35b4791eaf4aa675ffe6082eeea872e5513c2944f",
+      "checksum": "d25a2ee013f093380f1dd6e8408352ebbfc3a9041a6269560db55ea022f64ce8",
       "id": "tax.us.2025.rule.form1040-line12e",
       "version": "v5"
     },
@@ -6136,7 +6151,7 @@
       "version": "v2"
     },
     {
-      "checksum": "51a0068fd2af566bf5261685e9a112f36dfc29cb6b9e5e4799f4fd5de5111677",
+      "checksum": "81569fa597fcd782b194fef00293f64fbd3ad64423d9872705725281b5413dec",
       "id": "tax.us.2025.rule.form1040-standard-deduction",
       "version": "v3"
     },
@@ -6986,37 +7001,7 @@
       "version": "v2"
     },
     {
-      "checksum": "7c4434c6e1de560b7a5f5dda902417cb8c39ba584e64c0e7516f222861c3f200",
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-casualty-theft",
-      "version": "v1"
-    },
-    {
-      "checksum": "feaa79d2e4f0fb814d80087a65b78528bdb4136746078a97ac7c734954aa9793",
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-charitable",
-      "version": "v1"
-    },
-    {
-      "checksum": "408b01c318591cf56cf7fd241012082dc9c13e9f5dd2d2926c95587ed8adbaca",
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-investment-interest",
-      "version": "v1"
-    },
-    {
-      "checksum": "eb2f2332338e8c3cd3222de4fd6a5b78ac7cd162b6a3a6a761eb60924cc195b1",
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-medical",
-      "version": "v1"
-    },
-    {
-      "checksum": "f75ca07e18f53fcbff254631acc4dc2d9e24802bfa9e8b88fd601b2d725ffa9e",
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-other-interest",
-      "version": "v1"
-    },
-    {
-      "checksum": "de96aaa0f9d3447b071a85152b218ab66ee00a0985c07774519064fb26c5429c",
-      "id": "tax.us.2025.rule.schedule-a-boundary-no-salt",
-      "version": "v1"
-    },
-    {
-      "checksum": "af8db1966203c14c8054600f8afdc9f41ea908fa1cd8e3c326018bbb5f06e7dd",
+      "checksum": "da9c9012d2dda5ad8369fb3ef908577920954a0ce75acedd3dd47e680f6194a7",
       "id": "tax.us.2025.rule.schedule-a-excess-over-standard",
       "version": "v1"
     },
@@ -7026,18 +7011,83 @@
       "version": "v1"
     },
     {
-      "checksum": "1c73e465bfab3dda65ce77caa8cb34402a0b323cb4a9153a9f0dc781295b904e",
+      "checksum": "ec6e76a03dff30dce12711c2cbe25bf3edbb3305b18047bf72e8158fd5b2b413",
       "id": "tax.us.2025.rule.schedule-a-total",
       "version": "v2"
     },
     {
-      "checksum": "6e921617241c3d3c5059832b7452c4b2827e352511a86c50377600029445f219",
+      "checksum": "cdcc0c19770e8023e8ca312f3c72509c7d36449258e771933eb0e1dd7ea8b1d0",
       "id": "tax.us.2025.rule.schedule-a-total-closed-empty",
       "version": "v2"
     },
     {
-      "checksum": "6b33e1ea2bfa9a98ac78cd64921a2aa8fff2746b00f47eeb6974e680a64be0b8",
+      "checksum": "ecd261aa3d34fc96203061a3fb6c3c42987fd8562b6dc93fe86c3286e1a88280",
       "id": "tax.us.2025.rule.schedule-a.could-exceed-standard",
+      "version": "v1"
+    },
+    {
+      "checksum": "6220886000053ec1fe0583d92b53bdeee6a3cafae866872a20755c1ac2560d59",
+      "id": "tax.us.2025.rule.schedule-a.gifts",
+      "version": "v1"
+    },
+    {
+      "checksum": "1ec9592515fc012abdb215bdc3a46420c0cd8904f0e69b1f9a2922cff51cce8b",
+      "id": "tax.us.2025.rule.schedule-a.item.gifts",
+      "version": "v1"
+    },
+    {
+      "checksum": "4d0f3ad92f3ce2ad09c96bb1b8b5a4c03b909f4d5c3b2a824d4296e7b5aaba53",
+      "id": "tax.us.2025.rule.schedule-a.item.medical",
+      "version": "v1"
+    },
+    {
+      "checksum": "c7edcf303e20c112edea27ad136ecbf9ca046603d7a0e406f27635c158245533",
+      "id": "tax.us.2025.rule.schedule-a.item.taxes",
+      "version": "v1"
+    },
+    {
+      "checksum": "7dffb8dee23b314054752b4bb2f620882afde0cb124c1dc57315e0302711f937",
+      "id": "tax.us.2025.rule.schedule-a.item.unlimited",
+      "version": "v1"
+    },
+    {
+      "checksum": "bb24503373742edf80cff7c0a481501ce3d5710a49173de54872a4b89d0dda94",
+      "id": "tax.us.2025.rule.schedule-a.items-total",
+      "version": "v1"
+    },
+    {
+      "checksum": "6c2a5332a5eb84fa77375a7c00058c20629baaf7f6f46bc985c08627f6ab8fd4",
+      "id": "tax.us.2025.rule.schedule-a.line14-gifts",
+      "version": "v1"
+    },
+    {
+      "checksum": "40350525eacb72375588319d9c8b6490dd29d0a51b91eb6ca00b0e1232c91c0e",
+      "id": "tax.us.2025.rule.schedule-a.line4-medical",
+      "version": "v1"
+    },
+    {
+      "checksum": "fce4c39426597e40040f7a592741806b72b22c1e53f5d92c71aac0e9a14798fd",
+      "id": "tax.us.2025.rule.schedule-a.line5e-taxes",
+      "version": "v1"
+    },
+    {
+      "checksum": "070f458e55dbf5ebe03263943bd0eff6386d47e526a7d012e225f7ccbb1a5671",
+      "id": "tax.us.2025.rule.schedule-a.listed-deductions",
+      "version": "v1"
+    },
+    {
+      "checksum": "7f7c5ae88502a48344520f42155383d38228052b45a4d6481518f1180af17988",
+      "id": "tax.us.2025.rule.schedule-a.medical",
+      "version": "v1"
+    },
+    {
+      "checksum": "18abf218c3ce521a8bec0b461bcfb620ba407d5cff7344d42213b1ce48e7b4b0",
+      "id": "tax.us.2025.rule.schedule-a.taxes",
+      "version": "v1"
+    },
+    {
+      "checksum": "9737f17a53fb527c3f92f321844c854f12a97c410dd531c8660e94d7baede59a",
+      "id": "tax.us.2025.rule.schedule-a.unlimited",
       "version": "v1"
     },
     {
@@ -7776,6 +7826,11 @@
       "version": "v1"
     },
     {
+      "checksum": "355f4055ea0f8800c57db7645ae9d750259e7acc5e4cc3ad71dcaa2270ec4e96",
+      "id": "tax.us.2025.rule.standard-deduction.none-on-separate-return",
+      "version": "v1"
+    },
+    {
       "checksum": "ec78e9069eb36afbe5d1b9dc67728a09975efd64dc374a1a693800e09d6055d5",
       "id": "tax.us.2025.rule.state-refund.deducted-state-income-tax-answer",
       "version": "v1"
@@ -7951,8 +8006,13 @@
       "version": "v1"
     },
     {
-      "checksum": "f743ac2eb5aa759ca54810be6ae8c1766742b7e02464f7c2104dc4f968e38a84",
-      "id": "tax.us.2025.schedule-a-boundary.vocabulary",
+      "checksum": "8933289e7af60514ab64bb9e7844d88b5a9a12d1b5fc3ab9758e5a1df13244b5",
+      "id": "tax.us.2025.schedule-a.items",
+      "version": "v1"
+    },
+    {
+      "checksum": "290e7d556fadeee2ab27ffeacd1484a459560f95085b08aa70a80eb71fef8487",
+      "id": "tax.us.2025.schedule-a.items.vocabulary",
       "version": "v1"
     },
     {
@@ -8401,7 +8461,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f34009d6cf5485ba15cbc5b015035367e253a7ea83387eb48adc311630700847",
+      "checksum": "aea275aa6d090f25fae2bc50f425bb6b8f289979d2d8a09d844de10b0ca67df6",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -8418,7 +8478,7 @@
   ],
   "packages": [
     {
-      "checksum": "912cfeeb066dac0fcfde16ba21542ebe1768985326a090c07b979a60ff469a49",
+      "checksum": "b070dad31cf7061a02f6275145cd5df8b979d39c1e3cbf5fa7f457892e4961c7",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

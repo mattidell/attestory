@@ -88,14 +88,10 @@ def main() -> None:
     w2g_ret = lambda: [(6000.0, 1440.0)]  # noqa: E731  one Form W-2G: winnings 6,000, withholding 1,440
     cases: dict[str, list[dict[str, object]]] = {}
     cases["case0_standard_deduction_with_losses"] = c.add_gambling_losses(w2g._w2g_return(w2g_ret()), [2000.0])
-    cases["case1_itemizer_mortgage_20000_losses_2000"] = c.declare_no_other_line16(
-        c.add_gambling_losses(c.add_mortgage_itemizer(w2g._w2g_return(w2g_ret()), 20000.0), [2000.0]))
-    cases["case2_losses_only_itemizer_winnings_20000_losses_20000"] = c.declare_no_other_line16(
-        c.add_gambling_losses(w2g._w2g_return([(20000.0, 4800.0)]), [20000.0]))
-    cases["case3_itemizer_losses_9000_above_winnings_6000"] = c.declare_no_other_line16(
-        c.add_gambling_losses(c.add_mortgage_itemizer(w2g._w2g_return(w2g_ret()), 20000.0), [9000.0]))
-    cases["case4_itemizer_no_losses_control"] = c.declare_no_other_line16(
-        c.add_gambling_losses(c.add_mortgage_itemizer(w2g._w2g_return(w2g_ret()), 20000.0), []))
+    cases["case1_itemizer_mortgage_20000_losses_2000"] = c.add_gambling_losses(c.add_mortgage_itemizer(w2g._w2g_return(w2g_ret()), 20000.0), [2000.0])
+    cases["case2_losses_only_itemizer_winnings_20000_losses_20000"] = c.add_gambling_losses(w2g._w2g_return([(20000.0, 4800.0)]), [20000.0])
+    cases["case3_itemizer_losses_9000_above_winnings_6000"] = c.add_gambling_losses(c.add_mortgage_itemizer(w2g._w2g_return(w2g_ret()), 20000.0), [9000.0])
+    cases["case4_itemizer_no_losses_control"] = c.add_gambling_losses(c.add_mortgage_itemizer(w2g._w2g_return(w2g_ret()), 20000.0), [])
     result = {name: run_v69(acts, f"demo.alp.{i}") for i, (name, acts) in enumerate(cases.items())}
     print(json.dumps(result, indent=2, sort_keys=True))
 

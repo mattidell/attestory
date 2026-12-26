@@ -47,29 +47,18 @@ def _roots(run: c.CurrentRun) -> dict[str, tuple[str, list[str]]]:
 
 
 def _w2g(statements: list[tuple[float | None, float | None]], losses: list[float] | None, *, closure: str = "closed",
-         itemizer: float | None = None, assertion: float | None = None) -> list[dict[str, object]]:
+         itemizer: float | None = None, listed: float | None = None) -> list[dict[str, object]]:
     """Record Form W-2G statements, losses, and the itemization route."""
     acts = w2g._w2g_return(statements)
     if itemizer is not None:
         acts = c.add_mortgage_itemizer(acts, itemizer)
-    if assertion is not None:
-        acts = c.add_itemized_assertion(acts, assertion)
+    if listed is not None:
+        acts = c.add_listed_deduction(acts, listed)
     return c.add_gambling_losses(acts, losses or [], closure="never" if losses is None else closure)
 
 
 def _run(acts: list[dict[str, object]], name: str) -> c.CurrentRun:
     return c.run_current_core(acts, f"demo.gl.{name}")
-
-
-class EnteredTotalBesideAForm1098(unittest.TestCase):
-    """The entered figure is a total, so the gambling losses are already in it."""
-
-    def test_a_total_that_cannot_beat_the_standard_deduction_is_not_asked_about(self) -> None:
-        # Interest of 5,000 and losses of 8,000 come to 13,000; the standard deduction is 15,750.
-        for entered, line12e in ((13000.0, "15750"), (10000.0, "15750"), (15750.0, "15750"), (0.0, "15750"), (16000.0, None)):
-            with self.subTest(entered=entered):
-                run = _run(_w2g([(8000.0, 1920.0)], [8000.0], itemizer=5000.0, assertion=entered), f"entered-{int(entered)}")
-                self.assertEqual(_num(run, LINE12E), line12e)
 
 
 class GamblingLossesCases(unittest.TestCase):
@@ -85,7 +74,7 @@ class GamblingLossesCases(unittest.TestCase):
         self.assertNotIn(SCHEDULE_A, run.pubs)
 
     def test_case_2_losses_alone_decide_to_itemize(self) -> None:
-        acts = c.declare_no_other_line16(_w2g([(20000.0, 4800.0)], [20000.0]))
+        acts = _w2g([(20000.0, 4800.0)], [20000.0])
         run = _run(acts, "c2")
         _expect(self, run, l16="20000", total="20000", l12e="20000", agi="70000", taxable="50000", tax="5920", refund="3380")
         self.assertEqual(run.blocked_names(), set())
@@ -95,19 +84,19 @@ class GamblingLossesCases(unittest.TestCase):
         _expect(self, base, l12e="15750", taxable="54250", tax="6855", refund="2445")
 
     def test_case_3_itemizer_with_losses_below_winnings(self) -> None:
-        acts = c.declare_no_other_line16(_w2g([(6000.0, 1440.0)], [2000.0], itemizer=20000.0))
+        acts = _w2g([(6000.0, 1440.0)], [2000.0], itemizer=20000.0)
         run = _run(acts, "c3")
         _expect(self, run, l16="2000", total="22000", l12e="22000", taxable="34000", tax="3845", refund="2095")
         self.assertEqual(run.blocked_names(), set())
         value = run.pubs[SCHEDULE_A]["value"]
         self.assertTrue(value["required"])
         self.assertEqual(Decimal(str(value["triggers"][0]["value"])), 6250)
-        control = _run(c.declare_no_other_line16(_w2g([(6000.0, 1440.0)], [], itemizer=20000.0)), "c3.base")
+        control = _run(_w2g([(6000.0, 1440.0)], [], itemizer=20000.0), "c3.base")
         _expect(self, control, l12e="20000", taxable="36000", tax="4085", refund="1855")
 
     def test_case_4_losses_above_winnings_are_limited(self) -> None:
         for losses in ([9000.0], [4000.0, 5000.0]):
-            acts = c.declare_no_other_line16(_w2g([(6000.0, 1440.0)], losses, itemizer=20000.0))
+            acts = _w2g([(6000.0, 1440.0)], losses, itemizer=20000.0)
             run = _run(acts, f"c4.{len(losses)}")
             _expect(self, run, l16="6000", total="26000", l12e="26000", taxable="30000", tax="3365", refund="2575")
             self.assertEqual(run.blocked_names(), set())
@@ -115,11 +104,11 @@ class GamblingLossesCases(unittest.TestCase):
             self.assertEqual(run.value(LOSSES_SUBTOTAL) - run.value(LINE16), 3000)  # type: ignore[operator]
 
     def test_case_4b_losses_equal_to_winnings(self) -> None:
-        run = _run(c.declare_no_other_line16(_w2g([(6000.0, 1440.0)], [6000.0], itemizer=20000.0)), "c4b")
+        run = _run(_w2g([(6000.0, 1440.0)], [6000.0], itemizer=20000.0), "c4b")
         _expect(self, run, l16="6000", l12e="26000")
 
     def test_case_5_losses_with_no_winnings_count_as_zero(self) -> None:
-        acts = c.declare_no_other_line16(c.add_gambling_losses(c.add_mortgage_itemizer(c.base_return(), 20000.0), [2000.0]))
+        acts = c.add_gambling_losses(c.add_mortgage_itemizer(c.base_return(), 20000.0), [2000.0])
         run = _run(acts, "c5")
         _expect(self, run, l16="0", total="20000", l12e="20000", taxable="30000", tax="3365", refund="1135")
         self.assertEqual(run.blocked_names(), set())
@@ -145,30 +134,19 @@ class GamblingLossesCases(unittest.TestCase):
         self.assertEqual(_num(run, AGI), "56000")
 
     def test_case_7_the_tie_goes_to_the_standard_deduction(self) -> None:
-        run = _run(c.declare_no_other_line16(_w2g([(20000.0, 4800.0)], [15750.0])), "c7")
+        run = _run(_w2g([(20000.0, 4800.0)], [15750.0]), "c7")
         _expect(self, run, l16="15750", total="15750", l12e="15750", taxable="54250", tax="6855", refund="2445")
         self.assertNotIn(SCHEDULE_A, run.pubs)
 
-    def test_d2_a_hand_entered_total_and_line_16_are_refused_by_name(self) -> None:
-        run = _run(_w2g([(6000.0, 1440.0)], [2000.0], assertion=20000.0), "d2")
-        # The row keeps ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES. The reason stays in the rule's notes.
-        code, _ = _roots(run)["rule.form1040-line12e"]
-        self.assertEqual(code, "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES")
-        self.assertIn("ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES", core_v1.content_path("rule.form1040-line12e.json").read_text())
-        for symbol in (LINE12E, TAXABLE, REFUND):
-            self.assertNotIn(symbol, run.pubs, symbol)
-        # Either alone is fine: the total with no losses, and losses with no total (case 2).
-        alone = _run(_w2g([(6000.0, 1440.0)], [], assertion=20000.0), "d2.alone")
-        _expect(self, alone, l12e="20000", taxable="36000", refund="1855")
-        no_losses_above = _run(_w2g([(6000.0, 1440.0)], [2000.0], assertion=0.0), "d2.zero")
-        _expect(self, no_losses_above, l12e="15750")
-
-    def test_other_line16_amounts_keep_schedule_a_incomplete(self) -> None:
-        itemizer = c.add_mortgage_itemizer(c.base_return(), 20000.0)
-        complete = _run(c.declare_no_other_line16(itemizer), "complete")
-        self.assertTrue(complete.pubs[SCHEDULE_A]["value"]["required"])
-        held = _run(c.declare_no_other_line16(itemizer, "no"), "other-line16")
-        self.assertIn(("rule.attachment.schedule-a", "COMPLETENESS_VALUE_VIOLATION"), held.blocked_names())
+    def test_losses_and_listed_deductions_add_up(self) -> None:
+        run = _run(_w2g([(6000.0, 1440.0)], [2000.0], listed=20000.0), "d2")
+        _expect(self, run, l16="2000", total="22000", l12e="22000")
+        _expect(self, _run(_w2g([(6000.0, 1440.0)], [], listed=20000.0), "d2.alone"), l12e="20000", taxable="36000", refund="1855")
+        _expect(self, _run(_w2g([(6000.0, 1440.0)], [2000.0], listed=0.0), "d2.zero"), l12e="15750")
+        # With 5,000 of interest too, nothing alone beats the standard deduction, and together they do.
+        for listed, line12e in ((2750.0, "15750"), (3000.0, "16000")):
+            with self.subTest(listed=listed):
+                _expect(self, _run(_w2g([(8000.0, 1920.0)], [8000.0], itemizer=5000.0, listed=listed), f"d2.{listed}"), l12e=line12e)
 
 
 class GamblingLossAdmission(unittest.TestCase):

@@ -1353,8 +1353,7 @@
         "attachment",
         "publishes",
         "requirement",
-        "itemizations",
-        "completeness"
+        "itemizations"
       ],
       "type": "object"
     },

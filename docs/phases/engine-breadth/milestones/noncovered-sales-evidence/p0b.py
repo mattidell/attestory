@@ -439,7 +439,7 @@ def _neighbors() -> dict[str, list[dict[str, Any]]]:
         "student_loan": ccr.add_student_loan_interest_1098e(base, [200.0]),
         "gambling_loss": ccr.add_gambling_losses(base, [500.0]),
         "mortgage": ccr.add_mortgage_itemizer(base, 4000.0),
-        "itemized": ccr.add_itemized_assertion(base, 8000.0),
+        "itemized": ccr.add_listed_deduction(base, 8000.0),
     }
     try:
         built["part_ii_b"] = ccr.part_ii_b_return(box4=200.0, box6=300.0)

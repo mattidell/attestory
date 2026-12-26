@@ -105,7 +105,7 @@ def _rule(
 
 
 def _build_gated_slice() -> RuleSlice:
-    """Slice with one gated default per scope: itemized-deductions, f1099k-statement, f1098-statement."""
+    """Slice with one gated default per scope: schedule1, f1099k-statement, f1098-statement."""
     posture_bundle, posture_param = _load_posture_citizens()
     p_zero = _param("demo.param.zero", 0)
     p_one = _param("demo.param.one", 1)
@@ -116,7 +116,7 @@ def _build_gated_slice() -> RuleSlice:
         {"name": "tax-year", "kind": "literal", "values": ["2025"]},
     ]
     f_itemized = _fact(
-        "tax.us.2025.deductions.itemized",
+        "tax.us.2025.schedule1-adjustments.educator-expenses",
         {"type": "number", "minimum": 0},
         param_id="demo.param.zero",
     )
@@ -148,8 +148,8 @@ def _build_gated_slice() -> RuleSlice:
     r_itemized = _rule(
         "demo.rule.itemized",
         "demo.out.itemized",
-        requires=["tax.us.2025.deductions.itemized"],
-        value={"op": "ref", "name": "tax.us.2025.deductions.itemized"},
+        requires=["tax.us.2025.schedule1-adjustments.educator-expenses"],
+        value={"op": "ref", "name": "tax.us.2025.schedule1-adjustments.educator-expenses"},
     )
     r_k = _rule(
         "demo.rule.k",
@@ -188,10 +188,10 @@ def _build_gated_slice() -> RuleSlice:
                 "mode": "optional_default",
             },
             {
-                "symbol": "tax.us.2025.deductions.itemized",
-                "fact_type": {"id": "tax.us.2025.deductions.itemized", "version": "v1"},
+                "symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
+                "fact_type": {"id": "tax.us.2025.schedule1-adjustments.educator-expenses", "version": "v1"},
                 "mode": "optional_default",
-                "posture_scope": "itemized-deductions",
+                "posture_scope": "schedule1",
             },
             {
                 "symbol": "demo.k.flag",
@@ -305,7 +305,7 @@ def test_binding_posture_scope_validation() -> None:
         {"oneOf": [{"type": "number", "minimum": 0}, {"type": "string", "enum": ["cannot-tell", "not-asked"]}]},
         param_id="demo.param.not-asked",
     )
-    f_exempt_1 = _fact("tax.us.2025.deductions.itemized", {"type": "number", "minimum": 0}, param_id="demo.param.zero")
+    f_exempt_1 = _fact("tax.us.2025.schedule1-adjustments.educator-expenses", {"type": "number", "minimum": 0}, param_id="demo.param.zero")
     f_exempt_2 = _fact(
         "tax.us.2025.f1099k.box4-federal-withholding",
         {"type": "number", "minimum": 0},
@@ -356,25 +356,25 @@ def test_binding_posture_scope_validation() -> None:
 
     assert "BINDING_POSTURE_SCOPE_INVALID_MODE" in check([
         {"symbol": "demo.numeric.fact", "fact_type": {"id": "demo.numeric.fact", "version": "v1"},
-         "mode": "required", "posture_scope": "itemized-deductions"},
+         "mode": "required", "posture_scope": "schedule1"},
     ])
     assert "BINDING_POSTURE_ABSENT" in check([
-        {"symbol": "tax.us.2025.deductions.itemized",
-         "fact_type": {"id": "tax.us.2025.deductions.itemized", "version": "v1"},
-         "mode": "optional_default", "posture_scope": "itemized-deductions"},
+        {"symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
+         "fact_type": {"id": "tax.us.2025.schedule1-adjustments.educator-expenses", "version": "v1"},
+         "mode": "optional_default", "posture_scope": "schedule1"},
     ], include_posture=False)
     assert "BINDING_POSTURE_SCOPE_UNKNOWN" in check([
-        {"symbol": "tax.us.2025.deductions.itemized",
-         "fact_type": {"id": "tax.us.2025.deductions.itemized", "version": "v1"},
+        {"symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
+         "fact_type": {"id": "tax.us.2025.schedule1-adjustments.educator-expenses", "version": "v1"},
          "mode": "optional_default", "posture_scope": "not-a-scope"},
     ])
     assert "BINDING_STANDING_DEFAULT_REFUSED" in check([
         {"symbol": "demo.numeric.fact", "fact_type": {"id": "demo.numeric.fact", "version": "v1"},
-         "mode": "optional_default", "posture_scope": "itemized-deductions"},
+         "mode": "optional_default", "posture_scope": "schedule1"},
     ])
     assert "BINDING_STANDING_DEFAULT_REFUSED" in check([
         {"symbol": "demo.elective.fact", "fact_type": {"id": "demo.elective.fact", "version": "v1"},
-         "mode": "optional_default", "posture_scope": "itemized-deductions"},
+         "mode": "optional_default", "posture_scope": "schedule1"},
     ])
     # New non-exempt numeric fact is refused even with a "not-asked" sentinel default.
     assert "BINDING_STANDING_DEFAULT_REFUSED" in check([
@@ -388,9 +388,9 @@ def test_binding_posture_scope_validation() -> None:
          "mode": "optional_default", "posture_scope": "f1099k-statement"},
     ])
     assert check([
-        {"symbol": "tax.us.2025.deductions.itemized",
-         "fact_type": {"id": "tax.us.2025.deductions.itemized", "version": "v1"},
-         "mode": "optional_default", "posture_scope": "itemized-deductions"},
+        {"symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
+         "fact_type": {"id": "tax.us.2025.schedule1-adjustments.educator-expenses", "version": "v1"},
+         "mode": "optional_default", "posture_scope": "schedule1"},
         {"symbol": "tax.us.2025.f1099k.box4-federal-withholding",
          "fact_type": {"id": "tax.us.2025.f1099k.box4-federal-withholding", "version": "v1"},
          "mode": "optional_default", "posture_scope": "f1099k-statement"},
@@ -413,7 +413,7 @@ def test_binding_posture_scope_validation() -> None:
     [
         (None, {"demo.out.itemized", "demo.out.k", "demo.out.1098"}),
         ({"default": "off", "overrides": []}, set()),
-        ({"default": "off", "overrides": [{"scope": "itemized-deductions", "value": "on"}]}, {"demo.out.itemized"}),
+        ({"default": "off", "overrides": [{"scope": "schedule1", "value": "on"}]}, {"demo.out.itemized"}),
         ({"default": "off", "overrides": [{"scope": "f1099k-statement", "value": "on"}]}, {"demo.out.k"}),
         ({"default": "off", "overrides": [{"scope": "f1098-statement", "value": "on"}]}, {"demo.out.1098"}),
         (
@@ -449,15 +449,15 @@ def test_gated_declared_defaults_slice_grid_both_runners(
         # A posture the person never set is the package's own default, a finding of this run.
         posture_id = "demo.finding.posture" if posture_value is not None else pubs[ORDINARY_DEFAULTS]["id"]
         origin = "assertion" if posture_value is not None else "declared_default"
-        default_pub = pubs["tax.us.2025.deductions.itemized"]
+        default_pub = pubs["tax.us.2025.schedule1-adjustments.educator-expenses"]
         assert default_pub["resolved_input"] == {
-            "fact_id": "tax.us.2025.deductions.itemized",
+            "fact_id": "tax.us.2025.schedule1-adjustments.educator-expenses",
             "origin": "declared_default",
         }
         assert default_pub["resolution"]["level"] == "standing_default"
         assert default_pub["resolution"]["posture"] == {
             "posture": ORDINARY_DEFAULTS,
-            "scope": "itemized-deductions",
+            "scope": "schedule1",
             "finding_id": posture_id,
         }
         assert {
@@ -478,7 +478,7 @@ def test_gated_declared_defaults_slice_grid_both_runners(
         assert node["defaultParameter"] == {"id": "demo.param.zero", "version": "v1"}
         assert node["assumed"][0]["posture"] == {
             "posture": ORDINARY_DEFAULTS,
-            "scope": "itemized-deductions",
+            "scope": "schedule1",
             "findingId": posture_id,
         }
 
@@ -489,7 +489,7 @@ def test_explicit_answer_succeeds_with_scope_off_both_runners() -> None:
         {
             "schema": "finding.v1",
             "id": "demo.finding.itemized.explicit",
-            "fact_id": fact_id_for("tax.us.2025.deductions.itemized", (("tax-year", "2025"),)),
+            "fact_id": fact_id_for("tax.us.2025.schedule1-adjustments.educator-expenses", (("tax-year", "2025"),)),
             "value": 25000,
             "basis": "attested",
             "evidence_ids": [],
@@ -562,12 +562,12 @@ def test_f1099k_statement_explanation_carries_posture_on_gated_default() -> None
 
 
 # ---------------------------------------------------------------------------
-# Live witness on core v1 (W-2 return + itemized-deductions toggle + currency)
+# Live witness on core v1 (W-2 return + schedule1 toggle + currency)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.live
-def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path) -> None:
+def test_w2_return_schedule1_posture_gate_and_currency(tmp_path: Path) -> None:
     from tests.helpers.current_core_returns import base_return, finished_acts
     from tools import reference_outputs as ro
 
@@ -591,7 +591,7 @@ def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path)
                 and isinstance(finding, dict)
                 and (
                     str(finding.get("fact_id", "")).startswith("tax.us.2025.w2.box2-withholding|")
-                    or str(finding.get("fact_id", "")).startswith("tax.us.2025.deductions.itemized|")
+                    or str(finding.get("fact_id", "")).startswith("tax.us.2025.schedule1-adjustments.educator-expenses|")
                     or str(finding.get("fact_id", "")).startswith("tax.us.2025.posture.ordinary-defaults|")
                 )
             )
@@ -622,35 +622,35 @@ def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path)
         assert outcome.refusal is None, outcome.refusal
         return outcome
 
-    # 1. Posture off -> line 12e blocks on tax.us.2025.deductions.itemized.
+    # 1. Posture off -> Schedule 1, line 11 blocks on tax.us.2025.schedule1-adjustments.educator-expenses.
     rev = set_posture(
         log, posture=ORDINARY_DEFAULTS, default="off", overrides={}, submission_id="demo.posture.first-off",
         actor=ro.SCOPE_USER, at=AT, expected_revision=rev,
     )
     out_off = run_live("demo.run.off")
     report_off = json.loads(out_off.output_path.read_bytes())
-    line12_off = [
+    line11_off = [
         r for r in report_off["dispositions"]
-        if r.get("symbol") == "tax.us.2025.deductions.line-12e"
-        or r.get("artifact_id") == "tax.us.2025.rule.form1040-line12e"
+        if r.get("symbol") == "tax.us.2025.schedule1.line11-educator-expenses"
+        or r.get("artifact_id") == "tax.us.2025.rule.schedule1-line11"
     ]
-    assert line12_off and line12_off[0]["disposition"] == "blocked"
-    assert "tax.us.2025.deductions.itemized" in line12_off[0]["missing"]
+    assert line11_off and line11_off[0]["disposition"] == "blocked"
+    assert "tax.us.2025.schedule1-adjustments.educator-expenses" in line11_off[0]["missing"]
     model_off = json.loads(out_off.presentation_path.read_bytes())
-    sec12_off = next(s for s in model_off["sections"] if (s.get("field") or {}).get("id") == "tax.us.2025.form1040.line-12e")
-    assert sec12_off["resolved"]["disposition"] == "blocked"
-    assert sec12_off["resolved"]["activeCodes"] == ["DEPENDENCY_ABSENT"]
-    sec12_root = model_off["sectionRoots"][sec12_off["id"]]
-    assert sec12_root["kind"] == "disposition"
-    disp_node = model_off["dispositionNodes"][sec12_root["root"]]
-    assert "tax.us.2025.deductions.itemized" in disp_node["records"][0]["missing"]
+    sec11_off = next(s for s in model_off["sections"] if (s.get("field") or {}).get("id") == "tax.us.2025.schedule1.line-11")
+    assert sec11_off["resolved"]["disposition"] == "blocked"
+    assert sec11_off["resolved"]["activeCodes"] == ["DEPENDENCY_ABSENT"]
+    sec11_root = model_off["sectionRoots"][sec11_off["id"]]
+    assert sec11_root["kind"] == "disposition"
+    disp_node = model_off["dispositionNodes"][sec11_root["root"]]
+    assert "tax.us.2025.schedule1-adjustments.educator-expenses" in disp_node["records"][0]["missing"]
 
-    # 2. Turn itemized-deductions ON -> line 12e computes via standing default, pinning the posture.
+    # 2. Turn schedule1 ON -> Schedule 1, line 11 computes via standing default, pinning the posture.
     rev = set_posture(
         log,
         posture=ORDINARY_DEFAULTS,
         default="off",
-        overrides={"itemized-deductions": "on"},
+        overrides={"schedule1": "on"},
         submission_id="demo.posture.on",
         actor=ro.SCOPE_USER,
         at=AT,
@@ -658,15 +658,15 @@ def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path)
     )
     out_on = run_live("demo.run.on")
     pubs_on = {p.finding["symbol"]: p.finding for p in out_on.publications}
-    itemized_default = pubs_on["tax.us.2025.deductions.itemized"]
-    line12_pub = pubs_on["tax.us.2025.deductions.line-12e"]
-    assert itemized_default["resolved_input"]["origin"] == "declared_default"
-    assert itemized_default["resolution"]["level"] == "standing_default"
-    assert itemized_default["resolution"]["posture"]["scope"] == "itemized-deductions"
-    assert float(line12_pub["value"]) > 0
+    educator_default = pubs_on["tax.us.2025.schedule1-adjustments.educator-expenses"]
+    line11_pub = pubs_on["tax.us.2025.schedule1.line11-educator-expenses"]
+    assert educator_default["resolved_input"]["origin"] == "declared_default"
+    assert educator_default["resolution"]["level"] == "standing_default"
+    assert educator_default["resolution"]["posture"]["scope"] == "schedule1"
+    assert float(line11_pub["value"]) == 0
 
     for pub in out_on.publications:
-        if pub.finding["id"] in {itemized_default["id"], line12_pub["id"]}:
+        if pub.finding["id"] in {educator_default["id"], line11_pub["id"]}:
             envelope = {
                 "schema": "act.v1",
                 "act_id": _content_id("act:publication:", pub.act),
@@ -677,7 +677,7 @@ def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path)
                 "payload": pub.act,
             }
             rev = log.append(envelope, expected_revision=rev)
-    assert {itemized_default["id"], line12_pub["id"]} <= workspace_currency(
+    assert {educator_default["id"], line11_pub["id"]} <= workspace_currency(
         log.read().acts, log.registry
     )[1].current_derived_ids
 
@@ -692,14 +692,14 @@ def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path)
         expected_revision=rev,
     )
     _, currency = workspace_currency(log.read().acts, log.registry)
-    assert itemized_default["id"] in currency.displaced_derived_ids
-    assert line12_pub["id"] in currency.displaced_derived_ids
+    assert educator_default["id"] in currency.displaced_derived_ids
+    assert line11_pub["id"] in currency.displaced_derived_ids
 
-    # 3. Answer deductions.itemized explicitly while posture is off -> line 12e computes!
+    # 3. Answer the educator expenses explicitly while posture is off -> Schedule 1, line 11 computes!
     rev = log.append(
         {
             "schema": "act.v1",
-            "act_id": "demo.itemized.explicit",
+            "act_id": "demo.educator.explicit",
             "kind": "assertion",
             "actor": ro.SCOPE_USER,
             "at": AT,
@@ -707,9 +707,9 @@ def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path)
             "payload": {
                 "finding": {
                     "schema": "finding.v1",
-                    "id": "demo.finding.itemized.explicit",
-                    "fact_id": fact_id_for("tax.us.2025.deductions.itemized", (("tax-year", "2025"),)),
-                    "value": 25000,
+                    "id": "demo.finding.educator.explicit",
+                    "fact_id": fact_id_for("tax.us.2025.schedule1-adjustments.educator-expenses", (("tax-year", "2025"),)),
+                    "value": 250,
                     "basis": "attested",
                     "evidence_ids": [],
                 }
@@ -719,4 +719,4 @@ def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path)
     )
     out_explicit = run_live("demo.run.explicit")
     pubs_explicit = {p.finding["symbol"]: p.finding for p in out_explicit.publications}
-    assert pubs_explicit["tax.us.2025.deductions.line-12e"]["value"] == "25000"
+    assert pubs_explicit["tax.us.2025.schedule1.line11-educator-expenses"]["value"] == "250"
