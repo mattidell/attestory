@@ -37,16 +37,16 @@ EXPECTED_CLOSURE_QUESTIONS: dict[str, str] = {
     P + "f1099b.covered-w-st": (
         "Have you recorded every covered short-term sale with a wash-sale loss adjustment "
         "(a loss disallowed because you bought the same investment within 30 days before "
-        "or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+        "or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
     ),
     P + "f1099b.covered-w-lt": (
         "Have you recorded every covered long-term sale with a wash-sale loss adjustment "
         "(a loss disallowed because you bought the same investment within 30 days before "
-        "or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+        "or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
     ),
     P + "f1099k": (
-        "Have you recorded the gross payment amount in box 1a of every Form 1099-K you or your "
-        "spouse received for 2025?"
+        "Have you recorded the gross payment amount in box 1a of every Form 1099-K you (and your "
+        "spouse, on a joint return) received for 2025?"
     ),
 }
 

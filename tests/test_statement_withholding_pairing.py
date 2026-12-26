@@ -44,27 +44,27 @@ WITHHOLDING = {
 QUESTIONS = {
     P + "f1099int.box4-withholding": (
         "Enter the federal income tax withheld in box 4 of each Form 1099-INT "
-        "you or your spouse received for 2025. If box 4 is blank, enter $0."
+        "you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
     ),
     P + "f1099div.box4-withholding": (
         "Enter the federal income tax withheld in box 4 of each Form 1099-DIV "
-        "you or your spouse received for 2025. If box 4 is blank, enter $0."
+        "you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
     ),
     P + "f1099r.ira-box4-withholding": (
         "Enter the federal income tax withheld in box 4 of each Form 1099-R "
-        "you or your spouse received for 2025. If box 4 is blank, enter $0."
+        "you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
     ),
     P + "f1099g.box4-withholding": (
         "Enter the federal income tax withheld in box 4 of each Form 1099-G "
-        "you or your spouse received for 2025. If box 4 is blank, enter $0."
+        "you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
     ),
     P + "ssa1099.box6-voluntary-withholding": (
         "Enter the voluntary federal income tax withheld in box 6 of each Form "
-        "SSA-1099 you or your spouse received for 2025. If box 6 is blank, enter $0."
+        "SSA-1099 you (and your spouse, on a joint return) received for 2025. If box 6 is blank, enter $0."
     ),
     P + "w2.box2-withholding": (
-        "Enter the federal income tax withheld in box 2 of each Form W-2 you or "
-        "your spouse received for 2025. If box 2 is blank, enter $0."
+        "Enter the federal income tax withheld in box 2 of each Form W-2 you "
+        "(and your spouse, on a joint return) received for 2025. If box 2 is blank, enter $0."
     ),
 }
 def _load_probe() -> Any:

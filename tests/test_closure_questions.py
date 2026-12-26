@@ -212,8 +212,8 @@ def _present(acts: list[dict[str, object]], run_id: str) -> tuple[IRun, dict[str
     raise AssertionError("too many declaration withdrawals")
 
 
-G4_QUESTION = "Have you recorded every federal income tax withheld amount in box 4 of every Form 1099-G you or your spouse received for 2025?"
-INT1_QUESTION = "Have you recorded every interest income amount in box 1 of every Form 1099-INT you or your spouse received for 2025?"
+G4_QUESTION = "Have you recorded every federal income tax withheld amount in box 4 of every Form 1099-G you (and your spouse, on a joint return) received for 2025?"
+INT1_QUESTION = "Have you recorded every interest income amount in box 1 of every Form 1099-INT you (and your spouse, on a joint return) received for 2025?"
 G4_LINES = ("line-25b", "line-25d", "line-33", "line-34", "line-35a", "line-37")
 
 

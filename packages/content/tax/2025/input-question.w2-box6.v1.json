@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.w2-box6",
-  "question": "Enter the Medicare tax withheld in box 6 of each Form W-2 you or your spouse received for 2025. If box 6 is blank, enter $0.",
+  "question": "Enter the Medicare tax withheld in box 6 of each Form W-2 you (and your spouse, on a joint return) received for 2025. If box 6 is blank, enter $0.",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -52,7 +52,7 @@ LOSS = (
 )
 ALERT_CAUSES = ("missing-instruction", "missing-field-citation")
 CLOSURE_QUESTION = (
-    "Have you recorded every Form SSA-1099 you or your spouse received for 2025 "
+    "Have you recorded every Form SSA-1099 you (and your spouse, on a joint return) received for 2025 "
     "(not counting a lump-sum election, and not a Form RRB-1099), with its box 3, "
     "box 4 and box 5 amounts?"
 )

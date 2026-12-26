@@ -67,7 +67,7 @@ def test_later_ref_is_recorded_only_when_a_compared_set_has_a_member() -> None:
 def test_mixed_closure_row_names_the_family_and_the_later_ref() -> None:
     family = "tax.us.2025.w2-box4"
     amount = "tax.us.2025.w2.box4-social-security"
-    closure = "Have you recorded every Social Security tax withheld amount in box 4 of every Form W-2 you or your spouse received for 2025?"
+    closure = "Have you recorded every Social Security tax withheld amount in box 4 of every Form W-2 you (and your spouse, on a joint return) received for 2025?"
     asked = "Enter the Social Security tax withheld."
     members = [
         {

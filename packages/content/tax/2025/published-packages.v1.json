@@ -1246,32 +1246,32 @@
       "version": "v2"
     },
     {
-      "checksum": "bee46bf4b8140b86fc3783377b81af9ecc6010567d74003964938294ea74e30d",
+      "checksum": "f0ffec7a2b516438ce1ab12a89b5c4629ca8f6155d4f0bed5ff368f5380d535f",
       "id": "tax.us.2025.closure-mapping.f1098",
       "version": "v2"
     },
     {
-      "checksum": "c81c82ca75ee0ebb70f1f1fbff682f158a8a7db6a765177b3958fa0a71ecf7f0",
+      "checksum": "139fd89676f21d4079ec182363aa8efd94490bf6052df5b91f94bfa1f92a2e2d",
       "id": "tax.us.2025.closure-mapping.f1098e.1",
       "version": "v2"
     },
     {
-      "checksum": "12e9168330cf5ca9a71d7f96c5b66067b5becd66d7d49494210090cc388a6456",
+      "checksum": "20e06c4c3162d58c729ba20e3c5c39a6169817a93ab843eda94861c13488376a",
       "id": "tax.us.2025.closure-mapping.f1099b-covered-lt",
       "version": "v2"
     },
     {
-      "checksum": "4d0889daa80b90293cee5753e306ca128dee9950605a2f40f437973eff36a1a4",
+      "checksum": "eec404354b3973ac0ac76bb74ff34600e509654535b59b4caff6ab43237023ae",
       "id": "tax.us.2025.closure-mapping.f1099b-covered-st",
       "version": "v2"
     },
     {
-      "checksum": "1c9cffb874ce1030816ece2abc47673c6eb4b6646c3a7259ad8e984c1f27bfc7",
+      "checksum": "dc8d11c770cdd886da8b8b0d61d30da5baa30ffc54e095af4af12e34489a20bf",
       "id": "tax.us.2025.closure-mapping.f1099b-covered-w-lt",
       "version": "v3"
     },
     {
-      "checksum": "e9c3b607579200c5844c0d94df7c8feb6fa3843973fea8c7679cac2b1d1320c9",
+      "checksum": "bea5a62f9cf64a8ea7dbde4a00789059df46dc75c9944de10606e41c3a00127f",
       "id": "tax.us.2025.closure-mapping.f1099b-covered-w-st",
       "version": "v3"
     },
@@ -1286,112 +1286,112 @@
       "version": "v2"
     },
     {
-      "checksum": "90370b901714ddfb6136a7b5edf79a30d2b5e795f551c67966e8312f002df3eb",
+      "checksum": "006c832c8edbe0578a962f5fb9e974447099cbf582963b54f3c04fb0948cf42f",
       "id": "tax.us.2025.closure-mapping.f1099div-12",
       "version": "v2"
     },
     {
-      "checksum": "61dbe7472bba46b9295d007620709070718905a2bd5ebc2112985fb7f3614668",
+      "checksum": "9985aae2c6d9b6388aee7f59748e57332e4d08fc6597474ac17858c2645cbd68",
       "id": "tax.us.2025.closure-mapping.f1099div-1a",
       "version": "v2"
     },
     {
-      "checksum": "6385cfbab8692444aa9f9c3c5852d3463f86d87c4280fe8017b7cbcbdfaf1364",
+      "checksum": "7eb68eceb34d07326f5f3d0bf5ac745760a625260df3dd1571bcee4598f1684b",
       "id": "tax.us.2025.closure-mapping.f1099div-1b",
       "version": "v2"
     },
     {
-      "checksum": "b03b2c70d7bbd7921fff025738704429c4b0804e7797b341cba2dfd36e0bd39f",
+      "checksum": "c41007c13543e92bcbc54d420c134dd967329bd68270a851b44c5fd6dd4b3639",
       "id": "tax.us.2025.closure-mapping.f1099div-2a",
       "version": "v2"
     },
     {
-      "checksum": "9431069a28b6ad19fe91de156e9179814836937264b5520be1772c0c136f2b6e",
+      "checksum": "6322401a1a037fbf7b6436b79491b33a7550cd2c28ea2046dafaa9943290c86b",
       "id": "tax.us.2025.closure-mapping.f1099div-5",
       "version": "v1"
     },
     {
-      "checksum": "7f9ed74a8c1ee11eb3d06aee52e4e717b394f78b48de1ca573a7b9c5c803b46e",
+      "checksum": "fc9832ff6539aece29525b1701604791b56eb03368e59a14e3dba755a5f92234",
       "id": "tax.us.2025.closure-mapping.f1099div-7",
       "version": "v2"
     },
     {
-      "checksum": "4b2710630153d3ae4f07bbbae1ab77f86b864fc31dd80cee505e795a150c6c11",
+      "checksum": "cd35d4ef62a91937e7df947125ac2aa841d515ddcd2de82ed44e753eb5197ee5",
       "id": "tax.us.2025.closure-mapping.f1099div-b4",
       "version": "v2"
     },
     {
-      "checksum": "8546f429240450588e0ee277c21a399731e85896a7e6e32ba81c6dd813af4686",
+      "checksum": "f95a92a902f26e3f9078f97e0cc9c1c3cef5bbb957183b3592ab9bb1111e59b1",
       "id": "tax.us.2025.closure-mapping.f1099g-1",
       "version": "v2"
     },
     {
-      "checksum": "05824477ef527a4971a756edefd93dd82e9065773b5147a42b67af53b5108952",
+      "checksum": "0dfde1fe87593a5aaa726231ec532a047a7790629843b683b863821e3f524e6f",
       "id": "tax.us.2025.closure-mapping.f1099g-b4",
       "version": "v2"
     },
     {
-      "checksum": "7d7d8d07b8efd8e98dd4956779e69fec1d15a75e5c5526b5fcaefccec682aa85",
+      "checksum": "3d7fb437bd46ba81b0908ff0e4c7e733776afc156762ce1a07d4815a9d5a78b3",
       "id": "tax.us.2025.closure-mapping.f1099int-b1",
       "version": "v2"
     },
     {
-      "checksum": "2b99dd81469f11f765bbc481bd6da943cdb35a02026c48adcfb84aee453d43a2",
+      "checksum": "b401aab21a3ff9dd77bc5412a6b1f1f5b1b728e64a807150b9f52bee26ad45ac",
       "id": "tax.us.2025.closure-mapping.f1099int-b10",
       "version": "v2"
     },
     {
-      "checksum": "aca107401f7f0bdfd9d797bde0f7c4b1a44c4a56b8c7d98bb5068a742d19b3f0",
+      "checksum": "1724208abc49386afb63765f60d1562432a3411dfdf78a98c56110dbbe05dbe4",
       "id": "tax.us.2025.closure-mapping.f1099int-b2",
       "version": "v1"
     },
     {
-      "checksum": "afbd9e3aa6c60c17e13943053be3597865b634681c9c5795d274f9f8cb6d819f",
+      "checksum": "49c9d870214411b3b0ccb7890ca82ede395722570acec672cbfb1b195c88dac5",
       "id": "tax.us.2025.closure-mapping.f1099int-b3",
       "version": "v2"
     },
     {
-      "checksum": "99340192ede81b60f0b9dce043b868f072ccff9cd7e1ccc508454016d9861d8e",
+      "checksum": "833315cae18343c8098dd7c8dafa3c47223a76816040a874039b5a1ac14f4d7f",
       "id": "tax.us.2025.closure-mapping.f1099int-b4",
       "version": "v2"
     },
     {
-      "checksum": "e02b9fe2a28e72d6a503e04eb199ae0a300b9ee5ab6e24ba1a6b1d18a7701d7f",
+      "checksum": "37bc6b373b9a1bc13c46bd76884a305ed349ce10cafa5a13d3fb18719139d264",
       "id": "tax.us.2025.closure-mapping.f1099int-b8",
       "version": "v2"
     },
     {
-      "checksum": "4f975ca816b2c0642c203846c2ab76f30db1dfc9bb562b2a92adf2bb4286f414",
+      "checksum": "f1f1337fd25e10e65524c0a57f3921e0b972a439d06901adbc39fcaa995c6ff9",
       "id": "tax.us.2025.closure-mapping.f1099k",
       "version": "v3"
     },
     {
-      "checksum": "1ae54b7464653636bb268f1b9f981d1875f1293ee3c8bae9a08db2f90a89c214",
+      "checksum": "28a1191c02c43239ce5ddae3bbde58026fd4ca27f93554c70c5702d06cd27024",
       "id": "tax.us.2025.closure-mapping.f1099k-b4",
       "version": "v1"
     },
     {
-      "checksum": "bdbebab9e6903bb9f7ae7ebb0a4cc496050c154ddb0098aa5a047e497b85b765",
+      "checksum": "e6a4484402e7fcb4ac2b444f542b8f9a171ee3d0d293b32f253dbfc6ac70b06f",
       "id": "tax.us.2025.closure-mapping.f1099oid-b1",
       "version": "v2"
     },
     {
-      "checksum": "87ca00cf56f742d76f8d97c16aebbbd53aff19ba00034d0c9a62e02c972ad301",
+      "checksum": "9ee8710da5606b57bccd8ea1a05ce64e239da53df7b7fe785de6b93958843d22",
       "id": "tax.us.2025.closure-mapping.f1099oid-b3",
       "version": "v1"
     },
     {
-      "checksum": "8292f3f814e1ffe503b727fca70af4812e0aef5de321448a62cae81a0650601b",
+      "checksum": "8151906a517dcac4878626375d42787abf94c026b089847426efc53704605bca",
       "id": "tax.us.2025.closure-mapping.f1099oid-b5",
       "version": "v2"
     },
     {
-      "checksum": "83c59411039093fb9295ac7100845cbbfa08befae2449c9c7fe4b93eff4c3ff5",
+      "checksum": "f120f86aa24ddf47861be309c4ce444edfc6de67307bf5b4a3e6a7338d173d24",
       "id": "tax.us.2025.closure-mapping.f1099r-box4",
       "version": "v2"
     },
     {
-      "checksum": "0fa605e2839655063cbb0546d5dc201f6fde165369e48045ec5e90a45f53604e",
+      "checksum": "3534b9777ae5421248e716b8bac119c1cd202c3d6dfb77e6a360d28c09d663c3",
       "id": "tax.us.2025.closure-mapping.f1099r-ira-fully-taxable",
       "version": "v3"
     },
@@ -1401,7 +1401,7 @@
       "version": "v2"
     },
     {
-      "checksum": "0f6ec014feff4e28230b839231825c993ba05e7b1e351434a45ad9f99266b616",
+      "checksum": "2605cf493cb8ae4a492a7a82f6d793a6dc4b42297cad240be14f23ec453befbe",
       "id": "tax.us.2025.closure-mapping.form1065-k1-box5",
       "version": "v2"
     },
@@ -1416,12 +1416,12 @@
       "version": "v1"
     },
     {
-      "checksum": "20aa4cd217830aa4ac71bde3febf23c92d1d9fb7af3c1f227ba79fe452259597",
+      "checksum": "6d04f817cf9de8518d92e105e18f188132bc53aa842946bf7ee59b48b80b373e",
       "id": "tax.us.2025.closure-mapping.gambling-losses",
       "version": "v2"
     },
     {
-      "checksum": "1239441bde67c308e4ac5f1bdee741fea582d8cee8fdbe06dc5b55f29ec9a93d",
+      "checksum": "5bb5c2d23ae581ef19c44e9364414180c1282add8e0eb0de40622749f2caba0d",
       "id": "tax.us.2025.closure-mapping.non-form-interest",
       "version": "v2"
     },
@@ -1446,62 +1446,62 @@
       "version": "v2"
     },
     {
-      "checksum": "d1c8e49e9cb1ecd372ff00c6f642817839884f6f134935e9bcb50e2f05c535f5",
+      "checksum": "f17fbfb6d7ffd6702eb7bfa2613622d0c2a8645e24863d0819ca65b2e9b2d9a0",
       "id": "tax.us.2025.closure-mapping.ssa1099-b6",
       "version": "v2"
     },
     {
-      "checksum": "bde4b02619b25459a53cf4b1ac13c89e88b83293f9bf3969f05df7b91d90fcaa",
+      "checksum": "44f420b557dda115d1d5e109a5e04ffe1cae886883bcc9b1dc212be89735bd7e",
       "id": "tax.us.2025.closure-mapping.ssa1099-benefits",
       "version": "v3"
     },
     {
-      "checksum": "7c414ad39100f2ea4b6426db0efbbd31f8339de9f3f2ce7781e87fae45c26e47",
+      "checksum": "4e8986a264900ae92fe8b71dac763f2a5315909dbef1821c68bd572d4beefba1",
       "id": "tax.us.2025.closure-mapping.w2",
       "version": "v4"
     },
     {
-      "checksum": "30da4ebdd63e84f8c85b14393dbf805c032413b9f62cffbaba3c8827306a1263",
+      "checksum": "cb2cc738bd36c688b55b6501b051ef28f99160b74c8527170b5e0a7da02cf555",
       "id": "tax.us.2025.closure-mapping.w2-box10",
       "version": "v1"
     },
     {
-      "checksum": "bdb303be7f3f1c9233c7be0f98d287dabb666e21846e1c8e5280f757b0a0a8b0",
+      "checksum": "a55b209401759776f191af52d548f4a84a0ee8ee96d6b03e5f2f09e75e1d48e6",
       "id": "tax.us.2025.closure-mapping.w2-box12",
       "version": "v1"
     },
     {
-      "checksum": "3b4900c3ee22077750bb2c802dae7442062058d1565b08491c84324e7218fa41",
+      "checksum": "7b5ca82f9cd0f5d304100dc192dc1b643f1c5381b5a197efe250c816d9a8b86e",
       "id": "tax.us.2025.closure-mapping.w2-box17",
       "version": "v1"
     },
     {
-      "checksum": "35aa5288ddf9bd39bf86b1dca780fcea5ba4a537e1712dd7c4f3851434339a84",
+      "checksum": "e01974c65ce7ffac0f886d2ad6903c12d2527199846bfa14297f6e813310032d",
       "id": "tax.us.2025.closure-mapping.w2-box2",
       "version": "v2"
     },
     {
-      "checksum": "a2c6a2f3b363956bee6c1bf7b25279a706428147a5957faab2956df031037923",
+      "checksum": "a18c5aee277ccc1e45ded7cba95df7d56c6c43cf6de758bebe2bbcd45e728e5c",
       "id": "tax.us.2025.closure-mapping.w2-box4",
       "version": "v2"
     },
     {
-      "checksum": "915bac68b5e70b5c97f645f075f90feace6ba678b6bf57e707c0d7ce743d4d00",
+      "checksum": "8f7fe2c5ccc7afcf4af04d74f3c331a93f942a10b9e58322dab15a530841a4db",
       "id": "tax.us.2025.closure-mapping.w2-box5",
       "version": "v1"
     },
     {
-      "checksum": "74016af23d9a2cd669c19087b407b5e6cb7b995269bddb04e8b22aeec7035c1a",
+      "checksum": "c708af4beffd1e773eef5b50ac9807e8c9a1ba9f16cbdd43835baad4a1e6e685",
       "id": "tax.us.2025.closure-mapping.w2-box6",
       "version": "v2"
     },
     {
-      "checksum": "b9fafd52c05102441ef9a4de5301826cc7c8cb288a275bcd935a69f5c87887fa",
+      "checksum": "2b27e0ba30e9f4082db380ba829c89a5ac3b5d8fd8e27016eb0b5619fd60b138",
       "id": "tax.us.2025.closure-mapping.w2g-b1",
       "version": "v2"
     },
     {
-      "checksum": "e5289cc146c724a606b3c9941b3699a2e2500e652e77e79e1df1d87fdf9537c2",
+      "checksum": "6223150ab9fd02a0ced48c385192565a016a4d887f35f0b218e595ef4ac2231b",
       "id": "tax.us.2025.closure-mapping.w2g-b4",
       "version": "v2"
     },
@@ -2846,12 +2846,12 @@
       "version": "v1"
     },
     {
-      "checksum": "7faf79ebbc9a1728240bdc09ad564dc55e18169f118aa2b75d478081dd973893",
+      "checksum": "2ec805c44d9299d830eae11bce71a3948aa384439e3178c963eb870bd0386d9f",
       "id": "tax.us.2025.input-question.f1099div-box4",
       "version": "v1"
     },
     {
-      "checksum": "bd208d8822a8b9b6b0254f2d546bc72fd14c46a084c99e9e0e5bf1556005e3c7",
+      "checksum": "d449e37e99a32ec19fdcd284c27e671a9ac7c5f9d69636f13505fd5956d4a6c9",
       "id": "tax.us.2025.input-question.f1099div-box5",
       "version": "v1"
     },
@@ -2861,7 +2861,7 @@
       "version": "v1"
     },
     {
-      "checksum": "49be61af9c6ac6b225711365b40f499868a9e4ba1b2ada79a1543f150561c451",
+      "checksum": "6690345de19af9b9edb8d61098cc5f256927ea7ec34c4c57cff5ea93851f1f90",
       "id": "tax.us.2025.input-question.f1099g-box4",
       "version": "v1"
     },
@@ -2871,12 +2871,12 @@
       "version": "v1"
     },
     {
-      "checksum": "a2f3c6a53a3986c26678e022212cf73bed420ad1c1a6d2a5924a78c8c18b9dd6",
+      "checksum": "0054000a435b081fe5e1ec9e23f05a670f4d323eed1eded308b85bd2e4568305",
       "id": "tax.us.2025.input-question.f1099int-box2",
       "version": "v1"
     },
     {
-      "checksum": "494eb53b68bc3225ca942fb7ada9056655282611c3c570bc86d557fed7970ea1",
+      "checksum": "2eda2936356e2e0eeee06bfebf5235a9c8e704020ada81523f7e825c4308369e",
       "id": "tax.us.2025.input-question.f1099int-box4",
       "version": "v1"
     },
@@ -2906,12 +2906,12 @@
       "version": "v1"
     },
     {
-      "checksum": "83ab02bafa9613735f3235905fffc3eda418f4abb835465bea82b90a1a714e61",
+      "checksum": "41b5943062998d8886e7847b854491451d0486b73ba20e62640d147b2580f281",
       "id": "tax.us.2025.input-question.f1099oid-box3",
       "version": "v1"
     },
     {
-      "checksum": "e4873180f5fe6e0617c7747e494ae4b5404d4bc4f377ea1de2bbfe8dbab67dd8",
+      "checksum": "cd8759f504dba6718c8b7b6a6f15330f297b030e686c065aae700db233fab479",
       "id": "tax.us.2025.input-question.f1099r-box4",
       "version": "v1"
     },
@@ -3521,7 +3521,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e64ab56480673597c520baaa97091933a82451d4cfd66ebc839c45b2e3211843",
+      "checksum": "6a95c123cc541cc2a1a5d15b5e7e1f334cc3ba572341b0b29c2cd2eef71ca388",
       "id": "tax.us.2025.input-question.ssa1099-box6",
       "version": "v1"
     },
@@ -3566,22 +3566,22 @@
       "version": "v1"
     },
     {
-      "checksum": "ff0690676dc15a4195d23cd4d5903d7249880a47943216bff386dc8eba4b5c87",
+      "checksum": "a2b750b0e3d736ab96c0faff909751e59f9aa1243ea9bcaee701031f8985922f",
       "id": "tax.us.2025.input-question.w2-box10",
       "version": "v1"
     },
     {
-      "checksum": "6bf0530c3dc14824d802fc835fcdbb48a87174705c06b11921511cac0298843a",
+      "checksum": "f498b32bf3fda6de89161d9164e35a5a19dfe50e37d43616821e42c5bd25b836",
       "id": "tax.us.2025.input-question.w2-box12",
       "version": "v1"
     },
     {
-      "checksum": "2a864c91b5426976e1578ff6309baf7ab36d7100634719c6b2abe537c305e1d2",
+      "checksum": "e6fcccfc6433fc7fe09a4414dbc76e5e3eff7bc6057aa9d54e896f6cc4d4195b",
       "id": "tax.us.2025.input-question.w2-box17",
       "version": "v1"
     },
     {
-      "checksum": "a5ef6523b5c8dda4cca33a1258dad839da91e90195ecd26d718b059614f36b53",
+      "checksum": "088639ffd7ac7aa56f8f8428a6f8a2e701d75025d71755a5b91c0e6dc1802502",
       "id": "tax.us.2025.input-question.w2-box2",
       "version": "v1"
     },
@@ -3591,17 +3591,17 @@
       "version": "v1"
     },
     {
-      "checksum": "2fe467376c5a41ca6163f7d297c113532cea85143a0d4e667ed1d1b2140571fc",
+      "checksum": "3d415a0046b451679e52267c54966f8c8c78f2deb6bd503d419ba3ed2f8b6f8c",
       "id": "tax.us.2025.input-question.w2-box4",
       "version": "v1"
     },
     {
-      "checksum": "ae3c15144757966e80d97378a30b4abf8123f2fad8aa2849cb96aace616d719e",
+      "checksum": "ecb1f879de2bf7d2419367aae6990562f520ae1c12cdb76ffafbe97c23803046",
       "id": "tax.us.2025.input-question.w2-box5",
       "version": "v1"
     },
     {
-      "checksum": "e77fb964ccd1bbc512698befbc246d440e41384e46cba62d8ef48a743a59ca6e",
+      "checksum": "a0f20186e8490e54be26bee496140141cde699683c30b2222f1510f82a8cf407",
       "id": "tax.us.2025.input-question.w2-box6",
       "version": "v1"
     },
@@ -8186,7 +8186,7 @@
       "version": "v1"
     },
     {
-      "checksum": "19882694c3416a57a173257cf62e19d1c0674d3623ed4e4380d9edc9b8186efe",
+      "checksum": "4ea0aa21f64105662d67274bc8d5af198797b0f8d1c84aafb6b5f81051496448",
       "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
       "version": "v1"
     },

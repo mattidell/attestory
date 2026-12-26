@@ -8,7 +8,7 @@
     "version": "v1"
   },
   "closure_horizon_key": "family-horizon",
-  "closure_question": "Have you recorded every market discount amount in box 5 of every Form 1099-OID you or your spouse received for 2025 for which you elected to include market discount in income each year?",
+  "closure_question": "Have you recorded every market discount amount in box 5 of every Form 1099-OID you (and your spouse, on a joint return) received for 2025 for which you elected to include market discount in income each year?",
   "family": {
     "id": "tax.us.2025.f1099oid.b5",
     "version": "v1"

@@ -8,7 +8,7 @@
     "version": "v1"
   },
   "closure_horizon_key": "family-horizon",
-  "closure_question": "Have you recorded the state and local income tax on every Form W-2 you received for 2025, and on a joint return every one your spouse received: boxes 17 and 19, and any payment in box 14 your state requires for disability, unemployment, paid leave or supplemental workers' compensation insurance?",
+  "closure_question": "Have you recorded the state and local income tax on every Form W-2 you (and your spouse, on a joint return) received for 2025: boxes 17 and 19, and any payment in box 14 your state requires for disability, unemployment, paid leave or supplemental workers' compensation insurance?",
   "family": {
     "id": "tax.us.2025.w2-box17",
     "version": "v1"
