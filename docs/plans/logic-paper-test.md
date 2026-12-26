@@ -653,18 +653,23 @@ Each item is its own reviewed change, and each gets a logic review.
        credit, a drug conviction) are assumed on record for each student, and only for one
        in the first four years.
      - Whether someone claims the person who files is the answer the student loan interest
-       deduction already uses.
+       deduction already uses. It comes next, and a "yes" ends the matter: nothing more
+       about a student is read. Nor is it for a student nothing was paid for.
      - Whether someone under 24 can have part paid back is asked one step at a time. A date
        of birth usually settles it.
      Decided provisionally:
      - The list of students is separate from the lists of children and relatives, because a
        student can be the person who files or a spouse. Nothing checks that a listed student
-       is claimed on the return.
+       is claimed on the return. *Planned:* a child over 18 whose claim rests on being a
+       student, with nobody on this list, should raise the question of college costs.
      - What was paid is one amount for each student, after scholarships and other tax-free
-       help. The person takes those off. *Planned:* Form 1098-T, boxes 1 and 5.
+       help. The person takes those off. *Planned:* Form 1098-T, boxes 1 and 5. The two
+       credits differ on books bought outside the school. The question says so, and nothing
+       checks it once the year is known.
      - Whether someone under 24 was a full-time student is asked, not assumed, since they
-       may be the student on the list. The retirement savings credit still assumes they
-       weren't.
+       may be the student on the list. It is its own answer: this form counts an online
+       school and Form 8880 doesn't. The retirement savings credit still assumes they
+       weren't a student.
      - Until income is known, both lines wait, even with no student listed.
      - Left open: a tax ID number for the student in time, a ban on claiming the credit
        after an earlier wrong claim, income left out on Form 2555, Form 4563 or as Puerto
@@ -990,7 +995,7 @@ Each item is its own reviewed change, and each gets a logic review.
   - A child's 13th birthday during the year ends the care that counts. The question says
     so, and nothing checks the cost against the date. *Provisional.*
 - **Step 6, education credits.** Cost, year, income and age were tried on each side of every
-  limit, for one to three students. 420 returns made up at random matched a separate
+  limit, for one to three students. 480 returns made up at random matched a separate
   version of the form.
   - The person did two pages of arithmetic with an income the app already had, and the two
     results could disagree. *Fixed.*
@@ -998,6 +1003,12 @@ Each item is its own reviewed change, and each gets a logic review.
     the list of students isn't read.
   - Assuming a student was at least half-time can make the credit too large. It is on the
     list for that student. *Provisional.*
+  - Someone claimed by another person was still asked about each student, and so was a
+    student nothing was paid for. *Fixed.*
+  - With several students, a missing answer didn't say whose it was. The same was true of a
+    child's date of birth in dependent care. *Fixed* in both.
+  - A $0 line lists every reason it could be $0, not the one that applies. This is so on
+    many lines. *Planned,* with the page.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

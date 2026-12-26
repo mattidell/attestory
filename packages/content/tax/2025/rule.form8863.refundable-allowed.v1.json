@@ -237,7 +237,7 @@
                           "members": [
                             {
                               "op": "ref",
-                              "name": "tax.us.2025.form8880.taxpayer-not-student"
+                              "name": "tax.us.2025.form8863.full-time-student"
                             }
                           ]
                         },
@@ -246,15 +246,15 @@
                           "cmp": "eq",
                           "left": {
                             "op": "ref",
-                            "name": "tax.us.2025.form8880.taxpayer-not-student"
+                            "name": "tax.us.2025.form8863.full-time-student"
                           },
                           "right": {
                             "op": "category_literal",
                             "fact_type": {
-                              "id": "tax.us.2025.form8880.taxpayer-not-student",
+                              "id": "tax.us.2025.form8863.full-time-student",
                               "version": "v1"
                             },
-                            "value": "yes"
+                            "value": "no"
                           }
                         }
                       ]

@@ -186,6 +186,31 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.form8863.full-time-student",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The person who files was a full-time student at an eligible school, or in full-time on-farm training, in any part of five calendar months of 2025 (Form 8863 instructions, line 7). An online school can count, unlike on Form 8880.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.form8863.no-living-parent",
       "identity_keys": [
         {

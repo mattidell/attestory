@@ -11,6 +11,6 @@
   "member_predicate": {
     "fact_type": "tax.us.2025.form8863.student.expenses"
   },
-  "authorizes_subtotal": "tax.us.2025.form8863.line1-american-opportunity",
+  "authorizes_subtotal": "tax.us.2025.form8863.costs",
   "closure_claim": "Everyone on the return who was in college, or took college courses, in 2025 is listed with what was paid for them."
 }

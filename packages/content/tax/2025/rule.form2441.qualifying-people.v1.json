@@ -28,27 +28,12 @@
     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
           {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form2441.birth-dates-known"
-              }
-            ]
-          },
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form2441.children-who-qualify"
-              }
-            ]
+            "op": "ref",
+            "name": "tax.us.2025.form2441.children-who-qualify"
           }
         ]
       },

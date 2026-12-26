@@ -318,6 +318,9 @@ class DataSafety(unittest.TestCase):
         # $300,000 MFJ) and car loan interest ($100,000, $200,000 MFJ).
         "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025",
         "tax.us.2025.parameter.schedule1a-vehicle-loan-interest-threshold-2025",
+        # The income limit for the education credits (Form 8863 lines 2 and 13;
+        # $180,000 on a joint return).
+        "tax.us.2025.parameter.form8863-income-limit-2025",
     })
 
     def test_no_private_markers_or_account_identifiers(self) -> None:

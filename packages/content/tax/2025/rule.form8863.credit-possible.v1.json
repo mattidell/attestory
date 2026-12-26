@@ -1,6 +1,6 @@
 {
   "schema": "rule-artifact.v1",
-  "id": "tax.us.2025.rule.form8863.credit-allowed",
+  "id": "tax.us.2025.rule.form8863.credit-possible",
   "version": "v1",
   "scope": {
     "tax_year": 2025,
@@ -35,21 +35,7 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.form8863.years-known"
-              }
-            ]
-          },
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.line1-american-opportunity"
-              },
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.line10-lifetime-learning"
+                "name": "tax.us.2025.form8863.costs"
               }
             ]
           },
@@ -57,17 +43,8 @@
             "op": "compare",
             "cmp": "gt",
             "left": {
-              "op": "add",
-              "args": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8863.line1-american-opportunity"
-                },
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8863.line10-lifetime-learning"
-                }
-              ]
+              "op": "ref",
+              "name": "tax.us.2025.form8863.costs"
             },
             "right": 0
           }
@@ -113,7 +90,7 @@
     },
     "else": 0
   },
-  "publishes": "tax.us.2025.form8863.credit-allowed",
+  "publishes": "tax.us.2025.form8863.credit-possible",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
@@ -121,5 +98,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when income allows a credit, a listed student has costs, and nobody claims the person who files, or their spouse on a joint return, as a dependent. The same answer decides the student loan interest deduction."
+  "notes": "1 when income allows a credit, something was paid for a listed student, and nobody claims the person who files, or their spouse on a joint return, as a dependent. The last is the answer that decides the student loan interest deduction. Nothing else about a student is read until this is settled."
 }

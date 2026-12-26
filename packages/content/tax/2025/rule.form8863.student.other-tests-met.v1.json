@@ -13,7 +13,8 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.income-share",
+    "tax.us.2025.form8863.credit-possible",
+    "tax.us.2025.form8863.student.expenses",
     "tax.us.2025.form8863.student.half-time-in-a-program",
     "tax.us.2025.form8863.student.credit-claimed-four-years",
     "tax.us.2025.form8863.student.drug-conviction"
@@ -24,10 +25,19 @@
     "args": [
       {
         "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.credit-possible"
+        },
+        "right": 1
+      },
+      {
+        "op": "compare",
         "cmp": "gt",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.form8863.income-share"
+          "name": "tax.us.2025.form8863.student.expenses"
         },
         "right": 0
       },
@@ -121,12 +131,13 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.income-share",
+      "tax.us.2025.form8863.credit-possible",
+      "tax.us.2025.form8863.student.expenses",
       "tax.us.2025.form8863.student.half-time-in-a-program",
       "tax.us.2025.form8863.student.credit-claimed-four-years",
       "tax.us.2025.form8863.student.drug-conviction"
     ]
   },
   "citations": [],
-  "notes": "1 for a student in the first four years of college who was at least half-time in a program, with fewer than four earlier years of the credit and no felony drug conviction. Read only for a student in the first four years, when income allows a credit."
+  "notes": "1 for a student in the first four years of college who was at least half-time in a program, with fewer than four earlier years of the credit and no felony drug conviction. Read only for a student in the first four years, when a credit is possible."
 }

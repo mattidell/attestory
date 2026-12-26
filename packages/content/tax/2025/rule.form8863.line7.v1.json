@@ -9,7 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form8863.credit-allowed",
+    "tax.us.2025.form8863.credit-possible",
     "tax.us.2025.form8863.income-share",
     "rounding.convention"
   ],
@@ -22,7 +22,7 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.form8863.credit-allowed"
+        "name": "tax.us.2025.form8863.credit-possible"
       },
       "right": 1
     },
@@ -64,7 +64,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.credit-allowed",
+      "tax.us.2025.form8863.credit-possible",
       "tax.us.2025.form8863.income-share",
       "rounding.convention"
     ]

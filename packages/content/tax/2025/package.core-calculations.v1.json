@@ -2830,6 +2830,10 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.form8863-full-time-student",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.form8863-no-living-parent",
       "version": "v1"
     }
@@ -13706,12 +13710,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.form2441.birth-dates-known",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.form2441.qualifying-people",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -13838,6 +13836,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.form8863-full-time-student",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.form8863-no-living-parent",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -13868,7 +13872,13 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.form8863.years-known",
+      "id": "tax.us.2025.rule.form8863.costs",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.credit-possible",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -13910,12 +13920,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.form8863.credit-allowed",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.form8863.line7",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -13946,7 +13950,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "7c0dfcd47770660cbf0d1a81f28ed9bafb0ba9e247b5b7ba1da141e79f52cd0e",
+  "package_checksum": "da7cd4d6e737e2615a6c4e4956b5d79b732d19ec7cf959ff94c30c7ff73c0103",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

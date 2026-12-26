@@ -205,3 +205,9 @@ def test_each_answer_is_asked_only_when_it_matters() -> None:
     assert asks({PAID: 0}) == [] and [s[:26] for s in asks({PAID: 3000})] == ["How much of your 2024 depen"[:26]]
     assert {s[:14] for s in asks({PAID: 3000}, box10=1000)} == {"How much of yo"}
     assert asks({PAID: 3000, UNUSED: 0, CARRIED: 0, OTHERS: 0}, box10=1000) == []
+
+
+def test_a_missing_date_of_birth_names_the_child() -> None:
+    model = _model(((60000, 0, None),), {PAID: 3000}, born=("2018-06-15", ""))
+    [resolved] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + "schedule3.line-2"]
+    assert [(r["sentence"], r["memberLabel"]) for r in resolved["reasons"]] == [("What is this child's date of birth?", "Demo child 1")]

@@ -18,7 +18,7 @@ F = "form8863."
 S = F + "student."
 COST, EARLY, HALF, FOUR, DRUG = (S + name for name in (
     "expenses", "in-first-four-years", "half-time-in-a-program", "credit-claimed-four-years", "drug-conviction"))
-EARNED_HALF, ORPHAN, NOT_STUDENT = F + "earned-half-of-support", F + "no-living-parent", "form8880.taxpayer-not-student"
+EARNED_HALF, ORPHAN, STUDENT = F + "earned-half-of-support", F + "no-living-parent", F + "full-time-student"
 CLAIMABLE, NOT_CLAIMED = "standard-deduction.can-be-claimed-as-dependent", "sli-scope.not-claimed-as-dependent"
 Model = dict[str, Any]
 Student = dict[str, Any]
@@ -116,25 +116,36 @@ def test_what_is_assumed_about_a_student() -> None:
 
 
 def test_whether_a_student_is_in_the_first_four_years_is_asked() -> None:
-    says = _line(_model(60000, (_student(4000), _student(3000, None))), "form1040.line-29")["says"]
-    assert len(says) == 1 and says[0].startswith("At the start of 2025, was this student still in the first four years")
+    for students, who in (((_student(4000, None),), 0), ((_student(4000), _student(3000, None)), 1)):
+        model = _model(60000, students)
+        [resolved] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + "form1040.line-29"]
+        [reason] = resolved["reasons"]
+        assert reason["sentence"].startswith("At the start of 2025, was this student still in the first four years")
+        assert reason["memberLabel"] == f"Demo student {who}"
+
+
+def test_a_student_nothing_was_paid_for_is_not_asked_about() -> None:
+    assert _both(_model(60000, (_student(0, None),))) == (0, 0)
+    assert _assumed(_model(60000, (_student(0),))) == set()
+    assert _both(_model(60000, (_student(4000), _student(0, None)))) == (1000, 1500)
 
 
 def test_someone_claimed_by_another_person_gets_no_credit() -> None:
     asked = _line(_model(60000, (_student(4000),), {CLAIMABLE: "yes"}), "schedule3.line-3")["says"]
     assert asked[0].startswith("Is someone else claiming you")
-    assert _both(_model(60000, (_student(4000),), {CLAIMABLE: "yes", NOT_CLAIMED: "no"})) == (0, 0)
+    claimed = _model(60000, (_student(4000, None),), {CLAIMABLE: "yes", NOT_CLAIMED: "no"})
+    assert _both(claimed) == (0, 0) and _assumed(claimed) == set()
     assert _both(_model(60000, (_student(4000),), {CLAIMABLE: "yes", NOT_CLAIMED: "yes"})) == (1000, 1500)
 
 
 @pytest.mark.parametrize(("born", "answers", "refunded"), [
     ("2002-01-01", {}, 1000),                                         # 24 at the end of the year
     ("2002-01-02", {EARNED_HALF: "yes"}, 1000),
-    ("2002-01-02", {EARNED_HALF: "no", NOT_STUDENT: "yes"}, 1000),
-    ("2002-01-02", {EARNED_HALF: "no", NOT_STUDENT: "no"}, 0),
-    ("2002-01-02", {EARNED_HALF: "no", NOT_STUDENT: "no", ORPHAN: "yes"}, 1000),
-    ("2007-01-01", {EARNED_HALF: "no", NOT_STUDENT: "yes"}, 1000),    # 19
-    ("2007-01-02", {EARNED_HALF: "no", NOT_STUDENT: "yes"}, 0),       # 18: a student or not
+    ("2002-01-02", {EARNED_HALF: "no", STUDENT: "no"}, 1000),
+    ("2002-01-02", {EARNED_HALF: "no", STUDENT: "yes"}, 0),
+    ("2002-01-02", {EARNED_HALF: "no", STUDENT: "yes", ORPHAN: "yes"}, 1000),
+    ("2007-01-01", {EARNED_HALF: "no", STUDENT: "no"}, 1000),    # 19
+    ("2007-01-02", {EARNED_HALF: "no", STUDENT: "no"}, 0),       # 18: a student or not
     ("2008-01-01", {EARNED_HALF: "yes"}, 1000),
     ("2008-01-02", {EARNED_HALF: "yes"}, 0),                          # under 18 whatever they earned
     ("2008-01-02", {ORPHAN: "yes"}, 1000),

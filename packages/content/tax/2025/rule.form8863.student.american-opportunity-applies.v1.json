@@ -13,20 +13,35 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.income-share"
+    "tax.us.2025.form8863.credit-possible",
+    "tax.us.2025.form8863.student.expenses"
   ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "gt",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form8863.income-share"
-      },
-      "right": 0
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.credit-possible"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.expenses"
+          },
+          "right": 0
+        }
+      ]
     },
     "then": {
       "op": "choose",
@@ -98,9 +113,10 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.income-share"
+      "tax.us.2025.form8863.credit-possible",
+      "tax.us.2025.form8863.student.expenses"
     ]
   },
   "citations": [],
-  "notes": "1 for a student whose costs count for the American opportunity credit: still in the first four years of college, and the other tests met. Nothing is read when income allows no credit."
+  "notes": "1 for a student whose costs count for the American opportunity credit: still in the first four years of college, and the other tests met. Nothing more is read when no credit is possible, or for a student nothing was paid for."
 }

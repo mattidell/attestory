@@ -2,7 +2,7 @@
   "admission": {
     "condition": "current-literal-true"
   },
-  "admits_symbol": "tax.us.2025.form8863.line1-american-opportunity",
+  "admits_symbol": "tax.us.2025.form8863.costs",
   "closure_fact_type": {
     "id": "tax.us.2025.form8863.student-roster.source-closure",
     "version": "v1"
