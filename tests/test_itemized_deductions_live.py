@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from tools import reference_outputs as ro
-from tools.generate_stage3_scenarios import P, Return
+from tools.generate_stage3_scenarios import P, Return, _mortgage
 
 pytestmark = pytest.mark.live
 
@@ -179,6 +179,21 @@ def test_schedule_a_shows_tax_on_a_form_w2_only_when_it_is_used() -> None:
     assert _parts(model) == {listed: "Reported subtotal: 29000"}
     off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "w2-box17", "value": "off"}]}}
     assert _parts(_model(None, ((REAL_ESTATE, 20000),), off)) == {listed: "Reported subtotal: 20000"}
+
+
+@pytest.mark.parametrize(("counts", "says"), [
+    (21400, "Reported subtotal: 21400"),
+    (18000, "Recorded: 21400. Limited to interest that counts of 18000. On this line: 18000. Not counted: 3400."),
+])
+def test_schedule_a_comes_with_mortgage_interest_that_only_partly_counts(counts: int, says: str) -> None:
+    r = Return()
+    statement, _ = _mortgage(r)
+    r.answer("f1098.interest-that-qualifies", counts, statement)
+    r.answer("filing-status", "single")
+    r.answer("birth-date.taxpayer", "1985-06-15")
+    model = ro.run_saved(ro.materialize(r.person(), record_settings=False))["model"]
+    assert _line(model)["value"] == counts
+    assert _parts(model) == {"Line 8a: home mortgage interest reported on Form 1098": says}
 
 
 def test_the_total_is_rounded_once() -> None:
