@@ -403,7 +403,8 @@ Each item is its own reviewed change, and each gets a logic review.
        gains and income already on record. Nothing is asked while assumptions are on.
      - When box 1 wages are over the Additional Medicare Tax limit, or one Form W-2 has
        more than $200,000 in box 1, the page asks for boxes 5 and 6 of each form. So does
-       entering a box 5, or a box 6 over $2,900. Those amounts give the tax, and what was already withheld for it on line 25c.
+       entering a box 5, or a box 6 over $2,900. Those amounts give the tax, and what was
+       already withheld for it on line 25c.
      - The question about other taxes no longer counts these two.
      Decided provisionally:
      - Box 5 can be over the limit while box 1 is not, because pay put into a retirement

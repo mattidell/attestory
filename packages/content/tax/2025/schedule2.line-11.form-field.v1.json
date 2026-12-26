@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Your Medicare wages are within the Additional Medicare Tax limit for your filing status. They are in box 5 of your Forms W-2, and are taken to be within it when nothing on the forms suggests otherwise.",
+      "explain": "Your Medicare wages are within the Additional Medicare Tax limit for your filing status. If box 5 of your Forms W-2 is not entered, they are taken to be, because nothing on the forms suggests otherwise.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your Medicare wages are within the Additional Medicare Tax limit for your filing status. They are in box 5 of your Forms W-2, and are taken to be within it when nothing on the forms suggests otherwise.",
+      "explain": "Your Medicare wages are within the Additional Medicare Tax limit for your filing status. If box 5 of your Forms W-2 is not entered, they are taken to be, because nothing on the forms suggests otherwise.",
       "render": "0"
     },
     "guard_inapplicable": {
