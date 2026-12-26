@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form2441.expenses",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form2441-expenses",
+  "question": "How much did you pay in 2025 for care given in 2025 so that you could work or look for work? On a joint return, it must have let both of you. Count care for a child while they were under 13, and for a spouse, dependent or older child who lived with you and could not care for themselves. Include what dependent care benefits paid for. Enter $0 if none. Attach Form 2441 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

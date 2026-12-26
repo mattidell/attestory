@@ -1,0 +1,155 @@
+"""Dependent care (Form 2441): the benefits that are taxed, and the credit.
+
+Synthetic ``demo.*`` returns only.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from tools import reference_outputs as ro
+from tools.generate_stage3_scenarios import P, Return
+
+pytestmark = pytest.mark.live
+
+F = "form2441."
+PAID, OTHERS, UNUSED, CARRIED, EARNED = (
+    F + name for name in ("expenses", "others-unable-to-care", "benefits-not-used", "benefits-carried-in", "other-earnings"))
+Model = dict[str, Any]
+Form = tuple[int, int | None, str | None]  # box 1, box 10, and whether it is the spouse's
+OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]},
+       "line1.household-wages": 0, "line1.other-earned-income": 0, "ss-benefits-scope.no-unsupported-line1-entries": "yes"}
+
+
+def _model(forms: tuple[Form, ...], answers: dict[str, Any], *, born: tuple[str, ...] = ("2018-06-15",),
+           status: str = "single") -> Model:
+    r = Return()
+    for index, (wages, box10, spouses) in enumerate(forms):
+        keys = {"employer": r.entity(f"employer-{index}", "employer", f"Demo employer {index}"),
+                "w2-slip": r.entity(f"w2-{index}", "w2-slip", f"Demo W-2 {index}")}
+        r.member("w2", "w2.box1-wages", keys, wages)
+        r.member("w2-box2", "w2.box2-withholding", keys, wages // 5)
+        if box10 is not None:
+            r.member("w2-box10", "w2.box10-dependent-care-benefits", keys, box10)
+        if spouses is not None:
+            r.answer("w2.is-spouses", spouses, keys)
+    for index, date in enumerate(born):
+        child = {"child": r.entity(f"child-{index}", "eic-child", f"Demo child {index}")}
+        r.member("eic.child-roster", "eic.child.relationship", child, "yes")
+        if date:
+            r.answer("birth-date.child", date, child)
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", status)
+    r.answer("birth-date.taxpayer", "1985-06-15")
+    if status == "married_filing_jointly":
+        r.answer("birth-date.spouse", "1985-06-15")
+    for fact, value in answers.items():
+        r.answer(fact, value)
+    saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+    assert saved["outcome"] == "success", saved
+    model: Model = saved["model"]
+    return model
+
+
+def _line(model: Model, line: str) -> dict[str, Any]:
+    [found] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + line]
+    return {"value": found.get("value"), "says": [reason["sentence"] for reason in found.get("reasons", ())]}
+
+
+def _both(model: Model) -> tuple[Any, Any]:
+    """Form 1040 line 1e and Schedule 3 line 2."""
+    return _line(model, "form1040.line-1e")["value"], _line(model, "schedule3.line-2")["value"]
+
+
+def _assumed(model: Model) -> set[str]:
+    return {item["source"].removeprefix(P).partition("|")[0] for node in model["assumptionTree"]["nodes"].values()
+            for item in node["assumed"] if F in item["source"] or "box10" in item["source"]}
+
+
+@pytest.mark.parametrize(("income", "share"), [
+    (43000, 21), (43001, 20), (41000, 22), (39001, 22), (37000, 24), (60000, 20),
+])
+def test_the_part_that_counts_goes_by_income(income: int, share: int) -> None:
+    assert _both(_model(((income, None, None),), {PAID: 3000})) == (0, 30 * share)
+
+
+@pytest.mark.parametrize(("paid", "born", "others", "credit"), [
+    (2000, ("2018-06-15",), 0, 400),
+    (5000, ("2018-06-15",), 0, 600),                     # $3,000 for one person
+    (5000, ("2018-06-15", "2020-06-15"), 0, 1000),
+    (9000, ("2018-06-15", "2020-06-15"), 0, 1200),       # $6,000 for two or more
+    (5000, ("2018-06-15",), 1, 1000),
+    (5000, ("2012-01-02",), 0, 600),                     # 13 on January 2, 2025
+    (5000, ("2012-01-01",), 0, 0),
+    (5000, (), 1, 600),
+])
+def test_who_qualifies_sets_the_most_that_counts(paid: int, born: tuple[str, ...], others: int, credit: int) -> None:
+    assert _both(_model(((60000, None, None),), {PAID: paid, OTHERS: others}, born=born)) == (0, credit)
+
+
+@pytest.mark.parametrize(("box10", "answers", "status", "taxed", "credit"), [
+    (3000, {PAID: 8000}, "single", 0, 0),                                 # uses up the $3,000 for one child
+    (2000, {PAID: 8000}, "single", 0, 200),
+    (5000, {PAID: 4000}, "single", 1000, 0),
+    (5000, {PAID: 0}, "single", 5000, 0),
+    (5000, {PAID: 4000, UNUSED: 1000}, "single", 0, 0),
+    (4000, {PAID: 9000, CARRIED: 2000}, "single", 1000, 0),               # $6,000 used, $5,000 not taxed
+    (6000, {PAID: 9000}, "single", 0, 0),                                 # the last $1,000 is in box 1 already
+    (5000, {PAID: 9000}, "married_filing_separately", 2500, 0),
+])
+def test_the_benefits_that_are_taxed(box10: int, answers: dict[str, Any], status: str, taxed: int, credit: int) -> None:
+    assert _both(_model(((60000, box10, None),), answers, status=status)) == (taxed, credit)
+
+
+def test_taxed_benefits_are_income_and_earnings() -> None:
+    before, after = (_model(((20000, box10, None),), {PAID: 0}) for box10 in (0, 3000))
+    for line in ("form1040.line-1z", "form1040.line-11a", "form.eic-worksheet-a.line-1"):
+        assert _line(after, line)["value"] - _line(before, line)["value"] == 3000, line
+
+
+def test_a_separate_return_gets_no_credit() -> None:
+    assert _both(_model(((60000, None, None),), {PAID: 3000}, status="married_filing_separately")) == (0, 0)
+
+
+@pytest.mark.parametrize(("forms", "answers", "credit"), [
+    (((60000, None, "no"), (50000, None, "yes")), {}, 600),
+    (((60000, None, "no"), (1000, None, "yes")), {}, 200),                # the lower earner made $1,000
+    (((60000, None, "no"), (1000, None, "yes")), {EARNED: 1500}, 500),
+    (((60000, None, None),), {}, 0),                                      # one of them had no earnings
+    (((60000, None, None),), {EARNED: 3000}, 600),
+])
+def test_the_spouse_who_earned_less_sets_a_limit(forms: tuple[Form, ...], answers: dict[str, Any], credit: int) -> None:
+    assert _both(_model(forms, {PAID: 3000, **answers}, status="married_filing_jointly")) == (0, credit)
+
+
+def test_little_is_assumed_until_care_was_paid_for() -> None:
+    both = {F + "expenses", "w2.box10-dependent-care-benefits"}
+    assert _assumed(_model(((60000, None, None),), {})) == both
+    assert _assumed(_model(((60000, 0, None),), {PAID: 3000})) == {OTHERS}
+    assert _assumed(_model(((60000, 0, None),), {PAID: 3000}, born=("2018-06-15", "2020-06-15"))) == set()
+    assert _assumed(_model(((60000, 1000, None),), {PAID: 3000}, born=("2018-06-15", "2020-06-15"))) == {UNUSED, CARRIED}
+
+
+def test_the_record_can_call_an_assumption_into_question() -> None:
+    def asks(*args: Any, **kwargs: Any) -> list[str]:
+        return [says.partition("?")[0] for says in _line(_model(*args, **kwargs), "schedule3.line-2")["says"]]
+
+    # Benefits with nothing paid for care, care with nobody listed who needs it, and a child with no date of birth.
+    assert asks(((60000, 3000, None),), {}) == ["How much did you pay in 2025 for care given in 2025 so that you could work or look for work"]
+    [others] = asks(((60000, None, None),), {PAID: 3000}, born=())
+    assert others.startswith("Besides the children under 13 on your list, how many people")
+    [birth] = asks(((60000, None, None),), {PAID: 3000}, born=("",))
+    assert "date of birth" in birth
+    [whose] = asks(((60000, None, None), (50000, None, None)), {PAID: 3000}, status="married_filing_jointly")
+    assert whose.startswith("For each Form W-2, is it your spouse's")
+
+
+def test_each_answer_is_asked_only_when_it_matters() -> None:
+    def asks(answers: dict[str, Any], box10: int = 0, wages: int = 60000) -> list[str]:
+        return [says[:40] for says in _line(_model(((wages, box10, None),), {**OFF, **answers}), "form1040.line-1e")["says"]]
+
+    assert asks({PAID: 0}) == [] and asks({PAID: 3000}) == []
+    assert {s[:14] for s in asks({PAID: 3000}, box10=1000)} == {"How much of yo"}
+    assert asks({PAID: 3000, UNUSED: 0, CARRIED: 0, OTHERS: 0}, box10=1000) == []

@@ -151,36 +151,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule3.credit-child-care",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "The credit for child and dependent care expenses before the limit for tax (Form 2441, line 9c). An amount the person enters. $0 means none.",
-      "value_schema": {
-        "type": "number",
-        "minimum": 0
-      },
-      "version": "v1",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "You have no credit for child or dependent care. Check this if you paid for care so you could work."
-      }
-    },
-    {
       "id": "tax.us.2025.schedule3.credit-education",
       "identity_keys": [
         {
@@ -378,6 +348,156 @@
           "version": "v1"
         },
         "description": "You have no credit for making your home more energy efficient. Check this if you put in insulation, windows, doors or a heat pump."
+      }
+    },
+    {
+      "id": "tax.us.2025.form2441.expenses",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Care for a qualifying person that was given in 2025 and paid for in 2025, so that the person who files, and a spouse on a joint return, could work or look for work, before taking off any dependent care benefits (Form 2441, lines 2 and 16). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You paid nobody to care for a child under 13, or for someone unable to care for themselves, so that you could work."
+      }
+    },
+    {
+      "id": "tax.us.2025.form2441.others-unable-to-care",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "How many people other than listed children under 13 lived with the person who files for more than half of 2025 and could not care for themselves: a spouse, a dependent or an older child (Form 2441, line 2). 0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "The care you paid for was for listed children under 13, and nobody else who lived with you was unable to care for themselves."
+      }
+    },
+    {
+      "id": "tax.us.2025.form2441.benefits-not-used",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Dependent care benefits forfeited or carried forward to 2026 (Form 2441, line 14). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You used all of your 2025 dependent care benefits."
+      }
+    },
+    {
+      "id": "tax.us.2025.form2441.benefits-carried-in",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Dependent care benefits carried over from 2024 and used in 2025 (Form 2441, line 13). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You used no dependent care benefits carried over from 2024."
+      }
+    },
+    {
+      "id": "tax.us.2025.form2441.other-earnings",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Earnings that are not on a Form W-2 of the person who files, or on a joint return of the spouse who earned less on Forms W-2, with the monthly amount counted for a full-time student or someone unable to care for themselves (Form 2441, lines 4, 5, 18 and 19). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "The one of you who earned less had no earnings besides Forms W-2, and was not a full-time student or unable to care for themselves in 2025. On your own, that is you."
       }
     }
   ],

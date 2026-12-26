@@ -1,0 +1,127 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.line31",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.needed",
+    "tax.us.2025.form2441.line25-excluded"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.needed"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.qualifying-people"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.expenses"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.qualifying-people"
+          },
+          "right": 0
+        },
+        "then": 0,
+        "else": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.expenses"
+                  },
+                  "right": {
+                    "op": "choose",
+                    "when": {
+                      "op": "compare",
+                      "cmp": "gte",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form2441.qualifying-people"
+                      },
+                      "right": 2
+                    },
+                    "then": 6000,
+                    "else": 3000
+                  }
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.expenses"
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "compare",
+                    "cmp": "gte",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.qualifying-people"
+                    },
+                    "right": 2
+                  },
+                  "then": 6000,
+                  "else": 3000
+                }
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.line25-excluded"
+              }
+            },
+            0
+          ]
+        }
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.form2441.line31",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.needed",
+      "tax.us.2025.form2441.line25-excluded"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 2441, line 3 (or 31): what was paid for care, up to $3,000 for one person who qualifies and $6,000 for two or more, less the benefits that are not taxed."
+}

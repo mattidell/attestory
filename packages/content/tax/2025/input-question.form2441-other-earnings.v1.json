@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form2441.other-earnings",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form2441-other-earnings",
+  "question": "What were your earnings in 2025 that are not on a Form W-2 or already entered as other pay? On a joint return, give all earnings not on a Form W-2 of the spouse who earned less on Forms W-2. For each month in which that person was a full-time student, or could not care for themselves, count at least $250, or $500 if two or more people needed care. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

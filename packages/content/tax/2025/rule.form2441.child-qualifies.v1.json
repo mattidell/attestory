@@ -1,0 +1,99 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.child-qualifies",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.eic.child.relationship",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form2441.needed"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.needed"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.birth-date.child-under-13"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.birth-date.child-under-13"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ctc.child.lived-with-you-met"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.child.lived-with-you-met"
+              },
+              "right": 1
+            }
+          ]
+        },
+        "then": 1,
+        "else": 0
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form2441.child-qualifies",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.needed"
+    ]
+  },
+  "citations": [],
+  "notes": "1 for a listed child who was under 13 in some part of 2025 and lived with the person who files for more than half of it."
+}

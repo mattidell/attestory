@@ -1,0 +1,44 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.line26-taxable",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.line15",
+    "tax.us.2025.form2441.line25-excluded"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "max",
+    "args": [
+      {
+        "op": "subtract",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form2441.line15"
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.form2441.line25-excluded"
+        }
+      },
+      0
+    ]
+  },
+  "publishes": "tax.us.2025.form2441.line26-taxable",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.line15",
+      "tax.us.2025.form2441.line25-excluded"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 2441, line 26: benefits that are taxed, on Form 1040, line 1e."
+}

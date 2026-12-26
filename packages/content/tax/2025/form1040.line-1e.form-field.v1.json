@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Form 1040, line 1e waits for the amount.",
+      "explain": "Line 1e waits for box 10 of your Forms W-2, or an answer about care you paid for and who needed it.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "You have no taxable dependent care benefits.",
+      "explain": "You had no dependent care benefits, none of them is taxed, or the amount rounds to $0.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "You have no taxable dependent care benefits.",
+      "explain": "You had no dependent care benefits, none of them is taxed, or the amount rounds to $0.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Your taxable dependent care benefits from Form 2441.",
+      "explain": "Dependent care benefits that are taxed: more than you paid for care of someone who qualifies, more than the one of you who earned less made, or more than $5,000 ($2,500 on a separate return). Attach Form 2441.",
       "render": "{value}"
     }
   },

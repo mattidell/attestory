@@ -1,0 +1,103 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.needed",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.line15",
+    "tax.us.2025.form2441.expenses-entered"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.line15"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.expenses-entered"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.form2441.expenses"
+      ]
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.line15"
+            },
+            "right": 0
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.expenses"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.expenses"
+                },
+                "right": 0
+              }
+            ]
+          }
+        ]
+      },
+      "then": 1,
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.form2441.needed",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.line15",
+      "tax.us.2025.form2441.expenses-entered"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when care was paid for or there are benefits to account for. Benefits with nothing entered as paid for care ask for it."
+}

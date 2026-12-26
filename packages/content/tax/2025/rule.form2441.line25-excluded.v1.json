@@ -1,0 +1,203 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.line25-excluded",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.line15"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.line15"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.qualifying-people"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.earnings"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.expenses"
+              }
+            ]
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.qualifying-people"
+          },
+          "right": 0
+        },
+        "then": 0,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lt",
+            "left": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "lt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.line15"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.expenses"
+                }
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.line15"
+              },
+              "else": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.expenses"
+              }
+            },
+            "right": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "lt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.earnings"
+                },
+                "right": {
+                  "op": "parameter",
+                  "parameter_id": "tax.us.2025.parameter.form2441-benefit-limit-2025",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  }
+                }
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.earnings"
+              },
+              "else": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.form2441-benefit-limit-2025",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                }
+              }
+            }
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.line15"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.expenses"
+              }
+            },
+            "then": {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.line15"
+            },
+            "else": {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.expenses"
+            }
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.earnings"
+              },
+              "right": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.form2441-benefit-limit-2025",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                }
+              }
+            },
+            "then": {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.earnings"
+            },
+            "else": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.form2441-benefit-limit-2025",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            }
+          }
+        }
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form2441.line25-excluded",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.line15"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 2441, line 25: benefits that are not taxed. The smallest of the benefits, what was paid for care of someone who qualifies, earnings, and $5,000 ($2,500 on a separate return)."
+}

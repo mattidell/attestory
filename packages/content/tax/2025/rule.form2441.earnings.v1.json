@@ -1,0 +1,203 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2441.earnings",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form2441.needed",
+    "tax.us.2025.form2441.lower-earnings",
+    "tax.us.2025.wages.total-w2-box1"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.needed"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.expenses"
+              }
+            ]
+          },
+          {
+            "op": "any",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "gte",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.lower-earnings"
+                },
+                "right": 6000
+              },
+              {
+                "op": "compare",
+                "cmp": "gte",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.lower-earnings"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.expenses"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.form2441.lower-earnings"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.other-earnings"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "filing_status"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "parameter",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  },
+                  "parameter_id": "tax.us.2025.parameter.people-on-return"
+                },
+                "right": 2
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.lower-earnings"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.other-earnings"
+                  }
+                ]
+              },
+              "right": {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.wages.total-w2-box1"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.lower-earnings"
+                }
+              }
+            },
+            "then": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.lower-earnings"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form2441.other-earnings"
+                }
+              ]
+            },
+            "else": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.wages.total-w2-box1"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.lower-earnings"
+              }
+            }
+          },
+          "else": {
+            "op": "add",
+            "args": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.lower-earnings"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.other-earnings"
+              }
+            ]
+          }
+        },
+        "else": 0
+      }
+    }
+  },
+  "publishes": "tax.us.2025.form2441.earnings",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form2441.needed",
+      "tax.us.2025.form2441.lower-earnings",
+      "tax.us.2025.wages.total-w2-box1"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 2441, lines 4, 5, 18 and 19: the smaller of the two spouses' earnings, or the earnings of one person. Earnings not on a Form W-2 are read only when the rest is less than $6,000 and less than what was paid for care."
+}

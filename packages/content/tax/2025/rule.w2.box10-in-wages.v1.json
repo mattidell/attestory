@@ -1,0 +1,43 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.w2.box10-in-wages",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.w2.box10-dependent-care-benefits",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.w2.box10-dependent-care-benefits"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "max",
+    "args": [
+      {
+        "op": "subtract",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.w2.box10-dependent-care-benefits"
+        },
+        "right": 5000
+      },
+      0
+    ]
+  },
+  "publishes": "tax.us.2025.w2.box10-in-wages",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.w2.box10-dependent-care-benefits"
+    ]
+  },
+  "citations": [],
+  "notes": "What box 10 of one Form W-2 has over $5,000, which its employer already counted in box 1."
+}

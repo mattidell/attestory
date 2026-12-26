@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 3 line 2 waits for the credit or your tax.",
+      "explain": "Schedule 3 line 2 waits for your income, your tax, or an answer about care you paid for and who needed it.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
+      "explain": "No credit: you paid nothing for care of someone who qualifies, benefits that are not taxed cover it, the one of you who earned less had no earnings, there is no tax left for it to reduce, or it rounds to $0. This return gives none to a married person filing separately.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
+      "explain": "No credit: you paid nothing for care of someone who qualifies, benefits that are not taxed cover it, the one of you who earned less had no earnings, there is no tax left for it to reduce, or it rounds to $0. This return gives none to a married person filing separately.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "The credit you entered, up to the tax left after the lines above it. Attach Schedule 3 and Form 2441.",
+      "explain": "20% to 35% of what you paid for care, going by your income, up to $3,000 for one person or $6,000 for two or more, and up to the tax left after line 1. Attach Schedule 3 and Form 2441.",
       "render": "{value}"
     }
   },
