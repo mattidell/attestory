@@ -506,7 +506,10 @@ Each item is its own reviewed change, and each gets a logic review.
    - *REIT dividends. Built.* One question covered every reason for the qualified business
      income deduction, assumed "none", and a "yes" stopped the return. Many ordinary index
      funds pay a few REIT dividends, so the assumption cost money. New:
-     - Box 5 of the Forms 1099-DIV is entered as one amount, assumed $0 on the list.
+     - Box 5 is entered on each Form 1099-DIV. A box left blank is assumed to be $0, on
+       the list, and only when there is a form. With no form there is nothing to assume.
+     - Box 5 can't be more than box 1a of the same form. One can't be saved without the
+       other agreeing, and correcting box 1a checks it again.
      - Line 13a is 20% of it, limited to 20% of taxable income without capital gain and
        qualified dividends (Form 8995).
      - The question about the rest covers only business and partnership income. Income of
@@ -515,8 +518,6 @@ Each item is its own reviewed change, and each gets a logic review.
      - Having dividends doesn't make the app ask about box 5. The amounts are usually small,
        and the list says to check.
      - The 45-day holding rule is left to the person, in the question.
-     - Box 5 is a total, not recorded per Form 1099-DIV. *Planned,* with the other boxes.
-       It is part of box 1a, so it could then be checked against it.
    - *Self-employment. Built.* Three yes/no answers covered deductions only a self-employed
      person has: half of self-employment tax, a retirement plan, and health insurance. Five
      more covered income on Schedule 1, lines 2a through 6, but shared one question, so a
@@ -792,8 +793,10 @@ Each item is its own reviewed change, and each gets a logic review.
   business income.
   - The assumed "none" hid a deduction from people with index funds. *Fixed.* It is now an
     amount with its own sentence.
-  - An amount larger than all ordinary dividends can't be right, and nothing says so.
-    *Planned,* with box 5 on each form.
+  - It was first built as one total, beside an older record of box 5 on each form that no
+    line read, so the same box had two places. *Fixed.* It is recorded once, on the form.
+  - An amount larger than all ordinary dividends can't be right, and nothing said so.
+    *Fixed.* It is turned away when it is entered.
 - **Step 6, self-employment.** Each remaining answer was reversed, and the retired ones
   were checked against it.
   - Three answers could only repeat, or contradict, the answers about self-employment, a

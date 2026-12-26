@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "derivation/dividend-universe.v1",
-  "title": "Successor declared dividend universe with composable boxes 2a, 12, and 7",
+  "title": "Successor declared dividend universe with composable boxes 2a, 12, 7, and 5",
   "type": "object",
   "properties": {
     "schema": {
@@ -43,8 +43,8 @@
     },
     "composable_boxes": {
       "type": "array",
-      "minItems": 5,
-      "maxItems": 5,
+      "minItems": 6,
+      "maxItems": 6,
       "items": {
         "type": "object",
         "properties": {
@@ -54,7 +54,8 @@
               "1b",
               "2a",
               "12",
-              "7"
+              "7",
+              "5"
             ]
           },
           "family": {
@@ -127,18 +128,29 @@
               "box"
             ]
           }
+        },
+        {
+          "contains": {
+            "properties": {
+              "box": {
+                "const": "5"
+              }
+            },
+            "required": [
+              "box"
+            ]
+          }
         }
       ]
     },
     "recorded_non_composable_boxes": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 1,
+      "maxItems": 1,
       "uniqueItems": true,
       "items": {
         "enum": [
-          "3",
-          "5"
+          "3"
         ]
       }
     },

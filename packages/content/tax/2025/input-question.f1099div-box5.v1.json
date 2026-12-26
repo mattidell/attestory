@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099div.box5-section-199a-dividends",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099div-box5",
+  "question": "Enter the section 199A dividends in box 5 of each Form 1099-DIV you or your spouse received for 2025. Leave out a dividend on shares held for 45 days or less around the payment. If box 5 is blank, enter $0.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

@@ -1316,6 +1316,11 @@
       "version": "v2"
     },
     {
+      "checksum": "9431069a28b6ad19fe91de156e9179814836937264b5520be1772c0c136f2b6e",
+      "id": "tax.us.2025.closure-mapping.f1099div-5",
+      "version": "v1"
+    },
+    {
       "checksum": "7f9ed74a8c1ee11eb3d06aee52e4e717b394f78b48de1ca573a7b9c5c803b46e",
       "id": "tax.us.2025.closure-mapping.f1099div-7",
       "version": "v2"
@@ -1486,7 +1491,7 @@
       "version": "v1"
     },
     {
-      "checksum": "94f947c4667253865c72b29c0821809cc3d2ce1e5c016a375809b66fee7281e3",
+      "checksum": "06ace24a2bb372a1660d6bceb8b79b70442895f01c444cc6f33ee69fb66875be",
       "id": "tax.us.2025.dividend-universe",
       "version": "v4"
     },
@@ -1706,6 +1711,11 @@
       "version": "v1"
     },
     {
+      "checksum": "fcc0a247d79ee6cb9ffae58c60af4eca49f54ddcefc34c981f240db3dc7b37f0",
+      "id": "tax.us.2025.f1099div.5",
+      "version": "v1"
+    },
+    {
       "checksum": "1805c0326d2b4e7221d86238f1015027918b730110cab9b98835156614395e80",
       "id": "tax.us.2025.f1099div.7",
       "version": "v1"
@@ -1731,7 +1741,12 @@
       "version": "v1"
     },
     {
-      "checksum": "690c5b891fec6c6cb1c8b063454f44d832309cd865a6849b4e447850ed160966",
+      "checksum": "37d711402e535897c05d4ad2d43c17804bc8dc5f0de3bcad5cc023feb019f87a",
+      "id": "tax.us.2025.f1099div.box5.vocabulary",
+      "version": "v1"
+    },
+    {
+      "checksum": "482c01ac464b365f95b3bfe9915a89769267a1007c8db32e533ac31fa7623ac9",
       "id": "tax.us.2025.f1099div.box7.vocabulary",
       "version": "v1"
     },
@@ -2756,6 +2771,11 @@
       "version": "v1"
     },
     {
+      "checksum": "bd208d8822a8b9b6b0254f2d546bc72fd14c46a084c99e9e0e5bf1556005e3c7",
+      "id": "tax.us.2025.input-question.f1099div-box5",
+      "version": "v1"
+    },
+    {
       "checksum": "49be61af9c6ac6b225711365b40f499868a9e4ba1b2ada79a1543f150561c451",
       "id": "tax.us.2025.input-question.f1099g-box4",
       "version": "v1"
@@ -2823,11 +2843,6 @@
     {
       "checksum": "7b492956f217aeeab3de2ead9afb9e001b940b04812edd51518f15e586b6feb1",
       "id": "tax.us.2025.input-question.form8960-deductions",
-      "version": "v1"
-    },
-    {
-      "checksum": "65f8e2f1f82a4f946548a22b4562a73af9c2ac9f54c12c12553b59c980bf65e9",
-      "id": "tax.us.2025.input-question.form8995-reit-dividends",
       "version": "v1"
     },
     {
@@ -3636,7 +3651,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1308cf00491fc2315a6ae2304524f1b463b78a8ff683c87468e690203890ca89",
+      "checksum": "820f630266dba5dc4082d5c5a798ca62fe7c4b3a9cc6edf906416fcba6d33723",
       "id": "tax.us.2025.qbi-schedule1a-scope.vocabulary",
       "version": "v1"
     },
@@ -5251,6 +5266,11 @@
       "version": "v3"
     },
     {
+      "checksum": "258f88cf0d06543a38fbfdfbed72173af0d77daa69954c21704f9614878d85dc",
+      "id": "tax.us.2025.rule.f1099div-5-subtotal",
+      "version": "v1"
+    },
+    {
       "checksum": "c4ce9328376dae46e0282bbf099032136b1d62b5de4f15d2eab7cdce85450747",
       "id": "tax.us.2025.rule.f1099div-7-subtotal",
       "version": "v1"
@@ -5826,7 +5846,7 @@
       "version": "v1"
     },
     {
-      "checksum": "856a933b6860b1660ee15a08342ee635a961cc9b3c8adbfa57a92ef95ceffa7f",
+      "checksum": "9d24f9c6684e948d845778b909092766b50d24cde8d2d063a532cd5f191fd2da",
       "id": "tax.us.2025.rule.form8995-line15",
       "version": "v1"
     },
@@ -7516,7 +7536,7 @@
       "version": "v1"
     },
     {
-      "checksum": "25c50b6c4430b608b7bf78d40d3cbb1f936b1916e528db4e58421954842e22e9",
+      "checksum": "d7a6af585f69f7587553ac6c5d5b1773e5c3270d3324842df0d0058817de8045",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -7533,7 +7553,7 @@
   ],
   "packages": [
     {
-      "checksum": "0e95103601407241df0c87718426ef802e3021fd1e96de4576d58445cb4ac9fd",
+      "checksum": "a853f9fb2e376b53d6365cd47b7641d4321caa5c56a52409a39b5e5008f4e400",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

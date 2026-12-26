@@ -64,7 +64,7 @@ def _statement_reasons(
     for fact_type, row_id in sorted(root.paired):
         rows_by_type.setdefault(fact_type, []).append(paired_rows[row_id])
     for fact_type, rows in sorted(rows_by_type.items()):
-        withholding = statement_questions.is_line25b_withholding(fact_type)
+        withholding = statement_questions.names_one_statement(fact_type)
         if withholding and withholding_reasons_out is None:
             continue
         sentence = input_questions.get(fact_type)

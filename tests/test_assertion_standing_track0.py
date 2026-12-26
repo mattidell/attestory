@@ -1620,6 +1620,10 @@ _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("tax.us.2025.f1099div.box1b-qualified",
       "tax.us.2025.f1099div.box1a-ordinary"),
      "tax.us.2025.f1099div"),
+    ("subset f1099div box5 <= box1a",
+     ("tax.us.2025.f1099div.box5-section-199a-dividends",
+      "tax.us.2025.f1099div.box1a-ordinary"),
+     "tax.us.2025.f1099div"),
 )
 
 
@@ -1860,13 +1864,14 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         self.assertEqual([t for t, o in observed.items() if o == "admitted"], [])
         # The exact sets, so track-0-findings.md section 6b and this test
         # cannot drift apart. Nine were already fenced by refusal 5 before
-        # T0-C; the fifteen below are fenced by the sixth refusal
+        # T0-C; the sixteen below are fenced by the sixth refusal
         # specifically, and are the product-meaning result of deliverable 3.
         self.assertEqual(sorted(member_fenced), [
             "tax.us.2025.f1098e.box1-student-loan-interest",
             "tax.us.2025.f1099div.box12-exempt-interest-dividends",
             "tax.us.2025.f1099div.box1a-ordinary",
             "tax.us.2025.f1099div.box1b-qualified",
+            "tax.us.2025.f1099div.box5-section-199a-dividends",
             "tax.us.2025.f1099div.box7-foreign-tax-paid",
             "tax.us.2025.f1099g.box1-unemployment",
             "tax.us.2025.f1099int.box8-tax-exempt-interest",

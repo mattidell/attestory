@@ -2,7 +2,7 @@
 
 On the current core (v1): content is read through ``tests/core_v1.py``. The
 dividend universe has five composable boxes (1a, 1b, 2a, 12, 7) and records
-only boxes 3 and 5; the recorded-boxes fact type lives in the box 7 bundle.
+only box 3; the recorded-boxes fact type lives in the box 7 bundle.
 """
 
 import json
@@ -33,7 +33,7 @@ DIVIDEND_FACT_TYPES = {
     "tax.us.2025.f1099div.1b.source-closure",
 }
 RECORDED_BOXES = "tax.us.2025.f1099div.recorded-boxes"
-COMPOSABLE_BOXES = ("1a", "1b", "2a", "12", "7")
+COMPOSABLE_BOXES = ("1a", "1b", "2a", "12", "7", "5")
 DIV_CONTENT = (
     "f1099div.bundle.json",
     "family.f1099div-1a.json",
@@ -107,14 +107,14 @@ class DividendStatementAndFamilyCitizens(TrackOneRegistry):
         bundle = core_v1.load_content("f1099div-box7.bundle.json")
         recorded = next(ft for ft in bundle["fact_types"] if ft["id"] == RECORDED_BOXES)
         validator = jsonschema.Draft202012Validator(recorded["value_schema"])
-        declared_all_absent = {"3": None, "5": None}
+        declared_all_absent = {"3": None}
         self.assertEqual(list(validator.iter_errors(declared_all_absent)), [])
-        box_3_present = {"3": 125.5, "5": None}
+        box_3_present = {"3": 125.5}
         self.assertEqual(list(validator.iter_errors(box_3_present)), [])
         with self.subTest(negative="undeclared box"):
             self.assertTrue(list(validator.iter_errors({**declared_all_absent, "9": 10})))
         with self.subTest(negative="missing declared box is never assumed absent"):
-            self.assertTrue(list(validator.iter_errors({"3": None})))
+            self.assertTrue(list(validator.iter_errors({})))
         for box in COMPOSABLE_BOXES:
             with self.subTest(negative="composable box smuggled into the recorded surface", box=box):
                 self.assertTrue(list(validator.iter_errors({**declared_all_absent, box: 100})))
@@ -154,7 +154,7 @@ class DividendUniverseCitizen(TrackOneRegistry):
         self.assertEqual(bound, {box: f"tax.us.2025.f1099div.{box}" for box in COMPOSABLE_BOXES})
         for family_id in bound.values():
             self.assertIn(family_id, families)
-        self.assertEqual(sorted(universe["recorded_non_composable_boxes"]), ["3", "5"])
+        self.assertEqual(sorted(universe["recorded_non_composable_boxes"]), ["3"])
         bundle = core_v1.load_content("f1099div-box7.bundle.json")
         versions = {ft["id"]: ft["version"] for ft in bundle["fact_types"]}
         pin = universe["recorded_boxes_fact_type"]

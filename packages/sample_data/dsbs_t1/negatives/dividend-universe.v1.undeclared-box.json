@@ -9,9 +9,10 @@
     { "box": "1b", "family": { "id": "demo.family.div-1b", "version": "v1" } },
     { "box": "2a", "family": { "id": "demo.family.div-2a", "version": "v1" } },
     { "box": "12", "family": { "id": "demo.family.div-12", "version": "v1" } },
-    { "box": "7", "family": { "id": "demo.family.div-7", "version": "v1" } }
+    { "box": "7", "family": { "id": "demo.family.div-7", "version": "v1" } },
+    { "box": "5", "family": { "id": "demo.family.div-5", "version": "v1" } }
   ],
-  "recorded_non_composable_boxes": ["3", "9"],
+  "recorded_non_composable_boxes": ["9"],
   "recorded_boxes_fact_type": { "id": "demo.fact.recorded-boxes", "version": "v1" },
   "capital_gain_signal": { "box": "2a", "signal": "CAPITAL_GAIN_DISTRIBUTION_RECORDED", "source": "current_successor_family_member" }
 }

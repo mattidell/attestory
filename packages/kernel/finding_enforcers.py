@@ -113,40 +113,41 @@ def _enforce_subset_invariants(
     pairs = getattr(registry, "subset_invariant_pairs", None)
     if not pairs:
         return
-    reverse_pairs = {dominant: subordinate for subordinate, dominant in pairs.items()}
+    subordinates: dict[str, list[str]] = {}
+    for subordinate, dominant in pairs.items():
+        subordinates.setdefault(dominant, []).append(subordinate)
     checked: set[tuple[str, str]] = set()
     for fact_id in touched_fact_ids:
         if "|" not in fact_id:
             continue
         fact_type_id, suffix = fact_id.split("|", 1)
-        subordinate_type = fact_type_id if fact_type_id in pairs else reverse_pairs.get(fact_type_id)
-        if subordinate_type is None:
-            continue
-        dominant_type = pairs[subordinate_type]
-        key = (subordinate_type, suffix)
-        if key in checked:
-            continue
-        checked.add(key)
-        subordinate_id = f"{subordinate_type}|{suffix}"
-        dominant_id = f"{dominant_type}|{suffix}"
-        view = _resolve_view(state, view)
-        subordinate_value = _current_value_for_fact(state, subordinate_id, view)
-        if subordinate_value is _NO_CURRENT_VALUE:
-            continue
-        dominant_value = _current_value_for_fact(state, dominant_id, view)
-        if dominant_value is _NO_CURRENT_VALUE:
-            raise FindingModelError(
-                f"subset invariant violated: {subordinate_id} is current "
-                f"({subordinate_value!r}) but {dominant_id} has no current value; "
-                f"rejected, not recorded"
-            )
-        if subordinate_value > dominant_value:
-            raise FindingModelError(
-                f"subset invariant violated: current value of {subordinate_id} "
-                f"({subordinate_value!r}) exceeds current value of {dominant_id} "
-                f"({dominant_value!r}); rejected, not recorded"
-            )
-
+        # One amount can have several parts, and each is checked against it.
+        touched = [fact_type_id] if fact_type_id in pairs else subordinates.get(fact_type_id, [])
+        for subordinate_type in touched:
+            dominant_type = pairs[subordinate_type]
+            key = (subordinate_type, suffix)
+            if key in checked:
+                continue
+            checked.add(key)
+            subordinate_id = f"{subordinate_type}|{suffix}"
+            dominant_id = f"{dominant_type}|{suffix}"
+            view = _resolve_view(state, view)
+            subordinate_value = _current_value_for_fact(state, subordinate_id, view)
+            if subordinate_value is _NO_CURRENT_VALUE:
+                continue
+            dominant_value = _current_value_for_fact(state, dominant_id, view)
+            if dominant_value is _NO_CURRENT_VALUE:
+                raise FindingModelError(
+                    f"subset invariant violated: {subordinate_id} is current "
+                    f"({subordinate_value!r}) but {dominant_id} has no current value; "
+                    f"rejected, not recorded"
+                )
+            if subordinate_value > dominant_value:
+                raise FindingModelError(
+                    f"subset invariant violated: current value of {subordinate_id} "
+                    f"({subordinate_value!r}) exceeds current value of {dominant_id} "
+                    f"({dominant_value!r}); rejected, not recorded"
+                )
 
 
 def _companion_list(pairs: dict[str, Any], subordinate_type: str) -> list[str]:
