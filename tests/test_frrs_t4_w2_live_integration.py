@@ -86,7 +86,8 @@ def _v1_authoritative_acts(*, with_w2_member: bool = True) -> list[dict[str, obj
         if not (isinstance((act.get("payload") or {}).get("family"), dict) and act["payload"]["family"].get("id") == "tax.us.2025.w2")
         and not (
             isinstance((act.get("payload") or {}).get("finding"), dict)
-            and str(act["payload"]["finding"].get("fact_id", "")).startswith("tax.us.2025.w2.source-closure|")
+            and (str(act["payload"]["finding"].get("fact_id", "")).startswith("tax.us.2025.w2.source-closure|")
+                 or "w2-slip=demo.cgd.t2.w2," in str(act["payload"]["finding"].get("fact_id", "")))
         )
     ]
 
@@ -176,7 +177,8 @@ class W2Closure(unittest.TestCase):
         def context(sources: list[SourceFact], findings: list[ClosureFindingRecord] | None = None) -> RunContext:
             return RunContext(
                 run_id="demo.w2.closure", rules=[rule], parameters={}, canon=load_canon(schemas),
-                inputs=[InputFinding("rounding.convention", "half_up", "demo.round", "input")], sources=sources,
+                inputs=[InputFinding("rounding.convention", "half_up", "demo.round", "input"),
+                        InputFinding("tax.us.2025.w2.boxes-on-forms", 1, "demo.boxes-on-forms", "input")], sources=sources,
                 adoption_pin={"role": "adoption", "id": "tax.us.2025.package.core-calculations", "version": "v1"},
                 governance_pins=[], family_declarations=[self.family], closure_mappings=[self.mapping],
                 closure_findings=list(findings or []), current_horizons={self.family["id"]: "demo.w2.h0"},

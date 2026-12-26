@@ -157,9 +157,11 @@ def _adopt(acts: list[dict[str, object]], type_id: str) -> None:
         _add(acts, "bundle-adoption", {"bundle": bundles[type_id]})
 
 
-def _add_member(acts: list[dict[str, object]], family: str, value: float, *, close: bool, tag: str) -> list[dict[str, object]]:
+def _add_member(acts: list[dict[str, object]], family: str, value: float, *, close: bool, tag: str,
+                form: str | None = None) -> list[dict[str, object]]:
     """One member of ``family`` by member-transition; the family closure attested true at the
-    resulting horizon when ``close``, otherwise left unanswered."""
+    resulting horizon when ``close``, otherwise left unanswered. ``form`` is the tag of an
+    earlier member whose form this one is also on."""
     families, mappings, fact_types, _ = _package_index()
     fam, mapping = families[family], mappings[family]
     ftype = fact_types[fam["member_predicate"]["fact_type"]]
@@ -175,8 +177,9 @@ def _add_member(acts: list[dict[str, object]], family: str, value: float, *, clo
     declared: list[tuple[str, str]] = []
     for key in ftype["identity_keys"]:
         if key["kind"] == "entity":
-            eid = f"demo.cc.{tag}.{key['name']}"
-            _introduce(out, eid, key["entity_kind"])
+            eid = f"demo.cc.{form or tag}.{key['name']}"
+            if form is None:
+                _introduce(out, eid, key["entity_kind"])
             declared.append((key["name"], eid))
         else:
             declared.append((key["name"], key["values"][0]))

@@ -6,10 +6,12 @@
     ]
   },
   "id": "tax.us.2025.rule.f1099oid-subtotal",
-  "notes": "Aggregates Form 1099-OID box 1 interest findings under the asserted rounding convention. Waits for tax.us.2025.f1099oid.b1 to be confirmed closed (attachment-closure). Core v68 (interest-cents): this subtotal no longer rounds. It publishes the sum with cents, which is the figure the Schedule B Part I attachment's itemized rows add to, so the attachment ties out when a member carries cents. Line 2b (rule.form1040-line2b-rounded) rounds the total once (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). Its closure guard is unchanged.",
+  "notes": "Aggregates Form 1099-OID box 1 interest findings under the asserted rounding convention. Waits for tax.us.2025.f1099oid.b1 to be confirmed closed (attachment-closure). Core v68 (interest-cents): this subtotal no longer rounds. It publishes the sum with cents, which is the figure the Schedule B Part I attachment's itemized rows add to, so the attachment ties out when a member carries cents. Line 2b (rule.form1040-line2b-rounded) rounds the total once (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). Its closure guard is unchanged. Waits when a box is recorded for a Form 1099-OID with no main amount.",
   "pins": [],
   "publishes": "tax.us.2025.interest.oid-subtotal",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.f1099oid.boxes-on-forms"
+  ],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -29,7 +31,22 @@
   },
   "version": "v3",
   "when": {
-    "op": "require_closed",
-    "source_set": "tax.us.2025.f1099oid.b1"
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099oid.boxes-on-forms"
+          }
+        ]
+      },
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099oid.b1"
+      }
+    ]
   }
 }

@@ -486,6 +486,7 @@ class AttachmentTriggerCases(Fixture):
             InputFinding(SCH1_TOP_ENTRY, "0", "f.sch1.top.zero", "input"),
             InputFinding(SCH1_LINE1, "0", "f.sch1.line1.zero", "input"),
             InputFinding(F1099K_SUBTOTAL, "0", "f.sch1.1099k.zero", "input"),
+            InputFinding("tax.us.2025.f1099g.boxes-on-forms", 1, "f.sch1.1099g.boxes-on-forms", "input"),
         ]
         all_inputs = self.base_inputs(total_income=total_income) + sli_answers + scope_answers + sibling_zeros
         return RunContext(

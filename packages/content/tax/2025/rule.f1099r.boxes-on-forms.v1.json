@@ -1,0 +1,30 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.boxes-on-forms",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": {
+    "op": "require_paired",
+    "key": "statement",
+    "withholding": "tax.us.2025.f1099r.ira-box4-withholding",
+    "income": [
+      "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+    ],
+    "income_required": true
+  },
+  "value": 1,
+  "publishes": "tax.us.2025.f1099r.boxes-on-forms",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "1 when every box recorded for a Form 1099-R is on a form with a main amount recorded too. Without it, a box could count while the income on its form is left out."
+}

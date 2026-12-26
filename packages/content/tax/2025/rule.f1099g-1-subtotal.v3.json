@@ -12,10 +12,12 @@
     }
   ],
   "id": "tax.us.2025.rule.f1099g-1-subtotal",
-  "notes": "Aggregates current Form 1099-G box-1 unemployment findings into the family subtotal. Closed-empty publishes zero only through current literal-true closure admitted by the adopted mapping. Never reads box 4, residual boxes, or Schedule 1 absence authorities. Waits for tax.us.2025.f1099g.1 to be confirmed closed (attachment-closure). Core v66 (itemization-cents, Track 1): this subtotal no longer rounds. It publishes the sum with cents, which is the figure the attachment's itemized rows add to, so the attachment ties out when a member carries cents. The line that reads it rounds once (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). Its closure guard is unchanged.",
+  "notes": "Aggregates current Form 1099-G box-1 unemployment findings into the family subtotal. Closed-empty publishes zero only through current literal-true closure admitted by the adopted mapping. Never reads box 4, residual boxes, or Schedule 1 absence authorities. Waits for tax.us.2025.f1099g.1 to be confirmed closed (attachment-closure). Core v66 (itemization-cents, Track 1): this subtotal no longer rounds. It publishes the sum with cents, which is the figure the attachment's itemized rows add to, so the attachment ties out when a member carries cents. The line that reads it rounds once (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). Its closure guard is unchanged. Waits when a box is recorded for a Form 1099-G with no main amount.",
   "pins": [],
   "publishes": "tax.us.2025.unemployment.box1-subtotal",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.f1099g.boxes-on-forms"
+  ],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -35,7 +37,22 @@
   },
   "version": "v3",
   "when": {
-    "op": "require_closed",
-    "source_set": "tax.us.2025.f1099g.1"
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099g.boxes-on-forms"
+          }
+        ]
+      },
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099g.1"
+      }
+    ]
   }
 }

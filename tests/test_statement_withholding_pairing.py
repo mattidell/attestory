@@ -190,7 +190,8 @@ def test_current_statement_pairing(case_id: str, builder: Any) -> None:
             }
         ]
         assert QUESTIONS[fact] in _sentences(result["model"], _section_id(case_id))
-        assert result["lines"]["line24"] is not None
+        # Tax withheld on a form with no income also holds that income, and the tax with it.
+        assert (result["lines"]["line24"] is None) == (not case_id.endswith("unanswered"))
         held = ("line25a",) if line == "line25b" else ("line25b",)
         for label in held:
             assert result["lines"][label] == recorded["lines"][label]
