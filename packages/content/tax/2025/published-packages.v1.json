@@ -2741,6 +2741,11 @@
       "version": "v3"
     },
     {
+      "checksum": "965017cf3f5c106598872ae74eed826caf1e5f1d5579a02361c21705710e6c99",
+      "id": "tax.us.2025.input-question.f1098-box2-outstanding-principal",
+      "version": "v1"
+    },
+    {
       "checksum": "d8a3e0784f470d054fc772b6734866f7f8de7b52a1addd3b97fd182275592cf2",
       "id": "tax.us.2025.input-question.f1098-interest-qualifies",
       "version": "v1"
@@ -8413,7 +8418,7 @@
   ],
   "packages": [
     {
-      "checksum": "2bc3853238cef0f5778f6e0199a3825e6fc36f65253dd226b505d1b789d7c7b5",
+      "checksum": "912cfeeb066dac0fcfde16ba21542ebe1768985326a090c07b979a60ff469a49",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

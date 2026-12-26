@@ -26,8 +26,11 @@ class _RosterMembers:
     recorded entity label. It adds nothing to the record.
     """
 
-    def __init__(self, rules_by_id: Mapping[str, Mapping[str, Any]], state: FindingState) -> None:
+    def __init__(self, rules_by_id: Mapping[str, Mapping[str, Any]], state: FindingState,
+                 fact_types: Mapping[str, Mapping[str, Any]] | None = None) -> None:
         self._rules = rules_by_id
+        # The package's own declarations: a workspace adopts a vocabulary only when it first records with it.
+        self._declared = fact_types or {}
         self._state = state
         self._current: set[str] | None = None
         self._subjects_by_symbol: dict[str, list[str]] = {}
@@ -129,7 +132,7 @@ class _RosterMembers:
 
     def keyed_on_member(self, fact_type: str, keys: str) -> bool:
         """Whether ``fact_type`` is individuated on an entity named in the member's keys."""
-        declaration = self._state.fact_state.fact_types.get(fact_type)
+        declaration = self._state.fact_state.fact_types.get(fact_type) or self._declared.get(fact_type)
         identity = declaration.get("identity_keys") if isinstance(declaration, Mapping) else None
         names = {part.partition("=")[0] for part in keys.split(",")}
         entity_keys = [key.get("name") for key in identity or []

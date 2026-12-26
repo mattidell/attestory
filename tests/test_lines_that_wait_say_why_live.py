@@ -101,6 +101,9 @@ def _waiting(model: Model) -> tuple[list[str], set[tuple[str | None, str]]]:
     waiting = {s["field"]["id"].removeprefix(P): s["resolved"].get("reasons", ()) for s in model["sections"]
                if s["resolved"]["disposition"] == "blocked"}
     says = {(reason.get("memberLabel"), reason["sentence"]) for reason in waiting.get("form1040.line-34", ())}
+    for line, reasons in waiting.items():
+        shown = [(r["sentence"], r.get("memberLabel") or (r.get("statementLabel") or {}).get("statement")) for r in reasons]
+        assert len(shown) == len(set(shown)), line
     return [line for line, reasons in waiting.items() if not reasons], says
 
 
@@ -116,6 +119,7 @@ def _payments(answers: dict[str, int]) -> Callable[[Return], None]:
     return record
 
 
+QUALIFIES, BALANCE = "How much of the interest on this statement qualifies", "Enter the outstanding mortgage principal in box 2"
 ERROR = "How much of box 1a on this Form 1099-K was included in error"
 ALREADY = "How much of box 1a on this Form 1099-K is for sales or other income already on this return"
 
@@ -158,9 +162,42 @@ def _loan(*skip: str) -> Callable[[Return], None]:
     (("loan", "box2"), "How much of the interest on this statement qualifies for the mortgage deduction"),
     (("loan",), None),                                       # with its balance, the rest is assumed
     ((), None),
+    (("box2",), BALANCE),
     (("mortgage.other-secured-home-debt",), "Besides this borrowing, did you have debt secured by your main home"),
 ])
 def test_a_form_1098_that_holds_the_refund_is_named(skip: tuple[str, ...], asks: str | None) -> None:
     silent, says = _waiting(_model(118000, {}, record=_loan(*skip)))
     assert silent == []
     assert (not says) if asks is None else any(sentence.startswith(asks) for _, sentence in says)
+
+
+
+def _statements(balances: tuple[int | None, ...], answers: tuple[str | None, ...], **about: str) -> Callable[[Return], None]:
+    """Forms 1098, each with its balance in box 2 and the answer for the whole statement, or None for no answer."""
+    def record(r: Return) -> None:
+        for index, (balance, answer) in enumerate(zip(balances, answers)):
+            keys = {"payer": r.entity(f"lender-{index}", "mortgage-lender", f"Demo lender {index}"),
+                    "statement": r.entity(f"1098-{index}", "1098-statement", f"Demo 1098 {index}")}
+            r.member("f1098", "f1098.box1-mortgage-interest", keys, 20000)
+            if balance is not None:
+                r.answer("f1098.box2-outstanding-principal", balance, keys)
+            if answer is not None:
+                r.answer("f1098.interest-qualifies", answer, keys)
+            for fact, value in about.items():
+                r.answer("f1098." + fact.replace("_", "-"), value, keys)
+    return record
+
+
+@pytest.mark.parametrize(("record", "asks"), [
+    (_statements((None,), (None,)), {(0, QUALIFIES)}),
+    (_statements((None, None), (None, None)), {(0, QUALIFIES), (1, QUALIFIES)}),
+    (_statements((300000, None), (None, None)), {(1, QUALIFIES), (1, BALANCE)}),
+    (_statements((None, None), ("all", "all")), {(0, BALANCE), (1, BALANCE)}),
+    (_statements((300000,), ("all",), paid_the_interest="no"), {(0, QUALIFIES)}),       # the two answers disagree
+    (_statements((300000,), ("some",)), {(0, "How much of the interest in box 1 of this Form 1098 can you deduct")}),
+])
+def test_each_open_form_1098_is_named(record: Callable[[Return], None], asks: set[tuple[int, str]]) -> None:
+    silent, says = _waiting(_model(118000, {}, record=record))
+    assert silent == []
+    assert {(label, next((ask for _, ask in asks if sentence.startswith(ask)), sentence)) for label, sentence in says} == {
+        (f"Demo 1098 {index}", ask) for index, ask in asks}

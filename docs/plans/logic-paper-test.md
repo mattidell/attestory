@@ -787,7 +787,11 @@ Each item is its own reviewed change, and each gets a logic review.
      - Every line that waits on a Form 1099-K or Form 1098 names the form and asks its next
        question, one step at a time.
      - A Form 1098 with its balance in box 2 needs nothing more: the rest is assumed on
-       record, as before. With box 2 blank, the page asks how much interest qualifies.
+       record, as before. With box 2 blank, the page asks how much interest qualifies, or
+       for the balance when the debt limit needs it.
+     - When two answers about a Form 1098 disagree, the page asks how much qualifies again.
+     - *Planned:* two loans linked to two Forms 1098 ask about other debt, and the answer
+       doesn't settle them. Saying how much of each form's interest can be deducted does.
      - Student loan statements keep their own sentences.
    - The rest, most-asked first.
 

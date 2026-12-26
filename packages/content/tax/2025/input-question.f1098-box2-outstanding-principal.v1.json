@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098.box2-outstanding-principal",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1098-box2-outstanding-principal",
+  "question": "Enter the outstanding mortgage principal in box 2 of this Form 1098.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

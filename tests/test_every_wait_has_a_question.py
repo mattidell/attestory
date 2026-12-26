@@ -17,7 +17,7 @@ Json = dict[str, Any]
 
 # Part of recording a form or a list: entering one enters it, so there is nothing to ask first.
 ENTERED_WITH_ITS_FORM = {
-    "f1098.box2-outstanding-principal", "f1098.box3-origination-date", "f1099r.ira-box2a-taxable-amount",
+    "f1098.box3-origination-date", "f1099r.ira-box2a-taxable-amount",
     "ssa1099.box3-benefits-paid", "ssa1099.box4-repayment", "tax.us.nominee-allocation.amount",
     "tax.us.obligation-acquisition-circumstance",
 }

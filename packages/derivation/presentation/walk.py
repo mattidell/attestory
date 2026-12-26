@@ -73,11 +73,14 @@ def _reasons_beside(
     selection reason keeps its fact id and statement label. The list is
     ordered by sentence, the same order the closure walk uses. A member's
     question (ADR 0087) is about that member, so it is never matched to
-    another reason by sentence or indexed for a question link. If a member
+    another reason by sentence alone or indexed for a question link. A
+    selection reason about the same statement already asks it. If a member
     label carries an ordinal, keep the member order after the other reasons.
     Otherwise keep the original sentence order across the whole line.
     """
-    members = [dict(reason) for reason in closure if "memberLabel" in reason]
+    about = {(reason.get("sentence"), (reason.get("statementLabel") or {}).get("statement")) for reason in selection}
+    members = [dict(reason) for reason in closure
+               if "memberLabel" in reason and (reason.get("sentence"), reason["memberLabel"]) not in about]
     plain = [reason for reason in closure if "memberLabel" not in reason]
     present = {str(reason.get("sentence")) for reason in selection}
     added = [dict(reason) for reason in plain if str(reason.get("sentence")) not in present]

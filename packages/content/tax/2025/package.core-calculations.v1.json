@@ -2912,6 +2912,10 @@
     {
       "id": "tax.us.2025.input-question.mortgage-other-secured-home-debt",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-box2-outstanding-principal",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -14463,9 +14467,15 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-box2-outstanding-principal",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "2bc3853238cef0f5778f6e0199a3825e6fc36f65253dd226b505d1b789d7c7b5",
+  "package_checksum": "912cfeeb066dac0fcfde16ba21542ebe1768985326a090c07b979a60ff469a49",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
