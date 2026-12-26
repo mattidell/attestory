@@ -1273,6 +1273,8 @@ Each item is its own reviewed change, and each gets a logic review.
     off, someone with no Form W-2 was asked whether box 17 was recorded for all of them.
     *Fixed* in both. With a Form W-2, that is still asked, because only a complete list shows that
     no large amount was left out.
+  - Schedule A listed withheld tax even when sales tax was used instead. *Fixed:* it is shown
+    only when it counts.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

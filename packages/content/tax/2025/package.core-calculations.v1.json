@@ -14624,9 +14624,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.withheld-tax-used",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "3c3c426025fb369f4493be4a8ccce6ede706f08d9135acfea14d2ac392f20c00",
+  "package_checksum": "77d951005d16f5b55b16fca8078ec7ddb2d7c6fd48c054c1da829146ea101ce4",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

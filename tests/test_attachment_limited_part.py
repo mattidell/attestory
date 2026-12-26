@@ -45,7 +45,7 @@ WINNINGS = P + "gambling.b1-winnings-subtotal"
 LOSSES = P + "gambling.losses-subtotal"
 PART_8A, PART_16 = "line-8a-home-mortgage-interest", "line-16-gambling-losses"
 NONE_LISTED = ({"part_id": "withheld-state-tax", "reason": "line_is_zero"}, {"part_id": "listed-deductions", "reason": "family_empty"})
-WITHHELD = P + "w2.box17-total"
+WITHHELD = P + "schedule-a.withheld-tax-used"
 
 
 class Run:

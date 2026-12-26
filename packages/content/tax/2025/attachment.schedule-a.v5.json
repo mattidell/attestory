@@ -2,7 +2,7 @@
   "schema": "attachment-rule.v1",
   "id": "tax.us.2025.rule.attachment.schedule-a",
   "version": "v5",
-  "title": "Schedule A (Itemized Deductions). The line 8a part applies when a Form 1098 is on record, the line 16 part when gambling losses count, the withheld tax part when a Form W-2 shows some, and the listed part when any other deduction is listed. The last two show each amount before the limits on lines 4, 5e and 14.",
+  "title": "Schedule A (Itemized Deductions). The line 8a part applies when a Form 1098 is on record, the line 16 part when gambling losses count, the withheld tax part when a Form W-2 shows some and income tax is not less than sales tax, and the listed part when any other deduction is listed. The last two show each amount before the limits on lines 4, 5e and 14.",
   "scope": {
     "tax_year": 2025,
     "jurisdiction": "US-federal",
@@ -98,7 +98,7 @@
     },
     {
       "part_id": "withheld-state-tax",
-      "label": "State and local income tax on Forms W-2, before any limit. It counts only when income tax comes to more than sales tax",
+      "label": "State and local income tax on Forms W-2, before any limit",
       "authority": {
         "kind": "single_family",
         "source_family": {
@@ -124,7 +124,11 @@
         }
       ],
       "tie_out": {
-        "line_symbol": "tax.us.2025.w2.box17-total"
+        "line_symbol": "tax.us.2025.schedule-a.withheld-tax-used",
+        "limited_to": {
+          "symbol": "tax.us.2025.schedule-a.withheld-state-tax",
+          "label": "tax that could matter"
+        }
       }
     },
     {

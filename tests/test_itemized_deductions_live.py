@@ -166,6 +166,21 @@ def test_schedule_a_lists_the_amounts_before_any_limit() -> None:
     assert _line(model)["value"] == 41000
 
 
+def _parts(model: Model) -> dict[str, str]:
+    return {part["heading"].partition(",")[0]: part["tieOutText"] for a in model["citationGroups"]
+            if a["id"] == P + "rule.attachment.schedule-a" for part in a["parts"]}
+
+
+def test_schedule_a_shows_tax_on_a_form_w2_only_when_it_is_used() -> None:
+    withheld, listed = "State and local income tax on Forms W-2", "Everything else listed"
+    model = _model(100000, (("other", 20000),), withheld=8000)
+    assert _parts(model) == {withheld: "Reported subtotal: 8000", listed: "Reported subtotal: 20000"}
+    model = _model(100000, (("other", 20000), (SALES, 9000)), withheld=8000)
+    assert _parts(model) == {listed: "Reported subtotal: 29000"}
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "w2-box17", "value": "off"}]}}
+    assert _parts(_model(None, ((REAL_ESTATE, 20000),), off)) == {listed: "Reported subtotal: 20000"}
+
+
 def test_the_total_is_rounded_once() -> None:
     assert _deduction((GIFT, 16000.3), ("other", 1000.3)) == 17001
 

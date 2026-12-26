@@ -290,10 +290,11 @@ def _resolve_attachment(
             def plain(text: Any) -> str:
                 return format(Decimal(str(text)).normalize(), "f")
 
-            tie_out_text = (
-                f"Recorded: {plain(value_itemization['part_sum'])}. Limited to {limited['label']} of {plain(limited['value'])}. "
-                f"On this line: {plain(value)}. Not counted: {plain(value_itemization['not_counted'])}."
-            )
+            if Decimal(str(value_itemization["not_counted"])) != 0:
+                tie_out_text = (
+                    f"Recorded: {plain(value_itemization['part_sum'])}. Limited to {limited['label']} of {plain(limited['value'])}. "
+                    f"On this line: {plain(value)}. Not counted: {plain(value_itemization['not_counted'])}."
+                )
         part_model = {
             "heading": itemization["label"],
             "citationSites": sites,
