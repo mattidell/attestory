@@ -16,10 +16,11 @@ pytestmark = pytest.mark.live
 
 Form = tuple[int, float | None, str | None]  # box 1, box 4, and whether it is the spouse's
 ASK4 = "Enter the Social Security tax withheld in box 4"
+BOX3 = "Does box 3 of the Forms W-2 of any one person add up to more than $176,100"
 WHOSE = "For each Form W-2, is it your spouse's? Answer no for your own."
 
 
-def _line(*forms: Form, joint: bool = False) -> dict[str, Any]:
+def _model(*forms: Form, joint: bool = False, status: str = "single", answers: dict[str, Any] | None = None) -> dict[str, Any]:
     r = Return()
     for index, (wages, box4, spouses) in enumerate(forms):
         keys = {"employer": r.entity(f"employer-{index}", "employer", f"Demo employer {index}"),
@@ -31,13 +32,21 @@ def _line(*forms: Form, joint: bool = False) -> dict[str, Any]:
         if spouses is not None:
             r.answer("w2.is-spouses", spouses, keys)
     r.answer("rounding.convention", "half_up", prefix="")
-    r.answer("filing-status", "married_filing_jointly" if joint else "single")
+    r.answer("filing-status", "married_filing_jointly" if joint else status)
     r.answer("birth-date.taxpayer", "1985-06-15")
     if joint:
         r.answer("birth-date.spouse", "1985-06-15")
+    for fact, value in (answers or {}).items():
+        r.answer(fact, value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
-    [line] = [s["resolved"] for s in saved["model"]["sections"] if s["field"]["id"] == P + "schedule3.line-11"]
+    model: dict[str, Any] = saved["model"]
+    return model
+
+
+def _line(*forms: Form, joint: bool = False, status: str = "single", answers: dict[str, Any] | None = None) -> dict[str, Any]:
+    model = _model(*forms, joint=joint, status=status, answers=answers)
+    [line] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + "schedule3.line-11"]
     return {"value": line.get("value"), "says": [reason["sentence"] for reason in line.get("reasons", ())]}
 
 
@@ -61,6 +70,7 @@ def test_one_person_is_asked_for_box_4_only_when_too_much_is_possible(forms: tup
     (((200000, 12000, None), (50000, 3100, None)), 3100),      # one employer took too much: only 10,918.20 counts
     (((200000, 12000, None),), 0),
     (((80000, 6200, None), (80000, 6200, None)), 1482),        # box 1 is within the limit and box 4 is not
+    (((60000, 3100, None), (60000, 3100, None), (60000, 3100, None), (40000, 2480, None)), 862),
 ])
 def test_the_credit_for_one_person(forms: tuple[Form, ...], credit: int) -> None:
     assert _line(*forms) == {"value": credit, "says": []}
@@ -93,3 +103,39 @@ def test_a_couple_is_asked_for_box_4_only_when_one_of_them_could_be_over() -> No
 
 def test_a_couple_within_the_limit_together_is_not_asked_whose_form_it_is() -> None:
     assert _line((30000, 1860, None), (30000, 1860, None), joint=True) == {"value": 0, "says": []}
+
+
+def test_a_form_without_box_4_waits_when_another_has_it() -> None:
+    line = _line((100000, 6200, None), (100000, None, None))
+    assert len(line["says"]) == 1 and line["says"][0].startswith(ASK4)
+
+
+def test_a_separate_return_is_one_person() -> None:
+    forms = ((100000, 6200, None), (100000, 6200, None))
+    assert _line(*forms, status="married_filing_separately") == {"value": 1482, "says": []}
+
+
+def test_box_3_within_the_limit_is_an_assumption_only_with_more_than_one_form() -> None:
+    def assumed(*forms: Form) -> bool:
+        nodes = _model(*forms)["assumptionTree"]["nodes"].values()
+        return any(str(n["symbol"]).startswith(P + "w2.box3-within") and n["assumed"] for n in nodes)
+
+    assert not assumed((48000, None, None))
+    assert assumed((80000, None, None), (80000, None, None))
+    assert not assumed((80000, 4960, None), (80000, 4960, None))
+
+
+def test_box_3_is_asked_about_when_nothing_is_assumed() -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]}}
+    jobs = ((80000, None, None), (80000, None, None))
+    says = _line(*jobs, answers=off)["says"]
+    assert len(says) == 1 and says[0].startswith(BOX3)
+    assert _line((160000, None, None), answers=off) == {"value": 0, "says": []}
+    says = _line(*jobs, answers={"w2.box3-within-social-security-limit": "no"})["says"]
+    assert says[0].startswith(ASK4)
+
+
+def test_forms_not_assumed_complete_are_confirmed_first() -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "w2", "value": "off"}]}}
+    says = _line((100000, 6200, None), (100000, 6200, None), answers=off)["says"]
+    assert len(says) == 1 and says[0].startswith("Have you recorded")

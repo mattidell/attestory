@@ -164,6 +164,31 @@
         },
         "description": "You paid nothing with a request for more time to file."
       }
+    },
+    {
+      "id": "tax.us.2025.w2.box3-within-social-security-limit",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Nobody with more than one Form W-2 has more than $176,100 in box 3 altogether for 2025, so no Social Security tax was withheld over the limit. yes means nobody does.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.ctc-return-questions.vocabulary",

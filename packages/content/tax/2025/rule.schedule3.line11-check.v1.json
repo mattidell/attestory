@@ -95,5 +95,5 @@
     ]
   },
   "citations": [],
-  "notes": "0 with one Form W-2 or none, where no credit is possible. 1 when box 1 stays within the 2025 limit on wages for Social Security tax, $176,100, and no box 4 is entered; box 3 can still be higher, so none is taken, not worked out. Otherwise the number of people whose forms are checked, plus 1: 2 for one person, 3 on a joint return."
+  "notes": "0 with one Form W-2 or none, where no credit is possible. 1 when box 1 stays within the 2025 limit on wages for Social Security tax, $176,100, and no box 4 is entered; box 3 can still be higher, so that is assumed or asked. Otherwise the number of people whose forms are checked, plus 1: 2 for one person, 3 on a joint return."
 }

@@ -554,8 +554,9 @@ Each item is its own reviewed change, and each gets a logic review.
        else is asked.
      Decided provisionally:
      - The limit is on box 3, which can be more than box 1 when pay goes into a retirement
-       plan. Within the limit by box 1, none is taken to be. The list says so beside the
-       other refundable credits, and entering box 4 settles it.
+       plan. Within the limit by box 1, box 3 is assumed to be too. That is its own answer:
+       it is on the list only for someone with more than one form, and is asked when
+       nothing is assumed.
      - More than $10,918.20 from one employer is for that employer to give back. The app
        checks each form, not each employer. Two forms from one employer count as two.
      - For a railroad job, the question asks for the tier 1 tax from box 14.
@@ -848,6 +849,8 @@ Each item is its own reviewed change, and each gets a logic review.
   tried with one to four forms, wages on each side of the limit, and box 4 entered, missing
   and mixed.
   - The person did the app's arithmetic, and could count one couple as one person. *Fixed.*
+  - The first draft took box 3 to be within the limit in a sentence that nothing could turn
+    off, and showed it to people with one form. *Fixed:* it is an assumed answer.
   - The app asks whose form each one is only for this. Other rules could use it: the
     educator and tip limits for each spouse, and which spouse has a valid number. *Planned.*
   - Two forms from one employer can each be within the limit and together over it. That

@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.schedule3.line11",
     "version": "v1"
   },
-  "description": "Schedule 3, line 11 (2025): Excess social security tax withheld.",
+  "description": "Schedule 3, line 11 (2025): Excess social security and tier 1 RRTA tax withheld.",
   "dispositions": {
     "blocked": {
       "codes": [
@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 3, line 11 waits for box 4 of your Forms W-2, or for whose forms they are.",
+      "explain": "Schedule 3, line 11 waits for something about your Forms W-2, such as box 4 or whose form each one is, or for your filing status.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "No more Social Security tax was withheld than the limit. If box 4 of your Forms W-2 is not entered, none is taken to be, because box 1 is within the limit or nobody has more than one form.",
+      "explain": "Nobody with more than one Form W-2 had more than $10,918.20 of Social Security tax withheld, counting no more than that from any one form. If one employer took more, ask that employer to give it back.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "No more Social Security tax was withheld than the limit. If box 4 of your Forms W-2 is not entered, none is taken to be, because box 1 is within the limit or nobody has more than one form.",
+      "explain": "Nobody with more than one Form W-2 had more than $10,918.20 of Social Security tax withheld, counting no more than that from any one form. If one employer took more, ask that employer to give it back.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -40,7 +40,7 @@
     "tax_year": 2025
   },
   "id": "tax.us.2025.schedule3.line-11",
-  "label": "Excess social security tax withheld",
+  "label": "Excess social security and tier 1 RRTA tax withheld",
   "line": "Sch3-11",
   "schema": "form-field.v1",
   "version": "v1"

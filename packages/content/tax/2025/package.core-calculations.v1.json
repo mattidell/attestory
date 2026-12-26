@@ -2772,6 +2772,10 @@
     {
       "id": "tax.us.2025.input-question.w2-is-spouses",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box3-within-social-security-limit",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -13278,9 +13282,21 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box3-within-social-security-limit-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box3-within-social-security-limit",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "23a1a0859e550878e1cd57e644ab8bca2f45c6d7c02b738818bb1242943cf716",
+  "package_checksum": "23e99bc56446f2510555961af2da5c114eabe62e6c1b860cd275626ed79e126b",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

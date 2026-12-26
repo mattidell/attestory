@@ -33,9 +33,7 @@
     },
     "combine": "all",
     "children": [],
-    "left_with_person": [
-      "Box 3 of a Form W-2 can be more than box 1. With more than one form, Social Security tax is taken to be within the limit while box 1 adds up to $176,100 or less. Entering box 4 settles it."
-    ],
+    "left_with_person": [],
     "standing_default": {
       "posture": {
         "id": "tax.us.2025.posture.ordinary-defaults",
