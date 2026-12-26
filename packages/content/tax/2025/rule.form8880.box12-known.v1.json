@@ -29,6 +29,14 @@
         "source_set": "tax.us.2025.w2-box12"
       },
       {
+        "op": "require_paired",
+        "key": "w2-slip",
+        "withholding": "tax.us.2025.w2.box1-wages",
+        "income": [
+          "tax.us.2025.w2.box12-retirement-plan-pay"
+        ]
+      },
+      {
         "op": "any",
         "args": [
           {
@@ -65,5 +73,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when box 12 is known for every Form W-2. Read only when income allows the credit."
+  "notes": "1 when box 12 is known for every Form W-2, and every box 12 is on a form whose box 1 is recorded. Read only when income allows the credit."
 }

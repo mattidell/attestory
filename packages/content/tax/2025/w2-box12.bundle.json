@@ -26,7 +26,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "What the employee put into a retirement plan at work: the amounts in box 12 of one Form W-2 with codes D, E, F, G, H, S, AA, BB and EE, added up, on the same slip as box 1 (tax.us.2025.w2.box1-wages). Other codes are not in it.",
+      "title": "What the employee put into a retirement plan at work: the amounts in box 12 of one Form W-2 with codes D, E, F, G, H, S, AA, BB and EE, added up, without what an employer added under code G or a code G plan that is not a state or local government plan, on the same slip as box 1 (tax.us.2025.w2.box1-wages). Other codes are not in it.",
       "value_schema": {
         "minimum": 0,
         "type": "number"

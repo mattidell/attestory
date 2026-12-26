@@ -31,11 +31,12 @@ def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born:
     for index, (plan, spouses) in enumerate(plans):
         keys = {"employer": r.entity(f"employer-{index}", "employer", f"Demo employer {index}"),
                 "w2-slip": r.entity(f"w2-{index}", "w2-slip", f"Demo W-2 {index}")}
-        r.member("w2", "w2.box1-wages", keys, 0 if index else wages)
+        if plan is None or plan >= 0:  # A negative plan stands for box 12 on a slip with no box 1.
+            r.member("w2", "w2.box1-wages", keys, 0 if index else wages)
         r.member("w2-box2", "w2.box2-withholding", keys, 0 if index else wages // 5)
         r.member("w2-box10", "w2.box10-dependent-care-benefits", keys, 0)
         if plan is not None:
-            r.member("w2-box12", "w2.box12-retirement-plan-pay", keys, plan)
+            r.member("w2-box12", "w2.box12-retirement-plan-pay", keys, abs(plan))
         if spouses is not None:
             r.answer("w2.is-spouses", spouses, keys)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -209,3 +210,17 @@ def test_a_blank_box_12_is_assumed_only_when_income_allows_a_credit() -> None:
         return any("w2.box12" in item["source"] for node in model["assumptionTree"]["nodes"].values() for item in node["assumed"])
 
     assert blank(35000) and not blank(60000)
+
+
+def test_box_12_without_its_form_asks_for_box_1() -> None:
+    says = _line(_model(35000, {}, plans=((0, None), (-1500, None))))["says"]
+    assert says and "box 1 " in says[0]
+    assert _line(_model(60000, {}, plans=((0, None), (-1500, None)))) == {"value": 0, "says": []}
+
+
+def test_nothing_is_read_about_someone_who_can_be_claimed_or_is_too_young() -> None:
+    claimable = {"standard-deduction.can-be-claimed-as-dependent": "yes"}
+    model = _model(60000, claimable, status="married_filing_jointly", plans=((1000, None),))
+    assert _line(model) == {"value": 0, "says": []} and _assumed(model) == set()
+    young = _model(35000, {}, born="2008-01-02", plans=((1000, None),))
+    assert _line(young)["value"] == 0 and "taxpayer-not-student" not in _assumed(young)

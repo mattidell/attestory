@@ -36,29 +36,29 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+                "name": "tax.us.2025.form8880.spouse-old-enough"
               }
             ]
           },
           {
-            "op": "categorical_compare",
+            "op": "compare",
             "cmp": "eq",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+              "name": "tax.us.2025.form8880.spouse-old-enough"
             },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
-                "version": "v1"
-              },
-              "value": "no"
-            }
+            "right": 2
           }
         ]
       },
       "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.birth-date.spouse"
+        ]
+      },
+      "else": {
         "op": "choose",
         "when": {
           "op": "all",
@@ -69,25 +69,18 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.form8880.spouse-not-student-resolved"
+                  "name": "tax.us.2025.form8880.spouse-old-enough"
                 }
               ]
             },
             {
-              "op": "categorical_compare",
+              "op": "compare",
               "cmp": "eq",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.form8880.spouse-not-student-resolved"
+                "name": "tax.us.2025.form8880.spouse-old-enough"
               },
-              "right": {
-                "op": "category_literal",
-                "fact_type": {
-                  "id": "tax.us.2025.form8880.spouse-not-student",
-                  "version": "v1"
-                },
-                "value": "yes"
-              }
+              "right": 1
             }
           ]
         },
@@ -102,29 +95,29 @@
                 "members": [
                   {
                     "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-old-enough"
+                    "name": "tax.us.2025.form8880.spouse-not-student-resolved"
                   }
                 ]
               },
               {
-                "op": "compare",
+                "op": "categorical_compare",
                 "cmp": "eq",
                 "left": {
                   "op": "ref",
-                  "name": "tax.us.2025.form8880.spouse-old-enough"
+                  "name": "tax.us.2025.form8880.spouse-not-student-resolved"
                 },
-                "right": 2
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.form8880.spouse-not-student",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
               }
             ]
           },
           "then": {
-            "op": "block",
-            "code": "DEPENDENCY_ABSENT",
-            "missing": [
-              "tax.us.2025.birth-date.spouse"
-            ]
-          },
-          "else": {
             "op": "choose",
             "when": {
               "op": "all",
@@ -135,7 +128,7 @@
                   "members": [
                     {
                       "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-old-enough"
+                      "name": "tax.us.2025.form8880.distributions-entered"
                     }
                   ]
                 },
@@ -144,106 +137,60 @@
                   "cmp": "eq",
                   "left": {
                     "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-old-enough"
+                    "name": "tax.us.2025.form8880.distributions-entered"
                   },
-                  "right": 1
-                }
-              ]
-            },
-            "then": {
-              "op": "choose",
-              "when": {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.form8880.distributions-entered"
-                      }
-                    ]
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.distributions-entered"
-                    },
-                    "right": 0
-                  },
-                  {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.ira.distributions.line4b"
-                      }
-                    ]
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.ira.distributions.line4b"
-                    },
-                    "right": 0
-                  }
-                ]
-              },
-              "then": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.form8880.distributions"
-                ]
-              },
-              "else": {
-                "op": "choose",
-                "when": {
+                  "right": 0
+                },
+                {
                   "op": "conditional_dependency_set",
                   "condition": true,
                   "members": [
                     {
                       "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-put-in"
-                    },
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.distributions"
+                      "name": "tax.us.2025.ira.distributions.line4b"
                     }
                   ]
                 },
-                "then": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
-                      "op": "max",
-                      "args": [
-                        {
-                          "op": "subtract",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form8880.spouse-put-in"
-                          },
-                          "right": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form8880.distributions"
-                          }
-                        },
-                        0
-                      ]
-                    },
-                    "right": 2000
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.distributions.line4b"
                   },
-                  "then": 2000,
-                  "else": {
+                  "right": 0
+                }
+              ]
+            },
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.form8880.distributions"
+              ]
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.spouse-put-in"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.distributions"
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
                     "op": "max",
                     "args": [
                       {
@@ -259,17 +206,35 @@
                       },
                       0
                     ]
-                  }
+                  },
+                  "right": 2000
                 },
-                "else": 0
-              }
-            },
-            "else": 0
-          }
+                "then": 2000,
+                "else": {
+                  "op": "max",
+                  "args": [
+                    {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.spouse-put-in"
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.distributions"
+                      }
+                    },
+                    0
+                  ]
+                }
+              },
+              "else": 0
+            }
+          },
+          "else": 0
         },
         "else": 0
-      },
-      "else": 0
+      }
     }
   },
   "publishes": "tax.us.2025.form8880.spouse-line6",
@@ -280,5 +245,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8880, line 6: what was put in less what was taken out, up to $2,000. $0 for someone who can be claimed as a dependent, was a full-time student, or was born after January 1, 2008. A Form 1099-R on record with nothing entered as taken out asks for it."
+  "notes": "Form 8880, line 6: what was put in less what was taken out, up to $2,000. $0 for someone born after January 1, 2008, or who was a full-time student. A Form 1099-R on record with nothing entered as taken out asks for it."
 }

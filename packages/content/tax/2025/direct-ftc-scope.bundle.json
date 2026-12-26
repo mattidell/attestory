@@ -177,7 +177,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You put no money of your own into a retirement plan or ABLE account for 2025, apart from what box 12 of a Form W-2 shows. Check this if you have an IRA: at your income it can earn a credit."
+        "description": "You put no money of your own into a retirement plan or ABLE account for 2025, apart from what box 12 of a Form W-2 shows. Check this if you have an IRA or put after-tax money into a plan at work: at your income it can earn a credit."
       }
     },
     {
@@ -207,7 +207,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "Your spouse put no money of their own into a retirement plan or ABLE account for 2025, apart from what box 12 of a Form W-2 shows. Check this if they have an IRA: at your income it can earn a credit."
+        "description": "Your spouse put no money of their own into a retirement plan or ABLE account for 2025, apart from what box 12 of a Form W-2 shows. Check this if they have an IRA or put after-tax money into a plan at work: at your income it can earn a credit."
       }
     },
     {

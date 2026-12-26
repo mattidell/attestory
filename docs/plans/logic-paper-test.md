@@ -712,12 +712,17 @@ Each item is its own reviewed change, and each gets a logic review.
        It is the same answer dependent care and Social Security tax use.
      Decided provisionally:
      - One amount for each form: the codes for retirement plans, added up. The person adds
-       them, and leaves out what an employer added under code G.
+       them. Under code G they count only a state or local government's plan, and leave out
+       what the employer added.
+     - After-tax money put into a plan at work isn't in box 12, so the question about other
+       money covers it.
      - The other codes aren't recorded: health savings (W), adoption (T), Social Security
        tax not collected (A, B, M, N) and the rest. Each is planned with the topic that
        reads it.
-     - With one spouse's form and a small amount, whose it is often can't change the credit.
-       The app asks anyway.
+     - With one spouse's form and a small amount, whose it is often can't change the credit,
+       and it never can when both were born after January 1, 2008. The app asks anyway.
+     - The amount for other money put in used to include box 12. One saved before this
+       change isn't corrected. The committed saved returns only have $0 there.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1072,6 +1077,10 @@ Each item is its own reviewed change, and each gets a logic review.
   - Someone at the $2,000 limit from work alone was still asked about IRAs. *Fixed.*
   - Someone could count box 12 again in the other total. The question says to leave it out,
     and nothing checks it. *Provisional.*
+  - Box 12 on a slip with no wages on record still counted. *Fixed:* it asks for box 1. Tax
+    withheld in box 2 of such a slip still counts. *Planned,* for every box.
+  - Someone who can be claimed as a dependent was asked whose each form is, and someone too
+    young for the credit was assumed not to be a student. Neither could matter. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

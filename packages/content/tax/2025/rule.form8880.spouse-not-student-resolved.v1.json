@@ -21,13 +21,37 @@
   },
   "version": "v1",
   "when": {
-    "op": "compare",
-    "cmp": "eq",
-    "left": {
-      "op": "ref",
-      "name": "tax.us.2025.form8880.spouse-counted"
-    },
-    "right": 1
+    "op": "all",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8880.spouse-counted"
+        },
+        "right": 1
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8880.spouse-old-enough"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8880.spouse-old-enough"
+        },
+        "right": 1
+      }
+    ]
   },
   "layered": {
     "node": {
@@ -55,5 +79,5 @@
       "value": "yes"
     }
   },
-  "notes": "Read only when that person put money into a retirement plan and income allows the credit."
+  "notes": "Read only when that person put money into a retirement plan, was born by January 1, 2008, and income allows the credit."
 }

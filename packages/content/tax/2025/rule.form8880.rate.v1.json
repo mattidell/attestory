@@ -29,30 +29,43 @@
           "op": "ref",
           "name": "filing_status"
         },
-        "parameter_id": "tax.us.2025.parameter.form8880-half-up-to-2025"
+        "parameter_id": "tax.us.2025.parameter.form8880-tenth-up-to-2025"
       }
     },
-    "then": "0.5",
-    "else": {
+    "then": {
       "op": "choose",
       "when": {
-        "op": "compare",
-        "cmp": "lte",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.income.agi"
-        },
-        "right": {
-          "op": "parameter",
-          "key": {
-            "op": "ref",
-            "name": "filing_status"
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+              }
+            ]
           },
-          "parameter_id": "tax.us.2025.parameter.form8880-fifth-up-to-2025"
-        }
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
       },
-      "then": "0.2",
-      "else": {
+      "then": {
         "op": "choose",
         "when": {
           "op": "compare",
@@ -67,13 +80,55 @@
               "op": "ref",
               "name": "filing_status"
             },
-            "parameter_id": "tax.us.2025.parameter.form8880-tenth-up-to-2025"
+            "parameter_id": "tax.us.2025.parameter.form8880-half-up-to-2025"
           }
         },
-        "then": "0.1",
-        "else": 0
-      }
-    }
+        "then": "0.5",
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.income.agi"
+            },
+            "right": {
+              "op": "parameter",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              },
+              "parameter_id": "tax.us.2025.parameter.form8880-fifth-up-to-2025"
+            }
+          },
+          "then": "0.2",
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lte",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.income.agi"
+              },
+              "right": {
+                "op": "parameter",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                },
+                "parameter_id": "tax.us.2025.parameter.form8880-tenth-up-to-2025"
+              }
+            },
+            "then": "0.1",
+            "else": 0
+          }
+        }
+      },
+      "else": 0
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.form8880.rate",
   "blocked": {
@@ -84,5 +139,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8880, line 9: the part of the contributions that counts, from adjusted gross income and filing status. 0 above the income limit, where there is no credit."
+  "notes": "Form 8880, line 9: the part of the contributions that counts, from adjusted gross income and filing status. 0 above the income limit, or when someone can claim the person who files, or the spouse on a joint return, as a dependent. There is no credit then, and nothing more is read."
 }

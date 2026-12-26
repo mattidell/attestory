@@ -2864,6 +2864,10 @@
     {
       "id": "tax.us.2025.input-question.w2-box12",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box1",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -14206,6 +14210,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.w2-box1",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.form8880.box12-known",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -14266,7 +14276,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "34a2825264fee6083f25b00522519beb5f34148e2bc15c9bfa5aacf8633e2eb7",
+  "package_checksum": "e6f49ee37b22e9bd1d6b587de99db180e2690e447d5ae2584f2e886ac54df462",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
