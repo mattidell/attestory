@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.w2-box3-within-social-security-limit",
-  "question": "Does box 3 of the Forms W-2 of any one person add up to more than $176,100 for 2025? Count only a person with more than one form. Box 3 includes pay put into a retirement plan at work, and box 1 does not.",
+  "question": "Does box 3 of the Forms W-2 of any one person add up to more than $176,100 for 2025? Count only a person with more than one form. Box 3 includes pay put into a retirement plan at work and some deferred pay, and box 1 does not.",
   "schema": "input-question.v1",
   "version": "v1"
 }

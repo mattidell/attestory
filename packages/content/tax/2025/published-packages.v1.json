@@ -3336,7 +3336,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a4e882cf4d3b67e1764cdb51a8478e7db675f23cf284677db9d1b5be54e4960d",
+      "checksum": "1fda57f3cfb521ea905e3b6155714c3c4d79f874a241c14a9263bf3266e2b705",
       "id": "tax.us.2025.input-question.w2-box3-within-social-security-limit",
       "version": "v1"
     },
@@ -6681,7 +6681,7 @@
       "version": "v1"
     },
     {
-      "checksum": "316aca968e2ddd2df0e2bf8a149802539398052476186e301ae3c719224d3d85",
+      "checksum": "7b4872ae26aeaef108525ca1e136c886ce484633e8d6648ec4f3571b0d09ee5d",
       "id": "tax.us.2025.rule.schedule3-line11",
       "version": "v1"
     },
@@ -6731,7 +6731,7 @@
       "version": "v1"
     },
     {
-      "checksum": "419ef728c44bd1c76be46cc72a570aae6a73e0ff97afa9276ca1e67d27356a75",
+      "checksum": "cb15089db631e7eed4ea7ef1ab3dbdfd6135c114eaa24e128f1c2cac420da205",
       "id": "tax.us.2025.rule.schedule3.line11-check",
       "version": "v1"
     },

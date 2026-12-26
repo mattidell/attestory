@@ -406,5 +406,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 3, line 11: Social Security tax withheld over $10,918.20 from a person with more than one employer, counting no more than that from any one form. On a joint return each spouse is worked out separately. Box 4 is asked for only when a person has more than one Form W-2 and more than $176,100 in box 1, or when another box 4 is entered. While box 1 is within that and no box 4 is entered, box 3 is assumed to be too."
+  "notes": "Schedule 3, line 11: Social Security tax withheld over $10,918.20 from a person with more than one employer, counting no more than that from any one form. On a joint return each spouse is worked out separately. Box 4 is asked for only when a person has more than one Form W-2 and more than $176,100 in box 1, when the answer about box 3 is that it is over the limit, or when another box 4 is entered. While box 1 is within that and no box 4 is entered, the line goes by whether box 3 is: answered, taken from low wages, or assumed."
 }
