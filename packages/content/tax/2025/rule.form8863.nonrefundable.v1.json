@@ -1,0 +1,116 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.nonrefundable",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form8863.credit-possible",
+    "tax.us.2025.form8863.income-share",
+    "tax.us.2025.form8863.line7",
+    "tax.us.2025.form8863.line8-refundable",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.credit-possible"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.line10-lifetime-learning"
+          }
+        ]
+      },
+      "then": {
+        "op": "add",
+        "args": [
+          {
+            "op": "subtract",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.line7"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.line8-refundable"
+            }
+          },
+          {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "multiply",
+              "left": {
+                "op": "multiply",
+                "left": {
+                  "op": "choose",
+                  "when": {
+                    "op": "compare",
+                    "cmp": "lt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.line10-lifetime-learning"
+                    },
+                    "right": 10000
+                  },
+                  "then": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.line10-lifetime-learning"
+                  },
+                  "else": 10000
+                },
+                "right": "0.2"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.income-share"
+              }
+            }
+          }
+        ]
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8863.nonrefundable",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.credit-possible",
+      "tax.us.2025.form8863.income-share",
+      "tax.us.2025.form8863.line7",
+      "tax.us.2025.form8863.line8-refundable",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule3.line3",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 8863, lines 9 and 18: the rest of the American opportunity credit, and 20% of up to $10,000 of the costs that count for the lifetime learning credit, at this income. The limit for tax is applied on Schedule 3, line 3."
+}

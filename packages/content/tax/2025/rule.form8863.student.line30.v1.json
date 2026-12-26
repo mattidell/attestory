@@ -1,0 +1,107 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.student.line30",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form8863.student.expenses",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form8863.student.american-opportunity-applies",
+    "tax.us.2025.form8863.student.expenses"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.student.american-opportunity-applies"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "add",
+      "args": [
+        {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.expenses"
+            },
+            "right": 2000
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.expenses"
+          },
+          "else": 2000
+        },
+        {
+          "op": "multiply",
+          "left": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.student.expenses"
+                    },
+                    "right": 2000
+                  },
+                  0
+                ]
+              },
+              "right": 2000
+            },
+            "then": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.expenses"
+                  },
+                  "right": 2000
+                },
+                0
+              ]
+            },
+            "else": 2000
+          },
+          "right": "0.25"
+        }
+      ]
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8863.student.line30",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.student.american-opportunity-applies",
+      "tax.us.2025.form8863.student.expenses"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8863, line 30, for one student: all of the first $2,000 and a quarter of the next $2,000."
+}

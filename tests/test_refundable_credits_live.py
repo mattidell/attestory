@@ -14,8 +14,6 @@ from tools.generate_stage3_scenarios import P, Return
 
 pytestmark = pytest.mark.live
 
-COLLEGE = "payments.american-opportunity-credit"
-EDUCATION = "schedule3.credit-education"
 MARKETPLACE = "schedule3.premium-tax-credit"
 EXTENSION = "schedule3.paid-with-extension"
 OTHER = "lines29-31-scope.no-other-refundable-credits"
@@ -50,11 +48,10 @@ def test_none_is_assumed() -> None:
 
 def test_each_amount_reaches_the_refund() -> None:
     before = _run((48000,), {})
-    after = _run((48000,), {COLLEGE: 1000, MARKETPLACE: 300, EXTENSION: 200, EDUCATION: 0})
-    assert after["form1040.line-29"]["value"] == 1000
+    after = _run((48000,), {MARKETPLACE: 300, EXTENSION: 200})
     assert [after[f"schedule3.line-{line}"]["value"] for line in ("9", "10", "11", "15")] == [300, 200, 0, 500]
-    assert after["form1040.line-32"]["value"] == 1500
-    assert after["form1040.line-34"]["value"] - before["form1040.line-34"]["value"] == 1500
+    assert after["form1040.line-32"]["value"] == 500
+    assert after["form1040.line-34"]["value"] - before["form1040.line-34"]["value"] == 500
 
 
 def test_paying_with_an_extension_still_asks_about_estimated_payments() -> None:
@@ -64,13 +61,6 @@ def test_paying_with_an_extension_still_asks_about_estimated_payments() -> None:
     lines = _run((48000,), {EXTENSION: 3635, "payments.estimated-and-prior-year-applied": 0}, withheld=0)
     assert lines["form1040.line-37"]["value"] == 0
     assert _says(lines["form1040.line-38"])[0].startswith("Did you pay less on time for 2025")
-
-
-def test_the_refundable_college_credit_asks_for_its_other_part() -> None:
-    line = _run((48000,), {COLLEGE: 1000})["schedule3.line-3"]
-    assert _says(line)[0].startswith("What do lines 9 and 18 of Form 8863 add up to?")
-    assert _run((48000,), {COLLEGE: 1000, EDUCATION: 1500})["schedule3.line-3"]["value"] == 1500
-    assert _run((48000,), {EDUCATION: 1500})["form1040.line-29"]["value"] == 0
 
 
 def test_another_refundable_credit_stops_the_total_and_says_why() -> None:

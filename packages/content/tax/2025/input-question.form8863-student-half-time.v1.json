@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8863.student.half-time-in-a-program",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8863-student-half-time",
+  "question": "For at least one term that began in 2025, or in January, February or March of 2026 if it was paid for in 2025, was this student enrolled at least half-time in a program leading to a degree or certificate?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

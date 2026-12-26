@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8863.earned-half-of-support",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8863-earned-half-of-support",
+  "question": "Was what you earned from work in 2025 at least half of what your support cost? Support is what was spent on your food, housing, clothing, medical care, education and the like, whoever paid for it.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.line7",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form8863.credit-possible",
+    "tax.us.2025.form8863.income-share",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.credit-possible"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.line1-american-opportunity"
+          }
+        ]
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "multiply",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.line1-american-opportunity"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.income-share"
+          }
+        }
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8863.line7",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.credit-possible",
+      "tax.us.2025.form8863.income-share",
+      "rounding.convention"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8863, line 7: the American opportunity credit at this income."
+}

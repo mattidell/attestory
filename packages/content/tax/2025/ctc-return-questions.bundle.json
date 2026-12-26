@@ -76,36 +76,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.payments.american-opportunity-credit",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "The refundable part of the American opportunity credit (Form 8863, line 8). An amount the person enters. $0 means none.",
-      "value_schema": {
-        "type": "number",
-        "minimum": 0
-      },
-      "version": "v1",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "You have no American opportunity credit to be refunded. Check this if you paid for the first four years of college."
-      }
-    },
-    {
       "id": "tax.us.2025.schedule3.premium-tax-credit",
       "identity_keys": [
         {
@@ -189,6 +159,88 @@
         ]
       },
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.earned-half-of-support",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The 2025 earned income of the person who files was at least half of their support (Form 8863 instructions, line 7).",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.full-time-student",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The person who files was a full-time student at an eligible school, or in full-time on-farm training, in any part of five calendar months of 2025 (Form 8863 instructions, line 7). An online school can count, unlike on Form 8880.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.no-living-parent",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Neither parent of the person who files was alive at the end of 2025 (Form 8863 instructions, line 7).",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        },
+        "description": "At least one of your parents was alive at the end of 2025."
+      }
     }
   ],
   "id": "tax.us.2025.ctc-return-questions.vocabulary",

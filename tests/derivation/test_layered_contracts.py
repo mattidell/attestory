@@ -703,14 +703,14 @@ def test_guard_ids_name_core_fact_types() -> None:
     assert sorted(named - set(CORE_FACT_TYPES)) == []
 
 
-def test_roster_entity_kinds_are_the_two_roster_families() -> None:
+def test_roster_entity_kinds_are_the_roster_families() -> None:
     rosters = {}
     for path in sorted(CONTENT.glob("family.*roster*.json")):
         family = json.loads(path.read_text(encoding="utf-8"))
         member = CORE_FACT_TYPES[family["member_predicate"]["fact_type"]]
         rosters[family["id"]] = {key.get("entity_kind") for key in member["identity_keys"]} - {None}
     assert sorted(rosters) == [
-        "tax.us.2025.eic.child-roster", "tax.us.2025.odc.relative-roster",
+        "tax.us.2025.eic.child-roster", "tax.us.2025.form8863.student-roster", "tax.us.2025.odc.relative-roster",
     ]
     assert set().union(*rosters.values()) == passes_layered.ROSTER_ENTITY_KINDS
 

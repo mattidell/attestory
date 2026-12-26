@@ -1,0 +1,16 @@
+{
+  "schema": "source-family.v1",
+  "id": "tax.us.2025.form8863.student-roster",
+  "version": "v1",
+  "title": "Form 8863 students, tax year 2025",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "member_predicate": {
+    "fact_type": "tax.us.2025.form8863.student.expenses"
+  },
+  "authorizes_subtotal": "tax.us.2025.form8863.costs",
+  "closure_claim": "Everyone on the return who was in college, or took college courses, in 2025 is listed with what was paid for them."
+}

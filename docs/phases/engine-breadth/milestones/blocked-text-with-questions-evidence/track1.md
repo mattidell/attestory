@@ -235,6 +235,10 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Schedule 3 line 4 waits for your income, your tax, or an answer about money put into or taken out of retirement plans.
 
+> Form 1040, line 29 waits for your income, or an answer about someone in college.
+
+> Schedule 3 line 3 waits for your income, your tax, or an answer about someone in college.
+
 > Schedule 3 line 8 waits for a credit above it, your tax, or whether you claim another credit.
 
 > Schedule 2 line 21 waits for the two taxes above it.

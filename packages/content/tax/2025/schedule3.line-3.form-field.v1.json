@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 3 line 3 waits for the credit or your tax.",
+      "explain": "Schedule 3 line 3 waits for your income, your tax, or an answer about someone in college.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
+      "explain": "No credit: your income is over the limit, no student is listed, someone else claims you as a dependent, there is no tax left for it to reduce, or it rounds to $0. A married person filing separately gets none.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "This credit comes to $0. If you entered one, there is no tax left for it to reduce.",
+      "explain": "No credit: your income is over the limit, no student is listed, someone else claims you as a dependent, there is no tax left for it to reduce, or it rounds to $0. A married person filing separately gets none.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "The credit you entered, up to the tax left after the lines above it. Attach Schedule 3 and Form 8863.",
+      "explain": "Part of what was paid for college: for a student in the first four years, up to $2,500 less any part on Form 1040, line 29, and for the others, 20% of up to $10,000 together. It goes by your income and is limited to the tax left after the lines above it. Attach Schedule 3 and Form 8863.",
       "render": "{value}"
     }
   },

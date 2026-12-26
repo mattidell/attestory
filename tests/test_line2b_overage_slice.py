@@ -11,6 +11,7 @@ from decimal import Decimal
 from functools import cache
 from typing import Any
 
+from packages.derivation.authorization_closure import rule_scoped_closure
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from tests import core_v1
@@ -43,7 +44,12 @@ def _slice() -> RuleSlice:
     package = core_v1.package()
     corpus, _ = load_corpus(core_v1.CONTENT)
     validation = validate_package(package, corpus, DerivationSchemas())
-    return slice_from_validation(package, validation)
+    members = {(m["id"], m["version"]): m for m in validation.resolved_members}
+    pins = rule_scoped_closure({LINE2B, ROUNDED}, members, package=package)
+    return slice_from_validation(package, validation, keep=lambda member: (
+        (member["id"], member["version"]) in pins
+        or member["schema"] not in {"form-field.v1", "rule-artifact.v1", "attachment-rule.v1"}
+    ))
 
 
 def _row(result: Any, rule_id: str) -> dict[str, Any]:
