@@ -252,7 +252,8 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
     def test_the_rounding_convention_beside_a_scope_answer_names_both(self) -> None:
         acts = drop(c.base_return(), "rounding.convention", P + "line2a-scope.no-amt-form-6251")
         got = lines_with(run_model_json(acts, "demo.saq.rounding-and-scope"))
-        rounding = "Should amounts be rounded to whole dollars, dropping under 50 cents and rounding 50 cents or more up?"
+        rounding = ("This return rounds every amount to whole dollars: under 50 cents is dropped, and 50 cents or more goes up. "
+                    "It has no other way to round. Confirm this to go on.")
         self.assertEqual({sentence for reasons in got.values() for sentence in reasons or ()}, {rounding, SENTENCE["L2A3"]})
 
 

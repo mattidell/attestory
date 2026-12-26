@@ -1,6 +1,9 @@
 """Every fact a rule can wait for has a question, a closure question, a default, or a reason here not to.
 
-A line that waits for a fact nothing asks for stops the return and says nothing.
+A line that waits for a fact nothing asks for stops the return and says nothing. This finds
+those facts from the content. It can't tell whether a question reaches the line that waits:
+for one unanswered Form 1099-K, or a Form 1098 with no loan linked to it, the card asks and
+the lines still say nothing.
 """
 
 from __future__ import annotations
@@ -50,6 +53,16 @@ PLANNED = {
     "mortgage.continuing-borrowing", "mortgage.other-secured-home-debt", "f1098.borrowing-year-ceiling",
 }
 
+# Assumed, with no question to fall back on when assumptions are off: the card for the statement asks. Planned, as above.
+DEFAULT_ONLY = {
+    "f1098.box9-number-of-properties", "f1098.loan-timing-relative-to-purchase",
+    "f1098.loan-timing-relative-to-building-or-improving",
+} | {f"f1099k.{name}" for name in (
+    "acquired-by-purchase", "agreed-item-price", "buyer-paid-shipping", "cost-basis-known", "covers-only-single-item",
+    "digital-asset-involvement", "exclusive-personal-use", "lasting-improvements-or-adjustments", "platform-fees",
+    "primary-purpose-at-acquisition", "purchase-cost", "refund-amount", "sales-tax-collected-by-platform",
+    "seller-paid-shipping", "shipping-arrangement")}
+
 
 def _package() -> tuple[Json, list[Json]]:
     package = core_v1.package()
@@ -74,10 +87,14 @@ def test_every_fact_a_rule_can_wait_for_is_asked_or_explained() -> None:
     covered |= {body["closure_fact_type"]["id"] for body in bodies if body["schema"] == "source-closure-mapping.v1"}
     # A family's own amount: the family's closure question asks whether every one is recorded.
     covered |= {body["member_predicate"]["fact_type"] for body in bodies if body["schema"] == "source-family.v1"}
-    covered |= {binding["fact_type"]["id"] for binding in package["input_bindings"] if binding["mode"] == "optional_default"}
     covered |= {rule["publishes"] for rule in rules}
+    assumed = {binding["fact_type"]["id"] for binding in package["input_bindings"] if binding["mode"] == "optional_default"}
+    read = _names(rules) & facts.keys()
+    # The two settings that say what may be assumed are not themselves asked.
+    assert {name.removeprefix(P) for name in (read & assumed) - covered if ".posture." not in name} == DEFAULT_ONLY
+    covered |= assumed
     unasked = {
-        name.removeprefix(P) for name in (_names(rules) & facts.keys()) - covered
+        name.removeprefix(P) for name in read - covered
         if facts[name].get("value_schema") != {"not": {}} and not name.endswith("inert-path-unwritten")
     }
     assert unasked == ENTERED_WITH_ITS_FORM | ASKED_ON_THE_STATEMENT_CARD | LINKS | INTERNAL | PLANNED

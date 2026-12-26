@@ -26,7 +26,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d2cfab6689858b7f8ba50b7c128dd344e2b5daa72051d2450aeaa1e8cc20b4ca",
+      "checksum": "6a8b19e6f55d8c0635335ed37d139c129106eb039f3609dbc7f1486c554f9550",
       "id": "tax.us.2025.answer-explanation.eic-no-unsupported-situations-no",
       "version": "v1"
     },
@@ -1501,7 +1501,7 @@
       "version": "v2"
     },
     {
-      "checksum": "fc1bc6bab6e9cccfb6b737d2e880d97c6f4fd007e9802ad07bb6ed00cf0f5090",
+      "checksum": "f76010822dc49a6910d656ebd480c01f3d8c54207491f7b423a78808b21cc74e",
       "id": "tax.us.2025.core_calculations.vocabulary",
       "version": "v4"
     },
@@ -3236,7 +3236,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e6a7d47ebcf987fff7b07751c10291c937a394bd54ce1f2784778df15a60455c",
+      "checksum": "cba18deabc0f15eee84b87fdab54dd441a9dba272f33b9614ba694170cf60340",
       "id": "tax.us.2025.input-question.rounding-convention",
       "version": "v1"
     },
@@ -3411,7 +3411,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a2b6830dcbe39365c9f6cc36aa7a5467cc8573421c51385ccd63169a56890afe",
+      "checksum": "576a37ed6b379a03823c88051701616cfb5f03bdfe59971a1adbf4d212b790d4",
       "id": "tax.us.2025.input-question.scheduleb-7b-country",
       "version": "v1"
     },
@@ -3421,7 +3421,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7b4839edbc7d60b3570dbc549137f8c524f397440548f538c5264346f0cc2350",
+      "checksum": "480e569a049e1c336295e17ec1745c936642d19b4a0f0ed2ff280c9d85047502",
       "id": "tax.us.2025.input-question.scheduleb-foreign-trust",
       "version": "v1"
     },

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.scheduleb-foreign-trust",
-  "question": "During 2025, did you receive a distribution from a foreign trust, or were you the grantor of, or transferor to, one? Schedule B asks this (line 8).",
+  "question": "During 2025, did you receive a distribution from a foreign trust, or were you the grantor of, or transferor to, one? Schedule B asks this (line 8). If yes, you may have to file Form 3520.",
   "schema": "input-question.v1",
   "version": "v1"
 }

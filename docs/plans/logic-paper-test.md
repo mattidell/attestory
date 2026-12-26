@@ -763,13 +763,20 @@ Each item is its own reviewed change, and each gets a logic review.
      - Rounding is assumed on record. The app has one way to do it, 50 cents and up goes up,
        and without that answer nearly every line was blank.
      - Schedule B asks about a foreign account and a foreign trust, and for the country only
-       after a "yes". They are asked, not assumed, because the person signs to them. Below
-       $1,500 of interest or dividends there is no Schedule B, and nothing is asked.
+       after a "yes". They are asked, not assumed, because the person signs to them. With
+       $1,500 or less of interest and of dividends, nothing is asked.
      - An answer that an unusual situation applies says why the earned income credit stops.
-     - A check keeps it this way: every fact a line can wait for has a question, a default, or
-       a reason on a list. The list holds the known gaps, and shrinks as they are fixed.
-     Left open, on that list:
-     - *Planned,* next: Schedule A needs eight answers that nobody is asked for, such as "no
+     - A check finds any fact a line can wait for that has no question, and keeps the ones
+       left on a list. It can't tell whether a question reaches the line that waits.
+     Left open:
+     - *Planned,* next: one unanswered Form 1099-K, or a Form 1098 with no loan linked to it,
+       stops the refund, and only its own card says what is missing. These are ordinary
+       returns.
+     - *Planned:* someone who says they have a foreign account or trust needs Schedule B
+       whatever their interest. Today a "yes" below the limit is ignored.
+     - *Planned:* the other half of line 7a, whether FinCEN Form 114 is required, isn't
+       recorded. Line 7b takes "another country" without its name.
+     - *Planned:* Schedule A needs seven answers that nobody is asked for, such as "no
        charitable gifts". Most people who itemize have some, so they can't be assumed.
      - *Planned:* a home loan linked to its Form 1098 is asked about on its own card, but the
        lines that wait for it say nothing.
@@ -1151,6 +1158,13 @@ Each item is its own reviewed change, and each gets a logic review.
   - An answer that there is another capital gain was ignored with no sale on record, and the
     refund came out without it. *Fixed.*
   - A check that every answer a line can wait for has a question. *Built* next.
+- **Step 6, lines that wait and say nothing.** A reviewer changed one fact at a time on 25
+  kinds of return and looked for a refund that stopped with no reason on the page.
+  - The most ordinary was a missing rounding answer. *Fixed.*
+  - Some recorded answers stop a line and don't say why: other debt on a home, a ceiling
+    below the balance, and interest that is both a nominee's and split. *Planned.*
+  - A "no" about Form 2555 beside a "yes" about the other earned income credit situations
+    stops the credit without saying the two disagree. *Planned.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

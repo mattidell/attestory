@@ -1659,6 +1659,13 @@ function renderAttachmentStatus(container, attachment) {
           class: index === 0 ? "line-value blocked-value" : "blocked-heading",
         }, [heading])),
         ...(sentences.length ? [el("p", null, [sentences.join(" ")])] : []),
+        // The questions for the answers this attachment waits on itself, as text only.
+        ...(Array.isArray(resolved.reasons) ? resolved.reasons : []).map((reason) => {
+          if (!reason || typeof reason.sentence !== "string" || !reason.sentence) {
+            throw new SectionError("unrecognized-attachment-reason");
+          }
+          return el("p", { class: "attachment-reason" }, [reason.sentence]);
+        }),
         el("details", { class: "technical-details" }, [
           el("summary", null, ["Technical details"]),
           el("p", null, [

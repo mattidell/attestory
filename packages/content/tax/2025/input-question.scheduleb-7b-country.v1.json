@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.scheduleb-7b-country",
-  "question": "In which foreign country is the financial account? Schedule B asks this (line 7b).",
+  "question": "In which foreign country is the financial account: Canada, the United Kingdom, Mexico, or another? Schedule B asks for its name (line 7b).",
   "schema": "input-question.v1",
   "version": "v1"
 }

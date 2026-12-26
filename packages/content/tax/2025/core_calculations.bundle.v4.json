@@ -277,7 +277,7 @@
           "id": "tax.us.2025.parameter.default-half-up",
           "version": "v1"
         },
-        "description": "Amounts are rounded to whole dollars, as the forms allow: under 50 cents is dropped, and 50 cents or more goes up."
+        "description": "Amounts are rounded to whole dollars, as the forms allow: under 50 cents is dropped, and 50 cents or more goes up. This is the only way this return rounds."
       }
     }
   ],

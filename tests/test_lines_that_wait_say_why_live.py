@@ -18,7 +18,7 @@ OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "r
 Model = dict[str, Any]
 
 
-def _model(wages: int, answers: dict[str, Any], *, interest: int = 0, rounding: bool = True) -> Model:
+def _model(wages: int, answers: dict[str, Any], *, interest: int = 0, rounding: bool = True, child: bool = False) -> Model:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
     r.member("w2", "w2.box1-wages", keys, wages)
@@ -27,6 +27,10 @@ def _model(wages: int, answers: dict[str, Any], *, interest: int = 0, rounding: 
         r.member("f1099int.b1", "f1099int.box1-interest", {
             "payer": r.entity("bank", "interest-payer", "Demo bank"),
             "statement": r.entity("1099int", "1099int-statement", "Demo 1099-INT")}, interest)
+    if child:
+        who = {"child": r.entity("child", "eic-child", "Demo child")}
+        r.member("eic.child-roster", "eic.child.relationship", who, "yes")
+        r.answer("birth-date.child", "2015-06-15", who)
     if rounding:
         r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", "single")
@@ -58,7 +62,7 @@ def test_rounding_is_assumed_on_record() -> None:
 
 def test_rounding_is_asked_when_nothing_is_assumed() -> None:
     says = _line(_model(50000, OFF, rounding=False), "form1040.line-1a")["says"]
-    assert says[0].startswith("Should amounts be rounded to whole dollars")
+    assert says[0].startswith("This return rounds every amount to whole dollars")
 
 
 @pytest.mark.parametrize(("interest", "answers", "expected"), [
@@ -68,7 +72,7 @@ def test_rounding_is_asked_when_nothing_is_assumed() -> None:
         "foreign country, such as a bank or brokerage account",
         "During 2025, did you receive a distribution from a foreign trust, or were you the grantor of, or transferor to, one"])),
     (2000, {"scheduleb.foreign-account": "yes", "scheduleb.foreign-trust": "no"},
-     ("blocked", ["In which foreign country is the financial account"])),
+     ("blocked", ["In which foreign country is the financial account: Canada, the United Kingdom, Mexico, or another"])),
     (2000, {"scheduleb.foreign-account": "no", "scheduleb.foreign-trust": "no"}, ("published", [])),
 ])
 def test_schedule_b_asks_its_own_questions(interest: int, answers: dict[str, Any], expected: tuple[str, list[str]]) -> None:
@@ -79,3 +83,10 @@ def test_the_earned_income_credit_says_why_it_stops() -> None:
     model = _model(15000, {"eic.no-unsupported-situations": "no"})
     for line in ("form1040.line-27a", "form1040.line-34"):
         assert any(says.startswith("You said one of the situations") for says in _line(model, line)["says"]), line
+
+
+def test_a_child_tax_credit_line_gets_a_reason_that_fits_it() -> None:
+    model = _model(100000, {"eic.no-unsupported-situations": "no"}, child=True)
+    assert _line(model, "form1040.line-27a")["value"] == 0
+    says = _line(model, "form1040.line-19")["says"]
+    assert any("a child tax credit that depends on it" in sentence for sentence in says)
