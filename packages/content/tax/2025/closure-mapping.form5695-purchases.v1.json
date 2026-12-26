@@ -8,7 +8,7 @@
     "version": "v1"
   },
   "closure_horizon_key": "family-horizon",
-  "closure_question": "Have you listed everything put in any home you lived in during 2025 to save energy, such as insulation, windows, doors, a heat pump or an energy audit?",
+  "closure_question": "Have you listed everything put in any home you lived in during 2025 to save energy, such as insulation, windows or skylights, doors, a heat pump or an energy audit?",
   "family": {
     "id": "tax.us.2025.form5695.purchases",
     "version": "v1"
