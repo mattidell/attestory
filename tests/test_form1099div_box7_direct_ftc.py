@@ -24,7 +24,7 @@ from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests import core_v1
-from tests.helpers.current_core_upgrade import base_return, blank_box5
+from tests.helpers.current_core_upgrade import base_return, blank_boxes
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -452,7 +452,7 @@ def _b7_acts(
         add("assertion", {"finding": _attested(
             "demo.b7.other-credits", "tax.us.2025.schedule3-scope.no-other-part1-credits|tax-year=2025", other_credits)})
 
-    return _append_adoption(blank_box5(acts))
+    return _append_adoption(blank_boxes(acts))
 
 
 def _question(name: str) -> str:

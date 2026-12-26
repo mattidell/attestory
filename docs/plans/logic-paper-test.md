@@ -375,10 +375,12 @@ Each item is its own reviewed change, and each gets a logic review.
        $0 is on the list of assumptions.
    - *Adjustments to income. Built.* One question listed twelve adjustments, and a
      "yes" to it stopped the return with nowhere to put the amount. New:
-     - Eight are amounts the person enters: educator expenses, the expenses of
+     - Seven are amounts the person enters: educator expenses, the expenses of
        reservists, performing artists and fee-basis officials, a health savings account,
-       a move under military orders, a penalty for taking savings out early, an IRA, an
-       Archer MSA, and everything on lines 24a through 24k. Each is assumed $0.
+       a move under military orders, an IRA, an Archer MSA, and everything on lines 24a
+       through 24k. Each is assumed $0.
+     - A penalty for taking savings out early was an eighth. It is on the forms it comes
+       from now, as its own topic below.
      - Nine yes/no answers went, one of them about line 24z, which the 2025
        instructions say to leave blank.
      - The amounts lower income on line 10, and also in the student loan phase-out and
@@ -391,8 +393,6 @@ Each item is its own reviewed change, and each gets a logic review.
        comes from, and say to attach that form. The app doesn't produce it.
      - An IRA deduction beside Social Security benefits still asks whether the two had
        to be figured together (Publication 590-A). If so, the benefits aren't worked out.
-     - Left open: the penalty for taking savings out early is in box 2 of a Form
-       1099-INT, and belongs with that statement. *Planned.*
      - Left open: the limits for an IRA and a health savings account aren't checked, and
        the box on line 20 for a separate return isn't filled in.
      - Left open: the three answers about self-employment are one question and should be
@@ -564,6 +564,15 @@ Each item is its own reviewed change, and each gets a logic review.
      - More than $10,918.20 from one employer is for that employer to give back. The app
        checks each form, not each employer. Two forms from one employer count as two.
      - For a railroad job, the question asks for the tier 1 tax from box 14.
+   - *Penalty for taking savings out early. Built.* It was entered as one total, though a
+     bank prints it in box 2 of Form 1099-INT or box 3 of Form 1099-OID. Now:
+     - It is recorded on its form, and line 18 adds the forms up.
+     - A box left blank is assumed to be $0, on the list, and only when there is a form.
+     - When nothing is assumed, the question names the form that still needs its box.
+     Decided provisionally:
+     - Only a form with interest in box 1 needs the penalty box. One with only Treasury
+       interest or a market discount isn't asked about it, and it can still be entered.
+     - The penalty can be more than the interest, so it isn't checked against box 1.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -859,6 +868,12 @@ Each item is its own reviewed change, and each gets a logic review.
     educator and tip limits for each spouse, and which spouse has a valid number. *Planned.*
   - Two forms from one employer can each be within the limit and together over it. That
     excess is the employer's to return, and is counted here. *Provisional.*
+- **Step 6, penalty for taking savings out early.** Forms of each kind were tried with the
+  box entered, blank and mixed, and with a penalty larger than the interest.
+  - Everyone saw an assumption about closing a CD early, even with no bank interest at
+    all. *Fixed.* With no form there is nothing to assume.
+  - Interest from a bank that sent no form can come with a penalty, and there is no form to
+    record it on. The person can add the form. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -170,29 +170,43 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
     return out
 
 
-_BOX_1A = "tax.us.2025.f1099div.box1a-ordinary"
-_BOX_5 = "tax.us.2025.f1099div.box5-section-199a-dividends"
-_BOX_5_FAMILY = "tax.us.2025.f1099div.5"
+# Boxes a form can leave blank: the box that puts the form on the return, the blank box, its
+# family, and a name for the acts that fill it in.
+_BLANK_BOXES = tuple((f"tax.us.2025.{shown}", f"tax.us.2025.{blank}", f"tax.us.2025.{family}", name)
+                     for shown, blank, family, name in (
+    ("f1099div.box1a-ordinary", "f1099div.box5-section-199a-dividends", "f1099div.5", "box5"),
+    ("f1099int.box1-interest", "f1099int.box2-early-withdrawal-penalty", "f1099int.b2", "int-box2"),
+    ("f1099oid.box1-interest-oid", "f1099oid.box3-early-withdrawal-penalty", "f1099oid.b3", "oid-box3"),
+))
 
 
-def blank_box5(acts: Sequence[Json]) -> list[Json]:
-    """``acts``, with $0 in box 5 of each Form 1099-DIV they record with box 1a.
+def blank_boxes(acts: Sequence[Json], withhold: tuple[str, ...] = ()) -> list[Json]:
+    """``acts``, with $0 in each of ``_BLANK_BOXES`` a recorded form says nothing about."""
+    out = list(acts)
+    for shown, blank, family, name in _BLANK_BOXES:
+        if not blank.startswith(withhold):
+            out = _fill_blank(out, shown, blank, family, name)
+    return out
 
-    A scenario written for an earlier core never said the box was blank. One that opens the
-    box 5 family and records a box, or never opens it, is returned as it is.
+
+def _fill_blank(acts: list[Json], shown: str, blank: str, family: str, name: str) -> list[Json]:
+    """``acts``, with $0 in the box ``blank`` of each form they record with the box ``shown``.
+
+    A scenario written for an earlier core never said the box was blank. One that records
+    the box itself, or never opens its family, is returned as it is.
     """
     forms: list[str] = []
     genesis: Json | None = None
     for act in acts:
         payload = act.get("payload") or {}
         member = payload.get("member") or {}
-        if (payload.get("family") or {}).get("id") == _BOX_5_FAMILY:
+        if (payload.get("family") or {}).get("id") == family:
             if act["kind"] != "horizon-genesis":
                 return list(acts)
             genesis = act
         fact_id = str((_finding(payload) or {}).get("fact_id") or member.get("fact_id", ""))
         kind, _, keys = fact_id.partition("|")
-        if kind != _BOX_1A:
+        if kind != shown:
             continue
         if member.get("action") == "remove":
             forms.remove(keys)
@@ -212,17 +226,17 @@ def blank_box5(acts: Sequence[Json]) -> list[Json]:
     out.append(genesis)
     for index, keys in enumerate(forms):
         out.append({
-            **genesis, "act_id": f"demo.upgrade.box5.{index}", "kind": "member-transition",
+            **genesis, "act_id": f"demo.upgrade.{name}.{index}", "kind": "member-transition",
             "payload": {
                 "family": genesis["payload"]["family"], "scope": genesis["payload"]["scope"],
                 "member": {"action": "assert", "finding": {
-                    "schema": ro.newest_finding_schema(), "id": f"demo.upgrade.box5.{index}",
-                    "fact_id": f"{_BOX_5}|{keys}", "value": 0, "basis": "attested", "evidence_ids": [],
+                    "schema": ro.newest_finding_schema(), "id": f"demo.upgrade.{name}.{index}",
+                    "fact_id": f"{blank}|{keys}", "value": 0, "basis": "attested", "evidence_ids": [],
                 }},
-                "successor": {"id": f"demo.upgrade.box5.h{index}", "predecessor": horizon},
+                "successor": {"id": f"demo.upgrade.{name}.h{index}", "predecessor": horizon},
             },
         })
-        horizon = f"demo.upgrade.box5.h{index}"
+        horizon = f"demo.upgrade.{name}.h{index}"
     for act in closing:
         act = copy.deepcopy(act)
         finding = _finding(act["payload"])
@@ -398,8 +412,8 @@ def upgrade(
         else []
     )
     out = prefix + kept + filled
-    if complete and not _BOX_5.startswith(withhold):
-        out = blank_box5(out)
+    if complete:
+        out = blank_boxes(out, withhold)
     seen: set[str] = set()
     for index, act in enumerate(out):
         act_id = str(act.get("act_id", f"demo.upgrade.{index}"))

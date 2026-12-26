@@ -17,7 +17,7 @@ pytestmark = pytest.mark.live
 A = "schedule1-adjustments."
 LINES = {
     "11": "educator-expenses", "12": "reservist-artist-official-expenses", "13": "hsa-deduction",
-    "14": "armed-forces-moving-expenses", "18": "early-withdrawal-penalty", "20": "ira-deduction",
+    "14": "armed-forces-moving-expenses", "20": "ira-deduction",
     "23": "archer-msa-deduction", "25": "other-adjustments",
 }
 SS_IRA = "ss-benefits-scope.no-traditional-ira-deduction"
@@ -56,9 +56,9 @@ def test_every_amount_lowers_income_and_puts_schedule_1_on_the_return() -> None:
     for index, fact in enumerate(LINES.values(), start=1):
         r.answer(A + fact, 10 * index)
     lines, model = _run(r)
-    assert [lines[f"schedule1.line-{line}"]["value"] for line in LINES] == [10 * i for i in range(1, 9)]
-    assert lines["form1040.line-10"]["value"] == 360
-    assert lines["form1040.line-11a"]["value"] == 47640
+    assert [lines[f"schedule1.line-{line}"]["value"] for line in LINES] == [10 * i for i in range(1, 8)]
+    assert lines["form1040.line-10"]["value"] == 280
+    assert lines["form1040.line-11a"]["value"] == 47720
     [schedule] = [a for a in model["attachments"] if a["id"].endswith("schedule-1")]
     assert schedule["resolved"]["disposition"] == "published"
 
@@ -122,3 +122,49 @@ def test_an_adjustment_this_return_cannot_work_out_says_so(fact: str, says: str)
     r = _start(48000)
     r.answer(fact, "no")
     assert any(says in sentence for sentence in _says(_run(r)[0]["form1040.line-10"]))
+
+
+INT2, OID3 = "f1099int.box2-early-withdrawal-penalty", "f1099oid.box3-early-withdrawal-penalty"
+
+
+def _savings(r: Return, *forms: tuple[str, int, float | None]) -> None:
+    """Forms 1099-INT and 1099-OID, each with its interest and the penalty in its box."""
+    for n, (kind, interest, penalty) in enumerate(forms):
+        keys = {"payer": r.entity(f"bank-{n}", "interest-payer", f"Demo bank {n}"),
+                "statement": r.entity(f"{kind}-{n}", f"{kind}-statement", f"Demo form {n}")}
+        family, fact = ("f1099int.b1", "f1099int.box1-interest") if kind == "1099int" else ("f1099oid.b1", "f1099oid.box1-interest-oid")
+        r.member(family, fact, keys, interest)
+        if penalty is not None:
+            r.member(*(("f1099int.b2", INT2) if kind == "1099int" else ("f1099oid.b3", OID3)), keys, penalty)
+
+
+def test_penalties_on_every_form_are_added_up_and_rounded_once() -> None:
+    r = _start(48000)
+    _savings(r, ("1099int", 300, 40.3), ("1099int", 100, 25.3), ("1099oid", 200, 400))  # 400 is more than its interest
+    lines, _ = _run(r)
+    assert lines["schedule1.line-18"]["value"] == 466
+    assert lines["form1040.line-10"]["value"] == 466
+
+
+def test_a_blank_penalty_box_is_an_assumption_only_beside_a_form() -> None:
+    def assumed(*forms: tuple[str, int, float | None]) -> set[str]:
+        r = _start(48000)
+        _savings(r, *forms)
+        nodes = _run(r)[1]["assumptionTree"]["nodes"].values()
+        return {item["source"].removeprefix(P).partition("|")[0] for node in nodes for item in node["assumed"]} & {INT2, OID3}
+
+    assert assumed() == set()
+    assert assumed(("1099int", 300, None)) == {INT2}
+    assert assumed(("1099oid", 200, None)) == {OID3}
+    assert assumed(("1099int", 300, 40), ("1099oid", 200, 5)) == set()
+
+
+def test_the_form_with_a_blank_penalty_box_is_named_when_nothing_is_assumed() -> None:
+    r = _start(48000)
+    _savings(r, ("1099int", 300, 40), ("1099int", 100, None))
+    r.answer("posture.ordinary-defaults", {"default": "on", "overrides": [{"scope": "schedule1", "value": "off"}]})
+    for fact in LINES.values():
+        r.answer(A + fact, 0)
+    [reason] = _run(r)[0]["schedule1.line-18"]["reasons"]
+    assert reason["sentence"].startswith("Enter the penalty for taking savings out early in box 2 of each Form 1099-INT")
+    assert reason["statementLabel"]["statement"] == "Demo form 1"

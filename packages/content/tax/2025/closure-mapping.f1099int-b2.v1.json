@@ -1,0 +1,23 @@
+{
+  "admission": {
+    "condition": "current-literal-true"
+  },
+  "admits_symbol": "tax.us.2025.interest.1099int-early-withdrawal-penalty-subtotal",
+  "closure_fact_type": {
+    "id": "tax.us.2025.f1099int.b2.source-closure",
+    "version": "v1"
+  },
+  "closure_horizon_key": "family-horizon",
+  "closure_question": "Have you recorded the penalty for taking savings out early in box 2 of every Form 1099-INT you or your spouse received for 2025?",
+  "family": {
+    "id": "tax.us.2025.f1099int.b2",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.closure-mapping.f1099int-b2",
+  "member_fact_type": {
+    "id": "tax.us.2025.f1099int.box2-early-withdrawal-penalty",
+    "version": "v1"
+  },
+  "schema": "source-closure-mapping.v1",
+  "version": "v1"
+}
