@@ -9,6 +9,7 @@
   },
   "role": "computation",
   "requires": [
+    "tax.us.2025.f1099div.boxes-on-forms",
     "rounding.convention"
   ],
   "pins": [
@@ -19,7 +20,16 @@
       "origin": "assertion"
     }
   ],
-  "when": true,
+  "when": {
+    "op": "conditional_dependency_set",
+    "condition": true,
+    "members": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.f1099div.boxes-on-forms"
+      }
+    ]
+  },
   "value": {
     "op": "round",
     "value": {

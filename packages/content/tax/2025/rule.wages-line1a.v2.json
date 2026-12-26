@@ -2,14 +2,16 @@
   "blocked": {
     "code": "OPEN_DEPENDENCY",
     "missing": [
+      "tax.us.2025.w2.boxes-on-forms",
       "rounding.convention"
     ]
   },
   "id": "tax.us.2025.rule.w2-box1-to-line1a",
-  "notes": "Aggregates the adopted W-2 family through its adopted closure mapping; an empty source set publishes zero only on a current literal-true closure.",
+  "notes": "Aggregates the adopted W-2 family through its adopted closure mapping; an empty source set publishes zero only on a current literal-true closure. Waits when a box is recorded for a Form W-2 with no main amount.",
   "pins": [],
   "publishes": "tax.us.2025.wages.total-w2-box1",
   "requires": [
+    "tax.us.2025.w2.boxes-on-forms",
     "rounding.convention"
   ],
   "role": "field-mapping",
@@ -37,5 +39,14 @@
     }
   },
   "version": "v2",
-  "when": true
+  "when": {
+    "op": "conditional_dependency_set",
+    "condition": true,
+    "members": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.w2.boxes-on-forms"
+      }
+    ]
+  }
 }

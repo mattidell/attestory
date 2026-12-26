@@ -175,7 +175,7 @@ _EXPR_PARSERS: Mapping[str, Callable[[Mapping[str, Any]], Expr]] = {
     "link_count": lambda r: LinkCountExpr(_str(r, "links")),
     "shared_key_count": lambda r: SharedKeyCountExpr(_str(r, "fact_type"), _str(r, "key")),
     "require_paired": lambda r: RequirePairedExpr(
-        _str(r, "key"), _str(r, "withholding"), _strs(r, "income")),
+        _str(r, "key"), _str(r, "withholding"), _strs(r, "income"), r.get("income_required") is True),
     "category_literal": lambda r: CategoryLiteralExpr(_pin(r, "fact_type"), _str(r, "value")),
     "add": lambda r: AddExpr(_args(r)),
     "max": lambda r: MaxExpr(_args(r)),

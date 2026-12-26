@@ -2,6 +2,7 @@
   "blocked": {
     "code": "OPEN_DEPENDENCY",
     "missing": [
+      "tax.us.2025.ssa1099.boxes-on-forms",
       "rounding.convention"
     ]
   },
@@ -24,7 +25,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ssa1099-benefits-subtotal",
-  "notes": "Aggregates only current members of the adopted ordinary SSA-1099 benefits family box-5 amounts after admission guards. The result is the closed source-family subtotal that Form 1040 line 6a consumes; it is not itself line 6a, line 6b, or any worksheet output.",
+  "notes": "Aggregates only current members of the adopted ordinary SSA-1099 benefits family box-5 amounts after admission guards. The result is the closed source-family subtotal that Form 1040 line 6a consumes; it is not itself line 6a, line 6b, or any worksheet output. Waits when a box is recorded for a Form SSA-1099 with no main amount.",
   "pins": [
     {
       "id": "rounding.convention",
@@ -35,6 +36,7 @@
   ],
   "publishes": "tax.us.2025.ssa1099.benefits.box5-subtotal",
   "requires": [
+    "tax.us.2025.ssa1099.boxes-on-forms",
     "rounding.convention"
   ],
   "role": "computation",
@@ -62,5 +64,14 @@
     }
   },
   "version": "v1",
-  "when": true
+  "when": {
+    "op": "conditional_dependency_set",
+    "condition": true,
+    "members": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.ssa1099.boxes-on-forms"
+      }
+    ]
+  }
 }

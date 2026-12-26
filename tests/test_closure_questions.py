@@ -219,7 +219,9 @@ def _unconfirmed(*families: str) -> list[dict[str, object]]:
     """The base return plus one recorded member in each named family and no closure answer."""
     acts = w2g._w2g_return([])
     for index, family in enumerate(families):
-        acts = cc._add_member(acts, P + family, 600.0, close=False, tag=f"cq{index}")
+        if family == "f1099g.b4":  # Tax withheld counts only on a form with its unemployment recorded.
+            acts = cc._add_member(acts, P + "f1099g.1", 900.0, close=True, tag="g1")
+        acts = cc._add_member(acts, P + family, 600.0, close=False, tag=f"cq{index}", form="g1" if family == "f1099g.b4" else None)
     return acts
 
 

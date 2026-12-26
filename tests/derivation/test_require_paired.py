@@ -74,6 +74,24 @@ def test_an_income_statement_without_withholding_names_the_withholding_fact() ->
     assert access.require_paired_findings == {"inc-1", "inc-2", "wh-1"}
 
 
+def test_income_required_wants_one_income_row_for_each_withholding_row() -> None:
+    access = AccessLog()
+    rows = {
+        INCOME: _rows(_row("inc-1", statement="s1"), _row("inc-3", statement="s3")),
+        OTHER: _rows(_row("oth-2", statement="s2")),
+        WITHHOLDING: _rows(_row("wh-1", statement="s1"), _row("wh-2", statement="s2")),
+    }
+    expr = {**_expr(), "income_required": True}
+    # s1 and s2 each have one of the two; s3 has income and nothing withheld, which is not a failure.
+    assert evaluate(expr, _env(rows), access) is True
+    assert access.require_paired_findings == {"inc-1", "inc-3", "oth-2", "wh-1", "wh-2"}
+    rows[WITHHOLDING] = _rows(_row("wh-1", statement="s1"), _row("wh-4", statement="s4"))
+    with pytest.raises(EvalBlocked) as raised:
+        evaluate(expr, _env(rows), AccessLog())
+    assert raised.value.category == BLOCK_ABSENT
+    assert raised.value.missing == [INCOME]
+
+
 def test_a_null_or_missing_key_names_the_finding() -> None:
     access = AccessLog()
     rows = {

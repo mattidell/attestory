@@ -96,6 +96,7 @@ _MAPPING_FILES = (
     "closure-mapping.scheduleb-adjustment.abp-adjustment.json",
 )
 _SUBTOTAL_RULE_FILES = (
+    "rule.f1099oid.boxes-on-forms.v1.json",
     "rule.f1099int-b1-subtotal.json",
     "rule.f1099int-b3-subtotal.json",
     "rule.f1099oid-subtotal.json",
@@ -360,7 +361,9 @@ def _run(
         reporting_year=reporting_year,
     )
     if with_line2b:
-        ctx = replace(ctx, closure_findings=closures, current_horizons=horizons)
+        # The report under test is keyed on its fact alone, so it can't be matched to a form.
+        on_forms = InputFinding("tax.us.2025.f1099int.boxes-on-forms", 1, "demo.finding.boxes-on-forms", "input")
+        ctx = replace(ctx, closure_findings=closures, current_horizons=horizons, inputs=[*ctx.inputs, on_forms])
         extra_inputs = [
             inp for inp in ctx.inputs if inp.symbol == "rounding.convention"
         ]

@@ -325,8 +325,9 @@ class Track2ScheduleDAndLine3b(unittest.TestCase):
         for name, source_set in subtotals:
             rule = _load(name)
             self.assertEqual(rule["value"]["op"], "add")
-            self.assertEqual((rule["pins"], rule["requires"]), ([], []))
-        # The box-2a guard is kept; box 1a had none.
+            self.assertEqual(rule["pins"], [])
+        # The box-2a guard is kept; box 1a waits only for a box with no main amount on its form.
+        self.assertEqual(_load("rule.f1099div-1a-subtotal.json")["requires"], [P + "f1099div.boxes-on-forms"])
         self.assertEqual(_load("rule.f1099div-2a-subtotal.json")["when"], {"op": "require_closed", "source_set": P + "f1099div.2a"})
         self.assertEqual(_load("rule.form1040-line3b.json")["value"]["op"], "round")
 
@@ -336,8 +337,10 @@ class Track4OtherAddingLines(unittest.TestCase):
 
     @staticmethod
     def _withholding(interest: float, dividends: float) -> list[dict[str, object]]:
-        acts = cc._add_member(w2g._w2g_return([]), P + "f1099int.b4", interest, close=True, tag="i4")
-        return cc._add_member(acts, P + "f1099div.b4", dividends, close=True, tag="v4")
+        acts = cc._add_member(w2g._w2g_return([]), P + "f1099int.b1", 0.0, close=True, tag="i1")
+        acts = cc._add_member(acts, P + "f1099int.b4", interest, close=True, tag="i4", form="i1")
+        acts = cc._add_member(acts, P + "f1099div.1a", 0.0, close=True, tag="v1")
+        return cc._add_member(acts, P + "f1099div.b4", dividends, close=True, tag="v4", form="v1")
 
     def test_line_25b_rounds_the_cents_sum_once(self) -> None:
         new = _run(self._withholding(100.40, 100.40), "d4")

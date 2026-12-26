@@ -2868,6 +2868,30 @@
     {
       "id": "tax.us.2025.input-question.w2-box1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099int-box1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099oid-box1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099div-box1a",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099g-box1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-ira-box1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ssa1099-box5",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -14274,9 +14298,87 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.boxes-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.boxes-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099oid.boxes-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.boxes-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099g.boxes-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.boxes-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.boxes-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099int-box1",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099oid-box1",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099div-box1a",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099g-box1",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-ira-box1",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ssa1099-box5",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "e6f49ee37b22e9bd1d6b587de99db180e2690e447d5ae2584f2e886ac54df462",
+  "package_checksum": "e4ed945fa7a15e34d4db7041c2629e02489342deded3cbf0c5bfe1769fc24485",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

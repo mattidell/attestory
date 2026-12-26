@@ -122,7 +122,8 @@ class LifecycleFixture(unittest.TestCase):
             parameters={},
             canon=self.canon,
             inputs=[
-                InputFinding("rounding.convention", "half_up", "f.rounding", "input")
+                InputFinding("rounding.convention", "half_up", "f.rounding", "input"),
+                InputFinding("tax.us.2025.f1099int.boxes-on-forms", 1, "f.boxes-on-forms", "input"),
             ],
             sources=[],
             adoption_pin={

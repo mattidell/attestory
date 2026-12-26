@@ -131,6 +131,7 @@ class RequirePairedExpr(Node):
     key: str
     withholding: str
     income: tuple[str, ...]
+    income_required: bool = False
 
 
 @dataclass(frozen=True, slots=True)

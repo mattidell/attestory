@@ -215,8 +215,7 @@ def test_a_blank_box_12_is_assumed_only_when_income_allows_a_credit() -> None:
 
 def test_box_12_without_its_form_asks_for_box_1() -> None:
     says = _line(_model(35000, {}, plans=((0, None), (-1500, None))))["says"]
-    assert says and "box 1 " in says[0]
-    assert _line(_model(60000, {}, plans=((0, None), (-1500, None)))) == {"value": 0, "says": []}
+    assert says and says[0].startswith("A Form W-2 has another box entered but not box 1.")
 
 
 def test_nothing_is_read_about_someone_who_can_be_claimed_or_is_too_young() -> None:

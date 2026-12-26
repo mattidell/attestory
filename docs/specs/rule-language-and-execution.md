@@ -123,7 +123,9 @@ A posture-gated binding may also carry `when_recorded`
 fact types, or one of those answers, is in the run, the default takes the other parameter's value and pins those
 findings; with no parameter it publishes nothing. It changes only the default:
 an answer the person gave is read as usual. `require_paired` treats a row that
-a posture-gated default answers as present.
+a posture-gated default answers as present. With `income_required` it runs the
+other way: every row of `withholding` needs a row of at least one `income` fact
+type on the same key, so a box can't count without its form.
 
 The core bindings gated this way are sixteen Form 1099-K
 (`f1099k-statement`), three Form 1098 (`f1098-statement`),
