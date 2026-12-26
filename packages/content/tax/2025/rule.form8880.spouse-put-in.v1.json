@@ -1,0 +1,226 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8880.spouse-put-in",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form8880.spouse-counted"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8880.spouse-counted"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.spouse-plan-pay"
+              }
+            ]
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.distributions"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gte",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.spouse-plan-pay"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.distributions"
+              }
+            },
+            "right": 2000
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.form8880.spouse-plan-pay"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.spouse-contributions-entered"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.spouse-contributions-entered"
+                  },
+                  "right": 0
+                }
+              ]
+            },
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                  },
+                  "right": 0
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
+                  },
+                  "right": {
+                    "op": "choose",
+                    "when": {
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "conditional_dependency_set",
+                          "condition": true,
+                          "members": [
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "compare",
+                          "cmp": "eq",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
+                          },
+                          "right": 1
+                        },
+                        {
+                          "op": "conditional_dependency_set",
+                          "condition": true,
+                          "members": [
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.form8880.taxpayer-contributions"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "then": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.taxpayer-contributions"
+                    },
+                    "else": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.form8880.spouse-contributions"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.spouse-contributions"
+              }
+            ]
+          },
+          "then": {
+            "op": "add",
+            "args": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.spouse-plan-pay"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.spouse-contributions"
+              }
+            ]
+          },
+          "else": 0
+        }
+      }
+    }
+  },
+  "publishes": "tax.us.2025.form8880.spouse-put-in",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8880.spouse-counted"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8880, line 3, for the spouse on a joint return: pay put into plans at work and what else was put in. What else is read only when pay put into plans, less what was taken out, is under the $2,000 limit."
+}

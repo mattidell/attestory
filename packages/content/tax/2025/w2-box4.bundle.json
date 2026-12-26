@@ -59,7 +59,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "On a joint return, this Form W-2 is the spouse's: yes, or no when it is the taxpayer's. The Social Security tax limit applies to each of them.",
+      "title": "This Form W-2 is the spouse's, on a joint return. It decides whose limit applies: for Social Security tax, for dependent care, and for the retirement savings credit.",
       "value_schema": {
         "enum": [
           "yes",

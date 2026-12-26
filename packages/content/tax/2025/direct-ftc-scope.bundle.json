@@ -166,7 +166,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Money the person who files put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax or Roth, or their own ABLE account for 2025, leaving out rollovers (Form 8880, line 3, column a). $0 means none.",
+      "title": "Money the person who files put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax, after tax or Roth, or their own ABLE account for 2025, leaving out rollovers and pay in box 12 of a Form W-2 (Form 8880, line 3, column a). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -177,7 +177,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You put no money of your own into a retirement plan or ABLE account for 2025. Check this if you have an IRA or a plan at work: at your income it can earn a credit."
+        "description": "You put no money of your own into a retirement plan or ABLE account for 2025, apart from what box 12 of a Form W-2 shows. Check this if you have an IRA or put after-tax money into a plan at work: at your income it can earn a credit."
       }
     },
     {
@@ -196,7 +196,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Money the spouse on a joint return put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax or Roth, or their own ABLE account for 2025, leaving out rollovers (Form 8880, line 3, column b). $0 means none.",
+      "title": "Money the spouse on a joint return put into a traditional or Roth IRA, a 401(k), 403(b), 457(b), SEP, SIMPLE, Thrift Savings Plan or similar plan at work, before tax, after tax or Roth, or their own ABLE account for 2025, leaving out rollovers and pay in box 12 of a Form W-2 (Form 8880, line 3, column b). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -207,7 +207,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "Your spouse put no money of their own into a retirement plan or ABLE account for 2025. Check this if they have an IRA or a plan at work: at your income it can earn a credit."
+        "description": "Your spouse put no money of their own into a retirement plan or ABLE account for 2025, apart from what box 12 of a Form W-2 shows. Check this if they have an IRA or put after-tax money into a plan at work: at your income it can earn a credit."
       }
     },
     {

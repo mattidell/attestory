@@ -1,0 +1,99 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.w2.spouse-box12-total",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.w2.spouse-box12-total",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "What box 12 of the spouse's Forms W-2 shows was put into retirement plans.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "recorded",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.w2.box12-retirement-plan-pay",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.w2.spouse-box12",
+            "subject": {
+              "id": "tax.us.2025.w2.box12-retirement-plan-pay",
+              "version": "v1"
+            }
+          }
+        ],
+        "requires": [],
+        "pins": [],
+        "when": {
+          "op": "require_closed",
+          "source_set": "tax.us.2025.w2-box12"
+        },
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "collect",
+              "name": "tax.us.2025.w2.spouse-box12",
+              "source_set": "tax.us.2025.w2-box12"
+            }
+          ]
+        }
+      },
+      {
+        "id": "inert",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.f1098.inert-path-unwritten",
+              "version": "v2"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT"
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "w2-spouse-box12-total-inert-path-conflict"
+      ],
+      "pins": []
+    }
+  }
+}

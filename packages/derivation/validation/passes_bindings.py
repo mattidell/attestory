@@ -37,6 +37,7 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.form2441.benefits-carried-in",
     "tax.us.2025.form2441.other-earnings",
     "tax.us.2025.w2.box10-dependent-care-benefits",
+    "tax.us.2025.w2.box12-retirement-plan-pay",
     "tax.us.2025.f1099int.box2-early-withdrawal-penalty",
     "tax.us.2025.f1099oid.box3-early-withdrawal-penalty",
     "tax.us.2025.f1099r.ira-box4-withholding",

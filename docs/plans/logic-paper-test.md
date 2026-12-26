@@ -605,8 +605,8 @@ Each item is its own reviewed change, and each gets a logic review.
        joint return a "yes" about either gives neither the credit.
      - On a joint return what both took out counts against each. The form leaves out a year
        the two didn't file together, and the app doesn't ask about it.
-     - Pay put into a plan at work is in box 12 of Form W-2, which isn't recorded, so the
-       person adds it up. *Planned,* with the other boxes.
+     - Pay put into a plan at work is in box 12 of Form W-2. The person added it up at
+       first, and now it is recorded on each form, as its own topic below.
      - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added
        back before the income limit. Nothing checks for it here.
    - *Dependent care. Built.* The person filled in both pages of Form 2441 and entered two
@@ -701,6 +701,28 @@ Each item is its own reviewed change, and each gets a logic review.
        business, a share of a condominium's costs, a couple with two main homes, costs
        covered by a subsidized energy loan, and electrical work put in a year before what it runs.
      - Solar panels, batteries and the rest of Part I still stop the return.
+   - *Box 12 of Form W-2, for retirement plans. Built.* What someone puts into a plan at work
+     is printed on the form, but the app asked them for one total that mixed it with IRAs.
+     Now:
+     - Each Form W-2 has its retirement plan amount from box 12. It is read, and a blank one
+       assumed to be $0, only when income allows the retirement savings credit.
+     - The question about other money put in leaves box 12 out. It is read only when box 12,
+       less what was taken out, is under the $2,000 limit.
+     - On a joint return the app asks whose form each one is only when box 12 has an amount.
+       It is the same answer dependent care and Social Security tax use.
+     Decided provisionally:
+     - One amount for each form: the codes for retirement plans, added up. The person adds
+       them. Under code G they count only a state or local government's plan, and leave out
+       what the employer added.
+     - After-tax money put into a plan at work isn't in box 12, so the question about other
+       money covers it.
+     - The other codes aren't recorded: health savings (W), adoption (T), Social Security
+       tax not collected (A, B, M, N) and the rest. Each is planned with the topic that
+       reads it.
+     - With one spouse's form and a small amount, whose it is often can't change the credit.
+       The app asks anyway.
+     - The amount for other money put in used to include box 12. One saved before this
+       change isn't corrected. The committed saved returns only have $0 there.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1048,6 +1070,21 @@ Each item is its own reviewed change, and each gets a logic review.
     in. *Fixed* in both.
   - Electrical work is taken to be for whatever it could run on the list. The person can't
     say otherwise except by taking it off. *Provisional.*
+- **Step 6, box 12 of Form W-2.** Plan pay was tried at $0, below and above the limit, on one
+  to three forms, for one person and a couple, with other money put in and taken out. 480
+  returns made up at random matched a separate version of Form 8880.
+  - An amount printed on a form was asked for from memory, inside a total. *Fixed.*
+  - Someone at the $2,000 limit from work alone was still asked about IRAs. *Fixed.*
+  - Someone could count box 12 again in the other total. The question says to leave it out,
+    and nothing checks it. *Provisional.*
+  - Box 12 on a slip with no wages on record still counted. *Fixed:* it asks for box 1. Tax
+    withheld in box 2 of such a slip still counts. *Planned,* for every box.
+  - Someone who can be claimed as a dependent was asked whose each form is, and someone too
+    young for the credit was asked about IRAs and assumed not to be a student. None of it
+    could matter. *Fixed:* both are settled first.
+  - On a joint return with an IRA deduction, what a spouse too young for the credit put in is
+    still read, and assumed to be $0. It can explain the deduction, so the other spouse
+    isn't asked. *Kept,* because leaving it out would assume $0 without saying so.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

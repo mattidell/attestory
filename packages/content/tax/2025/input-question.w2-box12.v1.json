@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.w2.box12-retirement-plan-pay",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.w2-box12",
+  "question": "Enter what box 12 of each Form W-2 you or your spouse received for 2025 shows for retirement plans: the amounts with codes D, E, F, G, H, S, AA, BB and EE, added up. If box 12 has none of these codes, enter $0. Count code G only for a state or local government's plan, and leave out anything the employer added.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}
