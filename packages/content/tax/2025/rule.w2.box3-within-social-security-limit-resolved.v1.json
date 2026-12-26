@@ -43,9 +43,20 @@
       ],
       "description": "Nobody with more than one Form W-2 has more than $176,100 in box 3 altogether. Check this if pay went into a retirement plan at work, which is in box 3 but not in box 1."
     },
-    "combine": "all",
-    "children": [],
-    "left_with_person": [],
+    "combine": "any_proves",
+    "children": [
+      {
+        "symbol": "tax.us.2025.w2.box1-settles-box3",
+        "qualifies": [
+          1
+        ],
+        "fails": [],
+        "description": "Box 1 of all the Forms W-2 adds up to half the limit or less."
+      }
+    ],
+    "left_with_person": [
+      "Deferred pay outside a retirement plan can be in box 3 and not in box 1, with no yearly limit. Answer for box 3 if a form has any."
+    ],
     "standing_default": {
       "posture": {
         "id": "tax.us.2025.posture.ordinary-defaults",
@@ -55,5 +66,5 @@
       "value": "yes"
     }
   },
-  "notes": "Box 1 is within the limit on wages for Social Security tax. Box 3 can still be over it. Read only when someone could have more than one Form W-2 and no box 4 is entered."
+  "notes": "Box 1 is within the limit on wages for Social Security tax, and box 3 can still be over it. Applies only when there is more than one Form W-2 and no box 4 is entered."
 }

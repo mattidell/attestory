@@ -1,0 +1,62 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.w2.box1-settles-box3",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.wages.total-w2-box1",
+    "tax.us.2025.w2.box3-answered"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.w2.box3-answered"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "lte",
+          "left": {
+            "op": "multiply",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.wages.total-w2-box1"
+            },
+            "right": 2
+          },
+          "right": {
+            "op": "parameter",
+            "parameter_id": "tax.us.2025.parameter.social-security-wage-base-2025"
+          }
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.w2.box1-settles-box3",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.wages.total-w2-box1",
+      "tax.us.2025.w2.box3-answered"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when box 1 of all the Forms W-2 adds up to half the limit on wages for Social Security tax or less, and nothing is answered about box 3. Pay put into a retirement plan is in box 3 but not box 1, and its yearly limits are under the other half. Deferred pay outside those plans has no limit, so an answer about box 3 always comes first."
+}

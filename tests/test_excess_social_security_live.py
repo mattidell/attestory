@@ -141,3 +141,8 @@ def test_forms_not_assumed_complete_are_confirmed_first() -> None:
     off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "w2", "value": "off"}]}}
     says = _line((100000, 6200, None), (100000, 6200, None), answers=off)["says"]
     assert len(says) == 1 and says[0].startswith("Have you recorded")
+
+
+def test_an_answer_about_box_3_comes_before_low_wages() -> None:
+    says = _line((30000, None, None), (20000, None, None), answers={"w2.box3-within-social-security-limit": "no"})["says"]
+    assert len(says) == 1 and says[0].startswith(ASK4)

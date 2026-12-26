@@ -13284,6 +13284,18 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.w2.box3-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.box1-settles-box3",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.w2.box3-within-social-security-limit-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -13296,7 +13308,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "23e99bc56446f2510555961af2da5c114eabe62e6c1b860cd275626ed79e126b",
+  "package_checksum": "d9ae4f63a7d45b898674e7230e510f64d90b22d268239ad3c95e1d83acb0bd65",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

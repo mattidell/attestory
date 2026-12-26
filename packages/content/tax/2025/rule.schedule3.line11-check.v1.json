@@ -83,27 +83,7 @@
         },
         "else": 0
       },
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "lte",
-          "left": {
-            "op": "multiply",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.wages.total-w2-box1"
-            },
-            "right": 2
-          },
-          "right": {
-            "op": "parameter",
-            "parameter_id": "tax.us.2025.parameter.social-security-wage-base-2025"
-          }
-        },
-        "then": 0,
-        "else": 1
-      }
+      "else": 1
     }
   },
   "publishes": "tax.us.2025.schedule3.line11-check",
@@ -115,5 +95,5 @@
     ]
   },
   "citations": [],
-  "notes": "0 with one Form W-2 or none, where no credit is possible, and when no box 4 is entered and box 1 adds up to half the limit below or less: what is in box 3 but not box 1, mostly pay put into a retirement plan, has yearly limits well under the other half. 1 when box 1 stays within the 2025 limit on wages for Social Security tax, $176,100, and no box 4 is entered; box 3 can still be higher, so that is assumed or asked. Otherwise the number of people whose forms are checked, plus 1: 2 for one person, 3 on a joint return."
+  "notes": "0 with one Form W-2 or none, where no credit is possible. 1 when box 1 stays within the 2025 limit on wages for Social Security tax, $176,100, and no box 4 is entered; box 3 can still be higher, so that is assumed or asked. Otherwise the number of people whose forms are checked, plus 1: 2 for one person, 3 on a joint return."
 }
