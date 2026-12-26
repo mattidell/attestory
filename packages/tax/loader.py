@@ -146,7 +146,7 @@ _WITHHOLDING_STATEMENT_QUESTION_ENTITIES: dict[str, dict[str, str]] = {
 }
 
 # The rule whose block names the statements still waiting for an answer: Form
-# 1040 line 25b for withholding, and Form 8995 line 15 for section 199A
+# 1040 line 25b for withholding, Form 8995 line 15 for section 199A
 # dividends, and Schedule 1 line 18 for early withdrawal penalties.
 _LINE_25B = "tax.us.2025.rule.form1040-line25b"
 STATEMENT_QUESTION_RULE: Mapping[str, str] = {
