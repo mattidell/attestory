@@ -59,7 +59,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "User-attested closure of the Form 1099-DIV box-7 source family for 2025, keyed on the family membership horizon current at attestation (ADR-0017): true asserts every furnished 1099-DIV box-7 amount is recorded as of that horizon. This claim covers box 7 only — never boxes 1a/1b/2a/12, residual recorded box 3, or Schedule 3 / Form 1040 credit completeness. A later membership transition displaces this closure through horizon succession; re-attestation on the successor horizon is required.",
+      "title": "User-attested closure of the Form 1099-DIV box-7 source family for 2025, keyed on the family membership horizon current at attestation (ADR-0017): true asserts every furnished 1099-DIV box-7 amount is recorded as of that horizon. This claim covers box 7 only — never boxes 1a/1b/2a/12, any other box, or Schedule 3 / Form 1040 credit completeness. A later membership transition displaces this closure through horizon succession; re-attestation on the successor horizon is required.",
       "value_schema": {
         "type": "boolean"
       },

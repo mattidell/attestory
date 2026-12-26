@@ -1,7 +1,7 @@
 """Track 1 Dividends and Schedule B Slice: schema citizens (ADR-0035/0036).
 
 On the current core (v1): content is read through ``tests/core_v1.py``. The
-dividend universe has five composable boxes (1a, 1b, 2a, 12, 7) and records
+dividend universe has six composable boxes (1a, 1b, 2a, 12, 7, 5) and records
 only box 3; the recorded-boxes fact type lives in the box 7 bundle.
 """
 
