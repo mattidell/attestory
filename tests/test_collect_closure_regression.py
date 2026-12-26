@@ -126,7 +126,7 @@ def _flagged_attachments(package: Path) -> set[str]:
 # - Two sets from HELD_DOWNSTREAM still over-approximated by the static graph
 #   (f1099div.7 is now guarded directly on v1; the other two are confirmed live in
 #   tests/test_closure_live_confirmation.py and tests/test_closure_question_coverage.py).
-# - Six sets added after v63 whose closure/readiness guards live in nested expressions or
+# - Nine sets added after v63 whose closure/readiness guards live in nested expressions or
 #   downstream rules rather than a top-level require_closed on the collecting rule itself.
 # Pinning the exact set ensures any newly introduced unguarded bound-line collect fails here.
 KNOWN_BOUND_LINE_SURVEY_V1 = {
@@ -137,6 +137,9 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "f1099b.covered-st",
         "f1099int.b8",
         "w2-box2",
+        "w2-box4",
+        "w2-box5",
+        "w2-box6",
     )
 }
 

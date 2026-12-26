@@ -9,7 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form8959.medicare-wages-entered",
+    "tax.us.2025.form8959.needed",
     "rounding.convention"
   ],
   "pins": [],
@@ -17,120 +17,76 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form8959.medicare-wages-entered"
-      },
-      "right": 1
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.needed"
+          },
+          "right": 1
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.w2.box5-total"
+            },
+            {
+              "op": "ref",
+              "name": "filing_status"
+            }
+          ]
+        }
+      ]
     },
     "then": {
-      "op": "choose",
-      "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8959.medicare-wages"
-              }
-            ]
-          },
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "filing_status"
-              }
-            ]
-          }
-        ]
+      "op": "round",
+      "mode": {
+        "op": "ref",
+        "name": "rounding.convention"
       },
-      "then": {
-        "op": "round",
-        "mode": {
-          "op": "ref",
-          "name": "rounding.convention"
-        },
-        "value": {
-          "op": "multiply",
-          "left": {
-            "op": "max",
-            "args": [
-              {
-                "op": "subtract",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8959.medicare-wages"
-                },
-                "right": {
-                  "op": "parameter",
-                  "key": {
-                    "op": "ref",
-                    "name": "filing_status"
-                  },
-                  "parameter_id": "tax.us.2025.parameter.additional-medicare-threshold-2025"
-                }
+      "value": {
+        "op": "multiply",
+        "left": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.w2.box5-total"
               },
-              0
-            ]
-          },
-          "right": {
-            "op": "parameter",
-            "key": "additional_medicare",
-            "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
-          }
-        }
-      },
-      "else": 0
-    },
-    "else": {
-      "op": "choose",
-      "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8959.needed"
+              "right": {
+                "op": "parameter",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                },
+                "parameter_id": "tax.us.2025.parameter.additional-medicare-threshold-2025"
               }
-            ]
-          },
-          {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.form8959.needed"
             },
-            "right": 1
-          }
-        ]
-      },
-      "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.form8959.medicare-wages"
-        ]
-      },
-      "else": 0
-    }
+            0
+          ]
+        },
+        "right": {
+          "op": "parameter",
+          "key": "additional_medicare",
+          "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
+        }
+      }
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.schedule2.line11-additional-medicare-tax",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8959.medicare-wages-entered",
+      "tax.us.2025.form8959.needed",
       "rounding.convention"
     ]
   },
@@ -140,5 +96,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 2, line 11 (Form 8959, Part I): 0.9% of Medicare wages over the limit for the filing status. $0 when box 1 wages are within the limit and box 5 is not entered. Tips, self-employment and railroad compensation are not included."
+  "notes": "Schedule 2, line 11 (Form 8959, Part I): 0.9% of the Medicare wages in box 5 over the limit for the filing status. $0 when nothing on the Forms W-2 suggests they are over it. Tips, self-employment and railroad compensation are not included."
 }

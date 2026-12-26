@@ -402,8 +402,9 @@ Each item is its own reviewed change, and each gets a logic review.
      - Net investment income tax is worked out from the interest, dividends, capital
        gains and income already on record. Nothing is asked while assumptions are on.
      - When box 1 wages are over the Additional Medicare Tax limit, or one Form W-2 has
-       more than $200,000 in box 1, the page asks what boxes 5 and 6 add up to. Those
-       two amounts give the tax, and what was already withheld for it on line 25c.
+       more than $200,000 in box 1, the page asks for boxes 5 and 6 of each form. So does
+       entering a box 5, or a box 6 over $2,900. Those amounts give the tax, and what was
+       already withheld for it on line 25c.
      - The question about other taxes no longer counts these two.
      Decided provisionally:
      - Box 5 can be over the limit while box 1 is not, because pay put into a retirement
@@ -413,7 +414,6 @@ Each item is its own reviewed change, and each gets a logic review.
        assumed $0. That can only make the tax too high, never too low.
      - The page says to attach Schedule 2 and Form 8959 or 8960. The app doesn't produce
        them.
-     - Left open: boxes 5 and 6 are totals, not part of each Form W-2. *Planned.*
      - Left open: self-employment, household employees, early withdrawals and the rest
        still stop the return.
    - *Tips, overtime and car loan interest. Built.* One question asked whether any of the
@@ -535,6 +535,18 @@ Each item is its own reviewed change, and each gets a logic review.
        deduct half of it, without a business. The business question counts that pay, and
        pay as a statutory employee, as self-employment.
      - Self-employment itself still isn't worked out. *Planned.*
+   - *Medicare wages and tax on each Form W-2. Built.* Boxes 5 and 6 were entered as two
+     totals for Additional Medicare Tax. The child tax credit recorded box 6 again, on each
+     form, and never asked for it in words. Now:
+     - Each box is recorded once, on its form, and the app adds the forms up.
+     - Boxes 4, 5 and 6 each have a question, asked only when a tax or credit needs them.
+     - Box 6 over $2,900 on one form means box 5 is over $200,000, even when box 1 is not.
+       The app then asks for box 5 instead of assuming it is within the limit.
+     Decided provisionally:
+     - A form missing its box 5 waits once any other form has one.
+     - Box 5 below box 1 still isn't questioned.
+     - Left open: Social Security tax withheld over the limit is still a total the person
+       works out. Box 4 of each form would give it, with whose form it is. *Planned* next.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -810,6 +822,16 @@ Each item is its own reviewed change, and each gets a logic review.
   - The business deduction question also asks about a business, a partnership and a rental.
     With none on Schedule 1, only a loss left over from an earlier year and dividends passed
     through an estate or trust remain to ask. *Planned.*
+- **Step 6, Medicare wages and tax on each Form W-2.** One and two forms were tried with
+  each box entered, missing and mixed, for one person and a couple.
+  - Box 6 had two places, so the two could disagree. *Fixed.*
+  - The refundable child tax credit could wait for box 4 or box 6 without a question to
+    show. *Fixed.*
+  - A box 6 larger than box 1 explains was ignored without box 5. *Fixed* for one form over
+    $200,000. Two forms that pass the limit only together still aren't noticed.
+    *Provisional.*
+  - Box 6 isn't checked against 1.45% of box 5 on the same form, so the two can disagree.
+    *Planned.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

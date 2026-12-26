@@ -35,7 +35,7 @@
     "children": [],
     "left_with_person": [
       "Self-employment, a household employee and early retirement withdrawals are things only you know about.",
-      "Box 5 of a Form W-2 can be more than box 1. Unless you enter it, it is taken to be within the Additional Medicare Tax limit when box 1 is."
+      "Box 5 of a Form W-2 can be more than box 1. While it is not entered, it is taken to be within the Additional Medicare Tax limit, unless box 1 adds up to more than the limit, or one form has more than $200,000 in box 1 or more than $2,900 in box 6."
     ],
     "standing_default": {
       "posture": {

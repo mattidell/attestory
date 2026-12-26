@@ -1,6 +1,6 @@
 {
   "schema": "rule-artifact.v1",
-  "id": "tax.us.2025.rule.form8959.medicare-tax-withheld-entered",
+  "id": "tax.us.2025.rule.form8959.a-slip-withheld-more",
   "version": "v1",
   "scope": {
     "tax_year": 2025,
@@ -11,13 +11,13 @@
   "requires": [],
   "pins": [],
   "when": true,
-  "publishes": "tax.us.2025.form8959.medicare-tax-withheld-entered",
+  "publishes": "tax.us.2025.form8959.a-slip-withheld-more",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": []
   },
   "citations": [],
-  "notes": "1 when the Medicare tax withheld in box 6 is entered.",
+  "notes": "1 when any Form W-2 has more in box 6 than 1.45% of $200,000.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",
@@ -28,16 +28,40 @@
           "kind": "source_nonempty",
           "member_fact_types": [
             {
-              "id": "tax.us.2025.form8959.medicare-tax-withheld",
+              "id": "tax.us.2025.w2.box6-medicare",
               "version": "v1"
             }
           ]
         },
-        "reads_subject_results": [],
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.form8959.slip-tax-within-limit",
+            "subject": {
+              "id": "tax.us.2025.w2.box6-medicare",
+              "version": "v1"
+            }
+          }
+        ],
         "requires": [],
         "pins": [],
         "when": true,
-        "value": 1
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.form8959.slip-tax-within-limit",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          "then": 0,
+          "else": 1
+        }
       },
       {
         "id": "inert",
@@ -71,7 +95,7 @@
     "refusal": {
       "code": "DEPENDENCY_INVALID",
       "missing": [
-        "form8959-medicare-tax-withheld-entered-inert-path-conflict"
+        "form8959-a-slip-withheld-more-inert-path-conflict"
       ],
       "pins": []
     }

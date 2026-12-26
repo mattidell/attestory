@@ -1,0 +1,16 @@
+{
+  "schema": "source-family.v1",
+  "id": "tax.us.2025.w2-box5",
+  "version": "v1",
+  "title": "Form W-2 box 5 statement items, tax year 2025",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "member_predicate": {
+    "fact_type": "tax.us.2025.w2.box5-medicare-wages"
+  },
+  "authorizes_subtotal": "tax.us.2025.w2.box5-total",
+  "closure_claim": "Every amount of Medicare wages and tips in box 5 of a Form W-2 furnished to the taxpayer for tax year 2025 is recorded as a statement item as of the keyed horizon. Box 5 only."
+}

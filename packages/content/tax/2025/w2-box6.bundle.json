@@ -26,7 +26,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Form W-2 box 6 (Medicare tax withheld in box 6 (Schedule 8812 line 21, with Additional Medicare Tax withheld)) of one W-2 slip: keyed by employer, tax year and the W-2-slip thing, same identity as box 1 (tax.us.2025.w2.box1-wages). A separate fact and a separate family, closed independently, as box 2 is (Track 1b). Two same-employer slips are two facts; a corrected value supersedes under this policy (ADR-0011).",
+      "title": "Medicare tax withheld in box 6 of one Form W-2, including any Additional Medicare Tax (Form 8959, line 19; Schedule 8812, line 21), on the same slip as box 1 (tax.us.2025.w2.box1-wages).",
       "value_schema": {
         "minimum": 0,
         "type": "number"

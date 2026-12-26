@@ -1456,6 +1456,11 @@
       "version": "v2"
     },
     {
+      "checksum": "915bac68b5e70b5c97f645f075f90feace6ba678b6bf57e707c0d7ce743d4d00",
+      "id": "tax.us.2025.closure-mapping.w2-box5",
+      "version": "v1"
+    },
+    {
       "checksum": "74016af23d9a2cd669c19087b407b5e6cb7b995269bddb04e8b22aeec7035c1a",
       "id": "tax.us.2025.closure-mapping.w2-box6",
       "version": "v2"
@@ -2831,16 +2836,6 @@
       "version": "v1"
     },
     {
-      "checksum": "9357aef4be91c36c510d1aa320b9245a7d0206f61fbe4c2b33229e47a5efbd36",
-      "id": "tax.us.2025.input-question.form8959-medicare-tax-withheld",
-      "version": "v1"
-    },
-    {
-      "checksum": "514d93b693761a1cafaa65c3642afcc883985cefb4089ca7df8ca6f1071267bc",
-      "id": "tax.us.2025.input-question.form8959-medicare-wages",
-      "version": "v1"
-    },
-    {
       "checksum": "7b492956f217aeeab3de2ead9afb9e001b940b04812edd51518f15e586b6feb1",
       "id": "tax.us.2025.input-question.form8960-deductions",
       "version": "v1"
@@ -3346,6 +3341,21 @@
       "version": "v1"
     },
     {
+      "checksum": "cf2ec113885ac765cced3a00bf6e3efa7ce60bf781ada17e0a417e3cbabc36e6",
+      "id": "tax.us.2025.input-question.w2-box4",
+      "version": "v1"
+    },
+    {
+      "checksum": "ae3c15144757966e80d97378a30b4abf8123f2fad8aa2849cb96aace616d719e",
+      "id": "tax.us.2025.input-question.w2-box5",
+      "version": "v1"
+    },
+    {
+      "checksum": "e77fb964ccd1bbc512698befbc246d440e41384e46cba62d8ef48a743a59ca6e",
+      "id": "tax.us.2025.input-question.w2-box6",
+      "version": "v1"
+    },
+    {
       "checksum": "b030638c92172da478a671d1ebb2fe2447a0a7762e9e7c0f688dea39103b328d",
       "id": "tax.us.2025.input-question.w2g-scope-no-sch1-other-income-except-w2g",
       "version": "v1"
@@ -3746,7 +3756,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a7107622d1a620eb76d5e9addbab2f6ae20e5740629826cb69e2dc69d2450624",
+      "checksum": "4e33eeeb090bfdc16ed0d85998f40ac6203a903f3a363fa96f206ec970abb7a0",
       "id": "tax.us.2025.refund-or-amount-owed-questions.vocabulary",
       "version": "v1"
     },
@@ -5816,8 +5826,13 @@
       "version": "v3"
     },
     {
-      "checksum": "4caade2555c698649de28f3f764a4a2ec92324379f503912e49b6ba9f8e5dd8d",
+      "checksum": "3e6c861daa03767d74cac6221b7b5de98c31351ddf1091ca5ce91b42f68eaf78",
       "id": "tax.us.2025.rule.form8959-line24",
+      "version": "v1"
+    },
+    {
+      "checksum": "c41114378539579ba113ef629b63cf39097dbdf04137ad051f7e5edd1be3b779",
+      "id": "tax.us.2025.rule.form8959.a-box-5-entered",
       "version": "v1"
     },
     {
@@ -5826,18 +5841,18 @@
       "version": "v1"
     },
     {
-      "checksum": "78b9350c367c862719531d484782a72e53b56850ba02346120b75b18dbc89c4e",
-      "id": "tax.us.2025.rule.form8959.medicare-tax-withheld-entered",
+      "checksum": "5e9468c1a89f6a8697fc8714e576b55fa467371dcbd92e0d0db9fde3902db797",
+      "id": "tax.us.2025.rule.form8959.a-slip-withheld-more",
       "version": "v1"
     },
     {
-      "checksum": "ca124eb4154225aa59fadb25b1188325a2d88fb8e07b2b9726b64a89a0c5f0fd",
-      "id": "tax.us.2025.rule.form8959.medicare-wages-entered",
-      "version": "v1"
-    },
-    {
-      "checksum": "5c00a8d0a47e2759ea35fbfa71c24b693797a3f278ff47d216794214bbe1c332",
+      "checksum": "ce67e8f1d52457bbad9f1e4fa8fef2421956d6dade19066e028e76d7b7430e7c",
       "id": "tax.us.2025.rule.form8959.needed",
+      "version": "v1"
+    },
+    {
+      "checksum": "8e01c366dcff8a8886dea71750db83fb0ea5e88f6f40e0dbd32b7754d93c205a",
+      "id": "tax.us.2025.rule.form8959.slip-tax-within-limit",
       "version": "v1"
     },
     {
@@ -6621,7 +6636,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f54e4db29c0ac63c2c2e8337519f71f8bb58d76f45eaa337c56c32989aad0cf7",
+      "checksum": "88dc03a33078bafb5429b7bad57dc3c1823580de64c9e4892c4c4751b5cd1c39",
       "id": "tax.us.2025.rule.schedule2-line11",
       "version": "v1"
     },
@@ -6636,7 +6651,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6c865fdb379f66d0adb6031628c823a4e23268a9c762f6b883509a9291839dd6",
+      "checksum": "ccf7ae68966ab6c08b3ed5a3fa69def6e903ff538ae3eec0542c5f0a48533c53",
       "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-resolved",
       "version": "v1"
     },
@@ -7081,12 +7096,17 @@
       "version": "v2"
     },
     {
-      "checksum": "a463643f89a59a8f6014d395f10f84e6960d53816ab5cf52f7ea78f9e0b395f4",
+      "checksum": "8e2a92452a5dde43cc28fd670ac190fd4cdfa7e0fbbb59f65c9a3df6b2742976",
       "id": "tax.us.2025.rule.w2-box4-total",
       "version": "v2"
     },
     {
-      "checksum": "fd3cc4482fb31f40054b92e38b56521aeb7cd325cf5ec2b1fd81bd652a7e58ef",
+      "checksum": "6a624cbb372f2a0a3074d7b1056092f30037134a7cc22541843c55d7e7c93f63",
+      "id": "tax.us.2025.rule.w2-box5-total",
+      "version": "v1"
+    },
+    {
+      "checksum": "a8471b55275a5d98ac0451e020c6b8d2ca19290b24db1f564d68105a07515e78",
       "id": "tax.us.2025.rule.w2-box6-total",
       "version": "v2"
     },
@@ -7331,7 +7351,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8ed9f24197aec49311db3aa7230dad3881927da09a6b9c8d50fc98909a6a70b5",
+      "checksum": "c0d46297c2bf287f30cbd071c3487ca3b642c7f37dc1a0cb8b7ea676840e412d",
       "id": "tax.us.2025.schedule2.line-11",
       "version": "v1"
     },
@@ -7506,12 +7526,22 @@
       "version": "v1"
     },
     {
+      "checksum": "ea9da9813371de2ddc3142126444579441f2e5733b56deaad5cd99016c88c779",
+      "id": "tax.us.2025.w2-box5",
+      "version": "v1"
+    },
+    {
+      "checksum": "de54fe517066c87aadd2e3b4e5c04be0f67fd679c44aa56e1d7cdc553cc1ff17",
+      "id": "tax.us.2025.w2-box5.vocabulary",
+      "version": "v1"
+    },
+    {
       "checksum": "a47cc5661d3b19835bf4b88844c39c31110f0ea90e3731aae1176d15b127f394",
       "id": "tax.us.2025.w2-box6",
       "version": "v1"
     },
     {
-      "checksum": "b6b0972f907a28e6d2ab59d59faa58d1728f53dfd1cdaa04744d622f95437570",
+      "checksum": "b5c947911407216d91e29caf7b15dcb55259dbabd087d85057366d3b0fd43661",
       "id": "tax.us.2025.w2-box6.vocabulary",
       "version": "v1"
     },
@@ -7536,7 +7566,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d7a6af585f69f7587553ac6c5d5b1773e5c3270d3324842df0d0058817de8045",
+      "checksum": "5825b51556e39f96908795f4af36ae7946ef876adfc4a91bec99b2c29630afc2",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -7553,7 +7583,7 @@
   ],
   "packages": [
     {
-      "checksum": "a853f9fb2e376b53d6365cd47b7641d4321caa5c56a52409a39b5e5008f4e400",
+      "checksum": "5b721a7a90476ea101ea487ea0780bc661e707e7a4c5c4c9c43db0ce10388e8b",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

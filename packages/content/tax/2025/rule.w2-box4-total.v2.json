@@ -12,7 +12,7 @@
     }
   ],
   "id": "tax.us.2025.rule.w2-box4-total",
-  "notes": "W-2 box 4 total for Schedule 8812 line 21 (Part II-B). Publishes only when the number of box-4 statements equals the number of box-1 statements ($0 is a valid answer); a box-1 W-2 without its box-4 answer raises DEPENDENCY_ABSENT naming tax.us.2025.w2.box4-social-security. Read only on the Part II-B path. Read only when Schedule 8812 Part II-B is needed (the when is evaluated first; a count or box answer is read only on that path). Core v66 (itemization-cents, Track 4): this subtotal no longer rounds. It publishes the sum with cents; the line that adds it rounds the total once (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). Its guards are unchanged.",
+  "notes": "Social Security tax withheld in box 4 of the Forms W-2, added up with cents for Schedule 8812, line 21. Worked out only when Part II-B of that schedule is needed. Every Form W-2 with box 1 needs its box 4 then, and $0 is an answer.",
   "pins": [
     {
       "id": "tax.us.2025.ctc.sch8812.part-ii-b-needed",
@@ -55,27 +55,34 @@
         "right": 1
       },
       {
+        "op": "any",
         "args": [
           {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.w2.box4-social-security",
-              "op": "count",
-              "source_set": "tax.us.2025.w2-box4"
-            },
-            "op": "compare",
-            "right": {
-              "name": "tax.us.2025.w2.box1-wages",
-              "op": "count",
-              "source_set": "tax.us.2025.w2"
-            }
+            "op": "all",
+            "args": [
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.w2-box4"
+              },
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.w2"
+              },
+              {
+                "op": "require_paired",
+                "key": "w2-slip",
+                "withholding": "tax.us.2025.w2.box4-social-security",
+                "income": [
+                  "tax.us.2025.w2.box1-wages"
+                ]
+              }
+            ]
           },
           {
-            "name": "tax.us.2025.w2.box4-social-security",
-            "op": "ref"
+            "op": "ref",
+            "name": "tax.us.2025.w2.box4-social-security"
           }
-        ],
-        "op": "any"
+        ]
       }
     ],
     "op": "all"

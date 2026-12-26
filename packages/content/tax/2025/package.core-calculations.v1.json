@@ -2662,14 +2662,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.form8959-medicare-wages",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.form8959-medicare-tax-withheld",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.form8960-deductions",
       "version": "v1"
     },
@@ -2763,6 +2755,22 @@
     },
     {
       "id": "tax.us.2025.input-question.f1099div-box5",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box5.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box5",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box6",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box4",
       "version": "v1"
     }
   ],
@@ -12519,33 +12527,9 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.form8959-medicare-wages",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.form8959-medicare-tax-withheld",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.form8960-deductions",
       "role": "input-question",
       "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.form8959.medicare-wages-entered",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.form8959.medicare-tax-withheld-entered",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
@@ -13171,9 +13155,69 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box5.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.w2-box5",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.w2-box5",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2-box5-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box5",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box6",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.w2-box4",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8959.slip-tax-within-limit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8959.a-slip-withheld-more",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8959.a-box-5-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "a853f9fb2e376b53d6365cd47b7641d4321caa5c56a52409a39b5e5008f4e400",
+  "package_checksum": "5b721a7a90476ea101ea487ea0780bc661e707e7a4c5c4c9c43db0ce10388e8b",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

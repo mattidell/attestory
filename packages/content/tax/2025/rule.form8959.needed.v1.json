@@ -10,73 +10,102 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.wages.total-w2-box1",
-    "tax.us.2025.form8959.a-slip-over-the-limit"
+    "tax.us.2025.form8959.a-slip-over-the-limit",
+    "tax.us.2025.form8959.a-slip-withheld-more",
+    "tax.us.2025.form8959.a-box-5-entered"
   ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "lte",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.wages.total-w2-box1"
-      },
-      "right": {
-        "op": "parameter",
-        "key": "married_filing_separately",
-        "parameter_id": "tax.us.2025.parameter.additional-medicare-threshold-2025"
-      }
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.a-box-5-entered"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.a-slip-withheld-more"
+          },
+          "right": 1
+        }
+      ]
     },
-    "then": 0,
+    "then": 1,
     "else": {
       "op": "choose",
       "when": {
         "op": "compare",
-        "cmp": "eq",
+        "cmp": "lte",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.form8959.a-slip-over-the-limit"
+          "name": "tax.us.2025.wages.total-w2-box1"
         },
-        "right": 1
+        "right": {
+          "op": "parameter",
+          "key": "married_filing_separately",
+          "parameter_id": "tax.us.2025.parameter.additional-medicare-threshold-2025"
+        }
       },
-      "then": 1,
+      "then": 0,
       "else": {
         "op": "choose",
         "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "filing_status"
-                }
-              ]
-            },
-            {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.wages.total-w2-box1"
-              },
-              "right": {
-                "op": "parameter",
-                "key": {
-                  "op": "ref",
-                  "name": "filing_status"
-                },
-                "parameter_id": "tax.us.2025.parameter.additional-medicare-threshold-2025"
-              }
-            }
-          ]
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.a-slip-over-the-limit"
+          },
+          "right": 1
         },
         "then": 1,
-        "else": 0
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "filing_status"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.wages.total-w2-box1"
+                },
+                "right": {
+                  "op": "parameter",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  },
+                  "parameter_id": "tax.us.2025.parameter.additional-medicare-threshold-2025"
+                }
+              }
+            ]
+          },
+          "then": 1,
+          "else": 0
+        }
       }
     }
   },
@@ -85,9 +114,11 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.wages.total-w2-box1",
-      "tax.us.2025.form8959.a-slip-over-the-limit"
+      "tax.us.2025.form8959.a-slip-over-the-limit",
+      "tax.us.2025.form8959.a-slip-withheld-more",
+      "tax.us.2025.form8959.a-box-5-entered"
     ]
   },
   "citations": [],
-  "notes": "1 when box 1 wages pass the Additional Medicare Tax limit for the filing status, or one Form W-2 has more than $200,000 in box 1. Form 8959 is needed then, and boxes 5 and 6 are asked for. The filing status is read only above the lowest limit."
+  "notes": "1 when Form 8959 is needed, so boxes 5 and 6 of each Form W-2 are asked for: a box 5 is entered, one Form W-2 has more than $2,900 in box 6 (1.45% of $200,000), box 1 wages pass the limit for the filing status, or one Form W-2 has more than $200,000 in box 1. The filing status is read only above the lowest limit."
 }
