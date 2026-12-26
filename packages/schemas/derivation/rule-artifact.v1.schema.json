@@ -1280,6 +1280,9 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "income_required": {
+              "const": true
             }
           },
           "required": [

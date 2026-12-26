@@ -215,8 +215,11 @@ def _require_paired(expr: RequirePairedExpr, env: Environment, access: AccessLog
     finding. An income key with no withholding row blocks
     ``DEPENDENCY_ABSENT`` and names the withholding fact type. An
     uninstalled slot blocks ``link-coverage-scope-unbound``.
+
+    ``income_required`` turns the test around: every withholding row has a row
+    of at least one income fact type, and a block names the first of them.
     """
-    withholding = expr.withholding
+    needed = expr.income[0] if expr.income_required else expr.withholding
     rows_by_name = env.paired_sources
     if rows_by_name is None:
         raise EvalBlocked(BLOCK_INVALID, [LINK_COVERAGE_SCOPE_UNBOUND])
@@ -226,9 +229,9 @@ def _require_paired(expr: RequirePairedExpr, env: Environment, access: AccessLog
         raise EvalBlocked(BLOCK_INVALID, sorted(set(coverage.bad)))
     access.require_paired_findings.update(coverage.examined)
     if coverage.uncovered:
-        default = None if env.paired_default is None else env.paired_default(withholding)
+        default = None if env.paired_default is None else env.paired_default(needed)
         if default is None:
-            raise EvalBlocked(BLOCK_ABSENT, [withholding])
+            raise EvalBlocked(BLOCK_ABSENT, [needed])
         # The result rests on the default, so it pins it.
         access.default_pins.add(default)
     return True
@@ -240,7 +243,8 @@ class PairedCoverage:
 
     ``bad`` are rows with no structured keys or without the node's key;
     ``examined`` the rows read; ``uncovered`` the income key values, in the
-    order first read and without repeats, that no withholding row covers.
+    order first read and without repeats, that no withholding row covers, or
+    with ``income_required`` the withholding key values no income row covers.
     """
 
     bad: tuple[str, ...]
@@ -258,14 +262,16 @@ def paired_coverage(
     """
     if isinstance(expr, RequirePairedExpr):
         key, withholding, income_names = expr.key, expr.withholding, list(expr.income)
+        income_required = expr.income_required
     else:
         key = str(expr["key"])
         withholding = str(expr["withholding"])
         income_names = [str(name) for name in expr["income"]]
+        income_required = expr.get("income_required") is True
 
     bad: list[str] = []
     examined: list[str] = []
-    income_keys: list[str] = []
+    needing: list[str] = []
     covered: set[str] = set()
 
     def take(name: str, *, covers: bool) -> None:
@@ -278,10 +284,10 @@ def paired_coverage(
             if covers:
                 covered.add(row_map[key])
             else:
-                income_keys.append(row_map[key])
+                needing.append(row_map[key])
 
     for name in income_names:
-        take(name, covers=False)
-    take(withholding, covers=True)
-    uncovered = tuple(dict.fromkeys(value for value in income_keys if value not in covered))
+        take(name, covers=income_required)
+    take(withholding, covers=not income_required)
+    uncovered = tuple(dict.fromkeys(value for value in needing if value not in covered))
     return PairedCoverage(bad=tuple(bad), examined=tuple(examined), uncovered=uncovered)
