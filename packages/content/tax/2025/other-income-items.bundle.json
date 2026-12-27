@@ -21,10 +21,10 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The taxable amount of one other income for 2025 that goes on Schedule 1, lines 8b, 8c, 8g to 8j or 8z. Winnings on a recorded Form W-2G and taxable scholarships have their own place and are not in it.",
+      "title": "The taxable amount of one other income for 2025 that goes on Schedule 1, lines 8b, 8c, 8g to 8j or 8z. Winnings on a recorded Form W-2G and taxable scholarships have their own place and are not in it. An income of $0 is not listed.",
       "value_schema": {
         "type": "number",
-        "minimum": 0
+        "exclusiveMinimum": 0
       },
       "version": "v1"
     },

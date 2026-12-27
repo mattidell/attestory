@@ -3701,7 +3701,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bba167b77362d6639b3f39e98e705dadfd06ffe4cec2996424a87984e7b327bf",
+      "checksum": "45482255a3e602f37156f5cd77bea78c1a685e63c02208ad41d6d45cf11f5119",
       "id": "tax.us.2025.input-question.w2g-scope-no-sch1-other-income-except-w2g",
       "version": "v1"
     },
@@ -3771,7 +3771,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c09d29ba730ba9e7e20bec26cccc23e3b974ba90f44aeba55cb45180025f4bf4",
+      "checksum": "86b8e196bd247cef375b0d5ff155c77d11556b6e7b049b6c6c3fbf121f22ee98",
       "id": "tax.us.2025.other-income.items.vocabulary",
       "version": "v1"
     },
@@ -4186,7 +4186,7 @@
       "version": "v8"
     },
     {
-      "checksum": "d1f1d84490112f6ba1dfded6c660f94a7233896b12f46f2789686f92840c8e84",
+      "checksum": "6c0ca3f2f7399bc43670dbb998254255dc440996962cd47acdf59d0064c68f74",
       "id": "tax.us.2025.rule.attachment.schedule-1",
       "version": "v6"
     },
@@ -7576,7 +7576,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3a854873fcc0c11047a2996b64e5e2b675b63d4a5ec448de1e4fdd36766642dd",
+      "checksum": "b78b6852370d376122cf653bf2e9ee9638c51745d1e010df6480951ffa58f43b",
       "id": "tax.us.2025.rule.schedule1-line10",
       "version": "v3"
     },
@@ -7721,7 +7721,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ea41ef33e37d916e0664943c55b469c5495dd0a4b4fad64053266e1ed754bcd1",
+      "checksum": "c0f7ae39f2fe820c99581dae8cb28c16ce856d8da05727470988ec76cb71deaa",
       "id": "tax.us.2025.rule.schedule1.line9-other-income",
       "version": "v1"
     },
@@ -8676,7 +8676,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a48b311bca03941ff07a7837f4f8650e8cb2834d79a88ccf3b53d4bba81f8a5c",
+      "checksum": "46e0ea229e54e883d160f32405b6946b8d1895d18f1adacbe517e641a7bb4b04",
       "id": "tax.us.2025.schedule1.line-9",
       "version": "v1"
     },

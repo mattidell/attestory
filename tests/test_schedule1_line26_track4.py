@@ -88,7 +88,7 @@ F1099K_CLOSURE_TYPE = "tax.us.2025.f1099k.source-closure"
 F1099K_SUBTOTAL = "tax.us.2025.f1099k.box1a-subtotal"
 SCH1_TOP_ENTRY = "tax.us.2025.schedule1.top-entry"
 SCH1_LINE1 = "tax.us.2025.schedule1.line1-taxable-refunds"
-SCH1_LINE8R = "tax.us.2025.schedule1.line8r-scholarships"
+SCH1_LINE9 = "tax.us.2025.schedule1.line9-other-income"
 OTHER_INCOME_FAMILY_FILE = "family.other-income-items.json"
 OTHER_INCOME_AMOUNT = "tax.us.2025.other-income.item.amount"
 OTHER_INCOME_CLOSURE_TYPE = "tax.us.2025.other-income.items.source-closure"
@@ -491,7 +491,7 @@ class AttachmentTriggerCases(Fixture):
             InputFinding(W2G_SUBTOTAL, "0", "f.sch1.w2g.zero", "input"),
             InputFinding(SCH1_TOP_ENTRY, "0", "f.sch1.top.zero", "input"),
             InputFinding(SCH1_LINE1, "0", "f.sch1.line1.zero", "input"),
-            InputFinding(SCH1_LINE8R, "0", "f.sch1.line8r.zero", "input"),
+            InputFinding(SCH1_LINE9, "0", "f.sch1.line9.zero", "input"),
             InputFinding(OTHER_INCOME_TOTAL, "0", "f.sch1.other-income.zero", "input"),
             InputFinding(F1099K_SUBTOTAL, "0", "f.sch1.1099k.zero", "input"),
             InputFinding("tax.us.2025.f1099g.boxes-on-forms", 1, "f.sch1.1099g.boxes-on-forms", "input"),

@@ -16,46 +16,73 @@
     "tax.us.2025.schedule1.line8i-income",
     "tax.us.2025.schedule1.line8j-income",
     "tax.us.2025.schedule1.line8r-scholarships",
-    "tax.us.2025.schedule1.line8z-income"
+    "tax.us.2025.schedule1.line8z-income",
+    "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved"
   ],
   "pins": [],
   "when": true,
   "value": {
-    "op": "add",
-    "args": [
-      {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
         "op": "ref",
-        "name": "tax.us.2025.schedule1.line8b-gambling"
+        "name": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved"
       },
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule1.line8c-income"
-      },
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule1.line8g-income"
-      },
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule1.line8h-income"
-      },
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule1.line8i-income"
-      },
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule1.line8j-income"
-      },
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule1.line8r-scholarships"
-      },
-      {
-        "op": "ref",
-        "name": "tax.us.2025.schedule1.line8z-income"
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+          "version": "v1"
+        },
+        "value": "yes"
       }
-    ]
+    },
+    "then": {
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1.line8b-gambling"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1.line8c-income"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1.line8g-income"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1.line8h-income"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1.line8i-income"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1.line8j-income"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1.line8r-scholarships"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1.line8z-income"
+        }
+      ]
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g"
+      ]
+    }
   },
   "publishes": "tax.us.2025.schedule1.line9-other-income",
   "blocked": {
@@ -68,7 +95,8 @@
       "tax.us.2025.schedule1.line8i-income",
       "tax.us.2025.schedule1.line8j-income",
       "tax.us.2025.schedule1.line8r-scholarships",
-      "tax.us.2025.schedule1.line8z-income"
+      "tax.us.2025.schedule1.line8z-income",
+      "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved"
     ]
   },
   "citations": [
@@ -77,5 +105,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1, line 9: total other income, lines 8b, 8c, 8g to 8j, 8r and 8z. The other parts of line 8 are declared absent on line 10."
+  "notes": "Schedule 1, line 9: total other income, lines 8b, 8c, 8g to 8j, 8r and 8z. It waits until the parts of line 8 that the app does not support are declared absent."
 }

@@ -55,7 +55,6 @@
           "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
-          "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
           "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
           "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective"
         ],
@@ -104,12 +103,6 @@
           },
           {
             "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
@@ -211,22 +204,6 @@
               "right": {
                 "fact_type": {
                   "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "yes"
-              }
-            },
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
-                "op": "ref"
-              },
-              "op": "categorical_compare",
-              "right": {
-                "fact_type": {
-                  "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
                   "version": "v1"
                 },
                 "op": "category_literal",
@@ -344,7 +321,6 @@
         "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
-        "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
         "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
         "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective"
       ],
@@ -393,12 +369,6 @@
         },
         {
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        },
-        {
-          "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
@@ -509,22 +479,6 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          },
-          {
-            "cmp": "eq",
-            "left": {
               "name": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
               "op": "ref"
             },
@@ -606,5 +560,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1, line 10: taxable state and local refunds (line 1), unemployment compensation (line 7) and other income (line 9), once every Form 1099-K is settled or none is on record, and the kinds of income the app does not support are declared absent."
+  "notes": "Schedule 1, line 10: taxable state and local refunds (line 1), unemployment compensation (line 7) and other income (line 9), once every Form 1099-K is settled or none is on record, and the income on lines 2a to 6 that the app does not support is declared absent. Line 9 does that for line 8."
 }

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.w2g-scope-no-sch1-other-income-except-w2g",
-  "question": "Did you have anything for 2025 that goes on one of these lines of Schedule 1: a net operating loss (8a), excluded foreign earned income (8d), payments from a health or medical savings account or a long-term care policy (8e, 8f), stock options (8k), renting out personal property (8l), Olympic or Paralympic prize money (8m), income from a foreign corporation (8n, 8o), an excess business loss (8p), a taxable payment from an ABLE account (8q), Medicaid waiver payments that are not taxed (8s), a nonqualified deferred compensation or nongovernmental 457 plan (8t), pay earned in prison (8u), or digital assets received as income (8v)?",
+  "question": "Did you have anything for 2025 that goes on one of these lines of Schedule 1: a net operating loss (8a), excluded foreign earned income (8d), payments from a health or medical savings account or a long-term care policy (8e, 8f), stock options (8k), renting out personal property (8l), Olympic or Paralympic medals or prize money (8m), income from a foreign corporation (8n, 8o), an excess business loss (8p), a taxable payment from an ABLE account (8q), Medicaid waiver payments that are not taxed (8s), a nonqualified deferred compensation or nongovernmental 457 plan (8t), pay earned in prison (8u), or digital assets received as income (8v)?",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -1036,7 +1036,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - Nothing listed is assumed to mean nothing, on record, like the other lists.
      - Gambling losses count up to all winnings, not only those on a Form W-2G.
      - The yes-or-no question remains for the lines the app does not support, and names them. A
-       yes still stops the return.
+       yes still stops the return, now at line 9, which would otherwise show a partial total.
      Decided provisionally:
      - The person enters the taxable amount of canceled debt. The exclusions (Form 982) are
        not worked out.

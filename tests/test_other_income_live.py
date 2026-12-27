@@ -15,6 +15,7 @@ from tools.generate_stage3_scenarios import P, Return
 pytestmark = pytest.mark.live
 
 ITEMS, AMOUNT, KIND = "other-income.items", "other-income.item.amount", "other-income.item.kind"
+SCOPE = "w2g-scope.no-sch1-other-income-except-w2g"
 LINES = {"canceled-debt": "8c", "alaska-dividend": "8g", "jury-duty": "8h", "prize": "8i", "hobby": "8j", "other": "8z"}
 Model = dict[str, Any]
 
@@ -91,6 +92,7 @@ def test_the_kind_is_asked() -> None:
     for line in ("schedule1.line-9", "form1040.line-8"):
         found = _line(model, line)
         assert found["value"] is None and found["says"][0].startswith("What is this income?")
+    assert _schedule_1(model)["disposition"] == "blocked"
 
 
 def test_a_list_not_known_to_be_complete_is_asked_about() -> None:
@@ -108,6 +110,10 @@ def test_gambling_losses_count_up_to_all_winnings(w2g: float | None, listed: flo
     assert _values(model, "schedule1.line-8b", "form1040.line-12e") == [(w2g or 0) + listed, 20000 + counted]
 
 
-def test_the_less_common_lines_still_stop_the_return() -> None:
-    found = _line(_model((("prize", 100),), {"w2g-scope.no-sch1-other-income-except-w2g": "no"}), "form1040.line-8")
-    assert found["value"] is None and found["says"]
+@pytest.mark.parametrize("line", ["schedule1.line-9", "schedule1.line-10", "form1040.line-8"])
+def test_the_less_common_lines_still_stop_the_return(line: str) -> None:
+    present = _line(_model((("prize", 100),), {SCOPE: "no"}), line)
+    assert present["value"] is None and present["says"]
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "gambling-winnings", "value": "off"}]}}
+    unanswered = _line(_model((("prize", 100),), off), line)
+    assert unanswered["value"] is None and unanswered["says"][0].startswith("Did you have anything for 2025 that goes on")

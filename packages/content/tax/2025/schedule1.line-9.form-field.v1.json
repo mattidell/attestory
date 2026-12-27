@@ -13,7 +13,7 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 1 line 9 waits for one of the lines above it.",
+      "explain": "Schedule 1 line 9 waits for one of the lines above it, or an answer about a less common kind of income.",
       "render": ""
     },
     "closure_backed_zero": {

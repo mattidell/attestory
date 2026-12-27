@@ -326,7 +326,7 @@ class W2GWinningsAndWithholding(unittest.TestCase):
         self.assertNotIn(LINE10, run.pubs)
         self.assertNotIn(AGI, run.pubs)
         self.assertNotIn(LINE35A, run.pubs)
-        self.assertIn("rule.schedule1-line10", run.held_names())
+        self.assertIn("rule.schedule1.line9-other-income", _blocked_names(run))
         # The old answer does not clear it: current core reads only the current Schedule 1 answer.
         old_yes = _w2g_return([], other_income="no", losses=True)
         _set_answer(old_yes, OLD_OTHER_INCOME, "yes")
