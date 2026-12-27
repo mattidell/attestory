@@ -30,7 +30,8 @@ def _student(cost: float, early: str | None = "yes", **more: str) -> Student:
 
 def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | None = None, *,
            status: str = "single", born: str | None = "1985-06-15",
-           children: tuple[str, ...] = (), claimed: str = "yes", everyone: bool = False) -> Model:
+           children: tuple[str, ...] = (), claimed: str = "yes",
+           aged: bool = True, everyone: bool = False) -> Model:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
     r.member("w2", "w2.box1-wages", keys, wages)
@@ -49,7 +50,8 @@ def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | 
         r.member("eic.child-roster", "eic.child.relationship", who, "yes")
         r.answer(*(("ctc.child.under-17", date) if date in ("yes", "no") else ("birth-date.child", date)), who)
         r.answer("ctc.child.claimed-as-dependent", claimed, who)
-        r.answer("eic.child.age", "yes", who)
+        if aged:
+            r.answer("eic.child.age", "yes", who)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
     if born:
@@ -211,7 +213,8 @@ def test_college_costs_are_not_asked_about_when_they_cannot_matter() -> None:
     assert _both(_model(60000, (), children=(grown,), status="married_filing_separately")) == (0, 0)
     assert _both(_model(60000, (), children=(grown,), claimed="no")) == (0, 0)
     assert _both(_model(60000, (), children=("yes",))) == (0, 0)
-    assert _both(_model(60000, (), {CLAIMABLE: "yes", NOT_CLAIMED: "no"}, children=(grown,))) == (0, 0)
+    for aged in (True, False):
+        assert _both(_model(60000, (), {CLAIMABLE: "yes", NOT_CLAIMED: "no"}, children=(grown,), aged=aged)) == (0, 0)
 
 
 def test_a_child_without_a_birth_date_does_not_hold_up_the_question() -> None:

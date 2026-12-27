@@ -6406,8 +6406,13 @@
       "version": "v1"
     },
     {
-      "checksum": "5b02738c12828c7f5cc8c16a5cf8d737792d44e4f22030ddbe0c2faf4ffa44a4",
+      "checksum": "50d4d77239bc355eb0a3491da4b16479ae037a60d65e49ef67248c5b226e8708",
       "id": "tax.us.2025.rule.form8863.credit-possible",
+      "version": "v1"
+    },
+    {
+      "checksum": "c4a0c65ebd29aaf92eb9cfd24965a3b3f3353ee8726c513375a4fbcfbdf20c6a",
+      "id": "tax.us.2025.rule.form8863.filer-claimed",
       "version": "v1"
     },
     {
@@ -8638,7 +8643,7 @@
   ],
   "packages": [
     {
-      "checksum": "034bacbd0a17076c5c6efd2ef048f62547cbdd7fe1b6f71aa7f80236f5dbf15d",
+      "checksum": "16605385ffc3410b5483bd92511dedebb56676279bdaf4e3bc0880ff8ab09985",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

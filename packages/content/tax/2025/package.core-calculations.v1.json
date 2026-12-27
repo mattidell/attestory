@@ -14743,6 +14743,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.form8863.filer-claimed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.form8863.students-confirmed",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -14761,7 +14767,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "034bacbd0a17076c5c6efd2ef048f62547cbdd7fe1b6f71aa7f80236f5dbf15d",
+  "package_checksum": "16605385ffc3410b5483bd92511dedebb56676279bdaf4e3bc0880ff8ab09985",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

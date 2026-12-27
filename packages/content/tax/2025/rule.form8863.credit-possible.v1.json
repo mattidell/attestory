@@ -12,6 +12,7 @@
     "tax.us.2025.form8863.income-share",
     "tax.us.2025.form8863.child-listed",
     "tax.us.2025.form8863.student-listed",
+    "tax.us.2025.form8863.filer-claimed",
     "tax.us.2025.form8863.students-confirmed"
   ],
   "pins": [],
@@ -117,6 +118,15 @@
               "cmp": "eq",
               "left": {
                 "op": "ref",
+                "name": "tax.us.2025.form8863.filer-claimed"
+              },
+              "right": 1
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
                 "name": "tax.us.2025.form8863.students-confirmed"
               },
               "right": 1
@@ -205,6 +215,7 @@
       "tax.us.2025.form8863.income-share",
       "tax.us.2025.form8863.child-listed",
       "tax.us.2025.form8863.student-listed",
+      "tax.us.2025.form8863.filer-claimed",
       "tax.us.2025.form8863.students-confirmed"
     ]
   },

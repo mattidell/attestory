@@ -956,7 +956,8 @@ Each item is its own reviewed change, and each gets a logic review.
        start college that year.
      - A child of 24 or older does not count: only a disability allows that claim.
      - A claimed child answered as not under 17, with no birth date on record, raises the
-       question directly. The birth date is not asked for just for this.
+       question directly. The claim itself still has to be settled first: a child whose age
+       answer is missing too is asked about, as the other lines already do.
      - The age answer does not say whether a child qualifies as a student or because of a
        disability, so a disabled child of 19 to 23 raises the question too.
      - Once one student is listed, a second grown child is not noticed. Nor is a student
