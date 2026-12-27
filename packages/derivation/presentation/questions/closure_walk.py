@@ -16,6 +16,11 @@ ANSWER_STOPS_LINE_SENTENCE = (
     "An answer you gave stops this line, because this return does not work that situation out. "
     "If the answer is wrong, change it."
 )
+# The two answers themselves are shown together, with what changing each one would do.
+ANSWERS_DISAGREE_SENTENCE = (
+    "Two of your answers can't both be right, so this line waits. "
+    "They are shown together under Assumptions and basis. Change the one that is wrong."
+)
 
 
 class _ClosureWalk:
@@ -336,7 +341,7 @@ class _ClosureWalk:
     def left_to_node(self, current: Mapping[str, Any], key: str) -> bool:
         """A layered child that is on record and settles nothing leaves the node's own question to ask.
 
-        Two answers that conflict are shown on the tree instead, so they ask nothing here.
+        Two answers that conflict are shown on the tree, and the line says so, so they ask nothing here.
         """
         resolution = current.get("resolution")
         if not isinstance(resolution, Mapping) or "conflict" in resolution:
@@ -424,6 +429,18 @@ class _ClosureWalk:
             self.frames[-1].answer_sentences.add(ANSWER_STOPS_LINE_SENTENCE)
         return bool(asked)
 
+    def answers_disagree(self, current: Mapping[str, Any]) -> bool:
+        """Say that two answers conflict. A fact that settles one, such as a birth date, is asked with it instead."""
+        resolution = current.get("resolution")
+        if not isinstance(resolution, Mapping) or "conflict" not in resolution or any(
+            "asks_first" in child
+            for rule in self.members_by_id.get(str(current.get("artifact_id")), ())
+            for child in (rule.get("layered") or {}).get("children", ())
+        ):
+            return False
+        self.frames[-1].extras.add(ANSWERS_DISAGREE_SENTENCE)
+        return True
+
     def child_rows(self, current: Mapping[str, Any], symbol: str) -> list[Mapping[str, Any]]:
         """A layered child's rows, for the same person when the block is about one."""
         keys = str(current.get("symbol") or "").rpartition("|")[2]
@@ -433,6 +450,8 @@ class _ClosureWalk:
                 if name.startswith(symbol + "|") and name.rpartition("|")[2] == keys for row in rows]
 
     def reach_mixed(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
+        if self.answers_disagree(current):
+            return True
         missing = current.get("missing")
         if missing == [] and self.follow_reads(current, seen):
             return True
@@ -488,6 +507,8 @@ class _ClosureWalk:
         return all_explained
 
     def reach_plain(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
+        if self.answers_disagree(current):
+            return True
         frame = self.frames[-1]
         if current.get("code") == "SOURCE_SET_UNCLOSED":
             missing = current.get("missing")
