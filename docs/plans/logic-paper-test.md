@@ -1378,6 +1378,7 @@ Each item is its own reviewed change, and each gets a logic review.
   - The first draft made line 25b wait for the list of Forms 1099-K to be confirmed again
     after one was removed. *Fixed.*
   - Two payers sharing one statement hid a blank box on one of them. *Fixed:* it is asked for.
+  - An amount that couldn't be read on one form brought up the blank box on another. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

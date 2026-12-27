@@ -21,7 +21,7 @@ LINES = ("schedule1.line-10", "form1040.line-9", "form1040.line-15", "form1040.l
 WITHHELD = "form1040.line-25b"
 
 
-def _lines(assumptions: str, *forms: dict[str, int | None]) -> dict[str, tuple[Any, list[str]]]:
+def _lines(assumptions: str, *forms: dict[str, float | None]) -> dict[str, tuple[Any, list[str]]]:
     """Each line's value and what it asks, with one Form 1099-K of $900 for each set of answers.
 
     Box 4 is $0 unless the answers say otherwise; None leaves it blank.
@@ -53,7 +53,7 @@ def _lines(assumptions: str, *forms: dict[str, int | None]) -> dict[str, tuple[A
 @pytest.mark.parametrize(("answers", "asks"), [
     ({}, ASK_ERROR), ({REPORTED: 900}, ASK_ERROR), ({ERROR: 400}, ASK_REPORTED), ({ERROR: 1000}, ASK_ERROR),
 ])
-def test_every_line_asks_the_one_question_that_comes_next(assumptions: str, answers: dict[str, int | None], asks: str) -> None:
+def test_every_line_asks_the_one_question_that_comes_next(assumptions: str, answers: dict[str, float | None], asks: str) -> None:
     lines = _lines(assumptions, answers)
     assert lines.pop(WITHHELD) == (0, [])
     for line, (value, [sentence]) in lines.items():
@@ -62,7 +62,7 @@ def test_every_line_asks_the_one_question_that_comes_next(assumptions: str, answ
 
 
 @pytest.mark.parametrize("answers", [{ERROR: 900}, {ERROR: 400, REPORTED: 500}, {ERROR: 0, REPORTED: 900}])
-def test_amounts_that_add_up_to_box_1a_settle_it(answers: dict[str, int | None]) -> None:
+def test_amounts_that_add_up_to_box_1a_settle_it(answers: dict[str, float | None]) -> None:
     lines = _lines("off", answers)
     assert lines["form1040.line-9"] == (50000, [])
     assert all(asks == [] for _, asks in lines.values())
@@ -74,7 +74,7 @@ def test_each_form_is_asked_about_on_its_own() -> None:
 
 
 def test_box_4_left_blank_is_zero_or_asked_for_when_assumptions_are_off() -> None:
-    blank: dict[str, int | None] = {ERROR: 900, BOX4: None}
+    blank: dict[str, float | None] = {ERROR: 900, BOX4: None}
     assert _lines("on", blank)[WITHHELD] == (0, [])
     lines = _lines("off", blank)
     for line in (WITHHELD, "form1040.line-34"):
@@ -82,3 +82,9 @@ def test_box_4_left_blank_is_zero_or_asked_for_when_assumptions_are_off() -> Non
         assert value is None, line
         assert sentence.startswith("What federal income tax was withheld in box 4 of this Form 1099-K"), line
     assert _lines("on", blank, {ERROR: 900, BOX4: 120})[WITHHELD] == (120, [])
+
+
+@pytest.mark.parametrize(("assumptions", "asked"), [("on", 1), ("off", 2)])
+def test_a_box_4_that_cannot_be_read_does_not_ask_about_another_forms_blank(assumptions: str, asked: int) -> None:
+    value, asks = _lines(assumptions, {ERROR: 900, BOX4: None}, {ERROR: 900, BOX4: 1.234})[WITHHELD]
+    assert (value, len(asks)) == (None, asked)

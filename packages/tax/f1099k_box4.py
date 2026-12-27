@@ -16,7 +16,8 @@ CLOSURE = FAMILY + ".source-closure"
 READINESS = "tax.us.2025.f1099k.box4-amounts-ready"
 AMOUNT_NEEDED = "tax.us.2025.f1099k.box4-amount-needed"
 STATEMENT_UNMATCHED = "tax.us.2025.f1099k.box4-statement-unmatched"
-# The rules that ask about box 4, one statement at a time.
+# The rules that ask about box 4, one statement at a time. The second waits only for a blank one it can't assume.
+KNOWN = "tax.us.2025.f1099k.box4-known"
 BOX4_RULES = frozenset({"tax.us.2025.rule.f1099k-box4-amounts-ready", "tax.us.2025.rule.f1099k.box4-known"})
 QUESTION_MARKERS = {BOX4: AMOUNT_NEEDED, BOX1A: STATEMENT_UNMATCHED}
 
