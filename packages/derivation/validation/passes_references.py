@@ -114,6 +114,23 @@ def check_category_literal_pins(ctx: ValidationContext) -> None:
                                           f"package's fact surface"))
 
 
+def check_entry_facts(ctx: ValidationContext) -> None:
+    """Pass 10d: a fact that starts a family's entry describes that entry and is not itself a member."""
+    from packages.derivation.package_validation import MemberIssue
+
+    declared = {fact_type_id: fact_type for (fact_type_id, _), fact_type in ctx.fact_types_by_key.items()}
+    families = [citizen for _, citizen in ctx.resolved if citizen["schema"] == "source-family.v1"]
+    members = {family["member_predicate"]["fact_type"] for family in families}
+    for family in families:
+        member = declared.get(family["member_predicate"]["fact_type"], {})
+        for fact_type_id in family.get("entry_started_by", ()):
+            fact_type = declared.get(fact_type_id)
+            if fact_type is None or fact_type_id in members or fact_type["identity_keys"] != member.get("identity_keys"):
+                ctx.issues.append(MemberIssue(family["id"], family["version"], "ENTRY_FACT_INVALID",
+                                              f"{fact_type_id!r} must be a fact of this package with the identity keys "
+                                              f"of the family's member fact, and not a member of any family"))
+
+
 def check_field_refs(ctx: ValidationContext) -> None:
     """Pass 10c: a ref node's field names a property of its bound fact type (ADR-0067 Decision 4)."""
     issues = ctx.issues

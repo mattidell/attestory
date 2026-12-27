@@ -12,5 +12,14 @@
     "family": "individual-income-tax"
   },
   "title": "2025 other-dependent relative roster",
-  "version": "v1"
+  "version": "v1",
+  "entry_started_by": [
+    "tax.us.2025.odc.dependent.citizen-or-resident",
+    "tax.us.2025.odc.dependent.gross-income-under-limit",
+    "tax.us.2025.odc.dependent.not-joint-return",
+    "tax.us.2025.odc.dependent.not-qualifying-child",
+    "tax.us.2025.odc.dependent.over-half-support",
+    "tax.us.2025.odc.dependent.relationship",
+    "tax.us.2025.odc.dependent.tin"
+  ]
 }

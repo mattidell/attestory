@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
+from packages.derivation.source_authority import unfinished_entries
 from packages.derivation.validation.passes_layered import ROSTER_ENTITY_KINDS
 from packages.kernel.currency import compute_currency
 from packages.kernel.findings import FindingState
@@ -27,12 +28,15 @@ class _RosterMembers:
     """
 
     def __init__(self, rules_by_id: Mapping[str, Mapping[str, Any]], state: FindingState,
-                 fact_types: Mapping[str, Mapping[str, Any]] | None = None) -> None:
+                 fact_types: Mapping[str, Mapping[str, Any]] | None = None,
+                 families: Sequence[Mapping[str, Any]] = ()) -> None:
         self._rules = rules_by_id
         # The package's own declarations: a workspace adopts a vocabulary only when it first records with it.
         self._declared = fact_types or {}
         self._state = state
         self._current: set[str] | None = None
+        self._families = families
+        self._unfinished: dict[str, tuple[str, ...]] | None = None
         self._subjects_by_symbol: dict[str, list[str]] = {}
         for rule in rules_by_id.values():
             subject = rule.get("subject")
@@ -101,6 +105,13 @@ class _RosterMembers:
         """Whether this exact fact has a current answer."""
         return any(finding.get("fact_id") == fact_id for finding in getattr(self._state, "findings", {}).values()) \
             and self.recorded(fact_id.partition("|")[0], "") and fact_id in (self._current or ())
+
+    def unfinished(self, family: str) -> tuple[str, ...]:
+        """The member facts that a list's started entries lack."""
+        if self._unfinished is None:
+            self.recorded("", "")
+            self._unfinished = unfinished_entries(self._families, self._current or (), self._state)
+        return self._unfinished.get(family, ())
 
     def shares_key(self, fact_type: str, key: str, keys: str) -> bool:
         """Whether a current answer to ``fact_type`` has the same ``key`` as a subject's ``keys``."""

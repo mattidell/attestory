@@ -604,7 +604,7 @@ def build_presentation_model(
     )
     roster_members = _RosterMembers(rules_by_id, state, {
         str(fact["id"]): fact for member in resolved_members for fact in member.get("fact_types") or ()
-    })
+    }, [member for member in resolved_members if member.get("schema") == "source-family.v1"])
     statement_questions = (
         _StatementQuestions(
             rules_by_id=rules_by_id, state=state, resolved_members=resolved_members,

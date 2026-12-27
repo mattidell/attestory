@@ -1047,11 +1047,29 @@ Each item is its own reviewed change, and each gets a logic review.
      - The unsupported lines are one question. Health savings account payments (8f) and
        digital assets (8v) are the most likely to be answered yes. *Planned.*
      - The amount is what puts an entry on the list, here as on every other list. A kind
-       recorded with no amount is not counted or asked about, because to the rules it looks the
-       same as an entry whose amount was removed. *Planned:* for every list, telling the two apart, so that an
-       entry started and not finished is asked about.
+       recorded with no amount was not counted or asked about. *Fixed* next.
      - The question kept its name when its scope narrowed. A "no other income" recorded before
        is still true. A recorded "yes" still stops the return until it is answered again.
+   - *Entries started and not finished. Built.* A prize recorded with no amount was left out of
+     the return, and nothing said so. The list was assumed complete although the record showed
+     an entry it did not hold. The same was true of deductions, students, energy saving
+     improvements, children and relatives. Now:
+     - Each of those lists names the facts that describe one entry. An answer to one of them,
+       for an entry with nothing in its first place (the amount, or for a person the claim or
+       relationship), means that the list is not complete.
+     - The lines that read the list wait, and the page asks for what the entry lacks, by the
+       entry's name. It does not ask whether the list is complete.
+     - It makes no difference whether the list was assumed complete or the person said so. The
+       record contradicts both.
+     - An entry that was removed keeps its description. It is not asked about, because the
+       record says that it was removed.
+     Decided provisionally:
+     - To drop an entry that was started, the person takes back its description, or gives the
+       amount and then removes the entry.
+     - Statements (Forms 1098, 1098-E, 1099 and W-2) are not covered. Several lists share one
+       statement, so which box is missing is a separate question. *Planned.*
+     - A result worked out before an entry was started is not marked out of date by it. The next
+       run waits. The app already treats other facts that a rule only counts this way.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1539,6 +1557,10 @@ Each item is its own reviewed change, and each gets a logic review.
   could cope, not what the person had. A list asks for the fact, and the kind settles the rest.
   It also mended a limit: losses were held to the winnings on Forms W-2G because those were the
   only winnings the return could know about.
+- **Step 6, entries started and not finished.** "The list is complete" is a claim about the
+  record as well as about the world, and the record can refute it. The app checked the claim
+  only against what the person said, never against what else they had recorded. One rule now
+  covers every list of entries. It adds no fact: the evidence was there and unread.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

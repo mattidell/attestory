@@ -26,6 +26,7 @@ from packages.derivation.source_authority import (
     SourceAuthorityError,
     mapping_family_rows,
     pin_id,
+    unfinished_entries,
 )
 from packages.kernel import facts as kernel_facts
 from packages.kernel.currency import CurrencyView
@@ -761,6 +762,9 @@ def marshal_run_context(
         closure_findings=list(closure_records),
         current_horizons=dict(current_horizons),
         occupied_families=occupied_families,
+        unfinished_families=frozenset(unfinished_entries(
+            families, {str(finding["fact_id"]) for finding in current_findings}, state,
+        )),
         fact_types=ftypes,
         input_bindings=bindings,
         companion_presence_pairs=dict(companion_presence_pairs or {}),

@@ -25,6 +25,7 @@ from packages.derivation.validation.passes_reachability import check_inbound_rea
 from packages.derivation.validation.passes_references import (
     check_category_literal_pins,
     check_conditional_dependency_domains,
+    check_entry_facts,
     check_field_refs,
 )
 from packages.derivation.validation.passes_surface import (
@@ -57,6 +58,7 @@ PASSES: tuple[ValidationPass, ...] = (
     check_conditional_dependency_domains,
     check_category_literal_pins,
     check_field_refs,
+    check_entry_facts,
     check_layered_rules,
     check_output_ownership,
     check_declarative_constraints,

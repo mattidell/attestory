@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.odc.dependent.other-dependent-box",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.odc-dependent-other-dependent-box",
+  "question": "Do you claim this person as a dependent on your 2025 return, for the credit for other dependents?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

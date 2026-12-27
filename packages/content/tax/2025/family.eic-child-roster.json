@@ -12,5 +12,18 @@
     "tax_year": 2025
   },
   "title": "2025 list of children",
-  "version": "v1"
+  "version": "v1",
+  "entry_started_by": [
+    "tax.us.2025.birth-date.child",
+    "tax.us.2025.ctc.child.citizen-or-resident",
+    "tax.us.2025.ctc.child.claimed-as-dependent",
+    "tax.us.2025.ctc.child.lived-with-you",
+    "tax.us.2025.ctc.child.no-over-half-support",
+    "tax.us.2025.ctc.child.ssn-valid-for-work",
+    "tax.us.2025.ctc.child.under-17",
+    "tax.us.2025.eic.child.age",
+    "tax.us.2025.eic.child.joint-return",
+    "tax.us.2025.eic.child.residency",
+    "tax.us.2025.eic.child.ssn"
+  ]
 }
