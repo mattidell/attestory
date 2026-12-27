@@ -21,7 +21,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "What one energy saving improvement cost, after subsidies (Form 5695, lines 18a to 29f), before any limit. It was installed, or for an energy audit paid for, in 2025.",
+      "title": "What one energy saving improvement cost, after subsidies (Form 5695, lines 1 to 5b and 18a to 29f), before any limit. It was installed, or for an energy audit paid for, in 2025.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -49,7 +49,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "What one energy saving improvement was, which decides its line on Form 5695, Part II. No ordinary answer.",
+      "title": "What one energy saving improvement was, which decides its line on Form 5695. No ordinary answer.",
       "value_schema": {
         "enum": [
           "insulation",
@@ -60,7 +60,12 @@
           "furnace-or-boiler",
           "electrical-panel-or-wiring",
           "energy-audit",
-          "heat-pump-or-biomass"
+          "heat-pump-or-biomass",
+          "solar-panels",
+          "solar-water-heater",
+          "wind-turbine",
+          "geothermal-heat-pump",
+          "battery"
         ]
       },
       "version": "v1"
@@ -86,7 +91,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "One energy saving improvement was new, meets the energy standard for its kind, and has a product ID number (QMID) from its maker where Form 5695 asks for one. Insulation, a door, a window or a skylight is also expected to last at least 5 years. Electrical work also meets the National Electrical Code, with a load capacity of at least 200 amps. For an energy audit, only that a certified auditor made or supervised it and gave a written report. No ordinary answer: many products sold don't meet the standard.",
+      "title": "One energy saving improvement was new, meets the energy standard for its kind, and has a product ID number (QMID) from its maker where Form 5695 asks for one. Insulation, a door, a window or a skylight is also expected to last at least 5 years. Electrical work also meets the National Electrical Code, with a load capacity of at least 200 amps. For an energy audit, only that a certified auditor made or supervised it and gave a written report. Solar panels, a wind turbine or a battery only has to be new, and a battery to hold at least 3 kilowatt hours. A solar water heater is certified and gets at least half of its energy from the sun, and a geothermal heat pump meets Energy Star. No ordinary answer: many products sold don't meet the standard.",
       "value_schema": {
         "enum": [
           "yes",

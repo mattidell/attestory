@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.form5695.line16-carried-to-2026",
+  "citation": {
+    "id": "tax.us.2025.citation.form5695.line16",
+    "version": "v1"
+  },
+  "description": "Form 5695 (2025), line 16: residential clean energy credit carried over to 2026.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Form 5695, line 16 waits for your tax, a credit that comes first, or an answer about a home improvement.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "No clean energy credit is left over for 2026.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "No clean energy credit is left over for 2026.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "The clean energy credit there was no tax left for in 2025. You can use it on your 2026 return. Attach Form 5695 even if you use none of it now.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "5695",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form5695.line-16",
+  "label": "Credit carryforward to 2026",
+  "line": "5695-16",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

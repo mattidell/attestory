@@ -1,0 +1,96 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form5695.worksheet-b-withholding-needed",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ctc.sch8812.line-4",
+    "tax.us.2025.ctc.sch8812.line-12"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.worksheet-b-needed"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.worksheet-b-needed"
+          },
+          "right": 1
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.worksheet-b-line5"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-4"
+            },
+            "right": 3
+          },
+          {
+            "op": "compare",
+            "cmp": "lt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.worksheet-b-line5"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-12"
+            }
+          }
+        ]
+      },
+      "then": 1,
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form5695.worksheet-b-withholding-needed",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ctc.sch8812.line-4",
+      "tax.us.2025.ctc.sch8812.line-12"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when Credit Limit Worksheet B, lines 7 to 11, are read: three or more children count, and line 5 is less than the child tax credit before its limit."
+}

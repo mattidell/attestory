@@ -12,19 +12,10 @@
     }
   ],
   "id": "tax.us.2025.rule.w2-box4-total",
-  "notes": "Social Security tax withheld in box 4 of the Forms W-2, added up with cents for Schedule 8812, line 21. Worked out only when Part II-B of that schedule is needed. Every Form W-2 with box 1 needs its box 4 then, and $0 is an answer.",
-  "pins": [
-    {
-      "id": "tax.us.2025.ctc.sch8812.part-ii-b-needed",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "notes": "Social Security tax withheld in box 4 of the Forms W-2, added up with cents for Schedule 8812, line 21, and Credit Limit Worksheet B, line 7. Each of them reads it only when it needs it. Every Form W-2 with box 1 needs its box 4 then, and $0 is an answer.",
+  "pins": [],
   "publishes": "tax.us.2025.w2.box4-total",
-  "requires": [
-    "tax.us.2025.ctc.sch8812.part-ii-b-needed"
-  ],
+  "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -44,47 +35,33 @@
   },
   "version": "v2",
   "when": {
+    "op": "any",
     "args": [
       {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.ctc.sch8812.part-ii-b-needed",
-          "op": "ref"
-        },
-        "op": "compare",
-        "right": 1
-      },
-      {
-        "op": "any",
+        "op": "all",
         "args": [
           {
-            "op": "all",
-            "args": [
-              {
-                "op": "require_closed",
-                "source_set": "tax.us.2025.w2-box4"
-              },
-              {
-                "op": "require_closed",
-                "source_set": "tax.us.2025.w2"
-              },
-              {
-                "op": "require_paired",
-                "key": "w2-slip",
-                "withholding": "tax.us.2025.w2.box4-social-security",
-                "income": [
-                  "tax.us.2025.w2.box1-wages"
-                ]
-              }
-            ]
+            "op": "require_closed",
+            "source_set": "tax.us.2025.w2-box4"
           },
           {
-            "op": "ref",
-            "name": "tax.us.2025.w2.box4-social-security"
+            "op": "require_closed",
+            "source_set": "tax.us.2025.w2"
+          },
+          {
+            "op": "require_paired",
+            "key": "w2-slip",
+            "withholding": "tax.us.2025.w2.box4-social-security",
+            "income": [
+              "tax.us.2025.w2.box1-wages"
+            ]
           }
         ]
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.w2.box4-social-security"
       }
-    ],
-    "op": "all"
+    ]
   }
 }

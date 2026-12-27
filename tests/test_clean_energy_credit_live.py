@@ -1,0 +1,136 @@
+"""Residential clean energy credit (Form 5695, Part I), and how it shares the tax with the child tax credit.
+
+Synthetic ``demo.*`` returns only.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from tools import reference_outputs as ro
+from tools.generate_stage3_scenarios import P, Return
+
+pytestmark = pytest.mark.live
+
+I = "form5695.item."
+CARRIED = "form5695.carried-from-2024"
+KINDS = ("solar-panels", "solar-water-heater", "wind-turbine", "geothermal-heat-pump", "battery")
+Model = dict[str, Any]
+Item = tuple[str | None, float, dict[str, str]]
+
+
+def _item(cost: float, kind: str | None = "solar-panels", standard: str | None = "yes", **more: str) -> Item:
+    answers = {I + name.replace("_", "-"): value for name, value in more.items()}
+    return kind, cost, answers | ({I + "meets-standard": standard} if standard else {})
+
+
+def _model(wages: int, items: tuple[Item, ...] = (), answers: dict[str, Any] | None = None, *, children: int = 0,
+           older: int = 0, status: str = "single", withheld: tuple[float, float] | None = None) -> Model:
+    r = Return()
+    keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
+    r.member("w2", "w2.box1-wages", keys, wages)
+    r.member("w2-box2", "w2.box2-withholding", keys, 0)
+    if withheld:
+        r.member("w2-box4", "w2.box4-social-security", keys, withheld[0])
+        r.member("w2-box6", "w2.box6-medicare", keys, withheld[1])
+    for index, (kind, cost, more) in enumerate(items):
+        what = {"purchase": r.entity(f"purchase-{index}", "home-improvement", f"Demo purchase {index}")}
+        r.member("form5695.purchases", I + "cost", what, cost)
+        for fact, value in (({I + "kind": kind} if kind else {}) | more).items():
+            r.answer(fact, value, what)
+    for index in range(children + older):
+        who = {"child": r.entity(f"child-{index}", "eic-child", f"Demo child {index}")}
+        r.member("eic.child-roster", "eic.child.relationship", who, "yes")
+        r.answer("birth-date.child", "2015-06-15" if index < children else "2008-06-15", who)
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", status)
+    r.answer("birth-date.taxpayer", "1985-06-15")
+    if status == "married_filing_jointly":
+        r.answer("birth-date.spouse", "1985-06-15")
+    for fact, value in (answers or {}).items():
+        r.answer(fact, value)
+    saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+    assert saved["outcome"] == "success", saved
+    model: Model = saved["model"]
+    return model
+
+
+def _line(model: Model, line: str) -> tuple[Any, list[str]]:
+    [found] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + line]
+    return found.get("value"), [reason["sentence"] for reason in found.get("reasons", ())]
+
+
+def _values(model: Model, *lines: str) -> tuple[Any, ...]:
+    return tuple(_line(model, line)[0] for line in lines)
+
+
+USED, LEFT = "schedule3.line-5a", "form5695.line-16"
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_each_kind_gives_30_percent_with_no_limit(kind: str) -> None:
+    assert _values(_model(200000, (_item(30000, kind),)), USED, LEFT, "schedule3.line-5b") == (9000, 0, 0)
+
+
+def test_what_there_is_no_tax_for_carries_over() -> None:
+    model = _model(60000, (_item(30000),))
+    tax, used, left, after = _values(model, "form1040.line-16", USED, LEFT, "form1040.tax-after-credits")
+    assert (used, left, after) == (tax, 9000 - tax, 0) and 0 < tax < 9000
+    assert _values(_model(10000, (_item(30000),)), USED, LEFT) == (0, 9000)
+
+
+def test_an_amount_carried_over_from_2024_is_used_the_same_way() -> None:
+    assert _values(_model(200000, (), {CARRIED: 2500}), USED, LEFT) == (2500, 0)
+    assert _values(_model(200000, (_item(1000),), {CARRIED: 2500}), USED, LEFT) == (2800, 0)
+    assert _values(_model(10000, (), {CARRIED: 2500}), USED, LEFT) == (0, 2500)
+
+
+def test_what_does_not_count() -> None:
+    assert _values(_model(200000, (_item(1000, standard="no"),)), USED) == (0,)
+    assert _values(_model(200000, (_item(1000, in_your_home="no"),)), USED) == (0,)
+    assert _values(_model(200000, (_item(1000, for_a_new_home="yes"),)), USED) == (300,)
+
+
+def test_the_home_improvement_credit_comes_off_first() -> None:
+    items = (_item(4000, "insulation"), _item(30000))
+    model = _model(60000, items)
+    tax, improvement, used, left = _values(model, "form1040.line-16", "schedule3.line-5b", USED, LEFT)
+    assert (improvement, used, left) == (1200, tax - 1200, 9000 - tax + 1200)
+
+
+def test_the_credit_for_other_dependents_comes_off_first() -> None:
+    """No child under 17 counts, so Credit Limit Worksheet B is not used."""
+    tax, used, dependents, paid_back = _values(
+        _model(60000, (_item(30000),), older=1), "form1040.line-16", USED, "form1040.line-19", "form1040.line-28")
+    assert (used, dependents, paid_back) == (tax - 500, 500, 0)
+
+
+def test_with_a_child_this_credit_takes_the_tax_the_child_credit_can_be_paid_back_for() -> None:
+    """$90,000 of wages on a joint return and two children: $1,000 of the credit can't be paid back."""
+    model = _model(90000, (_item(30000),), children=2, status="married_filing_jointly")
+    tax, used, left, child, paid_back, after = _values(
+        model, "form1040.line-16", USED, LEFT, "form1040.line-19", "form1040.line-28", "form1040.tax-after-credits")
+    assert (used, left) == (tax - 1000, 9000 - tax + 1000)
+    assert (child, paid_back, after) == (1000, 3400, 0)
+
+
+def test_with_enough_tax_for_both_the_order_makes_no_difference() -> None:
+    model = _model(200000, (_item(30000),), children=2, status="married_filing_jointly")
+    assert _values(model, USED, LEFT, "form1040.line-19", "form1040.line-28") == (9000, 0, 4400, 0)
+
+
+def test_the_withheld_taxes_are_read_only_with_three_children_and_low_pay() -> None:
+    """Earned income gives less than the child credit, so worksheet lines 7 to 11 are read."""
+    status = "married_filing_jointly"
+    waiting = _line(_model(42000, (_item(30000),), children=3, status=status), USED)
+    assert waiting[0] is None and any("box 4" in says or "box 6" in says for says in waiting[1])
+    known = _model(42000, (_item(30000),), children=3, status=status, withheld=(2604, 609))
+    assert None not in _values(known, USED, "form1040.line-19", "form1040.line-28")
+    assert _values(_model(90000, (_item(30000),), children=3, status=status), USED)[0] is not None
+
+
+def test_what_is_asked_about_solar_panels() -> None:
+    assert _line(_model(200000, (_item(30000, None),)), USED)[1][0].startswith("What was this improvement?")
+    assert _line(_model(200000, (_item(30000, standard=None),)), USED)[1][0].startswith("Was this new when you got it")

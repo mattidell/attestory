@@ -1,0 +1,135 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form5695.item.clean-energy-kind",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form5695.item.cost",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form5695.item.cost",
+    "tax.us.2025.form5695.item.kind"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.item.cost"
+          },
+          "right": 0
+        },
+        {
+          "op": "any",
+          "args": [
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.item.kind"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.form5695.item.kind",
+                  "version": "v1"
+                },
+                "value": "solar-panels"
+              }
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.item.kind"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.form5695.item.kind",
+                  "version": "v1"
+                },
+                "value": "solar-water-heater"
+              }
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.item.kind"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.form5695.item.kind",
+                  "version": "v1"
+                },
+                "value": "wind-turbine"
+              }
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.item.kind"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.form5695.item.kind",
+                  "version": "v1"
+                },
+                "value": "geothermal-heat-pump"
+              }
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.item.kind"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.form5695.item.kind",
+                  "version": "v1"
+                },
+                "value": "battery"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form5695.item.clean-energy-kind",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form5695.item.cost",
+      "tax.us.2025.form5695.item.kind"
+    ]
+  },
+  "citations": [],
+  "notes": "1 for solar panels, a solar water heater, a wind turbine, a geothermal heat pump or a battery that cost something, which belong in Form 5695, Part I."
+}

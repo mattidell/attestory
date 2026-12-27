@@ -40,7 +40,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('direct-ftc-scope.holding-period-16-day-met', 'pos', 'div-b7')]),
     ('FTC6', 'Was any of the foreign tax on your Forms 1099-DIV refunded or reimbursed to you, or could you get some of it back, for example because a tax treaty gives you a lower rate?',
      [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
-    ('FTC9', 'Do you claim any other credit on Schedule 3, lines 5a or 6, such as for solar panels, adoption, an electric or hybrid car, or the general business credit?',
+    ('FTC9', 'Do you claim any other credit on Schedule 3, lines 5a or 6, such as for a home fuel cell, adoption, an electric or hybrid car, or the general business credit?',
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
     ('FTC10', 'Does the tax on your 2025 Form 1040 line 16 include tax from a lump-sum distribution (Form 4972), or do you have any additional tax on Form 1040 line 17 (from Schedule 2)?',
      [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
@@ -246,7 +246,7 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
         got = lines_with(loaded("withhold:base:filing-status"))
-        self.assertEqual(len(got), 48)
+        self.assertEqual(len(got), 50)
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_names_both(self) -> None:

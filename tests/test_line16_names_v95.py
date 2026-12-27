@@ -230,6 +230,8 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         # the rest since the person lists or enters their amounts.
         for line in ("1", "8c", "8g", "8h", "8i", "8j", "8r", "8z", "9", "11", "12", "13", "14", "18", "20", "23", "25"):
             frozen[f"schedule1.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
+        for field in ("schedule3.line-5a", "form5695.line-16"):
+            frozen[field] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         for line in ("13", "21", "30", "38"):
             frozen[f"schedule1a.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         frozen["form1040.line-29"] = {"disposition": "computed_zero", "value": 0, "sentences": []}

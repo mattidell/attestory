@@ -1,0 +1,111 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form5695.worksheet-b-line5",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.eic.no-unsupported-situations-effective",
+    "tax.us.2025.income.line1z-total-wages",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.worksheet-b-needed"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form5695.worksheet-b-needed"
+        },
+        "right": 1
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.eic.no-unsupported-situations-effective"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.eic.no-unsupported-situations",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": {
+      "op": "round",
+      "mode": {
+        "op": "ref",
+        "name": "rounding.convention"
+      },
+      "value": {
+        "op": "multiply",
+        "left": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.income.line1z-total-wages"
+              },
+              "right": {
+                "op": "parameter",
+                "key": "earned_threshold",
+                "parameter_id": "tax.us.2025.parameter.ctc-2025"
+              }
+            },
+            0
+          ]
+        },
+        "right": {
+          "op": "parameter",
+          "key": "actc_rate",
+          "parameter_id": "tax.us.2025.parameter.ctc-2025"
+        }
+      }
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.eic.no-unsupported-situations"
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.form5695.worksheet-b-line5",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.eic.no-unsupported-situations-effective",
+      "tax.us.2025.income.line1z-total-wages",
+      "rounding.convention"
+    ]
+  },
+  "citations": [],
+  "notes": "Credit Limit Worksheet B, line 5: 15% of earned income above $2,500."
+}

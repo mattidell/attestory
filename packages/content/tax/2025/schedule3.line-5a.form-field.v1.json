@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule3.line5a-clean-energy-credit",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule3.line5a",
+    "version": "v1"
+  },
+  "description": "Schedule 3 (Form 1040) 2025, line 5a: Residential clean energy credit.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 3 line 5a waits for your tax, a credit that comes first, or an answer about a home improvement.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "No credit: nothing of this kind is listed or carried over from 2024, none listed counts, or there is no tax left for it to reduce. A credit you can't use now carries to 2026 on Form 5695, line 16.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "No credit: nothing of this kind is listed or carried over from 2024, none listed counts, or there is no tax left for it to reduce. A credit you can't use now carries to 2026 on Form 5695, line 16.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "30% of what you paid for solar panels, a solar water heater, a wind turbine, a geothermal heat pump or a battery, and anything carried over from 2024. It is limited to the tax left after the credits that come first. What is left over carries to 2026. Attach Schedule 3 and Form 5695.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-Schedule-3",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule3.line-5a",
+  "label": "Residential clean energy credit",
+  "line": "Sch3-5a",
+  "schema": "form-field.v1",
+  "version": "v1"
+}
