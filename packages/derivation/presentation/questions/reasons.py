@@ -47,8 +47,14 @@ def _add_amount_reasons(
     of each one the publisher can block on when it names none of them.
     With neither, it says the publisher's own ``wording``."""
     collected = _nodes(publisher.get("value"), "collect_categorical_all_equal")
-    askable = sorted({str(name) for node in _nodes(publisher.get("value"), "block") for name in node.get("missing") or []})
     for subject in subjects:
+        subject_keys = set(subject.partition("|")[2].split(","))
+
+        def on_record(name: str, key: str) -> bool:
+            shared = next((part for part in subject_keys if part.startswith(f"{key}=")), None)
+            return any(shared in fact_id.partition("|")[2].split(",") for fact_id in current_by_type.get(name, ()))
+
+        askable = _settling_facts(publisher.get("value"), on_record)
         def results(rule: Mapping[str, Any], name: str) -> Sequence[Mapping[str, Any]]:
             return rows_by_symbol.get((str(rule["id"]), f"{name}|{subject}"), [])
 
@@ -74,6 +80,27 @@ def _add_amount_reasons(
         fact = fact_map.get(subject)
         for sentence in [found for found in sentences if found] or [str(publisher.get("wording") or "")]:
             add(sentence, dict(fact.keys) if fact is not None else {}, subject)
+
+
+def _settling_facts(value: Any, on_record: Callable[[str, str], bool]) -> list[str]:
+    """The facts a rule's ``block`` nodes name, leaving out the branches what is on record rules out.
+
+    Only a choice on whether a fact is recorded at all is followed. ``on_record`` takes
+    that fact's type and the key it shares with the subject. Any other choice keeps both branches."""
+    if isinstance(value, list):
+        return sorted({name for child in value for name in _settling_facts(child, on_record)})
+    if not isinstance(value, Mapping):
+        return []
+    if value.get("op") == "block":
+        return sorted({str(name) for name in value.get("missing") or []})
+    when = value.get("when")
+    if value.get("op") == "choose" and isinstance(when, Mapping) and when.get("op") == "compare" \
+            and when.get("cmp") == "eq" and when.get("right") == 0:
+        counted = when.get("left")
+        if isinstance(counted, Mapping) and counted.get("op") == "shared_key_count":
+            recorded = on_record(str(counted["fact_type"]), str(counted["key"]))
+            return _settling_facts(value["else" if recorded else "then"], on_record)
+    return _settling_facts(list(value.values()), on_record)
 
 
 def _nodes(value: Any, op: str) -> list[Mapping[str, Any]]:

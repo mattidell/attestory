@@ -910,9 +910,13 @@ Each item is its own reviewed change, and each gets a logic review.
        form without any arithmetic.
      - With two forms on one loan and one balance blank, the balance is asked for along with
        the amounts, though the amounts settle it.
-     - *Planned:* with assumptions about Forms 1099-K off, a form with no answers stops lines 9
-       through 34 with no reason. Schedule 1, line 10, gives one.
+     - With assumptions about Forms 1099-K off, a form with no answers stopped lines 9 through
+       34 with no reason. *Fixed* next.
      - *Planned:* Schedule A gives no reason of its own while line 12e waits. Line 12e does.
+   - *One question at a time for a Form 1099-K. Built.* With assumptions about the form off,
+     Schedule 1, line 10, asked two questions, one of them already answered or not needed yet.
+     The lines after it asked nothing. Every line now asks the same one question, because
+     the app follows the form's rule to the branch the return reached.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1354,6 +1358,10 @@ Each item is its own reviewed change, and each gets a logic review.
     counts, once given, settled every return tried.
   - The first draft asked every question a rule could name, even for a branch the return
     didn't reach. *Fixed:* it asks only when the rule names one.
+- **Step 6, Form 1099-K.** A form was given no amounts, either one, and both, with
+  assumptions about it on and off.
+  - A recorded amount was asked for again, beside the one that was missing. *Fixed.*
+  - With assumptions off, most lines waited and said nothing. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

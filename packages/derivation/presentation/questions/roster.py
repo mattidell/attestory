@@ -102,6 +102,13 @@ class _RosterMembers:
         return any(finding.get("fact_id") == fact_id for finding in getattr(self._state, "findings", {}).values()) \
             and self.recorded(fact_id.partition("|")[0], "") and fact_id in (self._current or ())
 
+    def shares_key(self, fact_type: str, key: str, keys: str) -> bool:
+        """Whether a current answer to ``fact_type`` has the same ``key`` as a subject's ``keys``."""
+        self.recorded(fact_type, "")
+        shared = next((part for part in keys.split(",") if part.startswith(f"{key}=")), None)
+        return any(fact_id.startswith(fact_type + "|") and shared in fact_id.partition("|")[2].split(",")
+                   for fact_id in self._current or ())
+
     def is_person(self, keys: str) -> bool:
         """Whether a subject's keys name a child or relative, labelled or not."""
         named = (self._state.fact_state.entities.get(part.partition("=")[2]) for part in keys.split(","))
