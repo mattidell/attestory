@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule1.line8c-income",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule1.line-8c",
+    "version": "v1"
+  },
+  "description": "Schedule 1 (Form 1040) 2025, line 8c: taxable canceled debt.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 1 line 8c waits for an answer about your other income.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "Your list of other income has no taxable canceled debt or it rounds to $0.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "Your list of other income has no taxable canceled debt or it rounds to $0.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "The taxable canceled debt on your list, added up.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-1",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule1.line-8c",
+  "label": "Cancellation of debt",
+  "line": "sch1-8c",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

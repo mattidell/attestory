@@ -29,12 +29,12 @@
       "fails": [
         "no"
       ],
-      "description": "You have no other income for Schedule 1, lines 8a through 8z, besides recorded Form W-2G winnings."
+      "description": "You have nothing for the less common parts of Schedule 1, line 8, such as stock options, health savings account payments or digital assets."
     },
     "combine": "all",
     "children": [],
     "left_with_person": [
-      "Prizes, jury duty pay, canceled debt and winnings not on a Form W-2G are not in the record."
+      "A net operating loss, health savings account payments, stock options, ABLE account payments and digital assets are not in the record."
     ],
     "standing_default": {
       "posture": {

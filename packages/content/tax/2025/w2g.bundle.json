@@ -136,7 +136,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form W-2G scope completeness component: apart from gambling winnings reported on a Form W-2G that is recorded, no Schedule 1 income on lines 8a-8z is present; in particular no gambling winnings that are not on a recorded Form W-2G, no Form W-2G in another person's name, and no gambling that is a trade or business. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded sources are absent; no asserts one is present and blocks the bounded additional-income claim.",
+      "title": "Nothing goes on the parts of Schedule 1, line 8, that the app does not support: lines 8a, 8d to 8f, 8k to 8q and 8s to 8v. yes says that none is present; no says that one is, and line 10 waits.",
       "value_schema": {
         "enum": [
           "yes",

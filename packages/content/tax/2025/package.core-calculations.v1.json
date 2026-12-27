@@ -2940,6 +2940,18 @@
     {
       "id": "tax.us.2025.input-question.schedule1-taxable-scholarships",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.other-income.items.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.other-income-item-amount",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.other-income-item-kind",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -14950,9 +14962,261 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.other-income.items.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.other-income.items",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.other-income-items",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.other-income-item-amount",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.other-income-item-kind",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.items-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.item.gambling",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.gambling",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.item.canceled-debt",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.canceled-debt",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.line8c-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8c",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-8c",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.item.alaska-dividend",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.alaska-dividend",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.line8g-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8g",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-8g",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.item.jury-duty",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.jury-duty",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.line8h-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8h",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-8h",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.item.prize",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.prize",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.line8i-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8i",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-8i",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.item.hobby",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.hobby",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.line8j-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8j",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-8j",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.item.other",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.other",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.line8z-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8z",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-8z",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.gambling.all-winnings",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.line9-other-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-9",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-9",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "ae3cb57d982dd706f56f5e6da10a19c168b6292f364c8ee5b2b13dafe76f4034",
+  "package_checksum": "b339fe24b8efce793ec9f63a359acaa8007b774717d8d5129d487ea5f34728e0",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -1,0 +1,23 @@
+{
+  "admission": {
+    "condition": "current-literal-true"
+  },
+  "admits_symbol": "tax.us.2025.other-income.items-total",
+  "closure_fact_type": {
+    "id": "tax.us.2025.other-income.items.source-closure",
+    "version": "v1"
+  },
+  "closure_horizon_key": "family-horizon",
+  "closure_question": "Have you listed all your other income for 2025, and on a joint return your spouse's, such as prizes and awards, jury duty pay, gambling winnings not on a Form W-2G, canceled debt, an Alaska Permanent Fund dividend, or money from a hobby?",
+  "family": {
+    "id": "tax.us.2025.other-income.items",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.closure-mapping.other-income-items",
+  "member_fact_type": {
+    "id": "tax.us.2025.other-income.item.amount",
+    "version": "v1"
+  },
+  "schema": "source-closure-mapping.v1",
+  "version": "v1"
+}

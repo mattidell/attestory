@@ -89,7 +89,9 @@ def test_a_box_13_statement_answered_no_equals_a_return_with_no_form_1099b() -> 
 def test_box_13_answered_yes_refuses_line_10_and_blocks_lines_8_through_37(key: str) -> None:
     run = _run(key)
     assert run["stop"] == "saturated"
-    assert _line(run, "schedule1.line-10") == ("guard_inapplicable", None)
+    # Other income is refused on line 9, so line 10 waits for it.
+    refused = "blocked" if key == "alone/other-income" else "guard_inapplicable"
+    assert _line(run, "schedule1.line-10") == (refused, None)
     for name in REFUSED_LINES:
         assert _line(run, name) == ("blocked", None), name
     assert run["blocked_rules"], key

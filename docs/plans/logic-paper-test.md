@@ -1027,6 +1027,31 @@ Each item is its own reviewed change, and each gets a logic review.
        24 who files.
      - Scholarships recorded for a student can include some that came in 2026. More than the
        costs is then a reason to ask, not proof of 2025 income.
+   - *Other income. Built.* A yes to "any other income" on Schedule 1, lines 8a to 8z, stopped
+     the whole return, for something as common as jury duty pay or a prize. Now:
+     - The person lists each one: what it is, and the taxable amount. The kind decides the
+       line: gambling without a Form W-2G (8b), canceled debt (8c), an Alaska Permanent Fund
+       dividend (8g), jury duty pay (8h), prizes (8i), a hobby (8j), anything else (8z). Line 9
+       adds them up.
+     - Nothing listed is assumed to mean nothing, on record, like the other lists.
+     - Gambling losses count up to all winnings, not only those on a Form W-2G.
+     - The yes-or-no question remains for the lines the app does not support, and names them. A
+       yes still stops the return, now at line 9, which would otherwise show a partial total.
+     Decided provisionally:
+     - The person enters the taxable amount of canceled debt. The exclusions (Form 982) are
+       not worked out.
+     - Jury duty pay given to an employer is a deduction the person enters with the other
+       adjustments. *Planned:* asking for it with the pay.
+     - "Something else" takes any description the person gives the entry. Nothing checks that it
+       isn't pay for work or business income; the question says not to list those.
+     - The unsupported lines are one question. Health savings account payments (8f) and
+       digital assets (8v) are the most likely to be answered yes. *Planned.*
+     - The amount is what puts an entry on the list, here as on every other list. A kind
+       recorded with no amount is not counted or asked about, because to the rules it looks the
+       same as an entry whose amount was removed. *Planned:* for every list, telling the two apart, so that an
+       entry started and not finished is asked about.
+     - The question kept its name when its scope narrowed. A "no other income" recorded before
+       is still true. A recorded "yes" still stops the return until it is answered again.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1509,6 +1534,11 @@ Each item is its own reviewed change, and each gets a logic review.
   that its own list of students contradicted. The assumption now gives way when they conflict.
   The evidence says that somebody may have income, but not whose it is or for which year, so the
   app asks and does not conclude.
+- **Step 6, other income.** One question covered twenty-odd lines, and one yes stopped the
+  return although most of those lines only need an amount. The question asked whether the app
+  could cope, not what the person had. A list asks for the fact, and the kind settles the rest.
+  It also mended a limit: losses were held to the winnings on Forms W-2G because those were the
+  only winnings the return could know about.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -1,0 +1,43 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.gambling.all-winnings",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.gambling.b1-winnings-subtotal",
+    "tax.us.2025.other-income.gambling"
+  ],
+  "pins": [],
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.other-income.items"
+  },
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.gambling.b1-winnings-subtotal"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.other-income.gambling"
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.gambling.all-winnings",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.gambling.b1-winnings-subtotal",
+      "tax.us.2025.other-income.gambling"
+    ]
+  },
+  "citations": [],
+  "notes": "All gambling winnings: the Forms W-2G and those listed without one. Losses count up to this."
+}

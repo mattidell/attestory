@@ -152,7 +152,7 @@ LINE17 = "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
 SCH3_OTHER = "tax.us.2025.schedule3-scope.no-other-part1-credits"
 ROUND_1A = "Line 1a is zero because your Form W-2 box 1 amounts round to zero."
 ROUND_7 = "Your unemployment compensation is zero because your Form 1099-G box 1 amounts round to zero."
-ROUND_8B = "Your gambling winnings are zero because your Form W-2G box 1 amounts round to zero."
+ROUND_8B = "No gambling winnings are on this return, or they round to $0."
 BLOCKED_1A = (
     "Line 1a has no value yet. It is waiting for a Form W-2 box 1 amount "
     "or confirmation that the wage record is complete."
