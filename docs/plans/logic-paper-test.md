@@ -1137,8 +1137,10 @@ Each item is its own reviewed change, and each gets a logic review.
        stay separate questions. They are different tests, for different credits.
      - After "no number at all", whether the number is valid for the earned income credit is
        asked where it matters, though the answer can only be no.
-     - *Planned, next:* an answer that contradicts another, such as no number at all and a valid
-       Social Security number, stops the line with no reason on the page.
+     - *Planned, next:* answers that contradict each other, such as no number at all and a valid
+       Social Security number. A line that reads both stops, with no reason on the page. A line
+       that reads only one goes on, so credits and a refund can still be shown. The return should
+       say that the two disagree, and not rest an amount on either until one is changed.
      - *Planned:* other questions that repeat. A state tax refund is asked about by two facts in
        the same words. Whether a head of household was unmarried is asked in two opposite ways.
        Seven answers about tax-exempt interest share two questions between them.
