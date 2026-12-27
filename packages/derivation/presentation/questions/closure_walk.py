@@ -567,17 +567,24 @@ class _ClosureWalk:
         return self.ask_settling_fact(current)
 
     def ask_settling_fact(self, current: Mapping[str, Any]) -> bool:
-        """Ask for the unanswered fact about this member that the row's rule itself says would settle it."""
+        """Ask for the unanswered fact about this member that the row's rule itself says would settle it.
+
+        A rule that names several has a branch for each, and the row doesn't say which one it reached.
+        """
         assert self.roster_members is not None
         keys = str(current.get("symbol") or "").rpartition("|")[2]
-        asked = {
+        named = {
             str(name) for rule in self.members_by_id.get(str(current.get("artifact_id")), ())
             for node in _nodes(rule.get("value"), "block") for name in node.get("missing") or ()
-            if name in self.input_questions and self.roster_members.keyed_on_member(str(name), keys)
-            and not self.roster_members.on_record(f"{name}|{keys}")
         }
-        self.frames[-1].member_facts.update((name, keys) for name in asked)
-        return bool(asked)
+        if len(named) != 1 or "=" not in keys or self.roster_members.label(keys) is None:
+            return False
+        [name] = named
+        if (name not in self.input_questions or not self.roster_members.keyed_on_member(name, keys)
+                or self.roster_members.on_record(f"{name}|{keys}")):
+            return False
+        self.frames[-1].member_facts.add((name, keys))
+        return True
 
     def reach_member_row(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
         """One of a member's own blocked rows, recorded under ``<symbol>|<subject fact id>``."""

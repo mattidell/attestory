@@ -903,10 +903,16 @@ Each item is its own reviewed change, and each gets a logic review.
      waits for the loan, and the loan often couldn't say why. Now, when nothing more specific
      explains the wait, the page asks the question that settles the form: how much of its
      interest can be deducted. This holds for any form, child or student a total waits on, if
-     the rule itself names such a question and it isn't answered.
+     the rule itself names one such question and it isn't answered.
      Left open:
-     - What the loan lacks, such as its yearly balance limit, is still asked only on its card.
-       Answering that would settle a single form without any arithmetic.
+     - *Planned:* what the loan lacks, such as its yearly balance limit or that it is one
+       continuing loan, is still asked only on its card. Answering that would settle a single
+       form without any arithmetic.
+     - With two forms on one loan and one balance blank, the balance is asked for along with
+       the amounts, though the amounts settle it.
+     - *Planned:* with assumptions about Forms 1099-K off, a form with no answers stops lines 9
+       through 34 with no reason. Schedule 1, line 10, gives one.
+     - *Planned:* Schedule A gives no reason of its own while line 12e waits. Line 12e does.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1346,6 +1352,8 @@ Each item is its own reviewed change, and each gets a logic review.
   the loan was left out or changed in turn.
   - Eleven of the eighteen returns stopped with no reason. *Fixed.* The amount that
     counts, once given, settled every return tried.
+  - The first draft asked every question a rule could name, even for a branch the return
+    didn't reach. *Fixed:* it asks only when the rule names one.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
