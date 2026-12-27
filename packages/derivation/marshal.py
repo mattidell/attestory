@@ -605,10 +605,11 @@ def marshal_run_context(
 
     from packages.tax.f1099k_box4 import AMOUNT_NEEDED, STATEMENT_UNMATCHED, coverage_issues
 
-    # The adopted readiness rule reads only transient coverage markers. Each
-    # points to the current finding whose full statement identity needs review.
+    # The adopted readiness rule reads transient coverage markers. Each points to
+    # the current finding whose full statement identity needs review. A box left
+    # blank is not one: the rule itself assumes it or asks for it.
     if {AMOUNT_NEEDED, STATEMENT_UNMATCHED} & emission_names:
-        for marker, finding_id, keys in coverage_issues(current_findings, _lattice):
+        for marker, finding_id, keys in coverage_issues(current_findings, _lattice, blanks=False):
             sources.append(SourceFact(
                 name=marker, value="unresolved", finding_id=finding_id,
                 fact_id=kernel_facts.fact_id_for(marker, keys), keys=keys,

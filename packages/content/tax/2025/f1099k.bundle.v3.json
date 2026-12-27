@@ -66,13 +66,6 @@
         "type": "number",
         "minimum": 0
       },
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "No federal income tax was withheld on a Form 1099-K where box 4 was left blank."
-      },
       "supersession": {
         "policy": "free"
       }

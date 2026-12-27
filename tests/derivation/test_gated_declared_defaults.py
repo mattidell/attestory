@@ -307,7 +307,7 @@ def test_binding_posture_scope_validation() -> None:
     )
     f_exempt_1 = _fact("tax.us.2025.schedule1-adjustments.educator-expenses", {"type": "number", "minimum": 0}, param_id="demo.param.zero")
     f_exempt_2 = _fact(
-        "tax.us.2025.f1099k.box4-federal-withholding",
+        "tax.us.2025.f1099k.box4-withholding",
         {"type": "number", "minimum": 0},
         param_id="demo.param.zero",
     )
@@ -391,8 +391,8 @@ def test_binding_posture_scope_validation() -> None:
         {"symbol": "tax.us.2025.schedule1-adjustments.educator-expenses",
          "fact_type": {"id": "tax.us.2025.schedule1-adjustments.educator-expenses", "version": "v1"},
          "mode": "optional_default", "posture_scope": "schedule1"},
-        {"symbol": "tax.us.2025.f1099k.box4-federal-withholding",
-         "fact_type": {"id": "tax.us.2025.f1099k.box4-federal-withholding", "version": "v1"},
+        {"symbol": "tax.us.2025.f1099k.box4-withholding",
+         "fact_type": {"id": "tax.us.2025.f1099k.box4-withholding", "version": "v1"},
          "mode": "optional_default", "posture_scope": "f1099k-statement"},
         {"symbol": "tax.us.2025.f1098.box9-number-of-properties",
          "fact_type": {"id": "tax.us.2025.f1098.box9-number-of-properties", "version": "v1"},
@@ -515,17 +515,17 @@ def test_f1099k_statement_explanation_carries_posture_on_gated_default() -> None
         "schema": "derived-finding.v1",
         "id": "demo.finding.k.default",
         "version": "v1",
-        "symbol": "tax.us.2025.f1099k.box4-federal-withholding",
+        "symbol": "tax.us.2025.f1099k.box4-withholding",
         "value": "0",
-        "resolved_input": {"fact_id": "tax.us.2025.f1099k.box4-federal-withholding", "origin": "declared_default"},
+        "resolved_input": {"fact_id": "tax.us.2025.f1099k.box4-withholding", "origin": "declared_default"},
         "pins": [
             {"role": "parameter", "id": "tax.us.2025.parameter.zero", "version": "v1"},
             {"role": "input", "id": "demo.finding.posture", "version": "v1", "origin": "assertion"},
         ],
         "resolution": {
-            "node": "tax.us.2025.f1099k.box4-federal-withholding",
+            "node": "tax.us.2025.f1099k.box4-withholding",
             "level": "standing_default",
-            "items": [{"source": "tax.us.2025.f1099k.box4-federal-withholding", "provenance": "assumed"}],
+            "items": [{"source": "tax.us.2025.f1099k.box4-withholding", "provenance": "assumed"}],
             "posture": {
                 "posture": ORDINARY_DEFAULTS,
                 "scope": "f1099k-statement",
@@ -551,7 +551,7 @@ def test_f1099k_statement_explanation_carries_posture_on_gated_default() -> None
     )
     assert expl is not None
     assert expl["demo-s1"]["assumptions"] == [{
-        "factId": "tax.us.2025.f1099k.box4-federal-withholding",
+        "factId": "tax.us.2025.f1099k.box4-withholding",
         "declaredDefault": 0.0,
         "posture": {
             "posture": ORDINARY_DEFAULTS,

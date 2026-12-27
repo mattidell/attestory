@@ -1,5 +1,6 @@
 """Current Form 1099-K box 4 coverage on the withholding surface."""
 
+from collections import Counter
 from collections.abc import Iterable, Mapping
 from decimal import Decimal
 from typing import Any
@@ -15,6 +16,9 @@ CLOSURE = FAMILY + ".source-closure"
 READINESS = "tax.us.2025.f1099k.box4-amounts-ready"
 AMOUNT_NEEDED = "tax.us.2025.f1099k.box4-amount-needed"
 STATEMENT_UNMATCHED = "tax.us.2025.f1099k.box4-statement-unmatched"
+# The rules that ask about box 4, one statement at a time. The second waits only for a blank one it can't assume.
+KNOWN = "tax.us.2025.f1099k.box4-known"
+BOX4_RULES = frozenset({"tax.us.2025.rule.f1099k-box4-amounts-ready", "tax.us.2025.rule.f1099k.box4-known"})
 QUESTION_MARKERS = {BOX4: AMOUNT_NEEDED, BOX1A: STATEMENT_UNMATCHED}
 
 CORE = core.CORE
@@ -41,8 +45,13 @@ def display_amount(value: int | float) -> str:
 def coverage_issues(
     current_findings: Iterable[Mapping[str, Any]],
     facts: Mapping[str, Fact],
+    *, blanks: bool = True,
 ) -> list[tuple[str, str, tuple[tuple[str, str], ...]]]:
-    """Return the question marker, source finding and full identity of each gap."""
+    """Return the question marker, source finding and full identity of each gap.
+
+    A statement with nothing recorded for box 4 is a gap. Without ``blanks`` it is one only
+    when two payers share the statement, because a rule pairs box 4 by the statement alone.
+    """
     rows: dict[str, dict[tuple[tuple[str, str], ...], str]] = {
         fact_type: {} for fact_type in (BOX1A, LEGACY_BOX4, BOX4)
     }
@@ -54,10 +63,12 @@ def coverage_issues(
             if fact.fact_type_id == BOX4 and valid_amount(finding.get("value")):
                 readable.add(fact.keys)
     statements, legacy, answers = rows[BOX1A], rows[LEGACY_BOX4], rows[BOX4]
+    payers = Counter(dict(keys).get("statement") for keys in statements)
     gaps = [
         (AMOUNT_NEEDED, finding_id, keys)
         for keys, finding_id in statements.items()
-        if keys not in readable or keys in legacy
+        if (keys not in readable or keys in legacy) and (
+            blanks or keys in legacy or keys in answers or payers[dict(keys).get("statement")] > 1)
     ]
     for keys, finding_id in (legacy | answers).items():
         if keys not in statements:

@@ -65,10 +65,32 @@
     "default": {
       "id": "neither",
       "reads_subject_results": [],
-      "requires": [],
-      "pins": [],
+      "requires": [
+        "tax.us.2025.f1099k.box4-known"
+      ],
+      "pins": [
+        {
+          "id": "tax.us.2025.f1099k.box4-known",
+          "origin": "assertion",
+          "role": "input",
+          "version": "v1"
+        }
+      ],
       "when": true,
-      "value": 0
+      "value": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099k.box4-known"
+          },
+          "right": 1
+        },
+        "then": 0,
+        "else": 0
+      }
     },
     "refusal": {
       "code": "DEPENDENCY_INVALID",
@@ -90,5 +112,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Requires a current successor box 4 amount for every statement and a matching statement for every box 4 amount. Marshalling projects coverage issues using the complete statement identity."
+  "notes": "Box 4 is known for every Form 1099-K. One left blank is $0, on record, or asked for when assumptions about the form are off. An amount that can't be read, or that matches no statement, is asked about. Marshalling projects those from the complete statement identity."
 }

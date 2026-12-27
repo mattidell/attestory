@@ -125,7 +125,7 @@ ALREADY = "How much of box 1a on this Form 1099-K is for sales or other income a
 
 
 @pytest.mark.parametrize(("answers", "asks"), [
-    ({}, {("Demo 1099-K", ERROR), (None, "What federal income tax was withheld in box 4 of this Form 1099-K")}),
+    ({}, {("Demo 1099-K", ERROR)}),
     ({"box4-withholding": 0}, {("Demo 1099-K", ERROR)}),
     ({"box4-withholding": 0, "error-or-personal-loss-amount": 400}, {("Demo 1099-K", ALREADY)}),
     ({"box4-withholding": 0, "error-or-personal-loss-amount": 900}, set()),
