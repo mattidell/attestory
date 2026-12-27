@@ -272,10 +272,10 @@ class _StatementQuestions:
         return needed
 
     def f1099k_targets(self, row: Mapping[str, Any], fact_type: str) -> list[tuple[str, dict[str, str]]] | None:
-        from packages.tax.f1099k_box4 import CORES, QUESTION_MARKERS, coverage_issues
+        from packages.tax.f1099k_box4 import BOX4_RULES, CORES, QUESTION_MARKERS, coverage_issues
 
         if (self._adopted_package not in CORES or fact_type not in QUESTION_MARKERS
-                or row.get("artifact_id") != "tax.us.2025.rule.f1099k-box4-amounts-ready"):
+                or row.get("artifact_id") not in BOX4_RULES):
             return None
         if self._f1099k_coverage is None:
             findings = (self._state.findings[fid] for fid in self._current_ids() if fid in self._state.findings)

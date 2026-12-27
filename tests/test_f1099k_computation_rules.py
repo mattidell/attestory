@@ -548,8 +548,8 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         self.assertEqual(comp["comparison"], "not-computed")
         self.assertTrue(any("reconcile" in s.lower() for s in unres["reasonSentences"]))
 
-    def test_absent_box4_keeps_sale_review_and_blocks_withholding(self) -> None:
-        """The loss is figured independently from the missing withholding amount."""
+    def test_a_blank_box4_keeps_the_sale_review_and_is_assumed_to_be_zero(self) -> None:
+        """The loss is figured independently from the withholding amount."""
         acts = _make_base_acts(wages=90000.0)
         payer = "demo.platform.nobox4"
         stmt = "demo.stmt.nobox4"
@@ -586,7 +586,7 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         self.assertEqual(expl["reason"], "supported-loss")
         self.assertEqual(expl["assumptions"], "none")
         withholding = next(sec["resolved"] for sec in model["sections"] if sec["field"]["id"] == "tax.us.2025.form1040.line-25b")
-        self.assertEqual(withholding["disposition"], "blocked")
+        self.assertEqual(withholding["disposition"], "computed_zero")
 
         stmt_keys = {"payer": payer, "statement": stmt, "tax-year": "2025"}
         rev = review_f1099k_statement_with_saved_presentation(

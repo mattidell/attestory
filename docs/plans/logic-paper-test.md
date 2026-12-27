@@ -918,11 +918,14 @@ Each item is its own reviewed change, and each gets a logic review.
      The lines after it asked nothing. Every line now asks the same one question, because
      the app follows the form's rule to the branch the return reached.
      Left open:
-     - *Planned:* box 4 of a Form 1099-K is asked for when it is blank. On every other form
-       with tax withheld it is assumed to be $0, on record. An older answer about the same
-       box is assumed to be $0 and used by nothing.
+     - Box 4 of a Form 1099-K was asked for when it was blank. On every other form with tax
+       withheld it is assumed to be $0, on record. *Fixed* next.
      - An amount already on the return that is more than box 1a is asked about again only
        after the other amount is given. Both have to be right, so neither question is wasted.
+   - *Box 4 of a Form 1099-K. Built.* A blank box is assumed to be $0, on record, as on every
+     other form with tax withheld. An older answer about the same box had that assumption,
+     and nothing used it. It no longer does. An amount that can't be read, or that matches no
+     form, is still asked about.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1368,6 +1371,13 @@ Each item is its own reviewed change, and each gets a logic review.
   assumptions about it on and off.
   - A recorded amount was asked for again, beside the one that was missing. *Fixed.*
   - With assumptions off, most lines waited and said nothing. *Fixed.*
+- **Step 6, box 4 of a Form 1099-K.** The box was filled in, left blank, and mixed over two
+  forms, with assumptions about the form on and off.
+  - The assumption shown was about an answer nothing used, while the page asked for the real
+    one. *Fixed.*
+  - The first draft made line 25b wait for the list of Forms 1099-K to be confirmed again
+    after one was removed. *Fixed.*
+  - Two payers sharing one statement hid a blank box on one of them. *Fixed:* it is asked for.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
