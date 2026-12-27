@@ -8,7 +8,7 @@
     ]
   },
   "id": "tax.us.2025.rule.w2-box1-to-line1a",
-  "notes": "Aggregates the adopted W-2 family through its adopted closure mapping; an empty source set publishes zero only on a current literal-true closure. Waits when a box is recorded for a Form W-2 with no main amount. It also waits when a form is the spouse's and the return isn't joint.",
+  "notes": "Aggregates the adopted W-2 family through its adopted closure mapping; an empty source set publishes zero only on a current literal-true closure. Waits when a box is recorded for a Form W-2 with no main amount. It waits when a form is the spouse's and the return isn't joint.",
   "pins": [],
   "publishes": "tax.us.2025.wages.total-w2-box1",
   "requires": [

@@ -885,8 +885,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* when a schedule doesn't add up, it is held back with a code and no reason.
        This was the only known way for that to happen.
    - *A spouse's Form W-2 on a separate return. Built.* Someone who enters both spouses' forms
-     and then files separately kept the spouse's wages. Now line 1a and the lines after it
-     wait, name the form, and say to remove it if it is the spouse's. Decided provisionally:
+     and then files separately kept the spouse's wages. Now line 1a, line 25a and the lines
+     after them wait, name the form, and say to remove it if it is the spouse's. Decided provisionally:
      - The form isn't left out for the person. Which answer is wrong, whose form it is or how
        they file, is theirs to say.
      - It uses only an answer already given. Nobody is asked whose a form is because of it.
@@ -894,6 +894,12 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* a Form SSA-1099 marked as the spouse's is refused outright on a separate
        return, as an error and not a reason beside a line.
      - Other forms don't record whose they are, so a spouse's Form 1099 isn't noticed.
+     - In a community property state, part of a spouse's wages can belong on a separate return.
+       The app says to remove the form, which is wrong there. It is the same gap as above.
+     - *Planned:* removing a Form W-2 means removing each of its boxes. Form 1099-K has one
+       step for it.
+     - Boxes on the spouse's form can bring up questions, such as what care cost, that go away
+       when the form does.
    - The rest, most-asked first.
 
 ### Logic reviews
