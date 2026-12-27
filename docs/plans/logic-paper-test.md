@@ -1059,6 +1059,10 @@ Each item is its own reviewed change, and each gets a logic review.
        relationship), means that the list is not complete.
      - The lines that read the list wait, and the page asks for what the entry lacks, by the
        entry's name. It does not ask whether the list is complete.
+     - A rule that only asks whether the list has anything on it waits too. An unfinished
+       student may have a taxable scholarship, and an unfinished child may qualify for care
+       costs.
+     - A relative the person does not claim is asked nothing more.
      - It makes no difference whether the list was assumed complete or the person said so. The
        record contradicts both.
      - An entry that was removed keeps its description. It is not asked about, because the
@@ -1066,6 +1070,9 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - To drop an entry that was started, the person takes back its description, or gives the
        amount and then removes the entry.
+     - With a head of household status, an unfinished child brings up the general question about
+       that status beside the child's own. Finishing the child settles both.
+     - The app does not know that a child and a relative with the same name are one person.
      - Statements (Forms 1098, 1098-E, 1099 and W-2) are not covered. Several lists share one
        statement, so which box is missing is a separate question. *Planned.*
      - A result worked out before an entry was started is not marked out of date by it. The next

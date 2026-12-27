@@ -1601,7 +1601,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0b11b407ce0c0b2e7ef25bccfda3880d89d6f90a2bb5dc50bedb599d2c89b7d1",
+      "checksum": "efe1e6a5ef42af36eb10666690d0830939208b5924983f63410024c975848b68",
       "id": "tax.us.2025.eic.child-roster",
       "version": "v1"
     },
@@ -7036,7 +7036,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8aa18d73be9ec4113b6af39627274100bec5043b9508c1e02c025db8fc447f22",
+      "checksum": "2490369b1b06ac289ce6bf03d6e9cd608025b90f7028281d7d4ee97c570a782d",
       "id": "tax.us.2025.rule.odc-relative.counts",
       "version": "v1"
     },

@@ -259,6 +259,25 @@ def _selection_plan(state: _Run, rule: dict[str, Any]) -> tuple[str, dict[str, A
     return "default", default if isinstance(default, dict) else {}
 
 
+def _selection_unfinished_families(state: _Run, rule: dict[str, Any]) -> list[str]:
+    """Lists a path chooses by, with an entry that was started and not finished.
+
+    Such a list neither has nor lacks the entry, so no path or default is decided.
+    """
+    if not state.ctx.unfinished_families:
+        return []
+    chosen_by = {
+        member
+        for path in (rule.get("selection") or {}).get("paths") or []
+        for kind, members in [_activity_members(path.get("activity"))] if kind == "source_nonempty"
+        for member in members
+    }
+    return sorted(
+        str(family["id"]) for family in state.ctx.family_declarations
+        if family["id"] in state.ctx.unfinished_families and family["member_predicate"]["fact_type"] in chosen_by
+    )
+
+
 def _selection_activity_pins(state: _Run, rule: dict[str, Any]) -> list[dict[str, Any]]:
     """The current source findings that made each active path true."""
     pins: list[dict[str, Any]] = []
@@ -326,6 +345,8 @@ def _selection_eligible(state: _Run, rule: dict[str, Any]) -> bool:
         return True
     if not _selection_activity_decided(state, rule):
         return False
+    if _selection_unfinished_families(state, rule):
+        return True
     plan, declaration = _selection_plan(state, rule)
     if plan == "conflict":
         return True
@@ -462,6 +483,10 @@ def _attempt_v13_selection(state: _Run, rule: dict[str, Any]) -> str:
     failure = _selection_contract_failure(rule)
     if failure is not None:
         return state._selection_block(rule, code=BLOCK_INVALID, missing=[failure])
+
+    unfinished = _selection_unfinished_families(state, rule)
+    if unfinished:
+        return state._selection_block(rule, code="SOURCE_SET_UNCLOSED", missing=unfinished)
 
     plan, declaration = _selection_plan(state, rule)
     if plan == "conflict":

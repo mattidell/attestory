@@ -80,6 +80,41 @@ def test_an_entry_with_no_member_fact_is_asked_about(name: str, confirmed: bool)
     assert label == "Demo entry" and sentence.startswith(question)
 
 
+def _asks(r: Return, line: str, question: str) -> None:
+    value, says = _line(_run(r), line)
+    assert value is None
+    assert any(label == "Demo entry" and sentence.startswith(question) for label, sentence in says), says
+
+
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_a_rule_that_only_asks_whether_the_list_is_empty_waits_too(confirmed: bool) -> None:
+    """An unfinished student may have a taxable scholarship; an unfinished child may qualify for care costs."""
+    student, entry = _start("student")
+    student.answer("form8863.student.scholarships-for-other-costs", 1000, entry)
+    child, _ = _start("child")
+    child.answer("form2441.expenses", 3000)
+    child.answer("form2441.others-unable-to-care", 0)
+    if confirmed:
+        student.none("form8863.student-roster")
+        child.none("eic.child-roster")
+    _asks(student, "form1040.line-8", LISTS["student"][5])
+    _asks(child, "schedule3.line-2", LISTS["child"][5])
+
+
+@pytest.mark.parametrize("fact", ["odc.child.tin", "dtb.child.another-could-claim", "eic.child.another-may-claim"])
+def test_any_answer_about_a_child_starts_the_entry(fact: str) -> None:
+    r, entry = _start("child")
+    r.acts.pop()
+    r.answer(fact, "yes", entry)
+    _asks(r, "form1040.line-19", LISTS["child"][5])
+
+
+def test_nothing_more_is_asked_about_a_relative_the_person_does_not_claim() -> None:
+    r, entry = _start("relative")
+    r.member("odc.relative-roster", "odc.dependent.other-dependent-box", entry, "no")
+    assert _line(_run(r), "form1040.line-19") == (0, [])
+
+
 def test_finishing_the_entry_settles_it() -> None:
     r, entry = _start("other-income")
     r.member("other-income.items", "other-income.item.amount", entry, 500)
