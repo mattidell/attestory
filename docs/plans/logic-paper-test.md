@@ -771,10 +771,10 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - One unanswered Form 1099-K, or a Form 1098 with a blank balance, stopped the refund,
        and only its own card said what was missing. *Fixed* next.
-     - *Planned:* someone who says they have a foreign account or trust needs Schedule B
-       whatever their interest. Today a "yes" below the limit is ignored.
-     - *Planned:* the other half of line 7a, whether FinCEN Form 114 is required, isn't
-       recorded. Line 7b takes "another country" without its name.
+     - Someone who says they have a foreign account or trust needs Schedule B whatever their
+       interest. A "yes" below the limit was ignored. *Fixed* below.
+     - The other half of line 7a, whether FinCEN Form 114 is required, wasn't recorded.
+       *Fixed* below. *Planned:* line 7b takes "another country" without its name.
      - Schedule A needs seven answers that nobody is asked for, such as "no charitable
        gifts". Most people who itemize have some, so they can't be assumed. *Fixed* below.
      - A home loan linked to its Form 1098 is asked about on its own card. When it had no
@@ -926,6 +926,19 @@ Each item is its own reviewed change, and each gets a logic review.
      other form with tax withheld. An older answer about the same box had that assumption,
      and nothing used it. It no longer does. An amount that can't be read, or that matches no
      form, is still asked about.
+   - *Foreign accounts and trusts. Built.* Schedule B is needed for a foreign account or trust
+     however little interest there is. Now:
+     - With $1,500 or less of interest and of dividends, the app assumes there was none, on
+       record, with one answer to change. Before, it assumed so without saying.
+     - Above that, Schedule B's own two questions are asked as before. Once answered, they are
+       used below the limit too, in place of the general answer.
+     - After a "yes" to an account, the page asks whether FinCEN Form 114 is required, and for
+       the country only if it is. The form asks in that order.
+     Left open:
+     - The app doesn't work out whether FinCEN Form 114 is required. The question gives the
+       $10,000 test and points to the form's instructions.
+     - *Planned:* Form 3520 and Form 8938, which a foreign trust or larger foreign assets can
+       bring, are only mentioned.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1379,6 +1392,13 @@ Each item is its own reviewed change, and each gets a logic review.
     after one was removed. *Fixed.*
   - Two payers sharing one statement hid a blank box on one of them. *Fixed:* it is asked for.
   - An amount that couldn't be read on one form brought up the blank box on another. *Fixed.*
+- **Step 6, foreign accounts and trusts.** Each answer was given alone and together, with
+  interest of $0, at the limit and above it.
+  - A "yes" on record changed nothing below the limit, though the law requires the form.
+    *Fixed.*
+  - The country was asked for even when the form doesn't want it. *Fixed.*
+  - The first draft let the assumption answer Schedule B's own questions above the limit.
+    *Fixed* with a separate general answer.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

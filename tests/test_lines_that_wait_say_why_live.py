@@ -69,19 +69,44 @@ def test_rounding_is_asked_when_nothing_is_assumed() -> None:
     assert says[0].startswith("This return rounds every amount to whole dollars")
 
 
+ANY_FOREIGN = "scheduleb.any-foreign-account-or-trust"
+ACCOUNT, TRUST, FINCEN = "scheduleb.foreign-account", "scheduleb.foreign-trust", "scheduleb.fincen-form-114-required"
+FINCEN_114 = "Do you have to file FinCEN Form 114 to report your foreign accounts"
+
+
 @pytest.mark.parametrize(("interest", "answers", "expected"), [
     (1500, {}, ("guard_inapplicable", [])),
     (2000, {}, ("blocked", [
         "At any time during 2025, did you have a financial interest in, or signature authority over, a financial account in a "
         "foreign country, such as a bank or brokerage account",
         "During 2025, did you receive a distribution from a foreign trust, or were you the grantor of, or transferor to, one"])),
-    (2000, {"scheduleb.foreign-account": "yes", "scheduleb.foreign-trust": "no"},
+    (2000, {ACCOUNT: "yes", TRUST: "no"}, ("blocked", [FINCEN_114])),
+    (2000, {ACCOUNT: "yes", TRUST: "no", FINCEN: "yes"},
      ("blocked", ["In which foreign country is the financial account: Canada, the United Kingdom, Mexico, or another"])),
-    (2000, {"scheduleb.foreign-account": "no", "scheduleb.foreign-trust": "no"}, ("published", [])),
+    (2000, {ACCOUNT: "yes", TRUST: "no", FINCEN: "no"}, ("published", [])),
+    (2000, {ACCOUNT: "no", TRUST: "no"}, ("published", [])),
+    # A foreign account or trust needs Schedule B, however little interest there is.
+    (10, {ACCOUNT: "yes", TRUST: "no"}, ("blocked", [FINCEN_114])),
+    (10, {ACCOUNT: "yes", TRUST: "no", FINCEN: "yes", "scheduleb.7b-country": "ca"}, ("published", [])),
+    (10, {ACCOUNT: "no", TRUST: "yes"}, ("published", [])),
+    (10, {ACCOUNT: "no", TRUST: "no"}, ("guard_inapplicable", [])),
+    (10, {ACCOUNT: "no", TRUST: "no", ANY_FOREIGN: "yes"}, ("guard_inapplicable", [])),
+    (10, {ANY_FOREIGN: "yes"}, ("blocked", [
+        "At any time during 2025, did you have a financial interest in, or signature authority over, a financial account in a "
+        "foreign country, such as a bank or brokerage account",
+        "During 2025, did you receive a distribution from a foreign trust, or were you the grantor of, or transferor to, one"])),
 ])
 def test_schedule_b_asks_its_own_questions(interest: int, answers: dict[str, Any], expected: tuple[str, list[str]]) -> None:
     assert _schedule_b(_model(50000, answers, interest=interest)) == expected
 
+
+@pytest.mark.parametrize(("interest", "answers", "assumed"), [
+    (0, {}, True), (1500, {}, True), (2000, {}, False), (10, {ACCOUNT: "no", TRUST: "no"}, False), (10, {ACCOUNT: "no"}, True),
+])
+def test_no_foreign_account_is_assumed_on_record_when_it_decides(interest: int, answers: dict[str, Any], assumed: bool) -> None:
+    model = _model(50000, answers, interest=interest)
+    sources = {item["source"].removeprefix(P) for node in model["assumptionTree"]["nodes"].values() for item in node["assumed"]}
+    assert (ANY_FOREIGN in sources) is assumed
 
 def test_the_earned_income_credit_says_why_it_stops() -> None:
     model = _model(15000, {"eic.no-unsupported-situations": "no"})

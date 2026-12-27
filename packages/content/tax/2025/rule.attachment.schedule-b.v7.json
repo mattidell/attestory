@@ -12,6 +12,22 @@
           {
             "check": "presence",
             "fact_type": {
+              "id": "tax.us.2025.scheduleb.fincen-form-114-required",
+              "version": "v1"
+            },
+            "symbol": "tax.us.2025.scheduleb.fincen-form-114-required"
+          }
+        ],
+        "when_answer": {
+          "equals": "yes",
+          "symbol": "tax.us.2025.scheduleb.foreign-account"
+        }
+      },
+      {
+        "adds_required": [
+          {
+            "check": "presence",
+            "fact_type": {
               "id": "tax.us.2025.scheduleb.7b-country",
               "version": "v1"
             },
@@ -26,7 +42,7 @@
         ],
         "when_answer": {
           "equals": "yes",
-          "symbol": "tax.us.2025.scheduleb.foreign-account"
+          "symbol": "tax.us.2025.scheduleb.fincen-form-114-required"
         }
       }
     ],
@@ -316,6 +332,20 @@
           "version": "v1"
         },
         "kind": "derived_activity"
+      },
+      {
+        "citation": {
+          "id": "tax.us.2025.citation.schedule-b",
+          "version": "v1"
+        },
+        "comparison": "strictly_greater_than",
+        "subtotals": [
+          "tax.us.2025.scheduleb.needed-for-part-iii"
+        ],
+        "threshold_parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        }
       }
     ]
   },
@@ -325,6 +355,6 @@
     "jurisdiction": "US-federal",
     "tax_year": 2025
   },
-  "title": "Schedule B (Interest and Ordinary Dividends): Part I lists the exact seven-family positive interest sources and the selected nominee, accrued-interest, and ABP adjustments. The nominee row selects exactly one legacy or current report-scoped derived path; pairing-scoped accrued-interest findings are enumerated directly. Part II, Part III, threshold, and citation contracts are unchanged. Applicability retains an independent current nominee-activity trigger.",
+  "title": "Schedule B (Interest and Ordinary Dividends). Part I lists interest from each source, less interest passed on to someone else, accrued interest and bond premium. Part II lists ordinary dividends. Part III asks about foreign accounts and trusts. It is needed above $1,500 of interest or of dividends, when interest is passed on to someone else, or when there is a foreign account or trust.",
   "version": "v7"
 }

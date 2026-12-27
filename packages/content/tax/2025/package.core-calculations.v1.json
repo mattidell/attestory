@@ -2912,6 +2912,14 @@
     {
       "id": "tax.us.2025.rule.f1098-box1-total",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-any-foreign-account-or-trust",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-fincen-form-114-required",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4378,6 +4386,15 @@
       "mode": "optional_default",
       "posture_scope": "f1099k-statement",
       "symbol": "tax.us.2025.f1099k.box4-withholding"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.scheduleb.any-foreign-account-or-trust",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "symbol": "tax.us.2025.scheduleb.any-foreign-account-or-trust"
     }
   ],
   "members": [
@@ -14676,9 +14693,45 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-any-foreign-account-or-trust",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.scheduleb-fincen-form-114-required",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.scheduleb.foreign-account-said",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.scheduleb.foreign-trust-said",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.scheduleb.part-iii-below-the-limit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.scheduleb.needed-for-part-iii",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "a754604fc82364224ce83b49dfa3b33799e2775a0f2dfb01c519f7e4b39b067b",
+  "package_checksum": "374ebe88baa1be5a25627370c445b800e1552f93ca70bfb88e159737889ad79a",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
