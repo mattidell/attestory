@@ -14729,9 +14729,39 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.child-listed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student-listed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.students-confirmed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.grown-child-claimed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.grown-children-claimed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "374ebe88baa1be5a25627370c445b800e1552f93ca70bfb88e159737889ad79a",
+  "package_checksum": "034bacbd0a17076c5c6efd2ef048f62547cbdd7fe1b6f71aa7f80236f5dbf15d",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
