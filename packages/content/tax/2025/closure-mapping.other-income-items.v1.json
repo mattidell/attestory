@@ -8,7 +8,7 @@
     "version": "v1"
   },
   "closure_horizon_key": "family-horizon",
-  "closure_question": "Have you listed all your other income for 2025, such as prizes and awards, jury duty pay, gambling winnings not on a Form W-2G, canceled debt, an Alaska Permanent Fund dividend, or money from a hobby? On a joint return, include your spouse's.",
+  "closure_question": "Have you listed all your other income for 2025, and on a joint return your spouse's, such as prizes and awards, jury duty pay, gambling winnings not on a Form W-2G, canceled debt, an Alaska Permanent Fund dividend, or money from a hobby?",
   "family": {
     "id": "tax.us.2025.other-income.items",
     "version": "v1"
