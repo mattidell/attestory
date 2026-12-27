@@ -1047,8 +1047,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The unsupported lines are one question. Health savings account payments (8f) and
        digital assets (8v) are the most likely to be answered yes. *Planned.*
      - The amount is what puts an entry on the list, here as on every other list. A kind
-       recorded with no amount is not counted or asked about, because it looks the same as an
-       entry that was removed. *Planned:* for every list, telling the two apart, so that an
+       recorded with no amount is not counted or asked about, because to the rules it looks the
+       same as an entry whose amount was removed. *Planned:* for every list, telling the two apart, so that an
        entry started and not finished is asked about.
      - The question kept its name when its scope narrowed. A "no other income" recorded before
        is still true. A recorded "yes" still stops the return until it is answered again.
