@@ -41,7 +41,7 @@ DEFAULTED = {
     AMOUNTS: "ctc.sch8812.no-form-2555-amounts-effective",
     TERRITORY: "ctc.no-puerto-rico-or-4563-exclusion-effective",
 }
-TP_TIN, SP_TIN, CTC_SPOUSE = "odc.taxpayer-tin", "odc.spouse-tin", "ctc.spouse-ssn-or-itin"
+TP_TIN, SP_TIN = "odc.taxpayer-tin", "odc.spouse-tin"
 TP_SSN, SP_SSN = "eic.taxpayer-valid-ssn", "eic.spouse-valid-ssn"
 # The stricter test the child tax credit and the senior deduction share.
 TP_WORK, SP_WORK = "senior-deduction.taxpayer-valid-ssn", "senior-deduction.spouse-valid-ssn"
@@ -51,13 +51,13 @@ CLAIMABLE = "standard-deduction.can-be-claimed-as-dependent"
 FILED = {FORM_2555: "eic.form-2555-filed.recorded", AMOUNTS: "eic.form-2555-filed.line2b-amount"}
 WITHHELD = (
     EIC, AMOUNTS, TERRITORY, FORM_2555, FORM_4563, PUERTO_RICO,
-    TP_TIN, SP_TIN, CTC_SPOUSE, NOT_CLAIMABLE, TP_SSN, SP_SSN,
+    TP_TIN, SP_TIN, NOT_CLAIMABLE, TP_SSN, SP_SSN,
     "senior-deduction.taxpayer-valid-ssn", "senior-deduction.spouse-valid-ssn",
 )
 ROOTS = (
     "ctc-sch8812-line-14", "ctc-sch8812-line-18a", "ctc-sch8812-line-18a-zero-16b", "ctc-sch8812-line-27",
     "eic-answer.no-unsupported-situations", "eic-answer.not-claimable-as-dependent",
-    *(f"{fact}-effective" for fact in (TP_TIN, SP_TIN, CTC_SPOUSE, NOT_CLAIMABLE)),
+    *(f"{fact}-effective" for fact in (TP_TIN, SP_TIN, NOT_CLAIMABLE)),
 )
 
 
@@ -87,7 +87,7 @@ def _base(status: str) -> tuple[dict[str, Any], ...]:
     """A one-child return with every answer this module varies left out."""
     raw = with_tie_breaker(build_acts(
         wages=30000.0, filing_status=status, children=ONE_CHILD, eic_spouse_ssn=None,
-        return_answers={P + name: None for name in (EIC, TERRITORY, TP_SSN, NOT_CLAIMABLE, CTC_SPOUSE)},
+        return_answers={P + name: None for name in (EIC, TERRITORY, TP_SSN, NOT_CLAIMABLE, SP_TIN)},
     ))
     payloads = [cast(dict[str, Any], act["payload"]) for act in raw]
     held = {payload["bundle"]["id"] for payload in payloads if "bundle" in payload}
@@ -260,7 +260,6 @@ def test_one_part_alone_leaves_the_child_credit_answer_assumed(fact: str) -> Non
 WRAPPERS = [
     pytest.param(TP_TIN, "yes", "no", TP_SSN, "single", id=TP_TIN),
     pytest.param(SP_TIN, "yes", "no", SP_SSN, "married_filing_jointly", id=SP_TIN),
-    pytest.param(CTC_SPOUSE, "yes", "no", SP_TIN, "married_filing_jointly", id=CTC_SPOUSE),
 ]
 
 
@@ -307,11 +306,10 @@ def test_a_taxpayer_number_answer_against_its_proof_is_a_conflict(
     assert conflict["code"] == "LAYER_CONFLICT"
 
 
-@pytest.mark.parametrize("fact", [SP_TIN, CTC_SPOUSE])
-def test_an_ordinary_taxpayer_number_is_assumed(fact: str) -> None:
+def test_an_ordinary_taxpayer_number_is_assumed() -> None:
     result = _run({}, ON, "married_filing_jointly")
-    assert _value(result, f"{fact}-effective") == "yes"
-    assert _resolution(result, f"{fact}-effective")["posture"]["scope"] == "about-you"
+    assert _value(result, f"{SP_TIN}-effective") == "yes"
+    assert _resolution(result, f"{SP_TIN}-effective")["posture"]["scope"] == "about-you"
 
 
 # (recorded answers, the strict test's result, the earned income credit's); None waits for an answer

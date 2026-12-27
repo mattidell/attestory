@@ -1,8 +1,8 @@
 """Rule-slice grid for 2B-1c: spouse TIN gates and Schedule 8812 line 18a.
 
 Verifies on both the forward and reference runners (via ``run_slice``):
-- ``rule.ctc.spouse-ssn-or-itin-effective`` and ``rule.odc.spouse-tin-effective``
-  are inapplicable unless ``filing_status == married_filing_jointly``.
+- ``rule.odc.spouse-tin-effective``, which both credits for children read, is
+  inapplicable unless ``filing_status == married_filing_jointly``.
 - ``rule.ctc-sch8812-line-18a`` reads ``eic.no-unsupported-situations`` only
   when both Schedule 8812 Part II-A stops are positive: line 16b > 0 (at least
   one qualifying child under 17 with a valid SSN) and line 16a > 0 (unused
@@ -37,8 +37,7 @@ from tools.package_successor import load_corpus
 
 YEAR = "2025"
 P = "tax.us.2025."
-CTC_SPOUSE_EFF = P + "rule.ctc.spouse-ssn-or-itin-effective"
-ODC_SPOUSE_EFF = P + "rule.odc.spouse-tin-effective"
+SPOUSE_EFF = P + "rule.odc.spouse-tin-effective"
 CTC_SPOUSE_GATE = P + "rule.ctc-spouse-gate"
 ODC_SPOUSE_GATE = P + "rule.odc-spouse-gate"
 EIC_UNSUP_EFF = P + "rule.eic.no-unsupported-situations-effective"
@@ -48,8 +47,7 @@ LINE_18A_ZERO_RULE = P + "rule.ctc-sch8812-line-18a-zero-16b"
 LINE_19_RULE = P + "rule.ctc-sch8812-line-19"
 LINE_20_RULE = P + "rule.ctc-sch8812-line-20"
 
-CTC_SPOUSE_FACT = P + "ctc.spouse-ssn-or-itin"
-ODC_SPOUSE_FACT = P + "odc.spouse-tin"
+SPOUSE_FACT = P + "odc.spouse-tin"
 UNSUP_FACT = P + "eic.no-unsupported-situations"
 UNSUP_EFF = P + "eic.no-unsupported-situations-effective"
 TP_SSN_FACT = P + "eic.taxpayer-valid-ssn"
@@ -62,8 +60,7 @@ ODC_REL_FAMILY = P + "odc.relative-roster"
 ODC_REL_CLOSURE = P + "odc.relative-roster.source-closure"
 
 SLICE_RULES = frozenset({
-    CTC_SPOUSE_EFF,
-    ODC_SPOUSE_EFF,
+    SPOUSE_EFF,
     CTC_SPOUSE_GATE,
     ODC_SPOUSE_GATE,
     LINE_16A_RULE,
@@ -241,10 +238,9 @@ def test_non_joint_childless_short_circuits_without_line_16a_or_spouse_tin(
         f"demo.2b1c.{filing_status}.childless",
         check_parity=True,
     )
-    for rule_id in (CTC_SPOUSE_EFF, ODC_SPOUSE_EFF):
-        row = _disp(res, rule_id)
-        assert row["disposition"] == "inapplicable"
-        assert row["guard_result"] is False
+    row = _disp(res, SPOUSE_EFF)
+    assert row["disposition"] == "inapplicable"
+    assert row["guard_result"] is False
     # Line 16a is blocked on this minimal return, proving known-zero 16b
     # short-circuits line 18a to 0 without waiting on line 16a.
     assert _disp(res, LINE_16A_RULE)["disposition"] == "blocked"
@@ -256,8 +252,7 @@ def test_non_joint_childless_short_circuits_without_line_16a_or_spouse_tin(
     assert pubs[P + "ctc.sch8812.line-20"] == "0"
     for row in res.forward.blocked:
         missing = row.get("missing") or []
-        assert CTC_SPOUSE_FACT not in missing
-        assert ODC_SPOUSE_FACT not in missing
+        assert SPOUSE_FACT not in missing
     assert _waiting_on_eic_answer(res) == []
 
 
@@ -277,8 +272,7 @@ def test_single_with_child_credit_absorbed_line_16a_zero_skips_eic_unsupported()
         "demo.2b1c.single.child.absorbed",
         check_parity=True,
     )
-    assert _disp(res, CTC_SPOUSE_EFF)["disposition"] == "inapplicable"
-    assert _disp(res, ODC_SPOUSE_EFF)["disposition"] == "inapplicable"
+    assert _disp(res, SPOUSE_EFF)["disposition"] == "inapplicable"
     pubs = _pubs(res)
     assert pubs[P + "ctc.sch8812.line-16b"] == "1700"
     assert pubs[P + "ctc.sch8812.line-16a"] == "0"
@@ -310,8 +304,7 @@ def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -
         "demo.2b1c.single.child.unanswered",
         check_parity=True,
     )
-    assert _disp(res_unanswered, CTC_SPOUSE_EFF)["disposition"] == "inapplicable"
-    assert _disp(res_unanswered, ODC_SPOUSE_EFF)["disposition"] == "inapplicable"
+    assert _disp(res_unanswered, SPOUSE_EFF)["disposition"] == "inapplicable"
     assert _pubs(res_unanswered)[P + "ctc.spouse-gate"] == "1"
     assert _disp(res_unanswered, LINE_18A_RULE)["disposition"] == "blocked"
 
@@ -326,8 +319,7 @@ def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -
         "demo.2b1c.single.child.answered",
         check_parity=True,
     )
-    assert _disp(res_answered, CTC_SPOUSE_EFF)["disposition"] == "inapplicable"
-    assert _disp(res_answered, ODC_SPOUSE_EFF)["disposition"] == "inapplicable"
+    assert _disp(res_answered, SPOUSE_EFF)["disposition"] == "inapplicable"
     pubs = _pubs(res_answered)
     assert int(pubs[P + "ctc.sch8812.line-16a"]) > 0
     assert pubs[P + "ctc.sch8812.line-18a"] == "20000"
@@ -350,10 +342,8 @@ def test_joint_childless_return_keeps_spouse_rules_active_and_skips_eic_unsuppor
         "demo.2b1c.mfj.childless",
         check_parity=True,
     )
-    ctc_sp = _disp(res, CTC_SPOUSE_EFF)
-    odc_sp = _disp(res, ODC_SPOUSE_EFF)
     # Nothing is recorded about the spouse's number, so the ordinary answer stands in.
-    assert ctc_sp["disposition"] == odc_sp["disposition"] == "published"
+    assert _disp(res, SPOUSE_EFF)["disposition"] == "published"
     assert _disp(res, LINE_16A_RULE)["disposition"] == "blocked"
     pubs = _pubs(res)
     assert pubs[P + "ctc.spouse-gate"] == "1"
@@ -378,7 +368,7 @@ def test_joint_with_child_requires_both_spouse_tin_and_eic_unsupported() -> None
         "demo.2b1c.mfj.child.unanswered",
         check_parity=True,
     )
-    assert CTC_SPOUSE_FACT in _disp(res_unanswered, CTC_SPOUSE_EFF)["missing"]
+    assert SPOUSE_FACT in _disp(res_unanswered, SPOUSE_EFF)["missing"]
     assert _disp(res_unanswered, CTC_SPOUSE_GATE)["disposition"] == "blocked"
     assert _disp(res_unanswered, LINE_18A_RULE)["disposition"] == "blocked"
 
@@ -395,7 +385,6 @@ def test_joint_with_child_requires_both_spouse_tin_and_eic_unsupported() -> None
         check_parity=True,
     )
     pubs = _pubs(res_answered)
-    assert pubs[P + "ctc.spouse-ssn-or-itin-effective"] == "yes"
     assert pubs[P + "odc.spouse-tin-effective"] == "yes"
     assert pubs[P + "ctc.spouse-gate"] == "1"
     assert pubs[P + "odc.spouse-gate"] == "1"

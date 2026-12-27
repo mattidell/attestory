@@ -22,14 +22,6 @@
           1
         ],
         "symbol": "tax.us.2025.senior-deduction.spouse-valid-ssn-current-yes"
-      },
-      {
-        "description": "Your child tax credit answer establishes this.",
-        "fails": [],
-        "qualifies": [
-          1
-        ],
-        "symbol": "tax.us.2025.ctc.spouse-ssn-or-itin-current-yes"
       }
     ],
     "combine": "any_proves",

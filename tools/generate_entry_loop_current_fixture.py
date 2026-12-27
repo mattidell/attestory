@@ -53,7 +53,6 @@ W2_FAMILY = "tax.us.2025.w2"
 W2_CLOSURE = "tax.us.2025.w2.source-closure|"
 W2_BOX1 = "tax.us.2025.w2.box1-wages|"
 SPOUSE_ANSWERS = (
-    ("demo.entry-loop.ctc.spouse-ssn-or-itin", "tax.us.2025.ctc.spouse-ssn-or-itin|tax-year=2025"),
     ("demo.entry-loop.odc.spouse-tin", "tax.us.2025.odc.spouse-tin|tax-year=2025"),
 )
 W2_EVIDENCE_ACT = {

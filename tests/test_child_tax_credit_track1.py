@@ -95,7 +95,7 @@ WORK_ANSWERS = {TP_SSN: "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
 NRA = "tax.us.2025.eic.not-nonresident-alien"
 NOT_DEP = "tax.us.2025.eic.not-claimable-as-dependent"
 UNSUP = "tax.us.2025.eic.no-unsupported-situations"
-SPOUSE = "tax.us.2025.ctc.spouse-ssn-or-itin"
+SPOUSE = "tax.us.2025.odc.spouse-tin"
 PR = "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
 L2931 = "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
 FILER_ANSWERS = (TP_SSN, NRA, NOT_DEP, UNSUP, PR, L2931)
@@ -276,7 +276,7 @@ def _without_fact(acts: list[dict[str, object]], fact_type: str) -> list[dict[st
         act["committed_against"] = index
     return kept
 # Answers that settle the credit's spouse SSN question when they are a current "yes".
-SPOUSE_PROOFS = (EIC_SP_SSN, "tax.us.2025.senior-deduction.spouse-valid-ssn", "tax.us.2025.odc.spouse-tin")
+SPOUSE_PROOFS = (EIC_SP_SSN, "tax.us.2025.senior-deduction.spouse-valid-ssn")
 
 
 def with_tie_breaker(acts: list[dict[str, object]]) -> list[dict[str, object]]:
@@ -495,7 +495,7 @@ class ReturnCases(unittest.TestCase):
             build_acts(wages=30000.0, filing_status="married_filing_jointly", children=kids(1),
                        return_answers={SPOUSE: None}, eic_spouse_ssn=None),
             "spouse-missing", also_withhold=SPOUSE_PROOFS)
-        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.spouse-ssn-or-itin-effective"))
+        row = _expect(blocked_by(blocked, "tax.us.2025.rule.odc.spouse-tin-effective"))
         self.assertIn(SPOUSE, row["missing"])
         self.assertNotIn(LINE19, pubs)
 

@@ -68,7 +68,6 @@ def _probe() -> Any:
 def _open_blocks(rules: list[str]) -> list[str]:
     """Drop spouse-TIN rules the current core blocks when the return never records one."""
     spouse = {
-        "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
         "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
     }
     return [rule for rule in rules if rule not in spouse]

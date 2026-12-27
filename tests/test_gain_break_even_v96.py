@@ -56,8 +56,7 @@ PAGE_LINES = tuple(f"schedule-d.line-{n}" for n in ("1a", "1b", "2", "3", "6", "
 PUBLISHED_OK = ("published_value", "computed_zero", "closure_backed_zero")
 # Spouse-TIN rules on core v1: blocked on a single filer's
 # return (it has no spouse) and read by no watched line.
-SPOUSE_TIN_BLOCKS = [["ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"],
-                     ["odc.spouse-tin-effective", "DEPENDENCY_ABSENT"]]
+SPOUSE_TIN_BLOCKS = [["odc.spouse-tin-effective", "DEPENDENCY_ABSENT"]]
 WORKSHEET = {"line-5": "qdcg-worksheet.line-5", "line-9": "qdcg-worksheet.line-9",
              "line-17": "qdcg-worksheet.line-17", "line-18": "qdcg-worksheet.line-18",
              "line-22": "qdcg-worksheet.line-22", "line-24": "qdcg-worksheet.line-24"}

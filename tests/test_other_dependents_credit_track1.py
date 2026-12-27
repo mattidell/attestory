@@ -113,7 +113,6 @@ _PROVING: dict[str, tuple[str, ...]] = {
         SP,
         "tax.us.2025.eic.spouse-valid-ssn",
         "tax.us.2025.senior-deduction.spouse-valid-ssn",
-        "tax.us.2025.ctc.spouse-ssn-or-itin",
     ),
     PR: (
         PR,

@@ -43,17 +43,16 @@ ROOT = Path(__file__).resolve().parents[1]
 TESTS_USER = "demo.user.filer-1"
 SURFACE = PublicationSurface(ROOT / CORE_RELEASE_DIR, core_v1.REGISTRY, ROOT / CORE_CONTENT)
 
-# The current core asks both spouse identification questions on every return;
-# answering them leaves a complete reference return with no blocked row.
+# The current core asks for the spouse's identification number on every return;
+# answering it leaves a complete reference return with no blocked row.
 SPOUSE_ANSWERS = (
-    ("demo.cc.ctc.spouse-ssn-or-itin", "tax.us.2025.ctc.spouse-ssn-or-itin|tax-year=2025"),
     ("demo.cc.odc.spouse-tin", "tax.us.2025.odc.spouse-tin|tax-year=2025"),
 )
 W2_CLOSURE = "tax.us.2025.w2.source-closure|"
 
 
 def _reference_return(key: str, *, drop_prefix: str | None = None) -> list[dict[str, Any]]:
-    """A committed reference return on the current core, both spouse questions answered."""
+    """A committed reference return on the current core, the spouse question answered."""
     person = copy.deepcopy(load_inputs()[key])
     if drop_prefix is not None:
         kept = [a for a in person["acts"]
