@@ -11,7 +11,7 @@ from packages.kernel.findings import FindingState
 
 # Statements a total names by payer and statement, whose own rows say what is missing.
 # A Form 1098-E has its own sentences, so it is not here.
-_NAMED_STATEMENTS = frozenset({"tax.us.1098-statement", "tax.us.1099k-statement"})
+_NAMED_STATEMENTS = frozenset({"tax.us.1098-statement", "tax.us.1099k-statement", "tax.us.w2-slip"})
 
 
 class _RosterMembers:

@@ -14640,9 +14640,39 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.filing-status.joint-return",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.whose-form-answered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-form-not-joint",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.belongs-on-return",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.forms-on-return",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "f74bcecaeb4a30931803bdf469c8d890d321bbd3d41a17d54eb6421a1f82b9dd",
+  "package_checksum": "1ac146d90f7d538480f2491038ccc986899b2dcea735d4dd3831f58e90a16770",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
