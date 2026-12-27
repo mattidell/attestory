@@ -1,0 +1,83 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.w2.spouse-form-not-joint",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.w2.whose-form-answered"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.w2.whose-form-answered"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "collect_categorical_all_equal",
+        "name": "tax.us.2025.w2.is-spouses",
+        "value": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.w2.is-spouses",
+            "version": "v1"
+          },
+          "value": "no"
+        }
+      },
+      "then": 0,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.filing-status.joint-return"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.filing-status.joint-return"
+              },
+              "right": 1
+            }
+          ]
+        },
+        "then": 0,
+        "else": 1
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.w2.spouse-form-not-joint",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.w2.whose-form-answered"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when a Form W-2 is recorded as the spouse's and the return isn't joint. Each form is then looked at. Otherwise nothing more is."
+}

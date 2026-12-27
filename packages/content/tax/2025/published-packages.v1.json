@@ -7916,7 +7916,7 @@
       "version": "v1"
     },
     {
-      "checksum": "582a1eb8238f6ad4ab36fffbbd13c4397ae6a86ae23853993e021c34535e2bad",
+      "checksum": "4e280db63f72d35812d43f5ef3c06142155927cca3964a53ca8036f99b0947ec",
       "id": "tax.us.2025.rule.w2-box1-to-line1a",
       "version": "v2"
     },
@@ -8046,6 +8046,11 @@
       "version": "v1"
     },
     {
+      "checksum": "b3007b8181ba650c783331f599cce1e6bc155057c276bb01ef3ba5e7356091a3",
+      "id": "tax.us.2025.rule.w2.spouse-form-not-joint",
+      "version": "v1"
+    },
+    {
       "checksum": "62a3923cd14dd2460aa6884b18a52a2a95cd97f1bad79402613b6794e25e42ca",
       "id": "tax.us.2025.rule.w2.spouse-wages",
       "version": "v1"
@@ -8053,6 +8058,11 @@
     {
       "checksum": "7e5a62b128fba565bc07ae6b913a1b882ce20a9c9d1ae6f9a07229ca95d43189",
       "id": "tax.us.2025.rule.w2.spouse-wages-total",
+      "version": "v1"
+    },
+    {
+      "checksum": "a870aa14297b158990e2f6a15c569a511aa2a9626113cab2c9675395066bfc21",
+      "id": "tax.us.2025.rule.w2.whose-form-answered",
       "version": "v1"
     },
     {
@@ -8568,7 +8578,7 @@
   ],
   "packages": [
     {
-      "checksum": "99cf9bd014ec1eb298c820cf1242b4cb21f65dda581d7f225334b0b2ef5a4efa",
+      "checksum": "1ac146d90f7d538480f2491038ccc986899b2dcea735d4dd3831f58e90a16770",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
