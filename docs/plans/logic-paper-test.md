@@ -859,9 +859,20 @@ Each item is its own reviewed change, and each gets a logic review.
        though only one counts. So a deduction's kind is sometimes asked for when it can't.
      - *Planned:* Schedule A has a box on line 5a to check when sales tax is used. The app
        doesn't show it.
-     - *Planned:* about 55 other questions ask for forms "you or your spouse received". On a
-       separate return the spouse's forms don't belong. The two new questions say so.
+     - About 55 other questions asked for forms "you or your spouse received". On a separate
+       return the spouse's forms don't belong. *Fixed* next.
      - *Planned:* state tax withheld on Forms 1099 and W-2G is listed, not taken from the form.
+   - *A spouse's forms. Built.* Every question that asks for forms, interest or losses now
+     asks for the spouse's only on a joint return. Before, someone filing separately who
+     answered as asked put their spouse's income and tax on their own return.
+     Left open:
+     - *Planned:* in a community property state, spouses who file separately each report half
+       of some income. The app doesn't ask where the person lives, and says nothing about it.
+     - The IRS disagrees with itself about a spouse who was a nonresident alien when the person
+       files separately. The Form 1040 instructions stop the earned income credit, and
+       Publication 596 looks only at the person filing. The app follows the instructions.
+     - *Planned:* a Form W-2 marked as the spouse's still counts on a separate return, and
+       nothing points it out.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1282,6 +1293,12 @@ Each item is its own reviewed change, and each gets a logic review.
     no large amount was left out.
   - Schedule A listed withheld tax even when sales tax was used instead. *Fixed:* it is shown
     only when it counts.
+- **Step 6, a spouse's forms.** Every question that names a spouse was read as someone
+  filing separately would.
+  - About 55 asked for the spouse's forms whatever the filing status. *Fixed.*
+  - The note about work in a school did too. *Fixed.*
+  - The question about being a child's parent asked about a spouse only on a joint return,
+    then said to answer yes for any spouse. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

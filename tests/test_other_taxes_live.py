@@ -19,8 +19,8 @@ BOX6 = "w2.box6-medicare"
 Job = int | tuple[int, int | None, int | None]  # box 1, or boxes 1, 5 and 6
 DEDUCTIONS = "form8960.deductions"
 OTHER = "schedule2-partii-scope.no-line21-additional-taxes"
-ASK5 = "Enter the Medicare wages and tips in box 5 of each Form W-2 you or your spouse received for 2025. If box 5 is blank, enter $0."
-ASK6 = "Enter the Medicare tax withheld in box 6 of each Form W-2 you or your spouse received for 2025. If box 6 is blank, enter $0."
+ASK5 = "Enter the Medicare wages and tips in box 5 of each Form W-2 you (and your spouse, on a joint return) received for 2025. If box 5 is blank, enter $0."
+ASK6 = "Enter the Medicare tax withheld in box 6 of each Form W-2 you (and your spouse, on a joint return) received for 2025. If box 6 is blank, enter $0."
 LINES = {"11": "schedule2.line-11", "12": "schedule2.line-12", "21": "schedule2.line-21", "25c": "form1040.line-25c"}
 
 
@@ -102,7 +102,7 @@ def test_recorded_boxes_are_only_confirmed_when_forms_are_not_assumed_complete()
     r.answer("posture.source-completeness", {"default": "on", "overrides": [
         {"scope": P + "w2-box5", "value": "off"}, {"scope": P + "w2-box6", "value": "off"}]})
     _, asks = _run(r)
-    assert asks["11"] == ["Have you recorded the Medicare wages and tips in box 5 of every Form W-2 you or your spouse received for 2025?"]
+    assert asks["11"] == ["Have you recorded the Medicare wages and tips in box 5 of every Form W-2 you (and your spouse, on a joint return) received for 2025?"]
     assert ASK5 not in asks["25c"] and ASK6 not in asks["25c"]
 
 

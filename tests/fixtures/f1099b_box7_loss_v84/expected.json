@@ -5753,7 +5753,7 @@
                 "f1099b.covered-st.closure-check"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5765,7 +5765,7 @@
                 "schedule-d.line-1a-gain"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5778,7 +5778,7 @@
                 "f1099b.covered-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5790,7 +5790,7 @@
                 "schedule-d.line-16"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5806,7 +5806,7 @@
                 "f1099b.covered-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5819,7 +5819,7 @@
                 "deductions.line-14"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5835,7 +5835,7 @@
                 "f1099b.covered-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5847,7 +5847,7 @@
                 "tax.after-nonrefundable-credits"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5860,7 +5860,7 @@
                 "payments.line32"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5873,7 +5873,7 @@
                 "tax.line24-total-tax"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5886,13 +5886,13 @@
                 "payments.line33"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ]
         },
         "questions": [
-          "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+          "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
         ],
         "presentation_valid": true
       }
@@ -5937,7 +5937,7 @@
                 "f1099b.covered-lt.closure-check"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5949,7 +5949,7 @@
                 "schedule-d.line-8a-gain"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5962,7 +5962,7 @@
                 "f1099b.covered-lt-count"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5974,7 +5974,7 @@
                 "schedule-d.line-16"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -5990,7 +5990,7 @@
                 "f1099b.covered-lt-count"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6003,7 +6003,7 @@
                 "deductions.line-14"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6019,7 +6019,7 @@
                 "f1099b.covered-lt-count"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6031,7 +6031,7 @@
                 "tax.after-nonrefundable-credits"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6044,7 +6044,7 @@
                 "payments.line32"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6057,7 +6057,7 @@
                 "tax.line24-total-tax"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6070,13 +6070,13 @@
                 "payments.line33"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ]
         },
         "questions": [
-          "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+          "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
         ],
         "presentation_valid": true
       }
@@ -6124,7 +6124,7 @@
                 "f1099b.covered-w-st.member-validation"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6136,7 +6136,7 @@
                 "schedule-d.line-1b"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6149,7 +6149,7 @@
                 "f1099b.covered-w-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6161,7 +6161,7 @@
                 "schedule-d.line-16"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6177,7 +6177,7 @@
                 "f1099b.covered-w-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6190,7 +6190,7 @@
                 "deductions.line-14"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6206,7 +6206,7 @@
                 "f1099b.covered-w-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6218,7 +6218,7 @@
                 "tax.after-nonrefundable-credits"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6231,7 +6231,7 @@
                 "payments.line32"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6244,7 +6244,7 @@
                 "tax.line24-total-tax"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6257,13 +6257,13 @@
                 "payments.line33"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ]
         },
         "questions": [
-          "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+          "Have you recorded every covered short-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
         ],
         "presentation_valid": true
       }
@@ -6311,7 +6311,7 @@
                 "f1099b.covered-w-lt.member-validation"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6323,7 +6323,7 @@
                 "schedule-d.line-8b"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6336,7 +6336,7 @@
                 "f1099b.covered-w-lt-count"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6348,7 +6348,7 @@
                 "schedule-d.line-16"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6364,7 +6364,7 @@
                 "f1099b.covered-w-lt-count"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6377,7 +6377,7 @@
                 "deductions.line-14"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6393,7 +6393,7 @@
                 "f1099b.covered-w-lt-count"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6405,7 +6405,7 @@
                 "tax.after-nonrefundable-credits"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6418,7 +6418,7 @@
                 "payments.line32"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6431,7 +6431,7 @@
                 "tax.line24-total-tax"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -6444,13 +6444,13 @@
                 "payments.line33"
               ],
               "reasons": [
-                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ]
         },
         "questions": [
-          "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+          "Have you recorded every covered long-term sale with a wash-sale loss adjustment (a loss disallowed because you bought the same investment within 30 days before or after the sale) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
         ],
         "presentation_valid": true
       }
@@ -7925,7 +7925,7 @@
                 "f1099b.covered-st.closure-check"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -7937,7 +7937,7 @@
                 "schedule-d.line-1a-gain"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -7950,7 +7950,7 @@
                 "f1099b.covered-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -7962,7 +7962,7 @@
                 "schedule-d.line-16"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -7978,7 +7978,7 @@
                 "f1099b.covered-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -7991,7 +7991,7 @@
                 "deductions.line-14"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -8007,7 +8007,7 @@
                 "f1099b.covered-st-count"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -8019,7 +8019,7 @@
                 "tax.after-nonrefundable-credits"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -8032,7 +8032,7 @@
                 "payments.line32"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -8045,7 +8045,7 @@
                 "tax.line24-total-tax"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ],
@@ -8058,13 +8058,13 @@
                 "payments.line33"
               ],
               "reasons": [
-                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+                "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
               ]
             }
           ]
         },
         "questions": [
-          "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+          "Have you recorded every covered short-term sale (a sale of an investment you held a year or less, with your cost basis reported to the IRS) on every Form 1099-B you (and your spouse, on a joint return) received for 2025?"
         ],
         "presentation_valid": true
       }

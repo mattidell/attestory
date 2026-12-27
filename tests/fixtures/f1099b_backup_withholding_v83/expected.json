@@ -31193,22 +31193,22 @@
         "base": "0",
         "blocked_reasons": {
           "form1040.line-25b": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-25d": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-33": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-34": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-35a": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-37": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ]
         },
         "lines": {
@@ -31239,26 +31239,26 @@
         },
         "presentation_valid": true,
         "questions": [
-          "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+          "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
         ],
         "reasons": {
           "form1040.line-25b": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-25d": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-33": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-34": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-35a": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-37": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ]
         },
         "rows": {
@@ -31335,10 +31335,10 @@
           "form1040.line-20": [],
           "form1040.line-24": [],
           "form1040.line-25b": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-25d": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-28": [],
           "form1040.line-32": [],
@@ -31377,15 +31377,15 @@
         },
         "presentation_valid": true,
         "questions": [
-          "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+          "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
         ],
         "reasons": {
           "form1040.line-24": [],
           "form1040.line-25b": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-25d": [
-            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0."
+            "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
           ],
           "form1040.line-33": [],
           "form1040.line-34": [],

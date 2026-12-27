@@ -53,7 +53,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You have no educator expenses to deduct. Check this if you or your spouse worked in a school."
+        "description": "You have no educator expenses to deduct. Check this if you, or your spouse on a joint return, worked in a school."
       }
     },
     {

@@ -57,19 +57,19 @@ CORE = "tax.us.2025.package.core-calculations"
 
 # The wording the foreman decided (plan, Decisions 2), verbatim.
 QUESTION = {
-    "w2.box2-withholding": "Enter the federal income tax withheld in box 2 of each Form W-2 you or your spouse received for 2025. If box 2 is blank, enter $0.",
-    "f1099int.box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
-    "f1099div.box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you or your spouse received for 2025. If box 4 is blank, enter $0.",
-    "f1099r.ira-box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-R you or your spouse received for 2025. If box 4 is blank, enter $0.",
-    "f1099g.box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-G you or your spouse received for 2025. If box 4 is blank, enter $0.",
-    "ssa1099.box6-voluntary-withholding": "Enter the voluntary federal income tax withheld in box 6 of each Form SSA-1099 you or your spouse received for 2025. If box 6 is blank, enter $0.",
+    "w2.box2-withholding": "Enter the federal income tax withheld in box 2 of each Form W-2 you (and your spouse, on a joint return) received for 2025. If box 2 is blank, enter $0.",
+    "f1099int.box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-INT you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0.",
+    "f1099div.box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0.",
+    "f1099r.ira-box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-R you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0.",
+    "f1099g.box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-G you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0.",
+    "ssa1099.box6-voluntary-withholding": "Enter the voluntary federal income tax withheld in box 6 of each Form SSA-1099 you (and your spouse, on a joint return) received for 2025. If box 6 is blank, enter $0.",
     "payments.estimated-and-prior-year-applied": "Enter the estimated tax payments you made for 2025, plus any 2024 overpayment you applied to 2025. If there were none, enter $0.",
     "payments.overpayment-applied-to-2026": "Enter how much of your 2025 overpayment you want applied to your 2026 estimated tax. If none, enter $0.",
 }
 CLOSURE_INT_B4 = ("Have you recorded every federal income tax withheld amount in box 4 of every Form 1099-INT "
-                  "you or your spouse received for 2025?")
+                  "you (and your spouse, on a joint return) received for 2025?")
 CLOSURE_DIV_B4 = ("Have you recorded every federal income tax withheld amount in box 4 of every Form 1099-DIV "
-                  "you or your spouse received for 2025?")
+                  "you (and your spouse, on a joint return) received for 2025?")
 CHAIN_25B = ["25b", "25d", "33", "34", "35a", "37"]
 CHAIN_25A = ["25a", "25d", "33", "34", "35a", "37"]
 
