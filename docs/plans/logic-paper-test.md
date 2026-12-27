@@ -1063,8 +1063,8 @@ Each item is its own reviewed change, and each gets a logic review.
        student may have a taxable scholarship, and an unfinished child may qualify for care
        costs.
      - A relative the person does not claim is asked nothing more.
-     - What already settles a line comes first. An answer about taxable scholarships, a
-       confirmed list of students or income over the limit is read before the list is.
+     - For scholarships and the education credits, what already settles the line comes first:
+       the amount itself, a confirmed list of students, or income over the limit.
      - It makes no difference whether the list was assumed complete or the person said so. The
        record contradicts both.
      - An entry that was removed keeps its description. It is not asked about, because the
@@ -1076,6 +1076,9 @@ Each item is its own reviewed change, and each gets a logic review.
        that status beside the child's own. Finishing the child settles both.
      - An unfinished entry is asked about before anything missing from the finished ones on the
        same list. The next question follows once it is settled.
+     - Care costs can wait for an unfinished child who makes no difference, because another
+       person already qualifies and the costs are under the limit for one. The line is late, not
+       wrong, and finishing the child settles it.
      - The app does not know that a child and a relative with the same name are one person.
      - Statements (Forms 1098, 1098-E, 1099 and W-2) are not covered. Several lists share one
        statement, so which box is missing is a separate question. *Planned.*
