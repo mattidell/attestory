@@ -293,7 +293,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - The carryover amounts win over the 2024 lines and over "I have none".
      - Entering only one of the two amounts asks for the other, or for the 2024 lines
        still missing if some are on record. It isn't assumed to be 0.
-     - Box 4 of a Form 1099-B is assumed blank, as it already is for a Form 1099-K.
+     - Box 4 of a Form 1099-B is assumed blank.
      - Left open: three overlapping questions ask whether every Form 8949 sale is of a
        kind this return handles. A "no" to one that no recorded sale needs is ignored.
        They should become one answer about each sale. *Planned.*
@@ -917,6 +917,12 @@ Each item is its own reviewed change, and each gets a logic review.
      Schedule 1, line 10, asked two questions, one of them already answered or not needed yet.
      The lines after it asked nothing. Every line now asks the same one question, because
      the app follows the form's rule to the branch the return reached.
+     Left open:
+     - *Planned:* box 4 of a Form 1099-K is asked for when it is blank. On every other form
+       with tax withheld it is assumed to be $0, on record. An older answer about the same
+       box is assumed to be $0 and used by nothing.
+     - An amount already on the return that is more than box 1a is asked about again only
+       after the other amount is given. Both have to be right, so neither question is wasted.
    - The rest, most-asked first.
 
 ### Logic reviews
