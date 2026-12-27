@@ -2406,10 +2406,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ctc-spouse-ssn-or-itin",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.birth-date-taxpayer",
       "version": "v1"
     },
@@ -3787,6 +3783,10 @@
           {
             "fact_type": "tax.us.2025.eic.taxpayer-valid-ssn",
             "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.odc.taxpayer-tin",
+            "value": "no"
           }
         ],
         "parameter": {
@@ -3807,6 +3807,10 @@
         "answers": [
           {
             "fact_type": "tax.us.2025.eic.spouse-valid-ssn",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.odc.spouse-tin",
             "value": "no"
           }
         ],
@@ -3829,6 +3833,10 @@
           {
             "fact_type": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
             "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.odc.taxpayer-tin",
+            "value": "no"
           }
         ]
       }
@@ -3845,6 +3853,10 @@
         "answers": [
           {
             "fact_type": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.odc.spouse-tin",
             "value": "no"
           }
         ]
@@ -10745,18 +10757,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ctc.spouse-ssn-or-itin-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.odc.spouse-tin-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.sli-scope.not-claimed-as-dependent-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -10770,12 +10770,6 @@
     },
     {
       "id": "tax.us.2025.rule.odc.spouse-tin-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ctc.spouse-ssn-or-itin-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -11940,12 +11934,6 @@
     },
     {
       "id": "tax.us.2025.input-question.odc-spouse-tin",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.ctc-spouse-ssn-or-itin",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -15353,7 +15341,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "8cdbf1549e7ea304e7f4c0cbb0e66be0d9f7f9a40ff5c2bb9895c943d765cf54",
+  "package_checksum": "6fc844af12a6e74500f63e8004ac6eb6e0d402c69260b4e68e30b34b03842b05",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

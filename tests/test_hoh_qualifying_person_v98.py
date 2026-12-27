@@ -25,7 +25,6 @@ pytestmark = pytest.mark.live
 
 # The current core blocks these on every return that never records a spouse TIN.
 _SPOUSE_TIN = {
-    "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
     "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
 }
 

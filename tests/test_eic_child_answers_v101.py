@@ -133,7 +133,6 @@ def test_two_members_each_missing_an_answer_are_both_asked_by_name(case: str) ->
 def test_a_return_with_every_answer_given_computes_with_no_question_and_no_block(case: str) -> None:
     run = _run(case)
     assert [rule for rule in run["blocked_rules"] if rule not in {
-        "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
         "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
     }] == []
     assert all(row["disposition"] != "blocked" for row in run["lines"].values())

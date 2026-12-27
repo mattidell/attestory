@@ -153,17 +153,54 @@ def test_another_credit_that_is_not_worked_out_stops_this_one() -> None:
 
 
 def test_a_spouse_without_a_number_matters_only_when_there_is_tax_to_share() -> None:
-    answers = {"ctc.spouse-ssn-or-itin": "no"}
+    answers = {"odc.spouse-tin": "no"}
     low = _model(10000, (_item(30000),), answers, children=1, status="married_filing_jointly")
     assert _values(low, USED, LEFT) == (0, 9000)
     value, says = _line(_model(60000, (_item(30000),), answers, children=1, status="married_filing_jointly"), USED)
     assert value is None and says[0].startswith("Does your spouse have a Social Security number")
 
 
+@pytest.mark.parametrize("answers", [{"odc.spouse-tin": "no"}, {"odc.spouse-tin": "yes", "eic.spouse-valid-ssn": "no"}])
+@pytest.mark.parametrize("who", [{"children": 1}, {"older": 1}])
+def test_one_answer_about_the_spouses_number_serves_both_credits(answers: dict[str, str], who: dict[str, Any]) -> None:
+    """A no stops the credit for a child and for another dependent alike, and a yes allows both."""
+    value, says = _line(_model(90000, (), answers, status="married_filing_jointly", **who), "form1040.line-19")
+    if answers["odc.spouse-tin"] == "yes":
+        assert (value, says) == (2200 if "children" in who else 500, [])
+    else:
+        assert value is None and says[0].startswith("Does your spouse have a Social Security number")
+
+
+@pytest.mark.parametrize("mine", ["yes", "no"])
+def test_the_spouse_with_no_number_for_work_still_needs_a_number(mine: str) -> None:
+    """The child tax credit needs one number valid for work, and any timely number for the other spouse."""
+    answers = {"senior-deduction.taxpayer-valid-ssn": "no", "senior-deduction.spouse-valid-ssn": "yes",
+               "eic.taxpayer-valid-ssn": "no", "odc.taxpayer-tin": mine}
+    value, says = _line(_model(90000, (), answers, children=1, status="married_filing_jointly"), "form1040.line-19")
+    if mine == "yes":
+        assert (value, says) == (2200, [])
+    else:
+        assert value is None and says[0].startswith("Do you have a Social Security number or an individual taxpayer")
+
+
+@pytest.mark.parametrize(("status", "answers"), [
+    ("married_filing_jointly", {"senior-deduction.taxpayer-valid-ssn": "no", "eic.taxpayer-valid-ssn": "no",
+                                "odc.taxpayer-tin": "yes", "odc.spouse-tin": "no"}),
+    ("married_filing_jointly", {"odc.taxpayer-tin": "no"}),
+    ("married_filing_jointly", {"odc.spouse-tin": "no"}),
+    ("single", {"odc.taxpayer-tin": "no"}),
+    ("married_filing_separately", {"odc.taxpayer-tin": "no"}),
+])
+def test_no_number_at_all_is_no_number_valid_for_work(status: str, answers: dict[str, str]) -> None:
+    """A number valid for work is assumed, but not for someone who has said they have none."""
+    value, says = _line(_model(90000, (), answers, children=1, status=status), "form1040.line-19")
+    assert value is None and says
+
+
 def test_nothing_more_is_assumed_when_there_is_no_tax_to_share() -> None:
     """The worksheet for sharing the tax rests on answers that make no difference here."""
     def assumed(items: tuple[Item, ...]) -> set[str]:
-        model = _model(10000, items, {"ctc.spouse-ssn-or-itin": "no"}, children=3, status="married_filing_jointly")
+        model = _model(10000, items, {"odc.spouse-tin": "no"}, children=3, status="married_filing_jointly")
         return {item["source"].partition("|")[0].removeprefix(P) for node in model["assumptionTree"]["nodes"].values()
                 for item in node["assumed"]}
 

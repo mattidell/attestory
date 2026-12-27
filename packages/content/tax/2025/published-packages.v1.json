@@ -1571,7 +1571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c20979a0b9a465ca0fffc04f82f7027efd1594506d8189c899e8d09a70494739",
+      "checksum": "1fa07e5ae3f40d5ceeb8c641c8236251d46480f5b90871c4e2c1535b32f2abfc",
       "id": "tax.us.2025.ctc-return-questions.vocabulary",
       "version": "v1"
     },
@@ -2614,11 +2614,6 @@
       "checksum": "c805b47a255b69793ed948a3bf10ec7c7d606535b12b264d76f589a93459a2a9",
       "id": "tax.us.2025.input-question.ctc-no-puerto-rico-or-4563-exclusion",
       "version": "v2"
-    },
-    {
-      "checksum": "b79b36f31fd5b1d769f576f790326487866420f30e73fa524e27ea30cd1d6ee8",
-      "id": "tax.us.2025.input-question.ctc-spouse-ssn-or-itin",
-      "version": "v1"
     },
     {
       "checksum": "c0b7926b07ae9ac460c270539aae88d6789fadbc47cd840871f6893146f0573d",
@@ -3781,7 +3776,7 @@
       "version": "v1"
     },
     {
-      "checksum": "99a878d2b9f13ec27f222eb460d156e12f2ef6cb34d8d2bd89b0aaecc407c61e",
+      "checksum": "0c65c4e9b0bc7cb6ff33bb946b0b14421b730ca1eb5e6974d26011d002df19de",
       "id": "tax.us.2025.odc-return-questions.vocabulary",
       "version": "v1"
     },
@@ -4571,7 +4566,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0c709b814f36c60c4d80c28dd3b6278e4684945c2041baa36a0a3efe169bebf3",
+      "checksum": "ee972aa9351d0e2af0d9ca44f6c26e873985251cc88c4cb44255fd665d0c4bdd",
       "id": "tax.us.2025.rule.ctc-spouse-gate",
       "version": "v2"
     },
@@ -4638,16 +4633,6 @@
     {
       "checksum": "304501f57c10cf927aedf02a5f6304975503e788b4b4432a98c7095967f9f331",
       "id": "tax.us.2025.rule.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no",
-      "version": "v1"
-    },
-    {
-      "checksum": "a161ce5a66d93d8dbb933fa93faf29bce73f4f90fe9a40603e97b533d193bf20",
-      "id": "tax.us.2025.rule.ctc.spouse-ssn-or-itin-current-yes",
-      "version": "v1"
-    },
-    {
-      "checksum": "8bf95bfd9d6f2aeabc885f72b8116abb25bebe5cc8a814b12e5a632be805d082",
-      "id": "tax.us.2025.rule.ctc.spouse-ssn-or-itin-effective",
       "version": "v1"
     },
     {
@@ -7156,12 +7141,7 @@
       "version": "v2"
     },
     {
-      "checksum": "865df87f29a2eb182f1d013311098f105bab7de78d27acd7092bae61492ccbfd",
-      "id": "tax.us.2025.rule.odc.spouse-tin-current-yes",
-      "version": "v1"
-    },
-    {
-      "checksum": "13ed392c779bbbb9b847fe94861e243d618c15ca76bde42085af64e7ef88099c",
+      "checksum": "7e090be59340b5781d858dfd3045542dd79041e92eff053251d08eeb24489429",
       "id": "tax.us.2025.rule.odc.spouse-tin-effective",
       "version": "v1"
     },
@@ -9068,7 +9048,7 @@
   ],
   "packages": [
     {
-      "checksum": "8cdbf1549e7ea304e7f4c0cbb0e66be0d9f7f9a40ff5c2bb9895c943d765cf54",
+      "checksum": "6fc844af12a6e74500f63e8004ac6eb6e0d402c69260b4e68e30b34b03842b05",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

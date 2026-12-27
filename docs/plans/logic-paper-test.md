@@ -1107,10 +1107,8 @@ Each item is its own reviewed change, and each gets a logic review.
        another tax on Schedule 2, and income the earned income credit does not cover.
      The whole of it matches a separate calculation on 400 random returns.
      Decided provisionally:
-     - *Planned, next:* whether a spouse has a Social Security number or ITIN is recorded twice,
-       once for each credit for children. A no to one does not reach the other, so the credit for
-       other dependents can be given when it should not be. A yes does not always reach it
-       either, once the spouse is known to have no valid Social Security number.
+     - Whether a spouse has a Social Security number or ITIN was recorded twice, once for each
+       credit for children. *Fixed* next.
      - A home fuel cell is not worked out. It has its own limit by size, and few homes have one.
        The question about other credits names it.
      - The person takes off rebates and the part used for business. Nothing checks either.
@@ -1122,6 +1120,30 @@ Each item is its own reviewed change, and each gets a logic review.
        questions. None of them changes the credit.
      - With three or more children and a spouse with no number, the page can list four
        assumptions that make no difference, when the home improvement credit uses all the tax.
+   - *One answer about a spouse's number. Built.* The question whether a spouse has a Social
+     Security number or ITIN was asked twice in the same words, once for the child tax credit
+     and once for the credit for other dependents. A no to one did not reach the other, so a
+     couple could be given $500 for a dependent when neither credit is allowed. A yes did not
+     always reach it either. Now one answer serves both.
+     The review found the same gap on the other side. When only the spouse has a Social Security
+     number valid for work, the person who files still needs a number for the child tax credit,
+     and nothing checked it. It is checked now. Nor did an answer that someone has no number at
+     all reach the assumption that their number is valid for work. It does now.
+     Decided provisionally:
+     - An answer recorded only under the retired question is not carried over. With ordinary
+       answers assumed, a no there becomes an assumed yes, on record. There is no released
+       version to upgrade from; one would need the answer moved.
+     - A number valid for the earned income credit, one valid for work, and any timely number
+       stay separate questions. They are different tests, for different credits.
+     - After "no number at all", whether the number is valid for the earned income credit is
+       asked where it matters, though the answer can only be no.
+     - *Planned, next:* answers that contradict each other, such as no number at all and a valid
+       Social Security number. A line that reads both stops, with no reason on the page. A line
+       that reads only one goes on, so credits and a refund can still be shown. The return should
+       say that the two disagree, and not rest an amount on either until one is changed.
+     - *Planned:* other questions that repeat. A state tax refund is asked about by two facts in
+       the same words. Whether a head of household was unmarried is asked in two opposite ways.
+       Seven answers about tax-exempt interest share two questions between them.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1619,6 +1641,10 @@ Each item is its own reviewed change, and each gets a logic review.
   come before it, and said so in a note; the note was the place to start. Two totals of tax
   withheld waited on the schedule that used them, which would have made a circle. They now wait
   on what both users share: enough children, and earnings low enough for the totals to matter.
+- **Step 6, one answer about a spouse's number.** The two copies had been joined by a rule that
+  carried a yes across, which hid that they were one fact. A rule that keeps two answers alike is
+  a sign that one of them should go. It carried only the harmless direction, and the direction
+  it left out was the one that gave money away.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

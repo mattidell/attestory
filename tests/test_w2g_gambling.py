@@ -97,7 +97,7 @@ VALUE_SYMBOLS = (LINE8B, LINE10, LINE8, AGI, TAXABLE, LINE24, LINE25C, LINE25D, 
 # Rows the complete base return leaves blocked on the current core whatever the W-2G
 # (the spouse identification rules of the child and other-dependent credits, read on a
 # single return with no spouse answer). The reference base return has the same two.
-BASE_BLOCKED = {"rule.odc.spouse-tin-effective", "rule.ctc.spouse-ssn-or-itin-effective"}
+BASE_BLOCKED = {"rule.odc.spouse-tin-effective"}
 
 # --- recording ---------------------------------------------------------------
 

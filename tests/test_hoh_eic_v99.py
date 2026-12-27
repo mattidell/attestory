@@ -44,7 +44,6 @@ RULE_BLOCKED = "eic-answer.not-married:DEPENDENCY_ABSENT"
 # The current core blocks these on every return that never records a spouse TIN.
 # They do not decide the earned-income-credit lines these tests publish.
 _SPOUSE_TIN = {
-    "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
     "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
 }
 
