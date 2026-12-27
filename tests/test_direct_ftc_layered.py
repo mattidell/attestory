@@ -19,6 +19,12 @@ LINE = "tax.us.2025.schedule3.line-1"
 COUNTRY = _scope_id("country-recognized-non-terrorism")
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _built_rules() -> None:
+    """Build the rules every test here shares, so that the first one doesn't pay for them."""
+    _fields((LINE,))
+
+
 def _acts(
     election: str | None = "yes", *, default: str = "on", override: str | None = None,
     answers: dict[str, str] | None = None,
