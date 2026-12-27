@@ -20,6 +20,7 @@ MINE, THEIRS, TAKEN = F + "taxpayer-contributions", F + "spouse-contributions", 
 # Nothing assumed about credits and other pay, and the other pay answered.
 OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]},
        "line1.household-wages": 0, "form2441.expenses": 0, "line1.other-earned-income": 0,
+       "schedule1.taxable-scholarships": 0,
        "ss-benefits-scope.no-unsupported-line1-entries": "yes"}
 Model = dict[str, Any]
 
