@@ -115,7 +115,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('line38-scope.no-estimated-tax-penalty', 'abs', 'base')]),
     ('M5', "Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.",
      [('schedule2-partii-scope.no-line21-additional-taxes', 'abs', 'base')]),
-    ('M6', "Besides scholarships and gambling winnings on a Form W-2G you have recorded, did you have any other income that goes on Schedule 1 lines 8a through 8z (for example gambling winnings not on a W-2G, a Form W-2G in someone else's name, gambling that is a business, prizes and awards, jury duty pay, an Alaska Permanent Fund dividend, or canceled debt)?",
+    ('M6', "Besides scholarships, fellowship grants and gambling winnings on a Form W-2G you have recorded, did you have any other income that goes on Schedule 1 lines 8a through 8z (for example gambling winnings not on a W-2G, a Form W-2G in someone else's name, gambling that is a business, prizes and awards, jury duty pay, an Alaska Permanent Fund dividend, or canceled debt)?",
      [('w2g-scope.no-sch1-other-income-except-w2g', 'abs', 'base')]),
     ('FS1', 'What is your filing status for 2025: single, married filing jointly, married filing separately, head of household, or qualifying surviving spouse?',
      [('filing-status', 'choice', 'base')]),

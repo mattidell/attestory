@@ -309,6 +309,9 @@ INCOME = "How much of your scholarships and fellowship grants for 2025 is taxabl
     (_student(4000, "no", 4500, materials=500), False),            # course materials are a tax-free use too
     (_student(4000, "no", 4501, materials=500), True),
     (_student(4000, "no", 1000, living=1), True),
+    (_student(4000, "no", 1000, other_tax_free_help=3000), False),
+    (_student(4000, "no", 1000, other_tax_free_help=3001), True),  # an employer paid for the same costs
+    (_student(4000, "no", 0, other_tax_free_help=5000), False),
     (_student(4000, "no", None, living=None), False),              # nothing said about scholarships yet
 ])
 def test_a_scholarship_that_is_income_is_asked_about(student: Student, asked: bool) -> None:
@@ -318,6 +321,13 @@ def test_a_scholarship_that_is_income_is_asked_about(student: Student, asked: bo
         assert _line(_model(60000, (student,)), "form1040.line-8") == {"value": 0, "says": []}
     else:
         assert waiting == {"value": 0, "says": []}
+
+
+def test_one_student_with_income_is_enough_to_ask() -> None:
+    """Another student's course materials, which are not assumed here, do not come first."""
+    students = (_student(4000, "no", 5000), _student(4000, "no", 1000, living=100))
+    says = _line(_model(60000, students, OFF, ask_income=True), "schedule1.line-8r")["says"]
+    assert len(says) == 1 and says[0].startswith(INCOME)
 
 
 def test_a_taxable_scholarship_is_income_whatever_the_credits_do() -> None:

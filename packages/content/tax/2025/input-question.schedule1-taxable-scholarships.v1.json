@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule1-taxable-scholarships",
-  "question": "How much of your scholarships and fellowship grants for 2025 is taxable and not in box 1 of a Form W-2? On a joint return, add your spouse's. The taxable part is what was more than tuition, required fees, and the books and supplies your courses required, or paid for room, board, travel, teaching or research. If you were not working toward a degree, all of it is taxable. A dependent's scholarship goes on their own return, not here. Enter $0 if none.",
+  "question": "How much of your scholarships and fellowship grants for 2025 is taxable and not in box 1 of a Form W-2? On a joint return, add your spouse's. What paid for tuition, required fees, and the books, supplies and equipment your courses required is not taxable if you were working toward a degree, or in an accredited program that trains people for a recognized occupation. What paid for anything else is, such as room, board or travel, and so is most pay for teaching, research or other work. IRS Publication 970 has the exceptions. A dependent's scholarship goes on their own return, not here. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }

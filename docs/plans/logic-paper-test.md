@@ -1011,7 +1011,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - Schedule 1, line 8r is one amount for the person who files and their spouse on a joint
        return. $0 is assumed, on record.
      - It is asked when a listed student has more in scholarships than in tuition, fees and
-       course materials, or when part of a scholarship is counted as paying for other costs.
+       course materials, less what other help on record paid for, or when part of a scholarship is counted as paying for other costs.
      - It counts in total income, and as earned income for a dependent's own standard
        deduction. It is not earned income for the earned income credit or child tax credit.
      - The question about other income says not to count it.
@@ -1023,7 +1023,10 @@ Each item is its own reviewed change, and each gets a logic review.
      - One student is enough to ask, so the list of students need not be complete.
      - An amount of $0 given for a student who is the person who files is not questioned.
      - The tax on a child's unearned income (Form 8615) is not built. A taxable scholarship
-       counts as earned there.
+       that is not on a Form W-2 counts as unearned there, so it can matter for a student under
+       24 who files.
+     - Scholarships recorded for a student can include some that came in 2026. More than the
+       costs is then a reason to ask, not proof of 2025 income.
    - The rest, most-asked first.
 
 ### Logic reviews

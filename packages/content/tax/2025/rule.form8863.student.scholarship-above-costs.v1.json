@@ -13,7 +13,9 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.student.tuition"
+    "tax.us.2025.form8863.student.tuition",
+    "tax.us.2025.form8863.student.materials-on-record",
+    "tax.us.2025.form8863.student.other-help-on-record"
   ],
   "pins": [],
   "when": true,
@@ -51,36 +53,18 @@
               "op": "ref",
               "name": "tax.us.2025.form8863.student.scholarships"
             },
-            "right": {
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
               "op": "ref",
-              "name": "tax.us.2025.form8863.student.tuition"
-            }
-          }
-        ]
-      },
-      "then": {
-        "op": "choose",
-        "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8863.student.materials-counted"
-                }
-              ]
+              "name": "tax.us.2025.form8863.student.scholarships"
             },
-            {
-              "op": "compare",
-              "cmp": "gt",
+            "right": {
+              "op": "subtract",
               "left": {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.student.scholarships"
-              },
-              "right": {
                 "op": "add",
                 "args": [
                   {
@@ -89,16 +73,19 @@
                   },
                   {
                     "op": "ref",
-                    "name": "tax.us.2025.form8863.student.materials-counted"
+                    "name": "tax.us.2025.form8863.student.materials-on-record"
                   }
                 ]
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.other-help-on-record"
               }
             }
-          ]
-        },
-        "then": 1,
-        "else": 0
+          }
+        ]
       },
+      "then": 1,
       "else": 0
     },
     "else": 0
@@ -107,9 +94,11 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.student.tuition"
+      "tax.us.2025.form8863.student.tuition",
+      "tax.us.2025.form8863.student.materials-on-record",
+      "tax.us.2025.form8863.student.other-help-on-record"
     ]
   },
   "citations": [],
-  "notes": "1 for a student whose recorded scholarships and grants come to more than their tuition, required fees and course materials. The rest is income of the student. Course materials are read only when tuition and fees are not enough."
+  "notes": "1 for a student whose recorded scholarships and grants come to more than the tuition, required fees and course materials that other tax-free help did not pay for. The rest is income of the student."
 }
