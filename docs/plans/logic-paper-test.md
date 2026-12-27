@@ -1120,6 +1120,8 @@ Each item is its own reviewed change, and each gets a logic review.
        by $1.
      - A purchase of $0, or one already known not to count, can still bring up its other
        questions. None of them changes the credit.
+     - With three or more children and a spouse with no number, the page can list four
+       assumptions that make no difference, when the home improvement credit uses all the tax.
    - The rest, most-asked first.
 
 ### Logic reviews
