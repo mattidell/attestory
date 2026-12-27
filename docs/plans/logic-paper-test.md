@@ -1102,10 +1102,14 @@ Each item is its own reviewed change, and each gets a logic review.
        it was missing.
      - Another credit the app does not work out would come off the tax first, so this one waits
        on that answer.
-     - A spouse with no Social Security number or ITIN stops the child tax credit, and the page
-       now says so. It gave no reason before.
+     - Four answers that stop a credit for children gave no reason on the page. They do now: a
+       spouse with no Social Security number or ITIN (for a child or for another dependent),
+       another tax on Schedule 2, and income the earned income credit does not cover.
      The whole of it matches a separate calculation on 400 random returns.
      Decided provisionally:
+     - *Planned, next:* whether a spouse has a Social Security number or ITIN is recorded twice,
+       once for each credit for children. A yes to one settles the other, and a no does not, so
+       the credit for other dependents can be given when it should not be.
      - A home fuel cell is not worked out. It has its own limit by size, and few homes have one.
        The question about other credits names it.
      - The person takes off rebates and the part used for business. Nothing checks either.

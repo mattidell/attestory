@@ -35,8 +35,11 @@
         "op": "choose",
         "then": {
           "else": {
+            "op": "block",
             "code": "DEPENDENCY_INVALID",
-            "op": "block"
+            "missing": [
+              "tax.us.2025.odc.spouse-tin"
+            ]
           },
           "op": "choose",
           "then": 1,

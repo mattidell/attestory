@@ -160,6 +160,18 @@ def test_a_spouse_without_a_number_matters_only_when_there_is_tax_to_share() -> 
     assert value is None and says[0].startswith("Does your spouse have a Social Security number")
 
 
+def test_an_answer_that_stops_a_credit_for_children_is_named() -> None:
+    joint = "married_filing_jointly"
+    older = _model(60000, (_item(30000),), {"odc.spouse-tin": "no"}, older=1, status=joint)
+    for line in (USED, LEFT, "form1040.line-19"):
+        value, says = _line(older, line)
+        assert value is None and says[0].startswith("Does your spouse have a Social Security number")
+    other_tax = _model(15000, (), {"schedule2-partii-scope.no-line21-additional-taxes": "no"}, children=3,
+                       withheld=(930, 218), interest=35000)
+    value, says = _line(other_tax, "form1040.line-28")
+    assert value is None and says
+
+
 @pytest.mark.parametrize(("cost", "carried", "used"), [(0, 12.5, 13), (1004.75, 0, 302), (1004.75, 12.5, 315)])
 def test_amounts_are_rounded_as_they_go_on_the_form(cost: float, carried: float, used: int) -> None:
     assert _values(_model(60000, (_item(cost),) if cost else (), {CARRIED: carried}), USED) == (used,)
