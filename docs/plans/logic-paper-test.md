@@ -991,7 +991,11 @@ Each item is its own reviewed change, and each gets a logic review.
      - Costs and help are added up for the year. The Form 8863 worksheet does it term by term,
        with nothing below $0. That differs only when help for one term is more than what was
        paid in 2025 for that term, such as a scholarship for a spring term mostly paid for in
-       2024. The credit is then too low. *Planned*, if it turns out to be common.
+       2024. The credit can then be too low, never too high. *Planned*, if it turns out to be
+       common.
+     - Answers that a student was below half-time, had four earlier years of the credit, or had
+       a conviction also rule the larger credit out. They do not yet spare the questions about
+       the first four years or course materials. That takes a rule for each, for a rare case.
      - A scholarship spent on books counts against the costs under either credit, although the
        lifetime learning credit does not count the books.
      - Assuming no 529 plan payment can overstate the credit; assuming no other course
