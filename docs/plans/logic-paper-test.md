@@ -658,8 +658,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - The list of students is separate from the lists of children and relatives, because a
        student can be the person who files or a spouse. Nothing checks that a listed student
-       is claimed on the return. *Planned:* a child over 18 whose claim rests on being a
-       student, with nobody on this list, should raise the question of college costs.
+       is claimed on the return. A claimed child of 18 to 23 with
+       nobody on this list now raises the question (*Fixed* below).
      - What was paid is one amount for each student, after scholarships and other tax-free
        help. The person takes those off. *Planned:* Form 1098-T, boxes 1 and 5. The two
        credits differ on books bought outside the school. The question says so, and nothing
@@ -943,6 +943,25 @@ Each item is its own reviewed change, and each gets a logic review.
        says the answers disagree.
      - Interest passed on to someone else brings Schedule B, and the app then asks both
        foreign questions. The form needs them only above the limit or after a "yes".
+   - *College costs for a grown child. Built.* With nobody on the list of students, the app
+     assumed that nobody was in college. That is a poor assumption when a child of 18 to 23
+     is claimed: from 19 on, the claim itself usually says they were a full-time student.
+     Now the app asks "Have you listed everyone on your 2025 return who was in college?"
+     and the credits wait. The question already existed. The costs themselves still show the
+     list as assumed complete; the credits no longer rest on that alone. It is not asked over
+     the income limit, on a separate return, when someone else claims the person who files,
+     when the child is not claimed, or once a student is listed or the list is confirmed.
+     Decided provisionally:
+     - A child of 18 counts, although the claim does not need them to be a student. Many
+       start college that year.
+     - A child of 24 or older does not count: only a disability allows that claim.
+     - A claimed child answered as not under 17, with no birth date on record, raises the
+       question directly. The claim itself still has to be settled first: a child whose age
+       answer is missing too is asked about, as the other lines already do.
+     - The age answer does not say whether a child qualifies as a student or because of a
+       disability, so a disabled child of 19 to 23 raises the question too.
+     - Once one student is listed, a second grown child is not noticed. Nor is a student
+       listed as a relative. The list is then assumed complete, on record, as before.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1407,6 +1426,12 @@ Each item is its own reviewed change, and each gets a logic review.
     named that duty and asked for a country. *Fixed.*
   - With assumptions off, the schedule waited for the general answer and didn't ask it.
     *Fixed:* a schedule now asks what the rules it waits on lack.
+- **Step 6, college costs for a grown child.** An assumption is only as good as what the
+  return already says. "Nobody was in college" is the ordinary case until the return claims
+  a child who is nearly always a student; then the same silence means something was missed.
+  The assumption gives way to the question already written for it, so no fact is added. The
+  condition uses only the claim and the date of birth, and is read last, after everything
+  that makes the credit $0 anyway.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

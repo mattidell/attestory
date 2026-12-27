@@ -1,0 +1,147 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.grown-child-claimed",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.eic.child.relationship",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.ctc.child.claimed-met"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.ctc.child.claimed-met"
+      },
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.child.under-17-met"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.child.under-17-met"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "shared_key_count",
+                  "fact_type": "tax.us.2025.birth-date.child",
+                  "key": "child"
+                },
+                "right": 0
+              },
+              "then": 1,
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.birth-date.child"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "date_compare",
+                      "cmp": "lt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.birth-date.child"
+                      },
+                      "date": "2008-01-02"
+                    },
+                    {
+                      "op": "date_compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.birth-date.child"
+                      },
+                      "date": "2001-12-31"
+                    }
+                  ]
+                },
+                "then": 1,
+                "else": 0
+              }
+            },
+            "right": 1
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.dependents.claim-stands"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.dependents.claim-stands"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": 1,
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8863.grown-child-claimed",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ctc.child.claimed-met"
+    ]
+  },
+  "citations": [],
+  "notes": "1 for a claimed child who was 18 to 23 at the end of 2025, or who was not under 17 and has no birth date on record. From 19 to 23 most are claimed because they were full-time students, so college costs are likely. An older child is claimed only because of a disability."
+}

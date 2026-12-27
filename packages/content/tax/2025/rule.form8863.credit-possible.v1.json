@@ -9,7 +9,11 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form8863.income-share"
+    "tax.us.2025.form8863.income-share",
+    "tax.us.2025.form8863.child-listed",
+    "tax.us.2025.form8863.student-listed",
+    "tax.us.2025.form8863.filer-claimed",
+    "tax.us.2025.form8863.students-confirmed"
   ],
   "pins": [],
   "when": true,
@@ -86,7 +90,121 @@
         "then": 1,
         "else": 0
       },
-      "else": 0
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "any",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.child-listed"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student-listed"
+              },
+              "right": 1
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.filer-claimed"
+              },
+              "right": 1
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.students-confirmed"
+              },
+              "right": 1
+            }
+          ]
+        },
+        "then": 0,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.grown-children-claimed"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.grown-children-claimed"
+                },
+                "right": 0
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.sli-scope.not-claimed-as-dependent-effective"
+                    }
+                  ]
+                },
+                {
+                  "op": "categorical_compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.sli-scope.not-claimed-as-dependent-effective"
+                  },
+                  "right": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
+                      "version": "v1"
+                    },
+                    "value": "yes"
+                  }
+                }
+              ]
+            },
+            "then": {
+              "op": "block",
+              "code": "SOURCE_SET_UNCLOSED",
+              "missing": [
+                "tax.us.2025.form8863.student-roster"
+              ]
+            },
+            "else": 0
+          },
+          "else": 0
+        }
+      }
     },
     "else": 0
   },
@@ -94,9 +212,13 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.income-share"
+      "tax.us.2025.form8863.income-share",
+      "tax.us.2025.form8863.child-listed",
+      "tax.us.2025.form8863.student-listed",
+      "tax.us.2025.form8863.filer-claimed",
+      "tax.us.2025.form8863.students-confirmed"
     ]
   },
   "citations": [],
-  "notes": "1 when income allows a credit, something was paid for a listed student, and nobody claims the person who files, or their spouse on a joint return, as a dependent. The last is the answer that decides the student loan interest deduction. Nothing else about a student is read until this is settled."
+  "notes": "1 when income allows a credit, something was paid for a listed student, and nobody claims the person who files, or their spouse on a joint return, as a dependent. The last is the answer that decides the student loan interest deduction. Nothing else about a student is read until this is settled. With no student listed and a claimed child of 18 to 23, that everyone in college is listed is asked, not assumed."
 }
