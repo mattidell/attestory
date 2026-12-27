@@ -947,13 +947,16 @@ Each item is its own reviewed change, and each gets a logic review.
      assumed that nobody was in college. That is a poor assumption when a child of 18 to 23
      is claimed: from 19 on, the claim itself usually says they were a full-time student.
      Now the app asks "Have you listed everyone on your 2025 return who was in college?"
-     and the credits wait. The question already existed; only the assumption is withdrawn.
-     It is not asked over the income limit, on a separate return, when the child is not
-     claimed, or once a student is listed or the list is confirmed.
+     and the credits wait. The question already existed. The costs themselves still show the
+     list as assumed complete; the credits no longer rest on that alone. It is not asked over
+     the income limit, on a separate return, when someone else claims the person who files,
+     when the child is not claimed, or once a student is listed or the list is confirmed.
      Decided provisionally:
      - A child of 18 counts, although the claim does not need them to be a student. Many
        start college that year.
      - A child of 24 or older does not count: only a disability allows that claim.
+     - A claimed child answered as not under 17, with no birth date on record, raises the
+       question directly. The birth date is not asked for just for this.
      - The age answer does not say whether a child qualifies as a student or because of a
        disability, so a disabled child of 19 to 23 raises the question too.
      - Once one student is listed, a second grown child is not noticed. Nor is a student

@@ -151,11 +151,46 @@
             ]
           },
           "then": {
-            "op": "block",
-            "code": "SOURCE_SET_UNCLOSED",
-            "missing": [
-              "tax.us.2025.form8863.student-roster"
-            ]
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.sli-scope.not-claimed-as-dependent-effective"
+                    }
+                  ]
+                },
+                {
+                  "op": "categorical_compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.sli-scope.not-claimed-as-dependent-effective"
+                  },
+                  "right": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
+                      "version": "v1"
+                    },
+                    "value": "yes"
+                  }
+                }
+              ]
+            },
+            "then": {
+              "op": "block",
+              "code": "SOURCE_SET_UNCLOSED",
+              "missing": [
+                "tax.us.2025.form8863.student-roster"
+              ]
+            },
+            "else": 0
           },
           "else": 0
         }

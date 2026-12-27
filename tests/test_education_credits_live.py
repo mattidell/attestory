@@ -30,7 +30,7 @@ def _student(cost: float, early: str | None = "yes", **more: str) -> Student:
 
 def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | None = None, *,
            status: str = "single", born: str | None = "1985-06-15",
-           child: str | None = None, claimed: str = "yes", everyone: bool = False) -> Model:
+           children: tuple[str, ...] = (), claimed: str = "yes", everyone: bool = False) -> Model:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
     r.member("w2", "w2.box1-wages", keys, wages)
@@ -44,10 +44,10 @@ def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | 
                 r.answer(fact, value, who)
     if everyone:
         r.none("form8863.student-roster")
-    if child:
-        who = {"child": r.entity("child", "eic-child", "Demo child")}
+    for index, date in enumerate(children):
+        who = {"child": r.entity(f"child-{index}", "eic-child", f"Demo child {index}")}
         r.member("eic.child-roster", "eic.child.relationship", who, "yes")
-        r.answer(*(("ctc.child.under-17", "yes") if child == "under 17" else ("birth-date.child", child)), who)
+        r.answer(*(("ctc.child.under-17", date) if date in ("yes", "no") else ("birth-date.child", date)), who)
         r.answer("ctc.child.claimed-as-dependent", claimed, who)
         r.answer("eic.child.age", "yes", who)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -189,7 +189,7 @@ EVERYONE = "Have you listed everyone on your 2025 return who was in college"
     ("2008-01-02", False), ("2008-01-01", True), ("2006-03-01", True), ("2002-01-01", True), ("2001-12-31", False),
 ])
 def test_college_costs_are_asked_about_for_a_claimed_child_of_18_to_23(born: str, asked: bool) -> None:
-    model = _model(60000, (), child=born)
+    model = _model(60000, (), children=(born,))
     for line in ("form1040.line-29", "schedule3.line-3"):
         found = _line(model, line)
         if asked:
@@ -200,14 +200,21 @@ def test_college_costs_are_asked_about_for_a_claimed_child_of_18_to_23(born: str
 
 def test_college_costs_are_not_asked_about_once_they_are_settled() -> None:
     grown = "2006-03-01"
-    assert _both(_model(60000, (_student(4000),), child=grown)) == (1000, 1500)
-    assert _both(_model(60000, (_student(0, None),), child=grown)) == (0, 0)
-    assert _both(_model(60000, (), child=grown, everyone=True)) == (0, 0)
+    assert _both(_model(60000, (_student(4000),), children=(grown,))) == (1000, 1500)
+    assert _both(_model(60000, (_student(0, None),), children=(grown,))) == (0, 0)
+    assert _both(_model(60000, (), children=(grown,), everyone=True)) == (0, 0)
 
 
 def test_college_costs_are_not_asked_about_when_they_cannot_matter() -> None:
     grown = "2006-03-01"
-    assert _both(_model(95000, (), child=grown)) == (0, 0)
-    assert _both(_model(60000, (), child=grown, status="married_filing_separately")) == (0, 0)
-    assert _both(_model(60000, (), child=grown, claimed="no")) == (0, 0)
-    assert _both(_model(60000, (), child="under 17")) == (0, 0)
+    assert _both(_model(95000, (), children=(grown,))) == (0, 0)
+    assert _both(_model(60000, (), children=(grown,), status="married_filing_separately")) == (0, 0)
+    assert _both(_model(60000, (), children=(grown,), claimed="no")) == (0, 0)
+    assert _both(_model(60000, (), children=("yes",))) == (0, 0)
+    assert _both(_model(60000, (), {CLAIMABLE: "yes", NOT_CLAIMED: "no"}, children=(grown,))) == (0, 0)
+
+
+def test_a_child_without_a_birth_date_does_not_hold_up_the_question() -> None:
+    """``"no"`` answers whether the child was under 17, with no birth date recorded."""
+    for children in (("no",), ("2006-03-01", "no"), ("2015-03-01", "no")):
+        assert _line(_model(60000, (), children=children), "form1040.line-29")["says"][0].startswith(EVERYONE)
