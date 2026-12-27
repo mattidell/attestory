@@ -212,6 +212,7 @@ class _Schemas:
 
 
 FAMILY_8A, FAMILY_16, FAMILY_LISTED = P + "f1098", P + "gambling.losses", P + "schedule-a.items"
+BOX1_TOTAL, QUALIFIED = P + "f1098.box1-total", P + "f1098.qualified-interest-total"
 BOX1, LOSS, LISTED = P + "f1098.box1-mortgage-interest", P + "gambling.loss", P + "schedule-a.item.amount"
 
 
@@ -230,7 +231,7 @@ def _fake_run(*, line8a: str | None, line16: str | None, mortgage: list[str], lo
     )
     run_.schemas = _Schemas()
     symbols = {P + "schedule-a.excess-over-standard": "100", WITHHELD: "0"}
-    for name, value in ((LINE8A, line8a), (LINE16, line16), (LOSSES, losses_subtotal if losses else None), (WINNINGS, winnings)):
+    for name, value in ((LINE8A, line8a), (BOX1_TOTAL, line8a), (QUALIFIED, line8a), (LINE16, line16), (LOSSES, losses_subtotal if losses else None), (WINNINGS, winnings)):
         if value is not None:
             symbols[name] = value
     if losses or line16 is not None:
@@ -297,7 +298,7 @@ class Guards(unittest.TestCase):
         zero = _fake_run(line8a=None, line16="0", mortgage=[], losses=[])
         self.assertEqual(zero._requires(rule), [P + "schedule-a.excess-over-standard"])
         both = _fake_run(line8a="1", line16="2", mortgage=["1"], losses=["2"], losses_subtotal="2")
-        self.assertEqual(set(both._requires(rule)), {P + "schedule-a.excess-over-standard", LINE8A, LINE16, LOSSES, WINNINGS})
+        self.assertEqual(set(both._requires(rule)), {P + "schedule-a.excess-over-standard", LINE8A, BOX1_TOTAL, QUALIFIED, LINE16, LOSSES, WINNINGS})
 
 
 # --- the validator's limited-part checks, on the current Schedule A citizen -------------------

@@ -873,6 +873,17 @@ Each item is its own reviewed change, and each gets a logic review.
        Publication 596 looks only at the person filing. The app follows the instructions.
      - *Planned:* a Form W-2 marked as the spouse's still counts on a separate return, and
        nothing points it out.
+   - *Schedule A when only part of the interest counts. Built.* On a loan over the limit, or
+     when someone else paid part, line 12e was right and Schedule A was held back with no
+     reason, because the interest on Form 1098 didn't add up to the line. It now shows what
+     the form reports, what counts, and what doesn't.
+     Left open:
+     - Points in box 6 of Form 1098 are still listed by the person. They are paid once, mostly
+       in the year a home is bought, and part of them can be lost to the same limit.
+     - *Planned:* Schedule 1 shows all the interest on Form 1098-E beside line 21, and doesn't
+       say that a limit makes the line smaller.
+     - *Planned:* when a schedule doesn't add up, it is held back with a code and no reason.
+       This was the only known way for that to happen.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1299,6 +1310,10 @@ Each item is its own reviewed change, and each gets a logic review.
   - The note about work in a school did too. *Fixed.*
   - The question about being a child's parent asked about a spouse only on a joint return,
     then said to answer yes for any spouse. *Fixed.*
+- **Step 6, mortgage interest that partly counts.** The amount that counts was set to all,
+  part and none of box 1, with and without other deductions.
+  - Schedule A was missing whenever part counted, though the return itemized. No saved return
+    had such a loan, so nothing showed it. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

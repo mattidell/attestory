@@ -53,11 +53,15 @@
               "version": "v1"
             }
           },
-          "subtotal_symbol": "tax.us.2025.schedule-a.line8a"
+          "subtotal_symbol": "tax.us.2025.f1098.box1-total"
         }
       ],
       "tie_out": {
-        "line_symbol": "tax.us.2025.schedule-a.line8a"
+        "line_symbol": "tax.us.2025.schedule-a.line8a",
+        "limited_to": {
+          "symbol": "tax.us.2025.f1098.qualified-interest-total",
+          "label": "interest that counts"
+        }
       },
       "applies_when": "family_nonempty"
     },

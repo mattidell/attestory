@@ -2,7 +2,7 @@
   "admission": {
     "condition": "current-literal-true"
   },
-  "admits_symbol": "tax.us.2025.schedule-a.line8a",
+  "admits_symbol": "tax.us.2025.f1098.box1-total",
   "closure_fact_type": {
     "id": "tax.us.2025.f1098.source-closure",
     "version": "v1"
