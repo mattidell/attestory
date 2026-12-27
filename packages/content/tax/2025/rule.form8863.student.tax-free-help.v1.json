@@ -97,36 +97,6 @@
         "op": "any",
         "args": [
           {
-            "op": "all",
-            "args": [
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8863.student.scholarships"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "lt",
-                "left": {
-                  "op": "subtract",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8863.student.tuition"
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8863.student.help-before-the-choice"
-                  }
-                },
-                "right": 4000
-              }
-            ]
-          },
-          {
             "op": "compare",
             "cmp": "gt",
             "left": {
@@ -135,6 +105,118 @@
               "key": "student"
             },
             "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.student.scholarships"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "lt",
+                    "left": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.student.tuition"
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.student.help-before-the-choice"
+                      }
+                    },
+                    "right": 4000
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8863.student.past-first-four-years"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.student.past-first-four-years"
+                      },
+                      "right": 1
+                    }
+                  ]
+                },
+                "then": 1,
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8863.student.materials-counted"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form8863.student.tuition"
+                              },
+                              "right": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form8863.student.help-before-the-choice"
+                              }
+                            },
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.form8863.student.materials-counted"
+                            }
+                          ]
+                        },
+                        "right": 4000
+                      }
+                    ]
+                  },
+                  "then": 1,
+                  "else": 0
+                }
+              },
+              "else": 0
+            },
+            "right": 1
           }
         ]
       },
@@ -178,5 +260,5 @@
     ]
   },
   "citations": [],
-  "notes": "Tax-free help that reduces one student's costs, up to the $4,000 limit of the American opportunity credit. How much of a scholarship is counted as paying for other costs is the person's choice. It is asked only when less than $4,000 is left without it."
+  "notes": "Tax-free help that reduces one student's costs, up to the $4,000 limit of the American opportunity credit. How much of a scholarship is counted as paying for other costs is the person's choice. It is asked only when less than $4,000 is left without it, course materials included."
 }

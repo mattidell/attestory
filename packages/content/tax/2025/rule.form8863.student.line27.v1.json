@@ -72,38 +72,69 @@
         ]
       },
       "then": {
-        "op": "subtract",
-        "left": {
-          "op": "add",
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lt",
+          "left": {
+            "op": "max",
+            "args": [
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.student.tuition"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.student.materials-counted"
+                    }
+                  ]
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student.tax-free-help"
+                }
+              },
+              0
+            ]
+          },
+          "right": 4000
+        },
+        "then": {
+          "op": "max",
           "args": [
             {
-              "op": "ref",
-              "name": "tax.us.2025.form8863.student.tuition"
+              "op": "subtract",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.tuition"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.materials-counted"
+                  }
+                ]
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.tax-free-help"
+              }
             },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.form8863.student.materials-counted"
-            }
+            0
           ]
         },
-        "right": {
-          "op": "ref",
-          "name": "tax.us.2025.form8863.student.tax-free-help"
-        }
+        "else": 4000
       },
       "else": 0
     },
-    "else": {
-      "op": "subtract",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form8863.student.tuition"
-      },
-      "right": {
-        "op": "ref",
-        "name": "tax.us.2025.form8863.student.tax-free-help"
-      }
-    }
+    "else": 4000
   },
   "publishes": "tax.us.2025.form8863.student.line27",
   "blocked": {
@@ -114,5 +145,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8863, line 27, for one student: tuition, required fees and course materials, less tax-free help. Course materials are read only when less than the $4,000 limit is left without them."
+  "notes": "Form 8863, line 27, for one student: tuition, required fees and course materials, less tax-free help, up to $4,000. Course materials are read only when less than that is left without them."
 }

@@ -157,6 +157,8 @@ CHOICE = "How much of this student's scholarships and grants do you count"
     (_student(9000, "no", grants=5000, living=None), True),
     (_student(15000, "no", grants=5000, living=None), False),      # and $10,000 for the other
     (_student(5000, grants=0, living=None), False),
+    (_student(3000, grants=1000, living=None, materials=2000), False),
+    (_student(3000, grants=1000, living=None, materials=1999), True),
 ])
 def test_the_choice_about_a_scholarship_is_asked_only_when_it_can_matter(student: Student, asked: bool) -> None:
     model = _model(60000, (student,))

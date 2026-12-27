@@ -969,8 +969,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - How much of a scholarship is counted as paying for room, board or other costs is a
        choice, when the scholarship allows it. It leaves more of the costs for a credit and is
        income of the student. A choice has no ordinary answer, so it is asked, but only when it
-       can matter: less than $4,000 is left without it, or less than $10,000 for the lifetime
-       learning credit.
+       can matter: less than $4,000 is left without it, course materials included, or
+       less than $10,000 for the lifetime learning credit.
      - Two more amounts are assumed to be $0, on record: other tax-free help with tuition and
        fees (a 529 plan, an employer, veterans' benefits), and course materials beyond them.
        Course materials count for the American opportunity credit only, and are read only when
@@ -988,6 +988,10 @@ Each item is its own reviewed change, and each gets a logic review.
        split costs the least tax, because the student's own tax can be on another return.
      - The $10,000 limit of the lifetime learning credit is shared by all students, and the
        choice is asked for each as if they were the only one.
+     - Costs and help are added up for the year. The Form 8863 worksheet does it term by term,
+       with nothing below $0. That differs only when help for one term is more than what was
+       paid in 2025 for that term, such as a scholarship for a spring term mostly paid for in
+       2024. The credit is then too low. *Planned*, if it turns out to be common.
      - A scholarship spent on books counts against the costs under either credit, although the
        lifetime learning credit does not count the books.
      - Assuming no 529 plan payment can overstate the credit; assuming no other course

@@ -3041,12 +3041,12 @@
       "version": "v1"
     },
     {
-      "checksum": "a06f0118bf4e3bcf3ed2f7bd24968c2696a02b5da00672e8e3c4dd474c70fe3e",
+      "checksum": "4c6029677c8e4ce67c870614f2cec6dbf06604a04f7388130705a835a3436b1c",
       "id": "tax.us.2025.input-question.form8863-student-scholarships-for-other-costs",
       "version": "v1"
     },
     {
-      "checksum": "1f4b006ad9830cc9377c6102a70042c2e9a7c9fd4df0285ca0885defaa700f7e",
+      "checksum": "4396ab4d0471c313110cb0d57411caa38fe7ffd5a01350dca98d59b8e26b254d",
       "id": "tax.us.2025.input-question.form8863-student-tuition",
       "version": "v1"
     },
@@ -6501,7 +6501,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ab40a1de4d3cc51a505da30fb19c5b7be3c86646b13592e684b1eb0cc6e62153",
+      "checksum": "1e5bb52912f2a26cb78738902f9d1a970c0bb41b171ded09e5109456f7237643",
       "id": "tax.us.2025.rule.form8863.student.line27",
       "version": "v1"
     },
@@ -6541,7 +6541,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3c7096a217842de37163fe912c530bb412c8fe8d16ee56d47e43c6ac4887cbdd",
+      "checksum": "639d1d45a6e6b099631979b772b2221ea6f7a0c4dc7c07db31353f479e8c16e7",
       "id": "tax.us.2025.rule.form8863.student.tax-free-help",
       "version": "v1"
     },
