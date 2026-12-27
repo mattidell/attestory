@@ -50,6 +50,7 @@
           "tax.us.2025.schedule1.line1-taxable-refunds",
           "tax.us.2025.schedule1.line7-unemployment",
           "tax.us.2025.schedule1.line8b-gambling",
+          "tax.us.2025.schedule1.line8r-scholarships",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
@@ -74,6 +75,12 @@
           },
           {
             "id": "tax.us.2025.schedule1.line8b-gambling",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          },
+          {
+            "id": "tax.us.2025.schedule1.line8r-scholarships",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
@@ -296,6 +303,10 @@
               {
                 "op": "ref",
                 "name": "tax.us.2025.schedule1.line8b-gambling"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule1.line8r-scholarships"
               }
             ]
           },
@@ -339,6 +350,7 @@
         "tax.us.2025.schedule1.line1-taxable-refunds",
         "tax.us.2025.schedule1.line7-unemployment",
         "tax.us.2025.schedule1.line8b-gambling",
+        "tax.us.2025.schedule1.line8r-scholarships",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
@@ -363,6 +375,12 @@
         },
         {
           "id": "tax.us.2025.schedule1.line8b-gambling",
+          "origin": "assertion",
+          "role": "input",
+          "version": "v1"
+        },
+        {
+          "id": "tax.us.2025.schedule1.line8r-scholarships",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
@@ -571,6 +589,10 @@
           {
             "op": "ref",
             "name": "tax.us.2025.schedule1.line8b-gambling"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1.line8r-scholarships"
           }
         ]
       }
@@ -604,7 +626,11 @@
     {
       "id": "tax.us.2025.citation.schedule1.line-8b",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8r",
+      "version": "v1"
     }
   ],
-  "notes": "Schedule 1 line 10 v3. Equals taxable state and local tax refunds (line 1) plus closed unemployment (line 7) plus closed Form W-2G gambling winnings (line 8b) when every Form 1099-K statement is settled or no box 1a member is present; otherwise blocks on tax.us.2025.f1099k.unresolved. The 'no other Schedule 1 income' answer of v2 (schedule1-part1-scope.no-sch1-other-income) is replaced on both paths by w2g-scope.no-sch1-other-income-except-w2g, which excepts recorded Form W-2G winnings; that answer is asked afresh. Winnings without a Form W-2G and business gambling are refused by that answer, and gambling losses by the declaration read in rule.w2g-b1-subtotal. The inert path is the unwritten second path rule-artifact.v14 requires. v2 remains historical."
+  "notes": "Schedule 1 line 10 v3. Equals taxable state and local tax refunds (line 1) plus closed unemployment (line 7) plus closed Form W-2G gambling winnings (line 8b) plus taxable scholarships (line 8r) when every Form 1099-K statement is settled or no box 1a member is present; otherwise blocks on tax.us.2025.f1099k.unresolved. The 'no other Schedule 1 income' answer of v2 (schedule1-part1-scope.no-sch1-other-income) is replaced on both paths by w2g-scope.no-sch1-other-income-except-w2g, which excepts recorded Form W-2G winnings; that answer is asked afresh. Winnings without a Form W-2G and business gambling are refused by that answer, and gambling losses by the declaration read in rule.w2g-b1-subtotal. The inert path is the unwritten second path rule-artifact.v14 requires. v2 remains historical."
 }

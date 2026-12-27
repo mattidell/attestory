@@ -1002,10 +1002,31 @@ Each item is its own reviewed change, and each gets a logic review.
        materials can understate it. Both are on record for each student.
      - Box 1 is what the school received. The question says to use it only when it matches
        what was paid, and to take off refunds.
-     - *Planned:* when scholarships come to more than the costs, the rest is income of the
-       student. If the student is the person who files or their spouse, this return is missing
-       it. The app does not know who the student is, so nothing raises this yet.
+     - When scholarships come to more than the costs, the rest is income of the student.
+       *Fixed* next.
      - The school's employer number, and whether a Form 1098-T was received, are not asked.
+   - *Taxable scholarships. Built.* A scholarship beyond tuition, fees and required books is
+     income. The return had no line for it: a yes to "any other income" stopped the return, and
+     the list of students could show such a scholarship without anything noticing. Now:
+     - Schedule 1, line 8r is one amount for the person who files and their spouse on a joint
+       return. $0 is assumed, on record.
+     - It is asked when a listed student has more in scholarships than in tuition, fees and
+       course materials, less what other help on record paid for, or when part of a scholarship is counted as paying for other costs.
+     - It counts in total income, and as earned income for a dependent's own standard
+       deduction. It is not earned income for the earned income credit or child tax credit.
+     - The question about other income says not to count it.
+     Decided provisionally:
+     - The app does not know whether a listed student is the person who files, a spouse or a
+       dependent, so it asks the amount and says a dependent's goes on their own return.
+       *Planned:* saying who each student is. The amount could then be worked out, and the date
+       of birth and dependent answers used for the student.
+     - One student is enough to ask, so the list of students need not be complete.
+     - An amount of $0 given for a student who is the person who files is not questioned.
+     - The tax on a child's unearned income (Form 8615) is not built. A taxable scholarship
+       that is not on a Form W-2 counts as unearned there, so it can matter for a student under
+       24 who files.
+     - Scholarships recorded for a student can include some that came in 2026. More than the
+       costs is then a reason to ask, not proof of 2025 income.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1483,6 +1504,11 @@ Each item is its own reviewed change, and each gets a logic review.
   decision is left open. The
   split also shows something the single amount hid: scholarships above the costs are somebody's
   income. The app now holds the evidence for that, and does not yet act on it.
+- **Step 6, taxable scholarships.** What is recorded for a credit is also evidence about income.
+  The two were kept apart, so the return could rest on an assumption ("no taxable scholarship")
+  that its own list of students contradicted. The assumption now gives way when they conflict.
+  The evidence says that somebody may have income, but not whose it is or for which year, so the
+  app asks and does not conclude.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

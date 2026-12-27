@@ -100,6 +100,9 @@ KNOWN_GAP_ATTACHMENTS_V63 = {
     # Schedule 1), the unanswered box 8 withholds the Schedule 1 attachment whole and never
     # changes it, and the answered attachment does not itemize box 8.
     P + "f1099int.b8",
+    # Schedule 1 reads line 8r. Counting the listed students whose scholarship is income of the
+    # student only decides whether to ask the amount, and one is enough to ask. It adds nothing.
+    P + "form8863.student-roster",
 }
 
 @cache
@@ -136,6 +139,7 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "f1099b.covered-lt",
         "f1099b.covered-st",
         "f1099int.b8",
+        "form8863.student-roster",  # line 8r asks when one student is counted; no amount
         "w2-box2",
         "w2-box4",
         "w2-box5",
@@ -146,7 +150,7 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
 
 def test_current_core_attachment_known_gaps_are_exactly_what_remains() -> None:
     assert _flagged_attachments(PACKAGE) == KNOWN_GAP_ATTACHMENTS_V63
-    assert KNOWN_GAP_ATTACHMENTS_V63 < KNOWN_GAP_ATTACHMENTS
+    assert KNOWN_GAP_ATTACHMENTS_V63 - {P + "form8863.student-roster"} < KNOWN_GAP_ATTACHMENTS
 
 
 def test_current_core_bound_line_survey_has_no_new_unguarded_sets() -> None:

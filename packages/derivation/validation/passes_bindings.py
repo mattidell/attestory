@@ -37,6 +37,7 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.form2441.other-earnings",
     "tax.us.2025.form8863.student.other-tax-free-help",
     "tax.us.2025.form8863.student.materials",
+    "tax.us.2025.schedule1.taxable-scholarships",
     "tax.us.2025.w2.box10-dependent-care-benefits",
     "tax.us.2025.w2.box12-retirement-plan-pay",
     "tax.us.2025.w2.box17-state-and-local-tax",

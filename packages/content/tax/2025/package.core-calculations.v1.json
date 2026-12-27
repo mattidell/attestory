@@ -2936,6 +2936,10 @@
     {
       "id": "tax.us.2025.input-question.form8863-student-materials",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-taxable-scholarships",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4429,6 +4433,15 @@
       "mode": "optional_default",
       "posture_scope": "children-and-dependents",
       "symbol": "tax.us.2025.form8863.student.materials"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule1.taxable-scholarships",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.schedule1.taxable-scholarships"
     }
   ],
   "members": [
@@ -14877,9 +14890,69 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1-taxable-scholarships",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.taxable-scholarships-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.materials-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.other-help-on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.scholarship-above-costs",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.scholarship-counted-as-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.students-with-taxable-scholarships",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1.line8r-scholarships",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8r",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule1.line-8r",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "d9450163b1449542116bcc19ac0789429c2fbbb7a626a19b56dfedd98655b734",
+  "package_checksum": "ae3cb57d982dd706f56f5e6da10a19c168b6292f364c8ee5b2b13dafe76f4034",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
