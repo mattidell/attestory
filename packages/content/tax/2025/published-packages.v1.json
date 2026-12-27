@@ -3606,7 +3606,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c9abf57ddcac86e445b42c954da49464359302d91079a2bf5b2ae1e52c7283b4",
+      "checksum": "1260ed4aa33cfa65f520580a5a55f0e30f941a7abfa668de5613c50f43f67ac5",
       "id": "tax.us.2025.input-question.w2-is-spouses",
       "version": "v1"
     },
@@ -5876,6 +5876,11 @@
       "version": "v1"
     },
     {
+      "checksum": "364211b4f78d5db0dddb0b7ed56d900ff88fce73e19a297ce1643555c6ee42e4",
+      "id": "tax.us.2025.rule.filing-status.joint-return",
+      "version": "v1"
+    },
+    {
       "checksum": "248bc4b47a3605eeb9143f325baac0b9e496058efc6ebbae7ff546bb03604f22",
       "id": "tax.us.2025.rule.filing-status.relative-answered",
       "version": "v1"
@@ -7911,7 +7916,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d83a78b5d10a3acad295674a2dde9c48f47bce5ecc58a454fb96abc1dbc38495",
+      "checksum": "582a1eb8238f6ad4ab36fffbbd13c4397ae6a86ae23853993e021c34535e2bad",
       "id": "tax.us.2025.rule.w2-box1-to-line1a",
       "version": "v2"
     },
@@ -7948,6 +7953,11 @@
     {
       "checksum": "576c1ffc5eb82a03ad06126e40cb9a8cba620f1d99fd8edf61caf0451346cc74",
       "id": "tax.us.2025.rule.w2.a-box-4-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "3066a1479d0b48473dfa0358e6f75f06ea29fcd83d3c1fc07534447c3d4134c8",
+      "id": "tax.us.2025.rule.w2.belongs-on-return",
       "version": "v1"
     },
     {
@@ -7988,6 +7998,11 @@
     {
       "checksum": "991db9e0536af4e6fe47c722ffe98bd474e5368ce694820c14102d3e304e3895",
       "id": "tax.us.2025.rule.w2.boxes-on-forms",
+      "version": "v1"
+    },
+    {
+      "checksum": "598c6207b61a3fa8fae3df4b43c4771f0ea3e25e351b2eb1e43b0763f0ada52b",
+      "id": "tax.us.2025.rule.w2.forms-on-return",
       "version": "v1"
     },
     {
@@ -8553,7 +8568,7 @@
   ],
   "packages": [
     {
-      "checksum": "f74bcecaeb4a30931803bdf469c8d890d321bbd3d41a17d54eb6421a1f82b9dd",
+      "checksum": "99cf9bd014ec1eb298c820cf1242b4cb21f65dda581d7f225334b0b2ef5a4efa",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

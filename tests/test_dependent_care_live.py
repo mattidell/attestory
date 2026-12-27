@@ -195,7 +195,7 @@ def test_the_record_can_call_an_assumption_into_question() -> None:
     [birth] = asks(((60000, None, None),), {PAID: 3000}, born=("",))
     assert "date of birth" in birth
     [whose] = asks(((60000, None, None), (50000, None, None)), {PAID: 3000}, status="married_filing_jointly")
-    assert whose.startswith("For each Form W-2, is it your spouse's")
+    assert whose.startswith("Is this Form W-2 your spouse's")
 
 
 def test_each_answer_is_asked_only_when_it_matters() -> None:

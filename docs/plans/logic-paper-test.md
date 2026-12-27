@@ -871,8 +871,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The IRS disagrees with itself about a spouse who was a nonresident alien when the person
        files separately. The Form 1040 instructions stop the earned income credit, and
        Publication 596 looks only at the person filing. The app follows the instructions.
-     - *Planned:* a Form W-2 marked as the spouse's still counts on a separate return, and
-       nothing points it out.
+     - A Form W-2 marked as the spouse's still counted on a separate return, and nothing
+       pointed it out. *Fixed* below.
    - *Schedule A when only part of the interest counts. Built.* On a loan over the limit, or
      when someone else paid part, line 12e was right and Schedule A was held back with no
      reason, because the interest on Form 1098 didn't add up to the line. It now shows what
@@ -884,6 +884,16 @@ Each item is its own reviewed change, and each gets a logic review.
        say that a limit makes the line smaller.
      - *Planned:* when a schedule doesn't add up, it is held back with a code and no reason.
        This was the only known way for that to happen.
+   - *A spouse's Form W-2 on a separate return. Built.* Someone who enters both spouses' forms
+     and then files separately kept the spouse's wages. Now line 1a and the lines after it
+     wait, name the form, and say to remove it if it is the spouse's. Decided provisionally:
+     - The form isn't left out for the person. Which answer is wrong, whose form it is or how
+       they file, is theirs to say.
+     - It uses only an answer already given. Nobody is asked whose a form is because of it.
+     Left open:
+     - *Planned:* a Form SSA-1099 marked as the spouse's is refused outright on a separate
+       return, as an error and not a reason beside a line.
+     - Other forms don't record whose they are, so a spouse's Form 1099 isn't noticed.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1314,6 +1324,11 @@ Each item is its own reviewed change, and each gets a logic review.
   part and none of box 1, with and without other deductions.
   - Schedule A was missing whenever part counted, though the return itemized. No saved return
     had such a loan, so nothing showed it. *Fixed.*
+- **Step 6, a spouse's Form W-2.** Whose a form is was answered yes, no and not at all, with
+  each filing status and with none.
+  - An answer on record, that the form is the spouse's, made no difference to a separate
+    return. *Fixed.*
+  - Reasons couldn't name a Form W-2, because it goes by its employer and by itself. *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

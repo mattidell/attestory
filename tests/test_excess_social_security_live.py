@@ -17,7 +17,8 @@ pytestmark = pytest.mark.live
 Form = tuple[int, float | None, str | None]  # box 1, box 4, and whether it is the spouse's
 ASK4 = "Enter the Social Security tax withheld in box 4"
 BOX3 = "Does box 3 of the Forms W-2 of any one person add up to more than $176,100"
-WHOSE = "For each Form W-2, is it your spouse's? Answer no for your own."
+WHOSE = ("Is this Form W-2 your spouse's? Answer no for your own. If you aren't filing a joint return, your spouse's forms "
+         "don't belong on it: remove this form if it is theirs.")
 
 
 def _model(*forms: Form, joint: bool = False, status: str = "single", answers: dict[str, Any] | None = None) -> dict[str, Any]:

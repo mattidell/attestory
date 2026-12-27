@@ -40,12 +40,27 @@
   },
   "version": "v2",
   "when": {
-    "op": "conditional_dependency_set",
-    "condition": true,
-    "members": [
+    "op": "all",
+    "args": [
       {
-        "op": "ref",
-        "name": "tax.us.2025.w2.boxes-on-forms"
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.w2.forms-on-return"
+          }
+        ]
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.w2.boxes-on-forms"
+          }
+        ]
       }
     ]
   }
