@@ -248,6 +248,9 @@ def build_pinned_dependency_edges(
                     for other_pin, other in corpus.items():
                         if other.get("schema") == "fact-type.v1" and other.get("id") == activity_fact:
                             pinned_dependencies.add(other_pin)
+                        # An unfinished entry of this list stops the selection.
+                        if other.get("entry_started_by") and other["member_predicate"]["fact_type"] == activity_fact:
+                            pinned_dependencies.add(other_pin)
                     pinned_dependencies.update(bundles_for_fact.get(activity_fact, set()))
             if has_declared_shape(citizen):
                 selection = citizen.get("selection")

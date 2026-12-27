@@ -10,6 +10,7 @@ from typing import Any, cast
 
 import pytest
 
+from packages.derivation.authorization_closure import rule_scoped_closure
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from packages.derivation.source_authority import unfinished_entries
@@ -101,6 +102,19 @@ def test_a_rule_that_only_asks_whether_the_list_is_empty_waits_too(confirmed: bo
     _asks(child, "schedule3.line-2", LISTS["child"][5])
 
 
+def test_an_unfinished_entry_does_not_hold_up_what_is_already_settled() -> None:
+    student, _ = _start("student")
+    student.answer("schedule1.taxable-scholarships", 500)
+    assert _line(_run(student), "form1040.line-8") == (500, [])
+    child, _ = _start("child")
+    child.none("form8863.student-roster")
+    assert _line(_run(child), "form1040.line-29") == (0, [])
+    for name in ("student", "child"):
+        rich, _ = _start(name)
+        rich.answer("schedule1.taxable-scholarships", 90000)
+        assert _line(_run(rich), "form1040.line-29") == (0, [])
+
+
 @pytest.mark.parametrize("fact", ["odc.child.tin", "dtb.child.another-could-claim", "eic.child.another-may-claim"])
 def test_any_answer_about_a_child_starts_the_entry(fact: str) -> None:
     r, entry = _start("child")
@@ -140,6 +154,12 @@ def test_the_facts_that_start_an_entry_must_describe_it() -> None:
         issues = validate_package(core_v1.package(), changed, DerivationSchemas()).issues
         assert [(issue.member_id, issue.code) for issue in issues if issue.code == "ENTRY_FACT_INVALID"] \
             == [(family, "ENTRY_FACT_INVALID")]
+
+
+def test_a_rule_that_chooses_by_a_list_depends_on_what_starts_its_entries() -> None:
+    corpus, _ = load_corpus(core_v1.CONTENT)
+    closure = rule_scoped_closure({P + "rule.form8863.child-listed"}, corpus, package=core_v1.package())
+    assert (P + "eic.child-roster", "v1") in closure
 
 
 def test_only_a_started_entry_counts() -> None:
