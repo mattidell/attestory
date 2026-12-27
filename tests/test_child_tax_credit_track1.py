@@ -136,7 +136,9 @@ def build_acts(
     raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("eic-child-roster.bundle.json")}))
     raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("ctc-child-roster.bundle.json")}))
     raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("odc-child-roster.bundle.json")}))
-    raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("ctc-return-questions.bundle.json")}))
+    # The spouse's number is one answer, kept with the credit for other dependents.
+    for bundle in ("ctc-return-questions.bundle.json", "odc-return-questions.bundle.json"):
+        raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load(bundle)}))
 
     answers: dict[str, str | None] = {fid: "yes" for fid in FILER_ANSWERS}
     if filing_status == "married_filing_jointly":
