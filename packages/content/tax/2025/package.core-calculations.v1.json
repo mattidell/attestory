@@ -15281,12 +15281,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.form5695.worksheet-b-needed",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.form5695.worksheet-b-line5",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15317,7 +15311,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.form5695.child-credit-first",
+      "id": "tax.us.2025.rule.form5695.line14-tax-limit",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15359,7 +15353,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "d2e5ed0e2710597ef7932a7b5f0e9959344847d901c3746d7137203157e7f8c5",
+  "package_checksum": "8cdbf1549e7ea304e7f4c0cbb0e66be0d9f7f9a40ff5c2bb9895c943d765cf54",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

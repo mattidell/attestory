@@ -6401,11 +6401,6 @@
       "version": "v1"
     },
     {
-      "checksum": "52ae34a87c7cd54da0acbc2a3e65f5db191f174c248c2b03f6cb013c793b99fb",
-      "id": "tax.us.2025.rule.form5695.child-credit-first",
-      "version": "v1"
-    },
-    {
       "checksum": "bb5058acd4401dbc42fd9004a746930b8094765b314559161db4302b4c01e2c9",
       "id": "tax.us.2025.rule.form5695.clean-energy",
       "version": "v1"
@@ -6521,6 +6516,11 @@
       "version": "v1"
     },
     {
+      "checksum": "4a9e6c586884e3cf14c0541c342ad9b5439bad3edaf286a566f12e7c4cad675e",
+      "id": "tax.us.2025.rule.form5695.line14-tax-limit",
+      "version": "v1"
+    },
+    {
       "checksum": "116f49919b2d742094e8d9a0c1d4acdee55fcaa187452e9989952ee54085c2e6",
       "id": "tax.us.2025.rule.form5695.line16-carried-to-2026",
       "version": "v1"
@@ -6556,22 +6556,17 @@
       "version": "v1"
     },
     {
-      "checksum": "0fe84e01eae92e176a595d8d55b990e2b8ce70f37d1de1be9e97bdd5987dd920",
+      "checksum": "6ebde35d3fdb703f057f9bda45bba8b9aab2f0f3ff7327917853d2dadb036105",
       "id": "tax.us.2025.rule.form5695.worksheet-b-line14",
       "version": "v1"
     },
     {
-      "checksum": "568e2d4ee329efab42fb7eee94ab058d4a4dee2a9788c71098170817bf24b9f3",
+      "checksum": "c1b403f189700f4721d772a6768de3aec30803409e26a592d4e7a3f20612f3df",
       "id": "tax.us.2025.rule.form5695.worksheet-b-line5",
       "version": "v1"
     },
     {
-      "checksum": "9c3a387a40af167a7f3309927a6843862779b9eb79c6a24cc3f568e5aac86ecf",
-      "id": "tax.us.2025.rule.form5695.worksheet-b-needed",
-      "version": "v1"
-    },
-    {
-      "checksum": "572ae5e188226e036df20526a86ef8f0fefe3b1da67abf5c1786a17e05f57466",
+      "checksum": "093fef189e84c339019062ff835576d8682a92b980a5b1e313fe570fde340f70",
       "id": "tax.us.2025.rule.form5695.worksheet-b-withholding-needed",
       "version": "v1"
     },
@@ -7956,7 +7951,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7067ceebb02be317b656259726eb3e34a4c3a7bd7cba8229a76e4570f41fa2f6",
+      "checksum": "ace3d5fe425235c6079b75518f62f764923a269ac1dcf0a5147593792aca644f",
       "id": "tax.us.2025.rule.schedule3.line5a-clean-energy-credit",
       "version": "v1"
     },
@@ -9073,7 +9068,7 @@
   ],
   "packages": [
     {
-      "checksum": "d2e5ed0e2710597ef7932a7b5f0e9959344847d901c3746d7137203157e7f8c5",
+      "checksum": "8cdbf1549e7ea304e7f4c0cbb0e66be0d9f7f9a40ff5c2bb9895c943d765cf54",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

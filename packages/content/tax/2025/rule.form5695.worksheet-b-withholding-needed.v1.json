@@ -26,18 +26,18 @@
           "members": [
             {
               "op": "ref",
-              "name": "tax.us.2025.form5695.worksheet-b-needed"
+              "name": "tax.us.2025.form5695.line13-clean-energy"
             }
           ]
         },
         {
           "op": "compare",
-          "cmp": "eq",
+          "cmp": "gt",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.form5695.worksheet-b-needed"
+            "name": "tax.us.2025.form5695.line13-clean-energy"
           },
-          "right": 1
+          "right": 0
         }
       ]
     },

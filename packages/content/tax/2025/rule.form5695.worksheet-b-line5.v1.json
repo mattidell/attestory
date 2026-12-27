@@ -18,23 +18,52 @@
     "op": "all",
     "args": [
       {
-        "op": "conditional_dependency_set",
-        "condition": true,
-        "members": [
+        "op": "all",
+        "args": [
           {
-            "op": "ref",
-            "name": "tax.us.2025.form5695.worksheet-b-needed"
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.line13-clean-energy"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.line13-clean-energy"
+            },
+            "right": 0
           }
         ]
       },
       {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.form5695.worksheet-b-needed"
-        },
-        "right": 1
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.line-4"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-4"
+            },
+            "right": 0
+          }
+        ]
       }
     ]
   },

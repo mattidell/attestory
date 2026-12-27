@@ -10,106 +10,39 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.form5695.line13-clean-energy",
-    "tax.us.2025.form5695.tax-left-for-clean-energy"
+    "tax.us.2025.form5695.line14-tax-limit"
   ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "all",
-      "args": [
-        {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form5695.line13-clean-energy"
-          },
-          "right": 0
-        },
-        {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form5695.tax-left-for-clean-energy"
-          },
-          "right": 0
-        }
-      ]
+      "op": "compare",
+      "cmp": "lt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form5695.line13-clean-energy"
+      },
+      "right": {
+        "op": "ref",
+        "name": "tax.us.2025.form5695.line14-tax-limit"
+      }
     },
     "then": {
-      "op": "choose",
-      "when": {
-        "op": "conditional_dependency_set",
-        "condition": true,
-        "members": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.form5695.child-credit-first"
-          }
-        ]
-      },
-      "then": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "lt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form5695.line13-clean-energy"
-          },
-          "right": {
-            "op": "max",
-            "args": [
-              {
-                "op": "subtract",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form5695.tax-left-for-clean-energy"
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form5695.child-credit-first"
-                }
-              },
-              0
-            ]
-          }
-        },
-        "then": {
-          "op": "ref",
-          "name": "tax.us.2025.form5695.line13-clean-energy"
-        },
-        "else": {
-          "op": "max",
-          "args": [
-            {
-              "op": "subtract",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.form5695.tax-left-for-clean-energy"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.form5695.child-credit-first"
-              }
-            },
-            0
-          ]
-        }
-      },
-      "else": 0
+      "op": "ref",
+      "name": "tax.us.2025.form5695.line13-clean-energy"
     },
-    "else": 0
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.form5695.line14-tax-limit"
+    }
   },
   "publishes": "tax.us.2025.schedule3.line5a-clean-energy-credit",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.form5695.line13-clean-energy",
-      "tax.us.2025.form5695.tax-left-for-clean-energy"
+      "tax.us.2025.form5695.line14-tax-limit"
     ]
   },
   "citations": [
