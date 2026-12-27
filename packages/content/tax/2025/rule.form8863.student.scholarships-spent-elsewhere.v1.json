@@ -1,0 +1,98 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.student.scholarships-spent-elsewhere",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form8863.student.tuition",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form8863.student.scholarships-for-other-costs"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.credit-possible"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.credit-possible"
+        },
+        "right": 1
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.scholarships"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.student.scholarships"
+        },
+        "right": 0
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.student.scholarships-for-other-costs"
+      },
+      "right": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.student.scholarships"
+      }
+    },
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.form8863.student.scholarships",
+        "tax.us.2025.form8863.student.scholarships-for-other-costs"
+      ]
+    },
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.form8863.student.scholarships-for-other-costs"
+    }
+  },
+  "publishes": "tax.us.2025.form8863.student.scholarships-spent-elsewhere",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.student.scholarships-for-other-costs"
+    ]
+  },
+  "citations": [],
+  "notes": "The part of one student's scholarships and grants that does not reduce the costs. A part larger than the whole contradicts it, so the rule waits."
+}

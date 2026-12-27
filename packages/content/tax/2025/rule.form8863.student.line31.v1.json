@@ -9,40 +9,111 @@
   },
   "role": "computation",
   "subject": {
-    "id": "tax.us.2025.form8863.student.expenses",
+    "id": "tax.us.2025.form8863.student.tuition",
     "version": "v1"
   },
   "requires": [
+    "tax.us.2025.form8863.credit-possible",
     "tax.us.2025.form8863.student.american-opportunity-applies",
-    "tax.us.2025.form8863.student.expenses"
+    "tax.us.2025.form8863.student.tuition"
   ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form8863.student.american-opportunity-applies"
-      },
-      "right": 1
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.credit-possible"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.american-opportunity-applies"
+          },
+          "right": 1
+        }
+      ]
     },
     "then": 0,
     "else": {
-      "op": "ref",
-      "name": "tax.us.2025.form8863.student.expenses"
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.has-costs-left"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.has-costs-left"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.tax-free-help"
+            }
+          ]
+        },
+        "then": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.tuition"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.tax-free-help"
+              }
+            },
+            0
+          ]
+        },
+        "else": 0
+      },
+      "else": 0
     }
   },
   "publishes": "tax.us.2025.form8863.student.line31",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.form8863.credit-possible",
       "tax.us.2025.form8863.student.american-opportunity-applies",
-      "tax.us.2025.form8863.student.expenses"
+      "tax.us.2025.form8863.student.tuition"
     ]
   },
   "citations": [],
-  "notes": "Form 8863, line 31, for one student whose costs do not count for the American opportunity credit, which is always worth more."
+  "notes": "Form 8863, line 31, for one student whose costs do not count for the American opportunity credit, which is always worth more: tuition and required fees less tax-free help. Other course materials do not count."
 }

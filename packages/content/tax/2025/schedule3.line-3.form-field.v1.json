@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "No credit: your income is over the limit, no student is listed, someone else claims you as a dependent, there is no tax left for it to reduce, or it rounds to $0. A married person filing separately gets none.",
+      "explain": "No credit: your income is over the limit, no student is listed, scholarships and other help cover the costs, someone else claims you as a dependent, there is no tax left for it to reduce, or it rounds to $0. A married person filing separately gets none.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "No credit: your income is over the limit, no student is listed, someone else claims you as a dependent, there is no tax left for it to reduce, or it rounds to $0. A married person filing separately gets none.",
+      "explain": "No credit: your income is over the limit, no student is listed, scholarships and other help cover the costs, someone else claims you as a dependent, there is no tax left for it to reduce, or it rounds to $0. A married person filing separately gets none.",
       "render": "0"
     },
     "guard_inapplicable": {

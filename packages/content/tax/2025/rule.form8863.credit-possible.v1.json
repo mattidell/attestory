@@ -31,26 +31,55 @@
     "then": {
       "op": "choose",
       "when": {
-        "op": "all",
+        "op": "any",
         "args": [
           {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
+            "op": "all",
+            "args": [
               {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.costs"
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.costs"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.costs"
+                },
+                "right": 0
               }
             ]
           },
           {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.form8863.costs"
-            },
-            "right": 0
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.students-with-costs"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.students-with-costs"
+                },
+                "right": 0
+              }
+            ]
           }
         ]
       },

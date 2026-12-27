@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8863.student.materials",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8863-student-materials",
+  "question": "How much was spent in 2025 on books, supplies and equipment this student needed for their courses, besides what you entered as tuition and required fees? It does not matter where they were bought. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

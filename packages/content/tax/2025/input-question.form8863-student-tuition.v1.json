@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8863.student.tuition",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8863-student-tuition",
+  "question": "How much was paid in 2025 for this student's college tuition and required fees, for terms that began in 2025 or will begin by March 31, 2026? The student can be you, your spouse on a joint return, or a dependent you claim. Box 1 of Form 1098-T shows it if it matches what was paid. Count what anyone paid, with loans or scholarships too, and take off refunds. Don't count room, board, or books the school did not require you to buy from it. Attach Form 8863 to your return.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

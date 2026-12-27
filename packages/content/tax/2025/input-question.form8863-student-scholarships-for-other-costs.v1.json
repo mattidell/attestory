@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8863.student.scholarships-for-other-costs",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8863-student-scholarships-for-other-costs",
+  "question": "How much of this student's scholarships and grants paid for room, board or other living costs, or is taxed for another reason? It leaves more of the costs for a credit, and the student counts it as income. Count it only if the scholarship was allowed to pay for those costs. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

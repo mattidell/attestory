@@ -9,12 +9,11 @@
   },
   "role": "computation",
   "subject": {
-    "id": "tax.us.2025.form8863.student.expenses",
+    "id": "tax.us.2025.form8863.student.tuition",
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.student.american-opportunity-applies",
-    "tax.us.2025.form8863.student.expenses"
+    "tax.us.2025.form8863.student.american-opportunity-applies"
   ],
   "pins": [],
   "when": true,
@@ -30,67 +29,81 @@
       "right": 1
     },
     "then": {
-      "op": "add",
-      "args": [
-        {
-          "op": "choose",
-          "when": {
-            "op": "compare",
-            "cmp": "lt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.form8863.student.expenses"
-            },
-            "right": 2000
-          },
-          "then": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
             "op": "ref",
-            "name": "tax.us.2025.form8863.student.expenses"
-          },
-          "else": 2000
-        },
-        {
-          "op": "multiply",
-          "left": {
+            "name": "tax.us.2025.form8863.student.line27"
+          }
+        ]
+      },
+      "then": {
+        "op": "add",
+        "args": [
+          {
             "op": "choose",
             "when": {
               "op": "compare",
               "cmp": "lt",
               "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.line27"
+              },
+              "right": 2000
+            },
+            "then": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.line27"
+            },
+            "else": 2000
+          },
+          {
+            "op": "multiply",
+            "left": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "lt",
+                "left": {
+                  "op": "max",
+                  "args": [
+                    {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.student.line27"
+                      },
+                      "right": 2000
+                    },
+                    0
+                  ]
+                },
+                "right": 2000
+              },
+              "then": {
                 "op": "max",
                 "args": [
                   {
                     "op": "subtract",
                     "left": {
                       "op": "ref",
-                      "name": "tax.us.2025.form8863.student.expenses"
+                      "name": "tax.us.2025.form8863.student.line27"
                     },
                     "right": 2000
                   },
                   0
                 ]
               },
-              "right": 2000
+              "else": 2000
             },
-            "then": {
-              "op": "max",
-              "args": [
-                {
-                  "op": "subtract",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8863.student.expenses"
-                  },
-                  "right": 2000
-                },
-                0
-              ]
-            },
-            "else": 2000
-          },
-          "right": "0.25"
-        }
-      ]
+            "right": "0.25"
+          }
+        ]
+      },
+      "else": 0
     },
     "else": 0
   },
@@ -98,8 +111,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.student.american-opportunity-applies",
-      "tax.us.2025.form8863.student.expenses"
+      "tax.us.2025.form8863.student.american-opportunity-applies"
     ]
   },
   "citations": [],

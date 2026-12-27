@@ -1,0 +1,33 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.student.materials-counted",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form8863.student.tuition",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form8863.student.materials"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "ref",
+    "name": "tax.us.2025.form8863.student.materials"
+  },
+  "publishes": "tax.us.2025.form8863.student.materials-counted",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.student.materials"
+    ]
+  },
+  "citations": [],
+  "notes": "Course materials besides tuition and required fees, for one student. A separate rule, so that the assumed $0 is on record only when the amount is read."
+}

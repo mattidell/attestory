@@ -16,16 +16,18 @@ pytestmark = pytest.mark.live
 
 F = "form8863."
 S = F + "student."
-COST, EARLY, HALF, FOUR, DRUG = (S + name for name in (
-    "expenses", "in-first-four-years", "half-time-in-a-program", "credit-claimed-four-years", "drug-conviction"))
+TUITION, GRANTS, LIVING, HELP, BOOKS = (S + name for name in (
+    "tuition", "scholarships", "scholarships-for-other-costs", "other-tax-free-help", "materials"))
+EARLY, HALF, FOUR, DRUG = (S + name for name in (
+    "in-first-four-years", "half-time-in-a-program", "credit-claimed-four-years", "drug-conviction"))
 EARNED_HALF, ORPHAN, STUDENT = F + "earned-half-of-support", F + "no-living-parent", F + "full-time-student"
 CLAIMABLE, NOT_CLAIMED = "standard-deduction.can-be-claimed-as-dependent", "sli-scope.not-claimed-as-dependent"
 Model = dict[str, Any]
 Student = dict[str, Any]
 
 
-def _student(cost: float, early: str | None = "yes", **more: str) -> Student:
-    return {COST: cost, EARLY: early, **{S + name.replace("_", "-"): value for name, value in more.items()}}
+def _student(cost: float, early: str | None = "yes", grants: float | None = 0, **more: Any) -> Student:
+    return {TUITION: cost, GRANTS: grants, EARLY: early, **{S + name.replace("_", "-"): value for name, value in more.items()}}
 
 
 def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | None = None, *,
@@ -39,7 +41,7 @@ def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | 
     for index, student in enumerate(students):
         who = {"student": r.entity(f"student-{index}", "college-student", f"Demo student {index}")}
         for fact, value in student.items():
-            if fact == COST:
+            if fact == TUITION:
                 r.member("form8863.student-roster", fact, who, value)
             elif value is not None:
                 r.answer(fact, value, who)
@@ -97,7 +99,7 @@ def test_each_student_is_figured_alone_and_the_others_share_one_limit() -> None:
 @pytest.mark.parametrize("fails", [
     {"half_time_in_a_program": "no"}, {"credit_claimed_four_years": "yes"}, {"drug_conviction": "yes"},
 ])
-def test_a_student_who_fails_another_test_still_counts_for_lifetime_learning(fails: dict[str, str]) -> None:
+def test_a_student_who_fails_another_test_still_counts_for_lifetime_learning(fails: dict[str, Any]) -> None:
     assert _both(_model(60000, (_student(4000, **fails),))) == (0, 800)
 
 
@@ -111,7 +113,7 @@ def test_income_and_filing_status_limit_both_parts(wages: int, status: str, cred
 
 
 def test_nothing_is_asked_or_assumed_when_income_allows_no_credit() -> None:
-    model = _model(95000, (_student(4000, None),), born="2004-06-15")
+    model = _model(95000, (_student(4000, None, None),), born="2004-06-15")
     assert _both(model) == (0, 0)
     assert _assumed(model) == set()
 
@@ -121,9 +123,11 @@ def test_the_refundable_part_is_paid_with_no_tax_left() -> None:
 
 
 def test_what_is_assumed_about_a_student() -> None:
-    first = {HALF, FOUR, DRUG, NOT_CLAIMED}
+    first = {HALF, FOUR, DRUG, HELP, NOT_CLAIMED}
     assert _assumed(_model(60000, (_student(4000),))) == first
-    assert _assumed(_model(60000, (_student(4000, "no"),))) == {NOT_CLAIMED}
+    assert _assumed(_model(60000, (_student(3999),))) == first | {BOOKS}
+    assert _assumed(_model(60000, (_student(9000, grants=5000),))) == first | {LIVING}
+    assert _assumed(_model(60000, (_student(4000, "no"),))) == {HELP, NOT_CLAIMED}
 
 
 def test_whether_a_student_is_in_the_first_four_years_is_asked() -> None:
@@ -135,17 +139,45 @@ def test_whether_a_student_is_in_the_first_four_years_is_asked() -> None:
         assert reason["memberLabel"] == f"Demo student {who}"
 
 
+def test_scholarships_are_asked_about_first() -> None:
+    model = _model(60000, (_student(4000, None, None),))
+    for line in ("form1040.line-29", "schedule3.line-3"):
+        assert _line(model, line)["says"][0].startswith("How much did this student get in scholarships and grants")
+
+
+@pytest.mark.parametrize(("student", "credits"), [
+    (_student(9000, grants=5000), (1000, 1500)),
+    (_student(5000, grants=4000), (400, 600)),
+    (_student(5000, None, 5000), (0, 0)),                                                 # nothing left: no more questions
+    (_student(5000, None, 7000), (0, 0)),
+    (_student(5000, grants=7000, scholarships_for_other_costs=6000), (1000, 1500)),       # it paid for room and board
+    (_student(5000, grants=1000, other_tax_free_help=3000), (400, 600)),
+    (_student(5000, "no", 1000, materials=900), (0, 800)),                                # books count for one credit only
+    (_student(1000, materials=600), (640, 960)),
+    (_student(5000, grants=5500, materials=600), (40, 60)),                               # books are paid for last
+    (_student(0, materials=600), (240, 360)),
+    (_student(0, "no", materials=600), (0, 0)),
+])
+def test_what_is_left_after_tax_free_help(student: Student, credits: tuple[int, int]) -> None:
+    assert _both(_model(60000, (student,))) == credits
+
+
+def test_more_scholarship_spent_on_other_costs_than_there_was_is_a_contradiction() -> None:
+    found = _line(_model(60000, (_student(5000, grants=1000, scholarships_for_other_costs=1200),)), "form1040.line-29")
+    assert found["value"] is None and len(found["says"]) == 2
+
+
 def test_a_student_nothing_was_paid_for_is_not_asked_about() -> None:
-    assert _both(_model(60000, (_student(0, None),))) == (0, 0)
-    assert _assumed(_model(60000, (_student(0),))) == set()
-    assert _both(_model(60000, (_student(4000), _student(0, None)))) == (1000, 1500)
+    assert _both(_model(60000, (_student(0, None, None),))) == (0, 0)
+    assert _assumed(_model(60000, (_student(0),))) == {BOOKS}
+    assert _both(_model(60000, (_student(4000), _student(0, None, None)))) == (1000, 1500)
 
 
 def test_someone_claimed_by_another_person_gets_no_credit() -> None:
     waiting = _model(60000, (_student(4000),), {CLAIMABLE: "yes"})
     assert _line(waiting, "schedule3.line-3")["says"][0].startswith("Is someone else claiming you")
     assert _assumed(waiting) == set()
-    claimed = _model(60000, (_student(4000, None),), {CLAIMABLE: "yes", NOT_CLAIMED: "no"})
+    claimed = _model(60000, (_student(4000, None, None),), {CLAIMABLE: "yes", NOT_CLAIMED: "no"})
     assert _both(claimed) == (0, 0) and _assumed(claimed) == set()
     assert _both(_model(60000, (_student(4000),), {CLAIMABLE: "yes", NOT_CLAIMED: "yes"})) == (1000, 1500)
 
@@ -203,7 +235,7 @@ def test_college_costs_are_asked_about_for_a_claimed_child_of_18_to_23(born: str
 def test_college_costs_are_not_asked_about_once_they_are_settled() -> None:
     grown = "2006-03-01"
     assert _both(_model(60000, (_student(4000),), children=(grown,))) == (1000, 1500)
-    assert _both(_model(60000, (_student(0, None),), children=(grown,))) == (0, 0)
+    assert _both(_model(60000, (_student(0, None, None),), children=(grown,))) == (0, 0)
     assert _both(_model(60000, (), children=(grown,), everyone=True)) == (0, 0)
 
 

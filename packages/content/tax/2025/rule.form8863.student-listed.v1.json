@@ -28,7 +28,7 @@
           "kind": "source_nonempty",
           "member_fact_types": [
             {
-              "id": "tax.us.2025.form8863.student.expenses",
+              "id": "tax.us.2025.form8863.student.tuition",
               "version": "v1"
             }
           ]

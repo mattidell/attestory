@@ -9,39 +9,24 @@
   },
   "role": "computation",
   "subject": {
-    "id": "tax.us.2025.form8863.student.expenses",
+    "id": "tax.us.2025.form8863.student.tuition",
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.credit-possible",
-    "tax.us.2025.form8863.student.expenses"
+    "tax.us.2025.form8863.credit-possible"
   ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "all",
-      "args": [
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form8863.credit-possible"
-          },
-          "right": 1
-        },
-        {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form8863.student.expenses"
-          },
-          "right": 0
-        }
-      ]
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.credit-possible"
+      },
+      "right": 1
     },
     "then": {
       "op": "choose",
@@ -54,25 +39,18 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.form8863.student.in-first-four-years"
+                "name": "tax.us.2025.form8863.student.has-costs-left"
               }
             ]
           },
           {
-            "op": "categorical_compare",
+            "op": "compare",
             "cmp": "eq",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.form8863.student.in-first-four-years"
+              "name": "tax.us.2025.form8863.student.has-costs-left"
             },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.form8863.student.in-first-four-years",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
+            "right": 1
           }
         ]
       },
@@ -87,22 +65,57 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.form8863.student.other-tests-met"
+                  "name": "tax.us.2025.form8863.student.in-first-four-years"
                 }
               ]
             },
             {
-              "op": "compare",
+              "op": "categorical_compare",
               "cmp": "eq",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.form8863.student.other-tests-met"
+                "name": "tax.us.2025.form8863.student.in-first-four-years"
               },
-              "right": 1
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.form8863.student.in-first-four-years",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
             }
           ]
         },
-        "then": 1,
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.other-tests-met"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student.other-tests-met"
+                },
+                "right": 1
+              }
+            ]
+          },
+          "then": 1,
+          "else": 0
+        },
         "else": 0
       },
       "else": 0
@@ -113,10 +126,9 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.credit-possible",
-      "tax.us.2025.form8863.student.expenses"
+      "tax.us.2025.form8863.credit-possible"
     ]
   },
   "citations": [],
-  "notes": "1 for a student whose costs count for the American opportunity credit: still in the first four years of college, and the other tests met. Nothing more is read when no credit is possible, or for a student nothing was paid for."
+  "notes": "1 for a student whose costs count for the American opportunity credit: still in the first four years of college, and the other tests met. Nothing more is read when no credit is possible, or for a student with no costs left after tax-free help."
 }

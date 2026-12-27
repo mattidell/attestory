@@ -1,0 +1,138 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.student.tax-free-help",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form8863.student.tuition",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form8863.student.other-tax-free-help"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.credit-possible"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.credit-possible"
+        },
+        "right": 1
+      },
+      {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.something-paid"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.something-paid"
+            },
+            "right": 1
+          }
+        ]
+      }
+    ]
+  },
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student.scholarships"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.scholarships"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.scholarships-spent-elsewhere"
+              }
+            ]
+          },
+          "then": {
+            "op": "subtract",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.scholarships"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.scholarships-spent-elsewhere"
+            }
+          },
+          "else": 0
+        },
+        "else": 0
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.student.other-tax-free-help"
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.form8863.student.tax-free-help",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.student.other-tax-free-help"
+    ]
+  },
+  "citations": [],
+  "notes": "Tax-free help with one student's costs: scholarships and grants, less the part that paid for other costs or is taxed, and any other help."
+}

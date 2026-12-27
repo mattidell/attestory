@@ -661,9 +661,7 @@ Each item is its own reviewed change, and each gets a logic review.
        is claimed on the return. A claimed child of 18 to 23 with
        nobody on this list now raises the question (*Fixed* below).
      - What was paid is one amount for each student, after scholarships and other tax-free
-       help. The person takes those off. *Planned:* Form 1098-T, boxes 1 and 5. The two
-       credits differ on books bought outside the school. The question says so, and nothing
-       checks it once the year is known.
+       help. The person takes those off. *Fixed* below.
      - Whether someone under 24 was a full-time student is asked, not assumed, since they
        may be the student on the list. It is its own answer: this form counts an online
        school and Form 8880 doesn't. The retirement savings credit still assumes they
@@ -962,6 +960,34 @@ Each item is its own reviewed change, and each gets a logic review.
        disability, so a disabled child of 19 to 23 raises the question too.
      - Once one student is listed, a second grown child is not noticed. Nor is a student
        listed as a relative. The list is then assumed complete, on record, as before.
+   - *Form 1098-T. Built.* The person worked out each student's costs after tax-free help
+     and entered the result. The app could not say what it rested on, and the books rule
+     differs between the two credits. Now, for each student:
+     - Tuition and required fees come first (box 1), before any help is taken off. Then
+       scholarships and grants (box 5). These two are asked, because the credit can be wrong
+       by their whole amount and there is no ordinary case.
+     - Three more amounts are assumed to be $0, on record: other tax-free help (a 529 plan, an
+       employer, veterans' benefits), course materials beyond the tuition and fees, and
+       scholarships that paid for room, board or other costs.
+     - Each is read only when it matters. Course materials count for the American opportunity
+       credit only, and only when less than $4,000 is left without them. The part of a
+       scholarship spent on other costs is read only when there was a scholarship.
+     - When help covers all the costs, nothing more is asked about the student, not even
+       whether they were in the first four years.
+     - The question about other income on Schedule 1 now names a scholarship that paid for
+       room or board, since that is income of the student.
+     Decided provisionally:
+     - Scholarships come off the costs first. Counting part of a Pell Grant as the student's
+       income can raise the credit by more than the tax on it. The assumption says that none is
+       counted that way, and the person can change it.
+     - Assuming no 529 plan payment can overstate the credit; assuming no other course
+       materials can understate it. Both are on record for each student.
+     - Box 1 is what the school received. The question says to use it only when it matches
+       what was paid, and to take off refunds.
+     - *Planned:* when scholarships come to more than the costs, the rest is income of the
+       student. If the student is the person who files or their spouse, this return is missing
+       it. The app does not know who the student is, so nothing raises this yet.
+     - The school's employer number, and whether a Form 1098-T was received, are not asked.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1432,6 +1458,11 @@ Each item is its own reviewed change, and each gets a logic review.
   The assumption gives way to the question already written for it, so no fact is added. The
   condition uses only the claim and the date of birth, and is read last, after everything
   that makes the credit $0 anyway.
+- **Step 6, Form 1098-T.** One amount that the person had to work out hid five facts, and the
+  two credits needed it worked out differently. Splitting it adds questions only for what a
+  form shows; the rest is assumed on record and read only when it can change a credit. The
+  split also shows something the single amount hid: scholarships above the costs are somebody's
+  income. The app now holds the evidence for that, and does not yet act on it.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
