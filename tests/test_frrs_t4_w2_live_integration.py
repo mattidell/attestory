@@ -178,7 +178,8 @@ class W2Closure(unittest.TestCase):
             return RunContext(
                 run_id="demo.w2.closure", rules=[rule], parameters={}, canon=load_canon(schemas),
                 inputs=[InputFinding("rounding.convention", "half_up", "demo.round", "input"),
-                        InputFinding("tax.us.2025.w2.boxes-on-forms", 1, "demo.boxes-on-forms", "input")], sources=sources,
+                        InputFinding("tax.us.2025.w2.boxes-on-forms", 1, "demo.boxes-on-forms", "input"),
+                        InputFinding("tax.us.2025.w2.spouse-form-not-joint", 0, "demo.spouse-form-not-joint", "input")], sources=sources,
                 adoption_pin={"role": "adoption", "id": "tax.us.2025.package.core-calculations", "version": "v1"},
                 governance_pins=[], family_declarations=[self.family], closure_mappings=[self.mapping],
                 closure_findings=list(findings or []), current_horizons={self.family["id"]: "demo.w2.h0"},

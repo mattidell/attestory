@@ -75,6 +75,7 @@ def test_correcting_either_answer_settles_it(fix: str) -> None:
         keys = {"employer": r.entity(f"employer-{index}", "employer", f"Demo employer {index}"),
                 "w2-slip": r.entity(f"w2-{index}", "w2-slip", f"Demo W-2 {index}")}
         r.member("w2", "w2.box1-wages", keys, 40000)
+        r.member("w2-box2", "w2.box2-withholding", keys, 3000)
         r.answer("w2.is-spouses", answer, keys)
         forms.append(keys)
     r.answer("filing-status", "married_filing_separately")
@@ -85,5 +86,5 @@ def test_correcting_either_answer_settles_it(fix: str) -> None:
     else:
         r.answer("filing-status", "married_filing_jointly")
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
-    [found] = [s["resolved"] for s in saved["model"]["sections"] if s["field"]["id"] == P + "form1040.line-1a"]
-    assert found.get("value") == 80000
+    lines = {s["field"]["id"].removeprefix(P): s["resolved"].get("value") for s in saved["model"]["sections"]}
+    assert (lines["form1040.line-1a"], lines["form1040.line-25a"]) == (80000, 6000)
