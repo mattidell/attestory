@@ -160,6 +160,16 @@ def test_a_spouse_without_a_number_matters_only_when_there_is_tax_to_share() -> 
     assert value is None and says[0].startswith("Does your spouse have a Social Security number")
 
 
+def test_nothing_more_is_assumed_when_there_is_no_tax_to_share() -> None:
+    """The worksheet for sharing the tax rests on answers that make no difference here."""
+    def assumed(items: tuple[Item, ...]) -> set[str]:
+        model = _model(10000, items, {"ctc.spouse-ssn-or-itin": "no"}, children=3, status="married_filing_jointly")
+        return {item["source"].partition("|")[0].removeprefix(P) for node in model["assumptionTree"]["nodes"].values()
+                for item in node["assumed"]}
+
+    assert {fact for fact in assumed((_item(30000),)) - assumed(()) if not fact.startswith(I)} == set()
+
+
 def test_an_answer_that_stops_a_credit_for_children_is_named() -> None:
     joint = "married_filing_jointly"
     older = _model(60000, (_item(30000),), {"odc.spouse-tin": "no"}, older=1, status=joint)

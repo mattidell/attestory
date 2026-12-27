@@ -21,23 +21,102 @@
       "op": "all",
       "args": [
         {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form5695.line13-clean-energy"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.line13-clean-energy"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ctc.sch8812.line-4"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.line-4"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form5695.tax-left"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.tax-left"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
           "op": "conditional_dependency_set",
           "condition": true,
           "members": [
             {
               "op": "ref",
-              "name": "tax.us.2025.form5695.line13-clean-energy"
+              "name": "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
             }
           ]
         },
         {
-          "op": "compare",
-          "cmp": "gt",
+          "op": "categorical_compare",
+          "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.form5695.line13-clean-energy"
+            "name": "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
           },
-          "right": 0
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.schedule3-scope.no-other-part1-credits",
+              "version": "v1"
+            },
+            "value": "yes"
+          }
         }
       ]
     },
