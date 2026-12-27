@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Callable, Sequence
 
-from packages.derivation.presentation.questions.reasons import _constraint_meanings, _nodes
+from packages.derivation.presentation.questions.reasons import _constraint_meanings, _settling_facts
 from packages.derivation.presentation.questions.roster import _RosterMembers
 from packages.derivation.presentation.questions.statement import _StatementQuestions
 from packages.derivation.presentation.walk import _WalkFrame
@@ -569,13 +569,14 @@ class _ClosureWalk:
     def ask_settling_fact(self, current: Mapping[str, Any]) -> bool:
         """Ask for the unanswered fact about this member that the row's rule itself says would settle it.
 
-        A rule that names several has a branch for each, and the row doesn't say which one it reached.
+        When the branches the return could have reached name several, the row doesn't say which one it was.
         """
         assert self.roster_members is not None
         keys = str(current.get("symbol") or "").rpartition("|")[2]
+        members = self.roster_members
         named = {
-            str(name) for rule in self.members_by_id.get(str(current.get("artifact_id")), ())
-            for node in _nodes(rule.get("value"), "block") for name in node.get("missing") or ()
+            name for rule in self.members_by_id.get(str(current.get("artifact_id")), ())
+            for name in _settling_facts(rule.get("value"), lambda fact, key: members.shares_key(fact, key, keys))
         }
         if len(named) != 1 or "=" not in keys or self.roster_members.label(keys) is None:
             return False
