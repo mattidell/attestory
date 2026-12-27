@@ -9,12 +9,19 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.income.line1z-total-wages"
+    "tax.us.2025.income.line1z-total-wages",
+    "tax.us.2025.schedule1.line8r-scholarships"
   ],
   "pins": [
     {
       "role": "input",
       "id": "tax.us.2025.income.line1z-total-wages",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.schedule1.line8r-scholarships",
       "version": "v1",
       "origin": "assertion"
     }
@@ -35,6 +42,10 @@
             "name": "tax.us.2025.income.line1z-total-wages"
           },
           {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1.line8r-scholarships"
+          },
+          {
             "op": "parameter",
             "parameter_id": "tax.us.2025.parameter.dependent-earned-income-addon"
           }
@@ -46,7 +57,8 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.income.line1z-total-wages"
+      "tax.us.2025.income.line1z-total-wages",
+      "tax.us.2025.schedule1.line8r-scholarships"
     ]
   },
   "citations": [
@@ -55,5 +67,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Standard Deduction Worksheet for Dependents, line 2: the larger of $1,350 (tax.us.2025.parameter.dependent-standard-deduction-floor, Rev. Proc. 2024-40 Sec. 3.15(2), unchanged by Pub. L. 119-21) or earned income plus $450 (tax.us.2025.parameter.dependent-earned-income-addon, same citation). max(floor, income+450) is the worksheet's own 'is earned income more than $900' test exactly (P0 Sec. 2/Contract item 4): at or below $900, income+450 <= 1350 so the floor wins; above $900, income+450 > 1350 so the addition wins -- no separate $900 parameter is needed or declared. Earned income is Form 1040 line 1z."
+  "notes": "Standard Deduction Worksheet for Dependents, line 2: the larger of $1,350 (tax.us.2025.parameter.dependent-standard-deduction-floor, Rev. Proc. 2024-40 Sec. 3.15(2), unchanged by Pub. L. 119-21) or earned income plus $450 (tax.us.2025.parameter.dependent-earned-income-addon, same citation). max(floor, income+450) is the worksheet's own 'is earned income more than $900' test exactly (P0 Sec. 2/Contract item 4): at or below $900, income+450 <= 1350 so the floor wins; above $900, income+450 > 1350 so the addition wins -- no separate $900 parameter is needed or declared. Earned income is Form 1040 line 1z plus taxable scholarships on Schedule 1, line 8r."
 }

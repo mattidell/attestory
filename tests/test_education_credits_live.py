@@ -18,6 +18,7 @@ F = "form8863."
 S = F + "student."
 TUITION, GRANTS, LIVING, HELP, BOOKS = (S + name for name in (
     "tuition", "scholarships", "scholarships-for-other-costs", "other-tax-free-help", "materials"))
+TAXABLE = "schedule1.taxable-scholarships"
 EARLY, HALF, FOUR, DRUG = (S + name for name in (
     "in-first-four-years", "half-time-in-a-program", "credit-claimed-four-years", "drug-conviction"))
 EARNED_HALF, ORPHAN, STUDENT = F + "earned-half-of-support", F + "no-living-parent", F + "full-time-student"
@@ -35,7 +36,7 @@ def _student(cost: float, early: str | None = "yes", grants: float | None = 0, l
 def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | None = None, *,
            status: str = "single", born: str | None = "1985-06-15",
            children: tuple[str, ...] = (), claimed: str = "yes",
-           aged: bool = True, everyone: bool = False) -> Model:
+           aged: bool = True, everyone: bool = False, ask_income: bool = False) -> Model:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
     r.member("w2", "w2.box1-wages", keys, wages)
@@ -62,7 +63,7 @@ def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | 
         r.answer("birth-date.taxpayer", born)
     if status == "married_filing_jointly":
         r.answer("birth-date.spouse", "1985-06-15")
-    for fact, value in (answers or {}).items():
+    for fact, value in {**({} if ask_income else {TAXABLE: 0}), **(answers or {})}.items():
         r.answer(fact, value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
@@ -297,3 +298,44 @@ def test_a_child_without_a_birth_date_does_not_hold_up_the_question() -> None:
     """``"no"`` answers whether the child was under 17, with no birth date recorded."""
     for children in (("no",), ("2006-03-01", "no"), ("2015-03-01", "no")):
         assert _line(_model(60000, (), children=children), "form1040.line-29")["says"][0].startswith(EVERYONE)
+
+
+INCOME = "How much of your scholarships and fellowship grants for 2025 is taxable"
+
+
+@pytest.mark.parametrize(("student", "asked"), [
+    (_student(4000, "no", 4000), False),
+    (_student(4000, "no", 4001), True),
+    (_student(4000, "no", 4500, materials=500), False),            # course materials are a tax-free use too
+    (_student(4000, "no", 4501, materials=500), True),
+    (_student(4000, "no", 1000, living=1), True),
+    (_student(4000, "no", None, living=None), False),              # nothing said about scholarships yet
+])
+def test_a_scholarship_that_is_income_is_asked_about(student: Student, asked: bool) -> None:
+    waiting = _line(_model(60000, (student,), ask_income=True), "schedule1.line-8r")
+    if asked:
+        assert waiting["value"] is None and waiting["says"][0].startswith(INCOME)
+        assert _line(_model(60000, (student,)), "form1040.line-8") == {"value": 0, "says": []}
+    else:
+        assert waiting == {"value": 0, "says": []}
+
+
+def test_a_taxable_scholarship_is_income_whatever_the_credits_do() -> None:
+    model = _model(95000, (_student(4000, None, 9000, living=None),), {TAXABLE: 5000})
+    assert [_line(model, line)["value"] for line in ("schedule1.line-8r", "schedule1.line-10", "form1040.line-8", "form1040.line-11a")] \
+        == [5000, 5000, 5000, 100000]
+    [schedule] = [a["resolved"] for a in model["attachments"] if a["id"] == P + "rule.attachment.schedule-1"]
+    assert schedule["disposition"] == "published"
+
+
+def test_no_taxable_scholarship_is_assumed_on_record() -> None:
+    model = _model(60000, (), ask_income=True)
+    assumed = {item["source"] for node in model["assumptionTree"]["nodes"].values() for item in node["assumed"]}
+    assert any(TAXABLE in source for source in assumed)
+    assert _line(model, "schedule1.line-8r") == {"value": 0, "says": []}
+
+
+@pytest.mark.parametrize(("wages", "scholarship", "deduction"), [(0, 5000, 5450), (3000, 5000, 8450), (0, 0, 1350)])
+def test_a_taxable_scholarship_is_earned_for_a_dependents_standard_deduction(wages: int, scholarship: int, deduction: int) -> None:
+    model = _model(wages, (), {CLAIMABLE: "yes", TAXABLE: scholarship}, born="2004-06-15")
+    assert _line(model, "form1040.line-12e")["value"] == deduction

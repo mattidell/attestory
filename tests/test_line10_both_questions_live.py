@@ -189,6 +189,7 @@ def test_empty_start_names_both_closures_in_declaration_order() -> None:
         P + "schedule1.line1-taxable-refunds",
         P + "schedule1.line7-unemployment",
         P + "schedule1.line8b-gambling",
+        P + "schedule1.line8r-scholarships",
         P + "schedule1-part1-scope.no-sch1-line2a-alimony-effective",
         ABSENCE,
         P + "schedule1-part1-scope.no-sch1-line4-other-gains-effective",

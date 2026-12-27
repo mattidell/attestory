@@ -1096,6 +1096,11 @@
       "version": "v1"
     },
     {
+      "checksum": "6675913071d9c04a4ba9d6152eb5ee2db8c77ee9e8ca299f3ff2c3f4e3b76cf9",
+      "id": "tax.us.2025.citation.schedule1.line-8r",
+      "version": "v1"
+    },
+    {
       "checksum": "fbdb9ad71fd07d07cd1d6be698d1add82609a4f85a194347a928be62a70a7c25",
       "id": "tax.us.2025.citation.schedule1.top-entry",
       "version": "v1"
@@ -1521,7 +1526,7 @@
       "version": "v1"
     },
     {
-      "checksum": "77e8a2a25c442f85ed5176b36c5fec6b8e6bf93ef92d960efaa648713e87d606",
+      "checksum": "d8613a3d9b70725814051fe87c927bd7aaa73090bce249f3ff19ad4d969104e5",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -2436,7 +2441,7 @@
       "version": "v5"
     },
     {
-      "checksum": "9b4cb52da37357f7041b22bea60ca341edbb3b98bca45db0064cbf1b2efe7208",
+      "checksum": "444e37febfa0279543ef700ff56d9a8429103579a6463a26517176b9d4eb0c0b",
       "id": "tax.us.2025.form1040.line-8",
       "version": "v4"
     },
@@ -3416,6 +3421,11 @@
       "version": "v1"
     },
     {
+      "checksum": "2cd43fdb9ce9d9b931dccb91b746eb480b673aec854e089be13dbf2132434119",
+      "id": "tax.us.2025.input-question.schedule1-taxable-scholarships",
+      "version": "v1"
+    },
+    {
       "checksum": "377054bf7bb4960f06367deb8318711f7a41924554845699df6a19bc850db7a5",
       "id": "tax.us.2025.input-question.schedule1a-qualified-overtime",
       "version": "v1"
@@ -3641,7 +3651,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4896b6b991b8f1d45b1b7d3bf524ed871bd552ae9df7084b93696ab368a7f2a7",
+      "checksum": "652be8e0554b79876adbc5f010527f952364d0ab82db90c67729647ec298417d",
       "id": "tax.us.2025.input-question.w2g-scope-no-sch1-other-income-except-w2g",
       "version": "v1"
     },
@@ -4116,7 +4126,7 @@
       "version": "v8"
     },
     {
-      "checksum": "cf96a04ab00e8516ab4a3dfa1cc056a2d490369a2bdbf7d56f458262cd9477b9",
+      "checksum": "ef4ec0be762e8af5a6bddd2548b491709b33a489ec270ac66d0424dd7bada710",
       "id": "tax.us.2025.rule.attachment.schedule-1",
       "version": "v6"
     },
@@ -4561,7 +4571,7 @@
       "version": "v2"
     },
     {
-      "checksum": "1d12d09860cabe6b7fe12a08dfb58098e0f3757736788938352f67bbb28c96b4",
+      "checksum": "408d3aec3065d2f1944e9551823466fa5ef0f2b2efaa80d71c39bcdd860ff1a8",
       "id": "tax.us.2025.rule.dependents-worksheet-line-2",
       "version": "v1"
     },
@@ -6531,6 +6541,16 @@
       "version": "v1"
     },
     {
+      "checksum": "adc84a35a05ec1edefc5903b219ae793f180b0dabe46bff8915c47df0b1cb6d2",
+      "id": "tax.us.2025.rule.form8863.student.scholarship-above-costs",
+      "version": "v1"
+    },
+    {
+      "checksum": "877dfd24d8541a44f81d154ae2aa906278b34b4f0010189e32d6591139376f08",
+      "id": "tax.us.2025.rule.form8863.student.scholarship-counted-as-income",
+      "version": "v1"
+    },
+    {
       "checksum": "d50af015c32f5677706eaeba53fae930b3a9bc791079f27f067a74c6a4dd55ba",
       "id": "tax.us.2025.rule.form8863.student.scholarships-spent-elsewhere",
       "version": "v1"
@@ -6553,6 +6573,11 @@
     {
       "checksum": "c56c558a407d97ae5bb4a28a236246c82ca13ad8aeb8e13a53aeb9a92d1085c4",
       "id": "tax.us.2025.rule.form8863.students-with-costs",
+      "version": "v1"
+    },
+    {
+      "checksum": "53d1c0a6c10b5f6e684e2991bcf81a7d1b37aca26e4d9b5bd77d2d50a5f09620",
+      "id": "tax.us.2025.rule.form8863.students-with-taxable-scholarships",
       "version": "v1"
     },
     {
@@ -7401,7 +7426,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7b1c392bcbecf894ccea38d38fb372dac357897cf4c8b52b002f8cc41cae637e",
+      "checksum": "bc4d021d3f4cdf5c0b4078fa86d40b4ba5991eeaa910f39e7ca1f6276c400197",
       "id": "tax.us.2025.rule.schedule1-line10",
       "version": "v3"
     },
@@ -7509,6 +7534,16 @@
       "checksum": "19231086679aebd970ef0a7e051f1d70888ca9b2ba63fd7c5152e3d44c03d355",
       "id": "tax.us.2025.rule.schedule1-top-entry",
       "version": "v3"
+    },
+    {
+      "checksum": "2768609b8d95f9b74e5408765765fc443241062a93ff6ae2045ddf3e3921a053",
+      "id": "tax.us.2025.rule.schedule1.line8r-scholarships",
+      "version": "v1"
+    },
+    {
+      "checksum": "ec1ced4088a0b0b55b359e75d35fd625ce0d7b971d989afd0d9e5b9485dd8cef",
+      "id": "tax.us.2025.rule.schedule1.taxable-scholarships-on-record",
+      "version": "v1"
     },
     {
       "checksum": "5025ae7d83997aee405a8fdd05581f5eea5949f6a8590447c83cfb637386950d",
@@ -8361,7 +8396,7 @@
       "version": "v1"
     },
     {
-      "checksum": "48c6b93644b94393a2d7df6049b1c91db0a45364882912e347effc33b0fece2f",
+      "checksum": "21fc6fc342afbc2c468f2b54b855675e2d84cbfd7e1fd3669f4d1109cb7a74c1",
       "id": "tax.us.2025.schedule1.line-10",
       "version": "v5"
     },
@@ -8419,6 +8454,11 @@
       "checksum": "fb3c6a7671b9589a4bb3acfb232d162f9d21c5ac3ec18aeba0c4f062cc1814a3",
       "id": "tax.us.2025.schedule1.line-8b",
       "version": "v2"
+    },
+    {
+      "checksum": "006417e05e14a20b379163f774cfcda358349d0968925a9761e0bc8809f548cb",
+      "id": "tax.us.2025.schedule1.line-8r",
+      "version": "v1"
     },
     {
       "checksum": "ae4d01355c5838b19d72ffbcb2a63773a0790dcddb6f1b39ce8f60a08add63ad",
@@ -8708,7 +8748,7 @@
   ],
   "packages": [
     {
-      "checksum": "d9450163b1449542116bcc19ac0789429c2fbbb7a626a19b56dfedd98655b734",
+      "checksum": "15a21ce0d23edbc1dda8ebb2efd36822a6124cf53ea03dda34c7f7a97b489d69",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
