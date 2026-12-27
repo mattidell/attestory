@@ -13,7 +13,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ctc-spouse-gate",
-  "notes": "On a joint return with a counted child whose own SSN is valid: the other spouse's SSN or ITIN by the due date (spouse-ssn-or-itin) is required. When the taxpayer's SSN is not valid, the spouse's valid SSN is the filer gate's answer instead, and this gate asks nothing more. Other filing statuses and no counted child need no spouse answer. v2 (broad-answers-prove): the predecessor's expression; it reads the effective answers (odc.spouse-tin-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
+  "notes": "On a joint return with a child who counts, one of the two needs a Social Security number valid for work, which the filer gate checks, and the other any Social Security number or ITIN issued by the due date. This gate checks the other one. Nothing is read on another filing status or with no child.",
   "pins": [
     {
       "id": "tax.us.2025.ctc.child-count",
@@ -41,106 +41,139 @@
     "tax_year": 2025
   },
   "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.ctc.child-count"
+      },
+      "right": 0
+    },
+    "then": 1,
     "else": {
-      "else": 1,
       "op": "choose",
+      "when": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "filing_status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "value": "married_filing_jointly"
+        }
+      },
       "then": {
-        "else": 1,
         "op": "choose",
+        "when": {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+              "version": "v1"
+            },
+            "value": "yes"
+          }
+        },
         "then": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.odc.spouse-tin-effective"
+                  }
+                ]
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.odc.spouse-tin-effective"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.odc.spouse-tin",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
+              }
+            ]
+          },
+          "then": 1,
           "else": {
             "op": "block",
             "code": "DEPENDENCY_INVALID",
             "missing": [
               "tax.us.2025.odc.spouse-tin"
             ]
-          },
+          }
+        },
+        "else": {
           "op": "choose",
-          "then": 1,
           "when": {
+            "op": "all",
             "args": [
               {
-                "condition": {
-                  "cmp": "gt",
-                  "left": {
-                    "name": "tax.us.2025.ctc.child-count",
-                    "op": "ref"
-                  },
-                  "op": "compare",
-                  "right": 0
-                },
+                "op": "conditional_dependency_set",
+                "condition": true,
                 "members": [
                   {
-                    "name": "tax.us.2025.odc.spouse-tin-effective",
-                    "op": "ref"
+                    "op": "ref",
+                    "name": "tax.us.2025.odc.taxpayer-tin-effective"
                   }
-                ],
-                "op": "conditional_dependency_set"
+                ]
               },
               {
+                "op": "categorical_compare",
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.odc.spouse-tin-effective",
-                  "op": "ref"
+                  "op": "ref",
+                  "name": "tax.us.2025.odc.taxpayer-tin-effective"
                 },
-                "op": "categorical_compare",
                 "right": {
+                  "op": "category_literal",
                   "fact_type": {
-                    "id": "tax.us.2025.odc.spouse-tin",
+                    "id": "tax.us.2025.odc.taxpayer-tin",
                     "version": "v1"
                   },
-                  "op": "category_literal",
                   "value": "yes"
                 }
               }
-            ],
-            "op": "all"
-          }
-        },
-        "when": {
-          "cmp": "eq",
-          "left": {
-            "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
-            "op": "ref"
+            ]
           },
-          "op": "categorical_compare",
-          "right": {
-            "fact_type": {
-              "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
+          "then": 1,
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_INVALID",
+            "missing": [
+              "tax.us.2025.odc.taxpayer-tin"
+            ]
           }
         }
       },
-      "when": {
-        "cmp": "eq",
-        "left": {
-          "name": "filing_status",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.filing-status",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "married_filing_jointly"
-        }
-      }
-    },
-    "op": "choose",
-    "then": 1,
-    "when": {
-      "cmp": "eq",
-      "left": {
-        "name": "tax.us.2025.ctc.child-count",
-        "op": "ref"
-      },
-      "op": "compare",
-      "right": 0
+      "else": 1
     }
   },
   "version": "v2",

@@ -1125,10 +1125,20 @@ Each item is its own reviewed change, and each gets a logic review.
      and once for the credit for other dependents. A no to one did not reach the other, so a
      couple could be given $500 for a dependent when neither credit is allowed. A yes did not
      always reach it either. Now one answer serves both.
+     The review found the same gap on the other side. When only the spouse has a Social Security
+     number valid for work, the person who files still needs a number for the child tax credit,
+     and nothing checked it. It is checked now.
      Decided provisionally:
-     - An answer recorded only under the retired question is asked again.
-     - Whether the spouse's number is valid for work, and whether it is valid at all, stay
-       separate questions. They are different tests, for different credits.
+     - An answer recorded only under the retired question is not carried over. With ordinary
+       answers assumed, a no there becomes an assumed yes, on record. There is no released
+       version to upgrade from; one would need the answer moved.
+     - A number valid for the earned income credit, one valid for work, and any timely number
+       stay separate questions. They are different tests, for different credits.
+     - *Planned, next:* an answer that contradicts another, such as no number at all and a valid
+       Social Security number, stops the line with no reason on the page.
+     - *Planned:* other questions that repeat. A state tax refund is asked about by two facts in
+       the same words. Whether a head of household was unmarried is asked in two opposite ways.
+       Seven answers about tax-exempt interest share two questions between them.
    - The rest, most-asked first.
 
 ### Logic reviews

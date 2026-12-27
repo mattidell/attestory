@@ -171,6 +171,18 @@ def test_one_answer_about_the_spouses_number_serves_both_credits(answers: dict[s
         assert value is None and says[0].startswith("Does your spouse have a Social Security number")
 
 
+@pytest.mark.parametrize("mine", ["yes", "no"])
+def test_the_spouse_with_no_number_for_work_still_needs_a_number(mine: str) -> None:
+    """The child tax credit needs one number valid for work, and any timely number for the other spouse."""
+    answers = {"senior-deduction.taxpayer-valid-ssn": "no", "senior-deduction.spouse-valid-ssn": "yes",
+               "eic.taxpayer-valid-ssn": "no", "odc.taxpayer-tin": mine}
+    value, says = _line(_model(90000, (), answers, children=1, status="married_filing_jointly"), "form1040.line-19")
+    if mine == "yes":
+        assert (value, says) == (2200, [])
+    else:
+        assert value is None and says[0].startswith("Do you have a Social Security number or an individual taxpayer")
+
+
 def test_nothing_more_is_assumed_when_there_is_no_tax_to_share() -> None:
     """The worksheet for sharing the tax rests on answers that make no difference here."""
     def assumed(items: tuple[Item, ...]) -> set[str]:
