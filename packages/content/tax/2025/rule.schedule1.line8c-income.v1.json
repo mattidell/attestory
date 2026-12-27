@@ -1,0 +1,46 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1.line8c-income",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.other-income.canceled-debt",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.other-income.items"
+  },
+  "value": {
+    "op": "round",
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
+    },
+    "value": {
+      "op": "ref",
+      "name": "tax.us.2025.other-income.canceled-debt"
+    }
+  },
+  "publishes": "tax.us.2025.schedule1.line8c-income",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.other-income.canceled-debt",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule1.line-8c",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 1, line 8c: taxable canceled debt, from the list of other income."
+}

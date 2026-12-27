@@ -41,7 +41,7 @@ SCHEDULE_A_RULE = P + "rule.attachment.schedule-a"
 
 SCHEDULE_A = P + "scheduleA.disposition"
 LINE8A, LINE16, TOTAL, LINE12E = (P + "schedule-a.line8a", P + "schedule-a.line16", P + "schedule-a.total", P + "deductions.line-12e")
-WINNINGS = P + "gambling.b1-winnings-subtotal"
+WINNINGS = P + "gambling.all-winnings"
 LOSSES = P + "gambling.losses-subtotal"
 PART_8A, PART_16 = "line-8a-home-mortgage-interest", "line-16-gambling-losses"
 NONE_LISTED = ({"part_id": "withheld-state-tax", "reason": "line_is_zero"}, {"part_id": "listed-deductions", "reason": "family_empty"})
@@ -179,7 +179,7 @@ class HandValues(unittest.TestCase):
         self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, *NONE_LISTED])
         self.assertEqual(new.value(LINE16), 0)
 
-    def test_the_limited_part_pins_the_winnings_subtotal(self) -> None:
+    def test_the_limited_part_pins_the_winnings(self) -> None:
         new = run(itemizer([9000.0]), "demo.alp.pin")
         pin_ids = {pin["id"] for pin in new.pubs[SCHEDULE_A]["pins"]}
         self.assertIn(new.pubs[WINNINGS]["id"], pin_ids)

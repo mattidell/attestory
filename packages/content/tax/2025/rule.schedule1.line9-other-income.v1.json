@@ -1,0 +1,81 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1.line9-other-income",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule1.line8b-gambling",
+    "tax.us.2025.schedule1.line8c-income",
+    "tax.us.2025.schedule1.line8g-income",
+    "tax.us.2025.schedule1.line8h-income",
+    "tax.us.2025.schedule1.line8i-income",
+    "tax.us.2025.schedule1.line8j-income",
+    "tax.us.2025.schedule1.line8r-scholarships",
+    "tax.us.2025.schedule1.line8z-income"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line8b-gambling"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line8c-income"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line8g-income"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line8h-income"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line8i-income"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line8j-income"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line8r-scholarships"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line8z-income"
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.schedule1.line9-other-income",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule1.line8b-gambling",
+      "tax.us.2025.schedule1.line8c-income",
+      "tax.us.2025.schedule1.line8g-income",
+      "tax.us.2025.schedule1.line8h-income",
+      "tax.us.2025.schedule1.line8i-income",
+      "tax.us.2025.schedule1.line8j-income",
+      "tax.us.2025.schedule1.line8r-scholarships",
+      "tax.us.2025.schedule1.line8z-income"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule1.line-9",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 1, line 9: total other income, lines 8b, 8c, 8g to 8j, 8r and 8z. The other parts of line 8 are declared absent on line 10."
+}

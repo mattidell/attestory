@@ -1,0 +1,55 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.other-income.item.hobby",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.other-income.item.amount",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.other-income.item.amount",
+    "tax.us.2025.other-income.item.kind"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.other-income.item.kind"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.other-income.item.kind",
+          "version": "v1"
+        },
+        "value": "hobby"
+      }
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.other-income.item.amount"
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.other-income.item.hobby",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.other-income.item.amount",
+      "tax.us.2025.other-income.item.kind"
+    ]
+  },
+  "citations": [],
+  "notes": "The amount of one listed other income if it is hobby."
+}

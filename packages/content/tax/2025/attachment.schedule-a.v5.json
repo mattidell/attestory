@@ -95,7 +95,7 @@
       "tie_out": {
         "line_symbol": "tax.us.2025.schedule-a.line16",
         "limited_to": {
-          "symbol": "tax.us.2025.gambling.b1-winnings-subtotal",
+          "symbol": "tax.us.2025.gambling.all-winnings",
           "label": "gambling winnings"
         }
       }

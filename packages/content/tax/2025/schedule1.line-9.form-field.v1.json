@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule1.line9-other-income",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule1.line-9",
+    "version": "v1"
+  },
+  "description": "Schedule 1 (Form 1040) 2025, line 9: total other income, lines 8a through 8z.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 1 line 9 waits for one of the lines above it.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "No other income is on this return.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "No other income is on this return.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your other income on lines 8a through 8z, added up.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-1",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule1.line-9",
+  "label": "Total other income",
+  "line": "sch1-9",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

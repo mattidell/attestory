@@ -2,7 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.gambling.b1-winnings-subtotal"
+      "tax.us.2025.gambling.all-winnings"
     ]
   },
   "citations": [
@@ -12,7 +12,7 @@
     }
   ],
   "id": "tax.us.2025.rule.schedule1-line8b",
-  "notes": "Schedule 1 (Form 1040) line 8b for the bounded 2025 class: gambling winnings not attributable to a trade or business, equal to the closed Form W-2G box 1 family subtotal (i1040gi-2025 l.6561-6575). Winnings without a Form W-2G, gambling that is a business, and gambling losses are outside the class and stay refused by answer (see rule.w2g-b1-subtotal and the w2g-scope answer on line 10). Core v66 (itemization-cents, Track 1): the subtotal it reads now carries cents, so this line rounds it once with the rounding convention. A whole-dollar subtotal gives the same value as before.",
+  "notes": "Schedule 1, line 8b: gambling winnings, on a Form W-2G or not, rounded once. Losses are a deduction on Schedule A, line 16.",
   "pins": [
     {
       "id": "rounding.convention",
@@ -21,7 +21,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.gambling.b1-winnings-subtotal",
+      "id": "tax.us.2025.gambling.all-winnings",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -30,7 +30,7 @@
   "publishes": "tax.us.2025.schedule1.line8b-gambling",
   "requires": [
     "rounding.convention",
-    "tax.us.2025.gambling.b1-winnings-subtotal"
+    "tax.us.2025.gambling.all-winnings"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -46,7 +46,7 @@
     },
     "op": "round",
     "value": {
-      "name": "tax.us.2025.gambling.b1-winnings-subtotal",
+      "name": "tax.us.2025.gambling.all-winnings",
       "op": "ref"
     }
   },

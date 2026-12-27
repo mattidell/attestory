@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.schedule1.line-8b",
     "version": "v1"
   },
-  "description": "Schedule 1 (Form 1040) 2025, line 8b: gambling winnings not attributable to a trade or business, from the closed Form W-2G box 1 family for the bounded class. Gambling winnings without a Form W-2G, business gambling and gambling losses are outside the class and stay refused by answer.",
+  "description": "Schedule 1 (Form 1040) 2025, line 8b: gambling winnings, on a Form W-2G or not, except from gambling that is a business.",
   "dispositions": {
     "blocked": {
       "codes": [
@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 1 line 8b is blocked because the Form W-2G box 1 family is not confirmed closed, the gambling/other Schedule A declaration is not 'yes' while a Form W-2G is recorded, or the subtotal is unavailable.",
+      "explain": "Schedule 1 line 8b waits for an answer about your Forms W-2G or your other income.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "A current derived finding publishes zero because the supporting source family is attested closed-empty under complete authority.",
+      "explain": "No gambling winnings are on this return, or they round to $0.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your gambling winnings are zero because your Form W-2G box 1 amounts round to zero.",
+      "explain": "No gambling winnings are on this return, or they round to $0.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "A current derived finding publishes the gambling winnings on Schedule 1 line 8b from the closed Form W-2G box 1 family.",
+      "explain": "Your gambling winnings: box 1 of every Form W-2G, and what you listed without one.",
       "render": "{value}"
     }
   },

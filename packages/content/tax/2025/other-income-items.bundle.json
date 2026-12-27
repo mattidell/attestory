@@ -1,0 +1,98 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.other-income.item.amount",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "income",
+          "entity_kind": "tax.us.other-income"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The taxable amount of one other income for 2025 that goes on Schedule 1, lines 8b, 8c, 8g to 8j or 8z. Winnings on a recorded Form W-2G and taxable scholarships have their own place and are not in it.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.other-income.item.kind",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "income",
+          "entity_kind": "tax.us.other-income"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "What one other income is, which decides its line on Schedule 1. No ordinary answer.",
+      "value_schema": {
+        "enum": [
+          "gambling",
+          "canceled-debt",
+          "alaska-dividend",
+          "jury-duty",
+          "prize",
+          "hobby",
+          "other"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.other-income.items.source-closure",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "family-horizon",
+          "entity_kind": "kernel.family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every other income for Schedule 1, lines 8b, 8c, 8g to 8j and 8z, is listed, apart from winnings on a Form W-2G, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.other-income.items.vocabulary",
+  "label": "Schedule 1 other income vocabulary for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

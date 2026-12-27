@@ -227,8 +227,8 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         for line in ("line-6", "line-7"):
             frozen[f"form.sch8812.{line}"]["disposition"] = "closure_backed_zero"
         # Schedule 1 line 1 has been on the page since a state tax refund could be settled, and
-        # these adjustments and line 8r since the person enters their amounts.
-        for line in ("1", "8r", "11", "12", "13", "14", "18", "20", "23", "25"):
+        # the rest since the person lists or enters their amounts.
+        for line in ("1", "8c", "8g", "8h", "8i", "8j", "8r", "8z", "9", "11", "12", "13", "14", "18", "20", "23", "25"):
             frozen[f"schedule1.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         for line in ("13", "21", "30", "38"):
             frozen[f"schedule1a.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.other-income.item.amount",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.other-income-item-amount",
+  "question": "How much of this income is taxable for 2025? Enter it before any expenses. For jury duty pay, enter all of it even if you gave it to your employer; that part is a separate deduction. For gambling winnings, enter what you won before losses, and leave out anything on a Form W-2G you have recorded. For canceled debt, leave out what the law lets you exclude, such as debt canceled in bankruptcy. For a prize that is not money, enter what it was worth.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

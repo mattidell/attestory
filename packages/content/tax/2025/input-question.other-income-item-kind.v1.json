@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.other-income.item.kind",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.other-income-item-kind",
+  "question": "What is this income? Choose gambling winnings not on a recorded Form W-2G; canceled debt; an Alaska Permanent Fund dividend; jury duty pay; a prize or award; money from a hobby or other activity you don't do for profit; or something else that is taxable and has no line of its own. Don't list pay for work, a scholarship, or income from a business.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}
