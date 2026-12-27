@@ -1,7 +1,7 @@
 {
   "fact_types": [
     {
-      "id": "tax.us.2025.form8863.student.expenses",
+      "id": "tax.us.2025.form8863.student.tuition",
       "identity_keys": [
         {
           "kind": "entity",
@@ -21,7 +21,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Adjusted qualified education expenses of one student for 2025, before the limit for either credit (Form 8863, lines 27 and 31). The student is the person who files, the spouse on a joint return, or a dependent claimed on the return.",
+      "title": "Tuition and required fees paid in 2025 for one student, before taking off any tax-free help. This is box 1 of Form 1098-T when the school's figure matches what was paid. The student is the person who files, the spouse on a joint return, or a dependent claimed on the return.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -167,6 +167,132 @@
           "version": "v1"
         },
         "description": "This student has no felony drug conviction."
+      }
+    },
+    {
+      "id": "tax.us.2025.form8863.student.scholarships",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Scholarships and grants of one student for 2025, as in box 5 of Form 1098-T, and any paid to the student directly. No ordinary answer.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.student.scholarships-for-other-costs",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The part of one student's scholarships and grants that is counted as paying for room, board or other costs that do not count, or is taxed for another reason. It is income of the student and does not reduce the costs for a credit. A choice, so no ordinary answer. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form8863.student.other-tax-free-help",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Other tax-free help with one student's tuition and required fees: an untaxed payment from a 529 plan or Coverdell account, an employer, or veterans' benefits, when not counted as a scholarship or grant. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No 529 plan, employer or veterans' benefit paid for this student's tuition or required fees."
+      }
+    },
+    {
+      "id": "tax.us.2025.form8863.student.materials",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "student",
+          "entity_kind": "tax.us.college-student"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Books, supplies and equipment one student needed for their courses that are not in the tuition and required fees, less what tax-free help other than scholarships and grants paid for them. They count for the American opportunity credit only. $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "Nothing was spent for this student on books or other course materials besides the tuition and required fees."
       }
     },
     {

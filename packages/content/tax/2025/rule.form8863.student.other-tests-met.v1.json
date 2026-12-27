@@ -9,11 +9,10 @@
   },
   "role": "computation",
   "subject": {
-    "id": "tax.us.2025.form8863.student.expenses",
+    "id": "tax.us.2025.form8863.student.tuition",
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.student.expenses",
     "tax.us.2025.form8863.student.half-time-in-a-program",
     "tax.us.2025.form8863.student.credit-claimed-four-years",
     "tax.us.2025.form8863.student.drug-conviction"
@@ -42,13 +41,28 @@
         "right": 1
       },
       {
-        "op": "compare",
-        "cmp": "gt",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.form8863.student.expenses"
-        },
-        "right": 0
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.has-costs-left"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.has-costs-left"
+            },
+            "right": 1
+          }
+        ]
       },
       {
         "op": "conditional_dependency_set",
@@ -140,7 +154,6 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.student.expenses",
       "tax.us.2025.form8863.student.half-time-in-a-program",
       "tax.us.2025.form8863.student.credit-claimed-four-years",
       "tax.us.2025.form8863.student.drug-conviction"

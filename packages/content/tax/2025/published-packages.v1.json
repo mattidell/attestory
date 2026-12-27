@@ -1411,7 +1411,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9e1576e19d84b618636bcfab341a875f66c8133bb4219060c961d228422030cd",
+      "checksum": "8921bb1e4b645d1507e994e191956b94217b909c8ad08d1a7ff5ea1e49d89cc4",
       "id": "tax.us.2025.closure-mapping.form8863-student-roster",
       "version": "v1"
     },
@@ -2336,7 +2336,7 @@
       "version": "v4"
     },
     {
-      "checksum": "637b458299ffb009651ced590f3d5c3f239a81627b44ed0dc225fa321f089051",
+      "checksum": "a6efaef6d17d616fe4a0effa1cbb62cc4625e4779e8a0d0efaa4a5a930f7d9fb",
       "id": "tax.us.2025.form1040.line-29",
       "version": "v1"
     },
@@ -2471,12 +2471,12 @@
       "version": "v1"
     },
     {
-      "checksum": "175d519eb1500f55d70c7f025bfed00fd0e5b48d04ce80fb9c48245284f037a6",
+      "checksum": "f1f5bc4af28e6b4142e36163fdd406a7e59aaa903ddc193c0749095251c60a02",
       "id": "tax.us.2025.form8863.student-roster",
       "version": "v1"
     },
     {
-      "checksum": "72183f9f31b104cb1e542a7758ba682e6ea05b4e3b84f067379a50e23744816c",
+      "checksum": "d8872630e2c4fe821db628a994efdc42a9380cfb254b2ddacd4508618cfcbe96",
       "id": "tax.us.2025.form8863.student-roster.vocabulary",
       "version": "v1"
     },
@@ -3011,11 +3011,6 @@
       "version": "v1"
     },
     {
-      "checksum": "96a219276d3f8d145c4ca0ffd43855db7b96ac53460eaf73668b35442133499d",
-      "id": "tax.us.2025.input-question.form8863-student-expenses",
-      "version": "v1"
-    },
-    {
       "checksum": "9ba687bbebde6575636d536dbad2f6dbcec95dd1f1b27fcc828e23232579a4f3",
       "id": "tax.us.2025.input-question.form8863-student-four-years-claimed",
       "version": "v1"
@@ -3028,6 +3023,31 @@
     {
       "checksum": "1038761d504fd8b769dae32dec215b243855b5f1c72a39e2fedca571d690cb2e",
       "id": "tax.us.2025.input-question.form8863-student-in-first-four-years",
+      "version": "v1"
+    },
+    {
+      "checksum": "e392d62f65f53d38bf7fdc8e2cfd609e5d0565bbe43f64d489ffa0ebcb460d22",
+      "id": "tax.us.2025.input-question.form8863-student-materials",
+      "version": "v1"
+    },
+    {
+      "checksum": "9c5bb5c04811b55d4c88e5a156c3e078901d4f0886d57b822e1fd99b739f99fa",
+      "id": "tax.us.2025.input-question.form8863-student-other-tax-free-help",
+      "version": "v1"
+    },
+    {
+      "checksum": "22e75c6a15f64efe234a3e27fe6c004946b1fb33fe8bb468f601ba45645e11e2",
+      "id": "tax.us.2025.input-question.form8863-student-scholarships",
+      "version": "v1"
+    },
+    {
+      "checksum": "4c6029677c8e4ce67c870614f2cec6dbf06604a04f7388130705a835a3436b1c",
+      "id": "tax.us.2025.input-question.form8863-student-scholarships-for-other-costs",
+      "version": "v1"
+    },
+    {
+      "checksum": "4396ab4d0471c313110cb0d57411caa38fe7ffd5a01350dca98d59b8e26b254d",
+      "id": "tax.us.2025.input-question.form8863-student-tuition",
       "version": "v1"
     },
     {
@@ -3621,7 +3641,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b030638c92172da478a671d1ebb2fe2447a0a7762e9e7c0f688dea39103b328d",
+      "checksum": "4896b6b991b8f1d45b1b7d3bf524ed871bd552ae9df7084b93696ab368a7f2a7",
       "id": "tax.us.2025.input-question.w2g-scope-no-sch1-other-income-except-w2g",
       "version": "v1"
     },
@@ -6401,12 +6421,12 @@
       "version": "v1"
     },
     {
-      "checksum": "fd07d71a104f1dc2b4f4d657552c6d56051acb2044de0c1fd24bc3ebe28f2871",
+      "checksum": "19a99b6b539e4360324275108ee33ec563c0b2866ea714783e1712a9aecec488",
       "id": "tax.us.2025.rule.form8863.costs",
       "version": "v1"
     },
     {
-      "checksum": "50d4d77239bc355eb0a3491da4b16479ae037a60d65e49ef67248c5b226e8708",
+      "checksum": "390fc0c5bdee30564e8119cb41d8b60c5f6013ea2b36da7768db3f70284dc931",
       "id": "tax.us.2025.rule.form8863.credit-possible",
       "version": "v1"
     },
@@ -6431,12 +6451,12 @@
       "version": "v1"
     },
     {
-      "checksum": "426820d097107d2c117eb81383ddbae78baa91caab57bd6252a9d8b57ba2752c",
+      "checksum": "5cbe39fe4ac6a1d326ea06434162ad254f9f90b1427c85dfc02b6bc0697d8c4b",
       "id": "tax.us.2025.rule.form8863.line1-american-opportunity",
       "version": "v1"
     },
     {
-      "checksum": "5344e19509696edccc79db1496b94cef8528606cebfb61450bdeeb39f6e692da",
+      "checksum": "fa69c2400d119ffbdd8240d2a2efaf07033c6e195ffbfc225662dfb8dc8fa694",
       "id": "tax.us.2025.rule.form8863.line10-lifetime-learning",
       "version": "v1"
     },
@@ -6461,33 +6481,78 @@
       "version": "v1"
     },
     {
-      "checksum": "8e9c86036fc86411d181016577ecf326c6179e1ebaf12a869340abe717a58ba6",
+      "checksum": "1b254b0052473e88105e609ab73ec53db4e6071a457da9971759c4d813cea7df",
       "id": "tax.us.2025.rule.form8863.student-listed",
       "version": "v1"
     },
     {
-      "checksum": "77942cd5559ff2c436f5e9da0da6c5ddfd5034b5a3d56238abbff3fe95ba9755",
+      "checksum": "0fb6d64255a3473380b6456c025b0a141e6315d8497df137cdfd8edf5e0977d3",
       "id": "tax.us.2025.rule.form8863.student.american-opportunity-applies",
       "version": "v1"
     },
     {
-      "checksum": "2129d361995dcbea54fbf83696faa17fc6269e65800910949b91d4d1a6f71d37",
+      "checksum": "3f3dbb424666ea5840e570b03fffc7cbabd393e1123306eb1c455e9b7d2867fd",
+      "id": "tax.us.2025.rule.form8863.student.has-costs-left",
+      "version": "v1"
+    },
+    {
+      "checksum": "aea81b5f31eb059e57a8506584e9711f2fcffcf451153ef43c892e9951f172dc",
+      "id": "tax.us.2025.rule.form8863.student.help-before-the-choice",
+      "version": "v1"
+    },
+    {
+      "checksum": "1e5bb52912f2a26cb78738902f9d1a970c0bb41b171ded09e5109456f7237643",
+      "id": "tax.us.2025.rule.form8863.student.line27",
+      "version": "v1"
+    },
+    {
+      "checksum": "83826eac80b7022c61ed159fa98dc88bf6853adf62e32fdf2b38f53c7345eb0c",
       "id": "tax.us.2025.rule.form8863.student.line30",
       "version": "v1"
     },
     {
-      "checksum": "b7ee3d19e7e86d5de2596c7dac2382ea974d4561d994f4a69789b05ba2eadc68",
+      "checksum": "e0375ea2e6fbc7f20a40bfacf28f5505cef8046a6acb70cb3f5a4a6137fc686c",
       "id": "tax.us.2025.rule.form8863.student.line31",
       "version": "v1"
     },
     {
-      "checksum": "24ae0259295d0b7779c76e22feb7b61d0aa6520aeb2cecd50390445620de3ba8",
+      "checksum": "e686b31618aa30cf64f56339c356cf6362868e656d1c6f66ce1c2a877e2f818a",
+      "id": "tax.us.2025.rule.form8863.student.materials-counted",
+      "version": "v1"
+    },
+    {
+      "checksum": "62064f8691ba69c0e6072aec67ad3f32cf3d27cbe0cd7b99f9a431a73089b7c0",
       "id": "tax.us.2025.rule.form8863.student.other-tests-met",
+      "version": "v1"
+    },
+    {
+      "checksum": "510f03e8dcc342f7136d9257974b3da97a927c28a3058dadd7b0a5210cb26b71",
+      "id": "tax.us.2025.rule.form8863.student.past-first-four-years",
+      "version": "v1"
+    },
+    {
+      "checksum": "d50af015c32f5677706eaeba53fae930b3a9bc791079f27f067a74c6a4dd55ba",
+      "id": "tax.us.2025.rule.form8863.student.scholarships-spent-elsewhere",
+      "version": "v1"
+    },
+    {
+      "checksum": "4d69d87140ccb527034ed2c6844c3e247ba28087c6d1ce1247be0d6f2686e706",
+      "id": "tax.us.2025.rule.form8863.student.something-paid",
+      "version": "v1"
+    },
+    {
+      "checksum": "639d1d45a6e6b099631979b772b2221ea6f7a0c4dc7c07db31353f479e8c16e7",
+      "id": "tax.us.2025.rule.form8863.student.tax-free-help",
       "version": "v1"
     },
     {
       "checksum": "ac0a624ffbc85e4abe6304f4123ff0526c978cd3d9c7d4289e8157fde8de2096",
       "id": "tax.us.2025.rule.form8863.students-confirmed",
+      "version": "v1"
+    },
+    {
+      "checksum": "c56c558a407d97ae5bb4a28a236246c82ca13ad8aeb8e13a53aeb9a92d1085c4",
+      "id": "tax.us.2025.rule.form8863.students-with-costs",
       "version": "v1"
     },
     {
@@ -8421,7 +8486,7 @@
       "version": "v1"
     },
     {
-      "checksum": "12c0ec29cc1bced364a41eea72a22cd2194c35b0dc0ea3b6ebbd3c0a2ef6ff5a",
+      "checksum": "1a20f6d4aa104665f09cbfec4ea2918454d4090472a555fe8d56cd9429bb4746",
       "id": "tax.us.2025.schedule3.line-3",
       "version": "v1"
     },
@@ -8643,7 +8708,7 @@
   ],
   "packages": [
     {
-      "checksum": "16605385ffc3410b5483bd92511dedebb56676279bdaf4e3bc0880ff8ab09985",
+      "checksum": "d9450163b1449542116bcc19ac0789429c2fbbb7a626a19b56dfedd98655b734",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

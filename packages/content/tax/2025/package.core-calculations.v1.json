@@ -2766,7 +2766,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.form8863-student-expenses",
+      "id": "tax.us.2025.input-question.form8863-student-tuition",
       "version": "v1"
     },
     {
@@ -2919,6 +2919,22 @@
     },
     {
       "id": "tax.us.2025.input-question.scheduleb-fincen-form-114-required",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-scholarships",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-scholarships-for-other-costs",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-other-tax-free-help",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-materials",
       "version": "v1"
     }
   ],
@@ -4395,6 +4411,24 @@
       "mode": "optional_default",
       "posture_scope": "about-you",
       "symbol": "tax.us.2025.scheduleb.any-foreign-account-or-trust"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8863.student.other-tax-free-help",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "symbol": "tax.us.2025.form8863.student.other-tax-free-help"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8863.student.materials",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "symbol": "tax.us.2025.form8863.student.materials"
     }
   ],
   "members": [
@@ -13861,7 +13895,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.form8863-student-expenses",
+      "id": "tax.us.2025.input-question.form8863-student-tuition",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -14765,9 +14799,87 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-scholarships",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-scholarships-for-other-costs",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-other-tax-free-help",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-student-materials",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.materials-counted",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.scholarships-spent-elsewhere",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.past-first-four-years",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.something-paid",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.students-with-costs",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.help-before-the-choice",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.tax-free-help",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.has-costs-left",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8863.student.line27",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "16605385ffc3410b5483bd92511dedebb56676279bdaf4e3bc0880ff8ab09985",
+  "package_checksum": "d9450163b1449542116bcc19ac0789429c2fbbb7a626a19b56dfedd98655b734",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

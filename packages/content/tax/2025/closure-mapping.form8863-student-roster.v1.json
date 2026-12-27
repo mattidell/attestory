@@ -15,7 +15,7 @@
   },
   "id": "tax.us.2025.closure-mapping.form8863-student-roster",
   "member_fact_type": {
-    "id": "tax.us.2025.form8863.student.expenses",
+    "id": "tax.us.2025.form8863.student.tuition",
     "version": "v1"
   },
   "schema": "source-closure-mapping.v1",

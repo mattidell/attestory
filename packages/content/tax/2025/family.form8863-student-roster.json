@@ -9,7 +9,7 @@
     "family": "individual-income-tax"
   },
   "member_predicate": {
-    "fact_type": "tax.us.2025.form8863.student.expenses"
+    "fact_type": "tax.us.2025.form8863.student.tuition"
   },
   "authorizes_subtotal": "tax.us.2025.form8863.costs",
   "closure_claim": "Everyone on the return who was in college, or took college courses, in 2025 is listed with what was paid for them."

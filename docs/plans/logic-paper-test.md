@@ -661,9 +661,7 @@ Each item is its own reviewed change, and each gets a logic review.
        is claimed on the return. A claimed child of 18 to 23 with
        nobody on this list now raises the question (*Fixed* below).
      - What was paid is one amount for each student, after scholarships and other tax-free
-       help. The person takes those off. *Planned:* Form 1098-T, boxes 1 and 5. The two
-       credits differ on books bought outside the school. The question says so, and nothing
-       checks it once the year is known.
+       help. The person takes those off. *Fixed* below.
      - Whether someone under 24 was a full-time student is asked, not assumed, since they
        may be the student on the list. It is its own answer: this form counts an online
        school and Form 8880 doesn't. The retirement savings credit still assumes they
@@ -962,6 +960,52 @@ Each item is its own reviewed change, and each gets a logic review.
        disability, so a disabled child of 19 to 23 raises the question too.
      - Once one student is listed, a second grown child is not noticed. Nor is a student
        listed as a relative. The list is then assumed complete, on record, as before.
+   - *Form 1098-T. Built.* The person worked out each student's costs after tax-free help
+     and entered the result. The app could not say what it rested on, and the books rule
+     differs between the two credits. Now, for each student:
+     - Tuition and required fees come first (box 1), before any help is taken off. Then
+       scholarships and grants (box 5). These two are asked, because the credit can be wrong
+       by their whole amount and there is no ordinary case.
+     - How much of a scholarship is counted as paying for room, board or other costs is a
+       choice, when the scholarship allows it. It leaves more of the costs for a credit and is
+       income of the student. A choice has no ordinary answer, so it is asked, but only when it
+       can matter: less than $4,000 is left without it, course materials included, or
+       less than $10,000 for the lifetime learning credit.
+     - Two more amounts are assumed to be $0, on record: other tax-free help with tuition and
+       fees (a 529 plan, an employer, veterans' benefits), and course materials beyond them.
+       Course materials count for the American opportunity credit only, and are read only when
+       less than $4,000 is left without them. Other help with materials is taken off there, so
+       it never reduces the lifetime learning credit.
+     - When help covers all the costs, nothing more is asked about the student, not even
+       whether they were in the first four years.
+     - Course materials are not read for a student known to be past the first four years.
+       Someone else claiming the person who files ends everything, before the list of
+       students is read.
+     - The question about other income on Schedule 1 now names a scholarship that paid for
+       room or board, since that is income of the student.
+     Decided provisionally:
+     - The app asks for the choice and says what follows from it. It does not work out which
+       split costs the least tax, because the student's own tax can be on another return.
+     - The $10,000 limit of the lifetime learning credit is shared by all students, and the
+       choice is asked for each as if they were the only one.
+     - Costs and help are added up for the year. The Form 8863 worksheet does it term by term,
+       with nothing below $0. That differs only when help for one term is more than what was
+       paid in 2025 for that term, such as a scholarship for a spring term mostly paid for in
+       2024. The credit can then be too low, never too high. *Planned*, if it turns out to be
+       common.
+     - Answers that a student was below half-time, had four earlier years of the credit, or had
+       a conviction also rule the larger credit out. They do not yet spare the questions about
+       the first four years or course materials. That takes a rule for each, for a rare case.
+     - A scholarship spent on books counts against the costs under either credit, although the
+       lifetime learning credit does not count the books.
+     - Assuming no 529 plan payment can overstate the credit; assuming no other course
+       materials can understate it. Both are on record for each student.
+     - Box 1 is what the school received. The question says to use it only when it matches
+       what was paid, and to take off refunds.
+     - *Planned:* when scholarships come to more than the costs, the rest is income of the
+       student. If the student is the person who files or their spouse, this return is missing
+       it. The app does not know who the student is, so nothing raises this yet.
+     - The school's employer number, and whether a Form 1098-T was received, are not asked.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1432,6 +1476,13 @@ Each item is its own reviewed change, and each gets a logic review.
   The assumption gives way to the question already written for it, so no fact is added. The
   condition uses only the claim and the date of birth, and is read last, after everything
   that makes the credit $0 anyway.
+- **Step 6, Form 1098-T.** One amount that the person had to work out hid five facts, and the
+  two credits needed it worked out differently. Splitting it adds questions for what a form
+  shows and for one real choice; the rest is assumed on record and read only when it can change
+  a credit. The review caught the choice being assumed at first, against the rule that a
+  decision is left open. The
+  split also shows something the single amount hid: scholarships above the costs are somebody's
+  income. The app now holds the evidence for that, and does not yet act on it.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

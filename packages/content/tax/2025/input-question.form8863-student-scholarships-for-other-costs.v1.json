@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8863.student.scholarships-for-other-costs",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8863-student-scholarships-for-other-costs",
+  "question": "How much of this student's scholarships and grants do you count as paying for room, board or other living costs, or is taxed for another reason? If a scholarship was allowed to pay for living costs and at least that much was paid for the student's living costs in 2025, you can count it that way even if the school put it toward tuition. It leaves more of the costs for a credit, and the student counts it as income. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

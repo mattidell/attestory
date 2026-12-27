@@ -1,0 +1,149 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.student.line27",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form8863.student.tuition",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.form8863.student.tuition",
+    "tax.us.2025.form8863.student.tax-free-help"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.american-opportunity-applies"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.student.american-opportunity-applies"
+        },
+        "right": 1
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "lt",
+      "left": {
+        "op": "subtract",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.student.tuition"
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.student.tax-free-help"
+        }
+      },
+      "right": 4000
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.materials-counted"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lt",
+          "left": {
+            "op": "max",
+            "args": [
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.student.tuition"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.student.materials-counted"
+                    }
+                  ]
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student.tax-free-help"
+                }
+              },
+              0
+            ]
+          },
+          "right": 4000
+        },
+        "then": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.tuition"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.materials-counted"
+                  }
+                ]
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.tax-free-help"
+              }
+            },
+            0
+          ]
+        },
+        "else": 4000
+      },
+      "else": 0
+    },
+    "else": 4000
+  },
+  "publishes": "tax.us.2025.form8863.student.line27",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.student.tuition",
+      "tax.us.2025.form8863.student.tax-free-help"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8863, line 27, for one student: tuition, required fees and course materials, less tax-free help, up to $4,000. Course materials are read only when less than that is left without them."
+}

@@ -36,7 +36,8 @@ def _run(wages: int, credits: dict[str, int], *, child: bool = False, no: str | 
             r.answer("form2441.others-unable-to-care", 0 if child else 1)
         elif line == "3":  # A fifth of what was paid for a student past the first four years.
             student = {"student": r.entity("student", "college-student", "Demo student")}
-            r.member("form8863.student-roster", "form8863.student.expenses", student, amount * 5)
+            r.member("form8863.student-roster", "form8863.student.tuition", student, amount * 5)
+            r.answer("form8863.student.scholarships", 0, student)
             r.answer("form8863.student.in-first-four-years", "no", student)
         elif line == "4":  # And a tenth of what went into a retirement plan.
             r.answer("form8880.taxpayer-contributions", amount * 10)
