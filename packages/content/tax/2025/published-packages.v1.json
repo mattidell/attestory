@@ -2476,7 +2476,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a61d910a5ba14276ddab23c54a8143c5c7ddd33be9ce1f4f329cf6064cb7beed",
+      "checksum": "d8872630e2c4fe821db628a994efdc42a9380cfb254b2ddacd4508618cfcbe96",
       "id": "tax.us.2025.form8863.student-roster.vocabulary",
       "version": "v1"
     },
@@ -3026,17 +3026,17 @@
       "version": "v1"
     },
     {
-      "checksum": "2a30df3cabff4c39990edb230d309952f62ed88bdb2c2fb00766915595b0496e",
+      "checksum": "e392d62f65f53d38bf7fdc8e2cfd609e5d0565bbe43f64d489ffa0ebcb460d22",
       "id": "tax.us.2025.input-question.form8863-student-materials",
       "version": "v1"
     },
     {
-      "checksum": "9835126fb369ff4d1f2572ce951cbca63edb5e7f24f3bca783ad6407f4484f47",
+      "checksum": "9c5bb5c04811b55d4c88e5a156c3e078901d4f0886d57b822e1fd99b739f99fa",
       "id": "tax.us.2025.input-question.form8863-student-other-tax-free-help",
       "version": "v1"
     },
     {
-      "checksum": "88909cd8f90bbd7fdc1130310fd7ea3ad60c7a9dcd952b73b3501e0b01396197",
+      "checksum": "22e75c6a15f64efe234a3e27fe6c004946b1fb33fe8bb468f601ba45645e11e2",
       "id": "tax.us.2025.input-question.form8863-student-scholarships",
       "version": "v1"
     },
@@ -6496,6 +6496,11 @@
       "version": "v1"
     },
     {
+      "checksum": "aea81b5f31eb059e57a8506584e9711f2fcffcf451153ef43c892e9951f172dc",
+      "id": "tax.us.2025.rule.form8863.student.help-before-the-choice",
+      "version": "v1"
+    },
+    {
       "checksum": "ab40a1de4d3cc51a505da30fb19c5b7be3c86646b13592e684b1eb0cc6e62153",
       "id": "tax.us.2025.rule.form8863.student.line27",
       "version": "v1"
@@ -6506,7 +6511,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1231e00be71f09e285ba2e1009ee0615130ff489fdb5c130f8e52b7f119995d0",
+      "checksum": "e0375ea2e6fbc7f20a40bfacf28f5505cef8046a6acb70cb3f5a4a6137fc686c",
       "id": "tax.us.2025.rule.form8863.student.line31",
       "version": "v1"
     },
@@ -6536,7 +6541,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c4da6ab7e48cdf003f7630a5e80dae16e97c9237921fe69616c1ad5c71215785",
+      "checksum": "3c7096a217842de37163fe912c530bb412c8fe8d16ee56d47e43c6ac4887cbdd",
       "id": "tax.us.2025.rule.form8863.student.tax-free-help",
       "version": "v1"
     },
@@ -8703,7 +8708,7 @@
   ],
   "packages": [
     {
-      "checksum": "b779c238896a9713df3f85d4e3f11cf9d58838a654fe35d62759e3d66939934a",
+      "checksum": "d9450163b1449542116bcc19ac0789429c2fbbb7a626a19b56dfedd98655b734",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

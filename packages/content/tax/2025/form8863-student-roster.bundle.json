@@ -218,19 +218,12 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The part of one student's scholarships and grants that is counted as paying for room, board or other costs that do not count, or is taxed for another reason. It is income of the student and does not reduce the costs for a credit. $0 means none.",
+      "title": "The part of one student's scholarships and grants that is counted as paying for room, board or other costs that do not count, or is taxed for another reason. It is income of the student and does not reduce the costs for a credit. A choice, so no ordinary answer. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
       },
-      "version": "v1",
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.default-zero",
-          "version": "v1"
-        },
-        "description": "This student's scholarships and grants went to tuition, fees and course materials first. None is counted as the student's income to leave more costs for a credit."
-      }
+      "version": "v1"
     },
     {
       "id": "tax.us.2025.form8863.student.other-tax-free-help",
@@ -253,7 +246,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Other tax-free help with one student's tuition and required fees, and with other course materials for a student in the first four years: an untaxed payment from a 529 plan or Coverdell account, an employer, or veterans' benefits, when not counted as a scholarship or grant. $0 means none.",
+      "title": "Other tax-free help with one student's tuition and required fees: an untaxed payment from a 529 plan or Coverdell account, an employer, or veterans' benefits, when not counted as a scholarship or grant. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -264,7 +257,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "No 529 plan, employer or veterans' benefit paid for this student's tuition, fees or course materials."
+        "description": "No 529 plan, employer or veterans' benefit paid for this student's tuition or required fees."
       }
     },
     {
@@ -288,7 +281,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Books, supplies and equipment one student needed for their courses that are not in the tuition and required fees. They count for the American opportunity credit only. $0 means none.",
+      "title": "Books, supplies and equipment one student needed for their courses that are not in the tuition and required fees, less what tax-free help other than scholarships and grants paid for them. They count for the American opportunity credit only. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0

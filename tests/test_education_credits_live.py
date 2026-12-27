@@ -26,8 +26,10 @@ Model = dict[str, Any]
 Student = dict[str, Any]
 
 
-def _student(cost: float, early: str | None = "yes", grants: float | None = 0, **more: Any) -> Student:
-    return {TUITION: cost, GRANTS: grants, EARLY: early, **{S + name.replace("_", "-"): value for name, value in more.items()}}
+def _student(cost: float, early: str | None = "yes", grants: float | None = 0, living: float | None = 0,
+             **more: Any) -> Student:
+    chosen = {LIVING: living} if grants and living is not None else {}
+    return {**chosen, TUITION: cost, GRANTS: grants, EARLY: early, **{S + name.replace("_", "-"): value for name, value in more.items()}}
 
 
 def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | None = None, *,
@@ -126,7 +128,7 @@ def test_what_is_assumed_about_a_student() -> None:
     first = {HALF, FOUR, DRUG, HELP, NOT_CLAIMED}
     assert _assumed(_model(60000, (_student(4000),))) == first
     assert _assumed(_model(60000, (_student(3999),))) == first | {BOOKS}
-    assert _assumed(_model(60000, (_student(9000, grants=5000),))) == first | {LIVING}
+    assert _assumed(_model(60000, (_student(9000, grants=5000),))) == first
     assert _assumed(_model(60000, (_student(4000, "no"),))) == {HELP, NOT_CLAIMED}
 
 
@@ -145,12 +147,30 @@ def test_scholarships_are_asked_about_first() -> None:
         assert _line(model, line)["says"][0].startswith("How much did this student get in scholarships and grants")
 
 
+CHOICE = "How much of this student's scholarships and grants do you count"
+
+
+@pytest.mark.parametrize(("student", "asked"), [
+    (_student(5000, grants=5000, living=None), True),
+    (_student(9000, grants=5001, living=None), True),
+    (_student(9000, grants=5000, living=None), False),             # $4,000 is left, all the larger credit counts
+    (_student(9000, "no", grants=5000, living=None), True),
+    (_student(15000, "no", grants=5000, living=None), False),      # and $10,000 for the other
+    (_student(5000, grants=0, living=None), False),
+])
+def test_the_choice_about_a_scholarship_is_asked_only_when_it_can_matter(student: Student, asked: bool) -> None:
+    model = _model(60000, (student,))
+    assert LIVING not in _assumed(model)
+    says = _line(model, "schedule3.line-3")["says"]
+    assert says[0].startswith(CHOICE) if asked else says == []
+
+
 @pytest.mark.parametrize(("student", "credits"), [
     (_student(9000, grants=5000), (1000, 1500)),
     (_student(5000, grants=4000), (400, 600)),
     (_student(5000, None, 5000), (0, 0)),                                                 # nothing left: no more questions
     (_student(5000, None, 7000), (0, 0)),
-    (_student(5000, grants=7000, scholarships_for_other_costs=6000), (1000, 1500)),       # it paid for room and board
+    (_student(5000, grants=7000, living=6000), (1000, 1500)),       # it paid for room and board
     (_student(5000, grants=1000, other_tax_free_help=3000), (400, 600)),
     (_student(5000, "no", 1000, materials=900), (0, 800)),                                # books count for one credit only
     (_student(1000, materials=600), (640, 960)),
@@ -168,7 +188,7 @@ OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "c
 def test_course_materials_are_not_asked_about_past_the_first_four_years() -> None:
     """With nothing assumed, tuition and tax-free help are all the lifetime learning credit needs."""
     def model(tuition: float, grants: float) -> Model:
-        student = _student(tuition, "no", grants, other_tax_free_help=0, scholarships_for_other_costs=0)
+        student = _student(tuition, "no", grants, other_tax_free_help=0)
         return _model(60000, (student,), {**OFF, NOT_CLAIMED: "yes"})
 
     assert _both(model(4000, 0)) == (0, 800)
@@ -184,7 +204,7 @@ def test_a_filer_someone_else_claims_is_asked_nothing_about_students() -> None:
 
 
 def test_more_scholarship_spent_on_other_costs_than_there_was_is_a_contradiction() -> None:
-    found = _line(_model(60000, (_student(5000, grants=1000, scholarships_for_other_costs=1200),)), "form1040.line-29")
+    found = _line(_model(60000, (_student(5000, grants=1000, living=1200),)), "form1040.line-29")
     assert found["value"] is None and len(found["says"]) == 2
     assert _both(_model(60000, (_student(4000, scholarships_for_other_costs=500),))) == (None, None)
 

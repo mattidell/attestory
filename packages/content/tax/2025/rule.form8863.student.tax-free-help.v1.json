@@ -13,7 +13,7 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.student.other-tax-free-help"
+    "tax.us.2025.form8863.student.tuition"
   ],
   "pins": [],
   "when": {
@@ -65,89 +65,118 @@
     ]
   },
   "value": {
-    "op": "add",
-    "args": [
-      {
-        "op": "choose",
-        "when": {
-          "op": "all",
-          "args": [
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
             {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.help-before-the-choice"
+            }
+          ]
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.scholarships"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
                   "op": "ref",
                   "name": "tax.us.2025.form8863.student.scholarships"
-                }
-              ]
-            },
-            {
-              "op": "any",
-              "args": [
-                {
-                  "op": "compare",
-                  "cmp": "gt",
+                },
+                "right": 0
+              },
+              {
+                "op": "compare",
+                "cmp": "lt",
+                "left": {
+                  "op": "subtract",
                   "left": {
                     "op": "ref",
-                    "name": "tax.us.2025.form8863.student.scholarships"
+                    "name": "tax.us.2025.form8863.student.tuition"
                   },
-                  "right": 0
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.help-before-the-choice"
+                  }
                 },
-                {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "shared_key_count",
-                    "fact_type": "tax.us.2025.form8863.student.scholarships-for-other-costs",
-                    "key": "student"
-                  },
-                  "right": 0
-                }
-              ]
+                "right": 4000
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "shared_key_count",
+              "fact_type": "tax.us.2025.form8863.student.scholarships-for-other-costs",
+              "key": "student"
+            },
+            "right": 0
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.scholarships-spent-elsewhere"
             }
           ]
         },
         "then": {
-          "op": "choose",
-          "when": {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.student.scholarships-spent-elsewhere"
-              }
-            ]
+          "op": "subtract",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.help-before-the-choice"
           },
-          "then": {
-            "op": "subtract",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.form8863.student.scholarships"
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.form8863.student.scholarships-spent-elsewhere"
-            }
-          },
-          "else": 0
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.scholarships-spent-elsewhere"
+          }
         },
         "else": 0
       },
-      {
+      "else": {
         "op": "ref",
-        "name": "tax.us.2025.form8863.student.other-tax-free-help"
+        "name": "tax.us.2025.form8863.student.help-before-the-choice"
       }
-    ]
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.form8863.student.tax-free-help",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.student.other-tax-free-help"
+      "tax.us.2025.form8863.student.tuition"
     ]
   },
   "citations": [],
-  "notes": "Tax-free help with one student's costs: scholarships and grants, less the part that paid for other costs or is taxed, and any other help."
+  "notes": "Tax-free help that reduces one student's costs, up to the $4,000 limit of the American opportunity credit. How much of a scholarship is counted as paying for other costs is the person's choice. It is asked only when less than $4,000 is left without it."
 }

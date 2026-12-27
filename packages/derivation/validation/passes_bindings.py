@@ -35,7 +35,6 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.form2441.benefits-not-used",
     "tax.us.2025.form2441.benefits-carried-in",
     "tax.us.2025.form2441.other-earnings",
-    "tax.us.2025.form8863.student.scholarships-for-other-costs",
     "tax.us.2025.form8863.student.other-tax-free-help",
     "tax.us.2025.form8863.student.materials",
     "tax.us.2025.w2.box10-dependent-care-benefits",

@@ -966,12 +966,16 @@ Each item is its own reviewed change, and each gets a logic review.
      - Tuition and required fees come first (box 1), before any help is taken off. Then
        scholarships and grants (box 5). These two are asked, because the credit can be wrong
        by their whole amount and there is no ordinary case.
-     - Three more amounts are assumed to be $0, on record: other tax-free help (a 529 plan, an
-       employer, veterans' benefits), course materials beyond the tuition and fees, and
-       scholarships that paid for room, board or other costs.
-     - Each is read only when it matters. Course materials count for the American opportunity
-       credit only, and only when less than $4,000 is left without them. The part of a
-       scholarship spent on other costs is read only when there was a scholarship.
+     - How much of a scholarship is counted as paying for room, board or other costs is a
+       choice, when the scholarship allows it. It leaves more of the costs for a credit and is
+       income of the student. A choice has no ordinary answer, so it is asked, but only when it
+       can matter: less than $4,000 is left without it, or less than $10,000 for the lifetime
+       learning credit.
+     - Two more amounts are assumed to be $0, on record: other tax-free help with tuition and
+       fees (a 529 plan, an employer, veterans' benefits), and course materials beyond them.
+       Course materials count for the American opportunity credit only, and are read only when
+       less than $4,000 is left without them. Other help with materials is taken off there, so
+       it never reduces the lifetime learning credit.
      - When help covers all the costs, nothing more is asked about the student, not even
        whether they were in the first four years.
      - Course materials are not read for a student known to be past the first four years.
@@ -980,12 +984,12 @@ Each item is its own reviewed change, and each gets a logic review.
      - The question about other income on Schedule 1 now names a scholarship that paid for
        room or board, since that is income of the student.
      Decided provisionally:
-     - Other help counts what it paid for course materials only for a student in the first
-       four years, as the question says. The lifetime learning credit does not count those
-       materials, so help with them must not reduce it. Nothing checks that split.
-     - Scholarships come off the costs first. Counting part of a Pell Grant as the student's
-       income can raise the credit by more than the tax on it. The assumption says that none is
-       counted that way, and the person can change it.
+     - The app asks for the choice and says what follows from it. It does not work out which
+       split costs the least tax, because the student's own tax can be on another return.
+     - The $10,000 limit of the lifetime learning credit is shared by all students, and the
+       choice is asked for each as if they were the only one.
+     - A scholarship spent on books counts against the costs under either credit, although the
+       lifetime learning credit does not count the books.
      - Assuming no 529 plan payment can overstate the credit; assuming no other course
        materials can understate it. Both are on record for each student.
      - Box 1 is what the school received. The question says to use it only when it matches
@@ -1465,8 +1469,10 @@ Each item is its own reviewed change, and each gets a logic review.
   condition uses only the claim and the date of birth, and is read last, after everything
   that makes the credit $0 anyway.
 - **Step 6, Form 1098-T.** One amount that the person had to work out hid five facts, and the
-  two credits needed it worked out differently. Splitting it adds questions only for what a
-  form shows; the rest is assumed on record and read only when it can change a credit. The
+  two credits needed it worked out differently. Splitting it adds questions for what a form
+  shows and for one real choice; the rest is assumed on record and read only when it can change
+  a credit. The review caught the choice being assumed at first, against the rule that a
+  decision is left open. The
   split also shows something the single amount hid: scholarships above the costs are somebody's
   income. The app now holds the evidence for that, and does not yet act on it.
 

@@ -74,12 +74,27 @@
       "then": {
         "op": "choose",
         "when": {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
+          "op": "all",
+          "args": [
             {
-              "op": "ref",
-              "name": "tax.us.2025.form8863.student.tax-free-help"
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student.help-before-the-choice"
+                }
+              ]
+            },
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student.scholarships"
+                }
+              ]
             }
           ]
         },
@@ -93,8 +108,66 @@
                 "name": "tax.us.2025.form8863.student.tuition"
               },
               "right": {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.student.tax-free-help"
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.student.scholarships"
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "lt",
+                      "left": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8863.student.tuition"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8863.student.help-before-the-choice"
+                        }
+                      },
+                      "right": 10000
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "choose",
+                  "when": {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.student.scholarships-spent-elsewhere"
+                      }
+                    ]
+                  },
+                  "then": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.student.help-before-the-choice"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.student.scholarships-spent-elsewhere"
+                    }
+                  },
+                  "else": 0
+                },
+                "else": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student.help-before-the-choice"
+                }
               }
             },
             0
@@ -115,5 +188,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8863, line 31, for one student whose costs do not count for the American opportunity credit, which is always worth more: tuition and required fees less tax-free help. Other course materials do not count."
+  "notes": "Form 8863, line 31, for one student whose costs do not count for the American opportunity credit, which is always worth more: tuition and required fees less tax-free help. Other course materials do not count. The choice about a scholarship is asked when less than $10,000 is left without it."
 }

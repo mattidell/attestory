@@ -4414,15 +4414,6 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.form8863.student.scholarships-for-other-costs",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "children-and-dependents",
-      "symbol": "tax.us.2025.form8863.student.scholarships-for-other-costs"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.form8863.student.other-tax-free-help",
         "version": "v1"
       },
@@ -14864,6 +14855,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.form8863.student.help-before-the-choice",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.form8863.student.tax-free-help",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -14882,7 +14879,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "b779c238896a9713df3f85d4e3f11cf9d58838a654fe35d62759e3d66939934a",
+  "package_checksum": "d9450163b1449542116bcc19ac0789429c2fbbb7a626a19b56dfedd98655b734",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
