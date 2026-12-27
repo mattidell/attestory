@@ -83,13 +83,28 @@
               ]
             },
             {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.student.scholarships"
-              },
-              "right": 0
+              "op": "any",
+              "args": [
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.scholarships"
+                  },
+                  "right": 0
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "shared_key_count",
+                    "fact_type": "tax.us.2025.form8863.student.scholarships-for-other-costs",
+                    "key": "student"
+                  },
+                  "right": 0
+                }
+              ]
             }
           ]
         },

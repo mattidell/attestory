@@ -47,15 +47,6 @@
             "name": "tax.us.2025.form8863.student.scholarships"
           }
         ]
-      },
-      {
-        "op": "compare",
-        "cmp": "gt",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.form8863.student.scholarships"
-        },
-        "right": 0
       }
     ]
   },

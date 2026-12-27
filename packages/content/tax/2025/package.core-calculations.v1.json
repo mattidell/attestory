@@ -14846,6 +14846,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.form8863.student.past-first-four-years",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.form8863.student.something-paid",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -14876,7 +14882,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "a7d26c9c506d87461c7cd658ea0ea216fb35821b034155b47bb3bc81949b26ee",
+  "package_checksum": "b779c238896a9713df3f85d4e3f11cf9d58838a654fe35d62759e3d66939934a",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

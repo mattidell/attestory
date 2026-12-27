@@ -162,9 +162,31 @@ def test_what_is_left_after_tax_free_help(student: Student, credits: tuple[int, 
     assert _both(_model(60000, (student,))) == credits
 
 
+OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "children-and-dependents", "value": "off"}]}}
+
+
+def test_course_materials_are_not_asked_about_past_the_first_four_years() -> None:
+    """With nothing assumed, tuition and tax-free help are all the lifetime learning credit needs."""
+    def model(tuition: float, grants: float) -> Model:
+        student = _student(tuition, "no", grants, other_tax_free_help=0, scholarships_for_other_costs=0)
+        return _model(60000, (student,), {**OFF, NOT_CLAIMED: "yes"})
+
+    assert _both(model(4000, 0)) == (0, 800)
+    assert _both(model(4000, 4000)) == (0, 0)
+    assert _both(model(0, 0)) == (0, 0)
+
+
+def test_a_filer_someone_else_claims_is_asked_nothing_about_students() -> None:
+    claimed = {CLAIMABLE: "yes", NOT_CLAIMED: "no"}
+    unlisted = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "form8863.student-roster", "value": "off"}]}}
+    assert _both(_model(60000, (_student(0, None, None),), {**claimed, **OFF})) == (0, 0)
+    assert _both(_model(60000, (_student(4000, None, None),), {**claimed, **unlisted})) == (0, 0)
+
+
 def test_more_scholarship_spent_on_other_costs_than_there_was_is_a_contradiction() -> None:
     found = _line(_model(60000, (_student(5000, grants=1000, scholarships_for_other_costs=1200),)), "form1040.line-29")
     assert found["value"] is None and len(found["says"]) == 2
+    assert _both(_model(60000, (_student(4000, scholarships_for_other_costs=500),))) == (None, None)
 
 
 def test_a_student_nothing_was_paid_for_is_not_asked_about() -> None:

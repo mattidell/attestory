@@ -1,0 +1,75 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.student.past-first-four-years",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.form8863.student.tuition",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "shared_key_count",
+        "fact_type": "tax.us.2025.form8863.student.in-first-four-years",
+        "key": "student"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.in-first-four-years"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.student.in-first-four-years"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.form8863.student.in-first-four-years",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
+      },
+      "then": 1,
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8863.student.past-first-four-years",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "1 when it is on record that this student was past the first four years of college. Then only the lifetime learning credit is left, and course materials are not read."
+}

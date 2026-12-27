@@ -112,39 +112,67 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.form8863.student.materials-counted"
+                  "name": "tax.us.2025.form8863.student.past-first-four-years"
                 }
               ]
             },
             {
               "op": "compare",
-              "cmp": "gt",
+              "cmp": "eq",
               "left": {
-                "op": "subtract",
-                "left": {
-                  "op": "add",
-                  "args": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8863.student.tuition"
-                    },
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8863.student.materials-counted"
-                    }
-                  ]
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8863.student.tax-free-help"
-                }
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.past-first-four-years"
               },
-              "right": 0
+              "right": 1
             }
           ]
         },
-        "then": 1,
-        "else": 0
+        "then": 0,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.materials-counted"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.student.tuition"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.student.materials-counted"
+                      }
+                    ]
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.student.tax-free-help"
+                  }
+                },
+                "right": 0
+              }
+            ]
+          },
+          "then": 1,
+          "else": 0
+        }
       }
     },
     "else": 0

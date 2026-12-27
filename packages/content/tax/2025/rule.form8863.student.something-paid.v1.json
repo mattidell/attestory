@@ -40,23 +40,51 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.form8863.student.materials-counted"
+                "name": "tax.us.2025.form8863.student.past-first-four-years"
               }
             ]
           },
           {
             "op": "compare",
-            "cmp": "gt",
+            "cmp": "eq",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.form8863.student.materials-counted"
+              "name": "tax.us.2025.form8863.student.past-first-four-years"
             },
-            "right": 0
+            "right": 1
           }
         ]
       },
-      "then": 1,
-      "else": 0
+      "then": 0,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student.materials-counted"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student.materials-counted"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": 1,
+        "else": 0
+      }
     }
   },
   "publishes": "tax.us.2025.form8863.student.something-paid",

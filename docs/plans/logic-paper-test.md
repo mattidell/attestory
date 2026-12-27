@@ -974,9 +974,15 @@ Each item is its own reviewed change, and each gets a logic review.
        scholarship spent on other costs is read only when there was a scholarship.
      - When help covers all the costs, nothing more is asked about the student, not even
        whether they were in the first four years.
+     - Course materials are not read for a student known to be past the first four years.
+       Someone else claiming the person who files ends everything, before the list of
+       students is read.
      - The question about other income on Schedule 1 now names a scholarship that paid for
        room or board, since that is income of the student.
      Decided provisionally:
+     - Other help counts what it paid for course materials only for a student in the first
+       four years, as the question says. The lifetime learning credit does not count those
+       materials, so help with them must not reduce it. Nothing checks that split.
      - Scholarships come off the costs first. Counting part of a Pell Grant as the student's
        income can raise the credit by more than the tax on it. The assumption says that none is
        counted that way, and the person can change it.

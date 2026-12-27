@@ -190,7 +190,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Scholarships and grants of one student for 2025, as in box 5 of Form 1098-T. No ordinary answer.",
+      "title": "Scholarships and grants of one student for 2025, as in box 5 of Form 1098-T, and any paid to the student directly. No ordinary answer.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -218,7 +218,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The part of one student's scholarships and grants that paid for room, board or other costs that do not count, or is taxed for another reason. It is income of the student and does not reduce the costs for a credit. $0 means none.",
+      "title": "The part of one student's scholarships and grants that is counted as paying for room, board or other costs that do not count, or is taxed for another reason. It is income of the student and does not reduce the costs for a credit. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -253,7 +253,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Other tax-free help with one student's college costs: an untaxed payment from a 529 plan or Coverdell account, an employer, or veterans' benefits, when not in box 5 of Form 1098-T. $0 means none.",
+      "title": "Other tax-free help with one student's tuition and required fees, and with other course materials for a student in the first four years: an untaxed payment from a 529 plan or Coverdell account, an employer, or veterans' benefits, when not counted as a scholarship or grant. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
