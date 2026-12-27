@@ -1,0 +1,70 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form5695.line13-clean-energy",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form5695.clean-energy",
+    "tax.us.2025.form5695.carried-from-2024",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.form5695.purchases"
+  },
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "multiply",
+          "left": {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.clean-energy"
+            }
+          },
+          "right": "0.3"
+        }
+      },
+      {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.form5695.carried-from-2024"
+        }
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.form5695.line13-clean-energy",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form5695.clean-energy",
+      "tax.us.2025.form5695.carried-from-2024",
+      "rounding.convention"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 5695, line 13: 30% of what was paid in 2025 and what is carried over from 2024. A fuel cell is not worked out here."
+}

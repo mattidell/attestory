@@ -57,6 +57,7 @@ ALLOWED_CARRY_SYMBOLS = {
     "capital-loss-carryover.short-term", "capital-loss-carryover.short-term-entered-on-record",
     "capital-loss-carryover.long-term", "capital-loss-carryover.long-term-entered-on-record",
     "capital-loss-carryover.prior-return-on-record", "payments.line36-applied-to-2026",
+    "form5695.line16-carried-to-2026",  # a credit, not a loss
 }
 
 

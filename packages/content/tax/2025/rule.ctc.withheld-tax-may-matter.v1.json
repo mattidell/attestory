@@ -1,0 +1,103 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ctc.withheld-tax-may-matter",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ctc.sch8812.line-4",
+    "tax.us.2025.ctc.sch8812.line-16b",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gte",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.ctc.sch8812.line-4"
+      },
+      "right": 3
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.income.line1z-total-wages"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "lt",
+            "left": {
+              "op": "round",
+              "mode": {
+                "op": "ref",
+                "name": "rounding.convention"
+              },
+              "value": {
+                "op": "multiply",
+                "left": {
+                  "op": "max",
+                  "args": [
+                    {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.income.line1z-total-wages"
+                      },
+                      "right": {
+                        "op": "parameter",
+                        "key": "earned_threshold",
+                        "parameter_id": "tax.us.2025.parameter.ctc-2025"
+                      }
+                    },
+                    0
+                  ]
+                },
+                "right": {
+                  "op": "parameter",
+                  "key": "actc_rate",
+                  "parameter_id": "tax.us.2025.parameter.ctc-2025"
+                }
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-16b"
+            }
+          }
+        ]
+      },
+      "then": 1,
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.ctc.withheld-tax-may-matter",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ctc.sch8812.line-4",
+      "tax.us.2025.ctc.sch8812.line-16b",
+      "rounding.convention"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when Social Security and Medicare tax withheld could change how much of the child tax credit is paid back: three or more children count, and 15% of earned income above $2,500 is less than the most that can be paid back. Schedule 8812, Part II-B, and Credit Limit Worksheet B each read the totals only then. It comes before both, so neither waits on the other."
+}

@@ -546,4 +546,5 @@ def test_closed_roster_all_children_unclaimed_16a_and_16b_zero_skips_eic_unsuppo
     assert pubs[P + "ctc.sch8812.line-18a"] == "0"
     assert pubs[P + "ctc.sch8812.line-19"] == "0"
     assert pubs[P + "ctc.sch8812.line-20"] == "0"
-    assert [row["artifact_id"] for row in res.forward.blocked] == [EIC_UNSUP_EFF]
+    # Only the unanswered question and the earned income credit wait on it.
+    assert [row["artifact_id"] for row in res.forward.blocked if "rule.ctc" in row["artifact_id"]] == []

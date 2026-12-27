@@ -469,6 +469,36 @@
         },
         "description": "You had no taxable scholarship or fellowship grant, and neither did your spouse on a joint return, besides any in box 1 of a Form W-2."
       }
+    },
+    {
+      "id": "tax.us.2025.form5695.carried-from-2024",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Residential clean energy credit carried over from 2024 (Form 5695, line 12, from line 16 of the 2024 form). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You had no clean energy credit left over from 2024, such as for solar panels."
+      }
     }
   ],
   "id": "tax.us.2025.direct-ftc-scope.vocabulary",

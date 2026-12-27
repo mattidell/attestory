@@ -2956,6 +2956,10 @@
     {
       "id": "tax.us.2025.input-question.odc-dependent-other-dependent-box",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-carried-from-2024",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4458,6 +4462,15 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.schedule1.taxable-scholarships"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form5695.carried-from-2024",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form5695.carried-from-2024"
     }
   ],
   "members": [
@@ -15224,9 +15237,123 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form5695-carried-from-2024",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.clean-energy-kind",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.clean-energy-home",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.item.clean-energy-cost",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.clean-energy",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.line13-clean-energy",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.tax-left-for-clean-energy",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.worksheet-b-line5",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.worksheet-b-withholding-needed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ctc.withheld-tax-may-matter",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.worksheet-b-line11",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.worksheet-b-line14",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.line14-tax-limit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule3.line5a-clean-energy-credit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form5695.line16-carried-to-2026",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule3.line5a",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.form5695.line16",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule3.line-5a",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form5695.line-16",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "b55f27cb57405f9e1e729c1c1e41254be47f196e70fcc15ab2d090a6465bb56f",
+  "package_checksum": "8cdbf1549e7ea304e7f4c0cbb0e66be0d9f7f9a40ff5c2bb9895c943d765cf54",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

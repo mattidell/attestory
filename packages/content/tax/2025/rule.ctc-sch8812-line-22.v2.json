@@ -37,8 +37,11 @@
     "op": "choose",
     "then": {
       "else": {
+        "op": "block",
         "code": "DEPENDENCY_INVALID",
-        "op": "block"
+        "missing": [
+          "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes"
+        ]
       },
       "op": "choose",
       "then": 0,

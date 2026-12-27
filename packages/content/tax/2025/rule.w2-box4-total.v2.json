@@ -12,10 +12,10 @@
     }
   ],
   "id": "tax.us.2025.rule.w2-box4-total",
-  "notes": "Social Security tax withheld in box 4 of the Forms W-2, added up with cents for Schedule 8812, line 21. Worked out only when Part II-B of that schedule is needed. Every Form W-2 with box 1 needs its box 4 then, and $0 is an answer.",
+  "notes": "Social Security tax withheld in box 4 of the Forms W-2, added up with cents for Schedule 8812, line 21. Worked out only when it could matter there or in Credit Limit Worksheet B, line 7. Every Form W-2 with box 1 needs its box 4 then, and $0 is an answer.",
   "pins": [
     {
-      "id": "tax.us.2025.ctc.sch8812.part-ii-b-needed",
+      "id": "tax.us.2025.ctc.withheld-tax-may-matter",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -23,7 +23,7 @@
   ],
   "publishes": "tax.us.2025.w2.box4-total",
   "requires": [
-    "tax.us.2025.ctc.sch8812.part-ii-b-needed"
+    "tax.us.2025.ctc.withheld-tax-may-matter"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -48,7 +48,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.ctc.sch8812.part-ii-b-needed",
+          "name": "tax.us.2025.ctc.withheld-tax-may-matter",
           "op": "ref"
         },
         "op": "compare",

@@ -45,8 +45,11 @@
     "op": "choose",
     "then": {
       "else": {
+        "op": "block",
         "code": "DEPENDENCY_INVALID",
-        "op": "block"
+        "missing": [
+          "tax.us.2025.eic.no-unsupported-situations"
+        ]
       },
       "op": "choose",
       "then": {

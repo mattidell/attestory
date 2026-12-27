@@ -149,10 +149,12 @@ def test_memo_does_not_outlive_the_call() -> None:
     assert free[0][0] == free[1][0] == ["r.s"]
 
 
-# The unmemoized traversal needs 37 to 72 s on each of these four lists, which
-# is the cost this change removes; they run only with REFERENCE_OUTPUTS=1, as the
-# whole oracle corpus does.
-HEAVY_PREFIXES = ("demo/citation-labels-plain/", "demo/blocked-cause-named/", "demo/ctc/", "demo/dtb/")
+# The unmemoized traversal follows every path through the rules, so its cost grows with each
+# tax topic. On these lists it needs from 45 s to 14 minutes, which is the cost the memo
+# removes. They run only with REFERENCE_OUTPUTS=1, as the whole oracle corpus does. The rest
+# run every time, beside the random graphs above. Run these after a change to either traversal.
+LIGHT_PREFIXES = ("demo/coverage/", "demo/eic/", "demo/posture/")
+HEAVY_PREFIXES = tuple(prefix for prefix in SAMPLE_PREFIXES if prefix not in LIGHT_PREFIXES)
 
 
 def _sample_key(prefix: str, keys: list[str]) -> str:
@@ -167,7 +169,7 @@ def _sample_param(prefix: str) -> Any:
         prefix, id=prefix.strip("/"),
         marks=pytest.mark.skipif(
             heavy and os.environ.get("REFERENCE_OUTPUTS") != "1",
-            reason="the unmemoized traversal takes about a minute; set REFERENCE_OUTPUTS=1",
+            reason="the unmemoized traversal takes from a minute to a quarter of an hour; set REFERENCE_OUTPUTS=1",
         ),
     )
 

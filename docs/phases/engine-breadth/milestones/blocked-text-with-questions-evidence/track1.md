@@ -239,6 +239,10 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Schedule 3 line 3 waits for your income, your tax, or an answer about someone in college.
 
+> Schedule 3 line 5a waits for your tax, a credit that comes first, or an answer about a home improvement.
+
+> Form 5695, line 16 waits for your tax, a credit that comes first, or an answer about a home improvement.
+
 > Schedule 3 line 5b waits for your tax, a credit above it, or an answer about a home improvement.
 
 > Schedule 3 line 8 waits for a credit above it, your tax, or whether you claim another credit.

@@ -1,0 +1,10 @@
+{
+  "authority": {
+    "family": "irs-form",
+    "form_id": "5695",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.citation.form5695.line16",
+  "schema": "citation.v1",
+  "version": "v1"
+}

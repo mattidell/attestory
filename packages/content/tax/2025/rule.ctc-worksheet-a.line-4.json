@@ -8,14 +8,62 @@
     "family": "individual-income-tax"
   },
   "role": "computation",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.schedule3.line5a-clean-energy-credit"
+  ],
   "pins": [],
   "when": true,
-  "value": 0,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule3.line5a-clean-energy-credit"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.line-4"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-4"
+            },
+            "right": 0
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule3.line5a-clean-energy-credit"
+      },
+      "else": 0
+    },
+    "else": 0
+  },
   "publishes": "tax.us.2025.ctc.sch8812.worksheet-a.line-4",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.schedule3.line5a-clean-energy-credit"
+    ]
   },
   "citations": [
     {
@@ -23,5 +71,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Worksheet A line 4: Credit Limit Worksheet B is not used in this class; its four credits are absent through the Schedule 3 lines 5 and 6 answers that line 2 requires."
+  "notes": "Worksheet A line 4, from Credit Limit Worksheet B, line 15: the clean energy credit on Schedule 3, line 5a, when a child counts on Schedule 8812, line 4. The other credits of that worksheet are declared absent on line 2."
 }

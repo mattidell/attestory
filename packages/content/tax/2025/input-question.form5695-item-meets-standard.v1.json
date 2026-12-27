@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.form5695-item-meets-standard",
-  "question": "Was this new when you got it, up to the 2025 energy standard for its kind, and does it have the product ID number (QMID) Form 5695 asks for? The maker's certificate says. Insulation needs no number. Insulation, doors, windows and skylights must also be made to last at least 5 years. Electrical work must also meet the National Electrical Code, with a load capacity of at least 200 amps. An energy audit needs none of this: answer yes if a certified auditor did or supervised it and gave you a written report.",
+  "question": "Was this new when you got it, up to the 2025 energy standard for its kind, and does it have the product ID number (QMID) Form 5695 asks for? The maker's certificate says. Solar panels, a wind turbine, a battery, a solar water heater and a geothermal heat pump need no number. Solar panels and a wind turbine only have to be new. A battery must hold at least 3 kilowatt hours. A solar water heater must be certified, get at least half its energy from the sun, and not be for a pool or hot tub. A geothermal heat pump must meet Energy Star. Insulation needs no number. Insulation, doors, windows and skylights must also be made to last at least 5 years. Electrical work must also meet the National Electrical Code, with a load capacity of at least 200 amps. An energy audit needs none of this: answer yes if a certified auditor did or supervised it and gave you a written report.",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -1084,6 +1084,44 @@ Each item is its own reviewed change, and each gets a logic review.
        statement, so which box is missing is a separate question. *Planned.*
      - A result worked out before an entry was started is not marked out of date by it. The next
        run waits. The app already treats other facts that a rule only counts this way.
+   - *Solar and other clean energy. Built.* A yes to a credit for solar panels stopped the
+     return. 2025 is the last year for the credit, and it is often the largest on a return. Now:
+     - Solar panels, solar water heaters, wind turbines, geothermal heat pumps and batteries are
+       kinds on the list of home improvements. The same questions serve, and the kind decides
+       the part of Form 5695.
+     - The credit is 30% with no limit but the tax. What is left carries to 2026 and is shown
+       (line 16). It is worked out even with no tax, because it carries over. An amount carried
+       over from 2024 is assumed to be $0, on record.
+     - With no child under 17, the credits for children come off the tax first. With one, Credit
+       Limit Worksheet B of Schedule 8812 decides: the part of the child tax credit that can be
+       paid back gives way, and this credit takes that tax. It is worked out only when there is
+       not enough tax for both.
+     - Social Security and Medicare tax withheld are asked only for three or more children and
+       earned income too low for the simpler amount to reach the most that can be paid back.
+     - That amount now counts Additional Medicare Tax, here and on Schedule 8812, line 21, where
+       it was missing.
+     - Another credit the app does not work out would come off the tax first, so this one waits
+       on that answer.
+     - Four answers that stop a credit for children gave no reason on the page. They do now: a
+       spouse with no Social Security number or ITIN (for a child or for another dependent),
+       another tax on Schedule 2, and income the earned income credit does not cover.
+     The whole of it matches a separate calculation on 400 random returns.
+     Decided provisionally:
+     - *Planned, next:* whether a spouse has a Social Security number or ITIN is recorded twice,
+       once for each credit for children. A no to one does not reach the other, so the credit for
+       other dependents can be given when it should not be. A yes does not always reach it
+       either, once the spouse is known to have no valid Social Security number.
+     - A home fuel cell is not worked out. It has its own limit by size, and few homes have one.
+       The question about other credits names it.
+     - The person takes off rebates and the part used for business. Nothing checks either.
+     - Two people who share a home and don't file together each enter what they paid.
+     - The credit lowers the cost of the home for a later sale. Nothing says so yet.
+     - The costs of all kinds are rounded together. The form rounds each kind, which can differ
+       by $1.
+     - A purchase of $0, or one already known not to count, can still bring up its other
+       questions. None of them changes the credit.
+     - With three or more children and a spouse with no number, the page can list four
+       assumptions that make no difference, when the home improvement credit uses all the tax.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1575,6 +1613,12 @@ Each item is its own reviewed change, and each gets a logic review.
   record as well as about the world, and the record can refute it. The app checked the claim
   only against what the person said, never against what else they had recorded. One rule now
   covers every list of entries. It adds no fact: the evidence was there and unread.
+- **Step 6, solar and other clean energy.** The order in which credits use up the tax is a fact
+  about the return, not about any one credit, and it matters only when the tax runs out. The
+  worksheet for it is read only then. The child tax credit had been written as if nothing could
+  come before it, and said so in a note; the note was the place to start. Two totals of tax
+  withheld waited on the schedule that used them, which would have made a circle. They now wait
+  on what both users share: enough children, and earnings low enough for the totals to matter.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

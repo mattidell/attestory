@@ -62,7 +62,7 @@ def _credit(*items: Item, wages: int = 90000) -> Any:
 
 def _assumed(model: Model) -> set[str]:
     return {item["source"].removeprefix(P).partition("|")[0] for node in model["assumptionTree"]["nodes"].values()
-            for item in node["assumed"] if F in item["source"]}
+            for item in node["assumed"] if F + "item." in item["source"]}
 
 
 @pytest.mark.parametrize(("kind", "cost", "credit"), [
