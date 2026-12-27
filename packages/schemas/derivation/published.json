@@ -22,7 +22,7 @@
   "rule-artifact.v1.schema.json": "2280d527267a8787c2199bc38a6fbfd07b9f828e6cb424c888988963d9c7d2b1",
   "run-request.v1.schema.json": "ef7426c5b1cbcfae5b3d5b8292676b102012dd90bd10f9ded98a59a06c353102",
   "source-closure-mapping.v1.schema.json": "714780509abe98b19eb5a0dfdc90d64dc0593efb061987d9fa035d9ab126b70a",
-  "source-family.v1.schema.json": "6d1fdc8cd7505d420d8baf6e349dfe82c3ee51f00e64301635f29a6bc9acba3a",
+  "source-family.v1.schema.json": "321b9b969d9e24f09a872bb602ce03f5b0d487a0cebe70b8f58243c28cd7822d",
   "supersession-preview.v1.schema.json": "2995c610f8d3522a1d01ee11013b5c3a5fe8319df21527df0e5d4d37903b3157",
   "surface-artifact.v1.schema.json": "d5a022e08db53025e58261e4f975f3278980276f392da3a897eb268b47eb0cfd",
   "taxable-interest-composition.v1.schema.json": "c346fce2990a881853005eea38bb9a704f3cb821b40557dda45861c7f7e32dbb",

@@ -2952,6 +2952,10 @@
     {
       "id": "tax.us.2025.input-question.other-income-item-kind",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.odc-dependent-other-dependent-box",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -15214,9 +15218,15 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.odc-dependent-other-dependent-box",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "b339fe24b8efce793ec9f63a359acaa8007b774717d8d5129d487ea5f34728e0",
+  "package_checksum": "b55f27cb57405f9e1e729c1c1e41254be47f196e70fcc15ab2d090a6465bb56f",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

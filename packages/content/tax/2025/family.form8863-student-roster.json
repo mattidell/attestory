@@ -12,5 +12,15 @@
     "fact_type": "tax.us.2025.form8863.student.tuition"
   },
   "authorizes_subtotal": "tax.us.2025.form8863.costs",
-  "closure_claim": "Everyone on the return who was in college, or took college courses, in 2025 is listed with what was paid for them."
+  "closure_claim": "Everyone on the return who was in college, or took college courses, in 2025 is listed with what was paid for them.",
+  "entry_started_by": [
+    "tax.us.2025.form8863.student.credit-claimed-four-years",
+    "tax.us.2025.form8863.student.drug-conviction",
+    "tax.us.2025.form8863.student.half-time-in-a-program",
+    "tax.us.2025.form8863.student.in-first-four-years",
+    "tax.us.2025.form8863.student.materials",
+    "tax.us.2025.form8863.student.other-tax-free-help",
+    "tax.us.2025.form8863.student.scholarships",
+    "tax.us.2025.form8863.student.scholarships-for-other-costs"
+  ]
 }

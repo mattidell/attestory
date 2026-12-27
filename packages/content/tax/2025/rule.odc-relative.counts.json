@@ -9,9 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.odc.dependent.other-dependent-box",
-    "tax.us.2025.odc.dependent.tests-a-met",
-    "tax.us.2025.odc.dependent.tests-b-met"
+    "tax.us.2025.odc.dependent.other-dependent-box"
   ],
   "pins": [],
   "when": true,
@@ -39,6 +37,26 @@
       "when": {
         "op": "all",
         "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.odc.dependent.tests-a-met"
+              }
+            ]
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.odc.dependent.tests-b-met"
+              }
+            ]
+          },
           {
             "op": "compare",
             "cmp": "eq",
@@ -112,7 +130,7 @@
       "version": "v1"
     }
   ],
-  "notes": "Per relative on the other-dependent roster. 0 when the box is no; 1 when every relative test passes; a failed test blocks, and the rule for its answers names the one that fails it.",
+  "notes": "Per relative on the other-dependent roster. 0 when the box is no; 1 when every relative test passes; a failed test blocks, and the rule for its answers names the one that fails it. Nothing else is read about a relative the person does not claim.",
   "subject": {
     "id": "tax.us.2025.odc.dependent.other-dependent-box",
     "version": "v1"

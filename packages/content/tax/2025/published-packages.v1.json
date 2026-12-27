@@ -1601,7 +1601,7 @@
       "version": "v1"
     },
     {
-      "checksum": "562986e94e65e24cd2792f20420d5b0d6d85f7a19aa6689858dd0c697ec23bc6",
+      "checksum": "efe1e6a5ef42af36eb10666690d0830939208b5924983f63410024c975848b68",
       "id": "tax.us.2025.eic.child-roster",
       "version": "v1"
     },
@@ -2506,7 +2506,7 @@
       "version": "v1"
     },
     {
-      "checksum": "83b1a77b97a5dd6c2dfc6d570811bddafa4dd030dd32f687407d8209aeb936bb",
+      "checksum": "059d7d770b084b9ce46ccfb9750685455984f01e47c05052afc2d43c6d23acad",
       "id": "tax.us.2025.form5695.purchases",
       "version": "v1"
     },
@@ -2516,7 +2516,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f1f5bc4af28e6b4142e36163fdd406a7e59aaa903ddc193c0749095251c60a02",
+      "checksum": "d757145ac952f992df2e6f08573a601821459dde9dee116e38597ea7c53fb91f",
       "id": "tax.us.2025.form8863.student-roster",
       "version": "v1"
     },
@@ -3256,6 +3256,11 @@
       "version": "v1"
     },
     {
+      "checksum": "32c7e141d1bc08f8bd805012d1ed945b63e9ba38336eebfe1f0063f7310dc15f",
+      "id": "tax.us.2025.input-question.odc-dependent-other-dependent-box",
+      "version": "v1"
+    },
+    {
       "checksum": "0e204ea9710c06dc444fcddba4641255a4577a0ac8e8e80436e024101c9154b6",
       "id": "tax.us.2025.input-question.odc-dependent-over-half-support",
       "version": "v1"
@@ -3761,12 +3766,12 @@
       "version": "v1"
     },
     {
-      "checksum": "6ee93f769bd176297f422af9ef0981b4d54ffdb83afce21b7d098972a4d5d8a3",
+      "checksum": "686124494078d3ffe836a4ae9b8e01d8de24828beea407ea3a57d6d1032c94e9",
       "id": "tax.us.2025.odc.relative-roster",
       "version": "v1"
     },
     {
-      "checksum": "e253a8baeff5f345bfa3e50cd04ce820da0abd9f3615a0c554c6f3908548a851",
+      "checksum": "59ff0365331b3007bc2e36677c843e4801dcf72fbaab01b7dfa93a338efc2e53",
       "id": "tax.us.2025.other-income.items",
       "version": "v1"
     },
@@ -6496,7 +6501,7 @@
       "version": "v1"
     },
     {
-      "checksum": "390fc0c5bdee30564e8119cb41d8b60c5f6013ea2b36da7768db3f70284dc931",
+      "checksum": "110311944f651710d64a0ea056c3f8fd42f096a036b2ef826c9ef3d54a30442a",
       "id": "tax.us.2025.rule.form8863.credit-possible",
       "version": "v1"
     },
@@ -7031,7 +7036,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8aa18d73be9ec4113b6af39627274100bec5043b9508c1e02c025db8fc447f22",
+      "checksum": "2490369b1b06ac289ce6bf03d6e9cd608025b90f7028281d7d4ee97c570a782d",
       "id": "tax.us.2025.rule.odc-relative.counts",
       "version": "v1"
     },
@@ -7711,7 +7716,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2768609b8d95f9b74e5408765765fc443241062a93ff6ae2045ddf3e3921a053",
+      "checksum": "986f6dea3605ff9b9728774fafba60a232e13bc951431c30c24f03c8f568a464",
       "id": "tax.us.2025.rule.schedule1.line8r-scholarships",
       "version": "v1"
     },
@@ -8446,7 +8451,7 @@
       "version": "v1"
     },
     {
-      "checksum": "68bd6c23eeeaa7075a9eee8b2f257a3dd8a684e1d0906b0be46e92aa251881bc",
+      "checksum": "63e06e57e04f21d95286b67f6c5dc2fb4b534b7255f7f8a1b3fac100cb1dee66",
       "id": "tax.us.2025.schedule-a.items",
       "version": "v1"
     },
@@ -8968,7 +8973,7 @@
   ],
   "packages": [
     {
-      "checksum": "b339fe24b8efce793ec9f63a359acaa8007b774717d8d5129d487ea5f34728e0",
+      "checksum": "b55f27cb57405f9e1e729c1c1e41254be47f196e70fcc15ab2d090a6465bb56f",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

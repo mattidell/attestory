@@ -340,15 +340,19 @@ def _composition_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[str, A
 
 
 def _source_family_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[str, Any], member_edges: set[str]) -> None:
-    """A source family depends on its bundles, closure mappings and block explanations."""
+    """A source family depends on its bundles, closure mappings and block explanations.
+
+    Its bundles hold the member fact and the facts that start an entry.
+    """
     member_ids = ix.member_ids
     bundle_fact_type_ids = ix.bundle_fact_type_ids
     closure_ids_by_fact_type = ix.closure_ids_by_fact_type
     fbe_ids_by_family = ix.fbe_ids_by_family
 
     ft_id = citizen["member_predicate"]["fact_type"]
+    entry_facts = {ft_id, *citizen.get("entry_started_by", ())}
     for p_id in member_ids:
-        if ft_id in bundle_fact_type_ids.get(p_id, ()):
+        if not entry_facts.isdisjoint(bundle_fact_type_ids.get(p_id, ())):
             member_edges.add(p_id)
     # ALSO depend on source-closure-mapping for this family
     for closure_id in closure_ids_by_fact_type.get(ft_id, ()):

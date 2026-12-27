@@ -386,6 +386,18 @@ class _ClosureWalk:
         else:
             self.record_input_fact(fact, fact, current)
 
+    def ask_unfinished(self, family: str) -> bool:
+        """Ask for what each unfinished entry of a list lacks, instead of whether the list is complete."""
+        if self.roster_members is None:
+            return False
+        lacking = [fact_id.partition("|")[::2] for fact_id in self.roster_members.unfinished(family)]
+        if not lacking or not all(
+            fact in self.input_questions and self.roster_members.label(keys) is not None for fact, keys in lacking
+        ):
+            return False
+        self.frames[-1].member_facts.update(lacking)
+        return True
+
     def reads_recorded_fact(self, current: Mapping[str, Any], symbol: str) -> bool:
         """A layered child with no row of its own, though the fact it asks first is on record."""
         return any(
@@ -440,7 +452,8 @@ class _ClosureWalk:
                     all_explained = False
                 continue
             if key in self.questions:
-                frame.families.add(key)
+                if not self.ask_unfinished(key):
+                    frame.families.add(key)
                 continue
             if self.asked_through_child(current, key) or self.left_to_node(current, key) or self.explain(current, key):
                 continue

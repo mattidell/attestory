@@ -20,9 +20,12 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any, Collection, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Collection, Mapping, Sequence
 
 from packages.derivation.shapes import is_group_mapping
+
+if TYPE_CHECKING:
+    from packages.kernel.findings import FindingState
 
 
 SOURCE_COMPLETENESS_POSTURE = "tax.us.2025.posture.source-completeness"
@@ -290,6 +293,35 @@ def posture_closure_admissions(
                 closure_origin=posture_origin,
             )
     return admissions
+
+
+def unfinished_entries(
+    declarations: Sequence[Mapping[str, Any]],
+    current_fact_ids: Collection[str],
+    state: FindingState,
+) -> dict[str, tuple[str, ...]]:
+    """Each family's entries that were started and not finished, as the member facts they lack.
+
+    A declaration names the facts that describe one entry. A current answer to
+    one of them, with no answer to the entry's member fact, starts an entry the
+    list does not hold, so the list is not complete whoever says it is. An
+    entry whose member fact was removed keeps its description and is not one.
+    """
+    found: dict[str, tuple[str, ...]] = {}
+    for declaration in declarations:
+        started_by = declaration.get("entry_started_by")
+        if not started_by:
+            continue
+        member_type = str(declaration["member_predicate"]["fact_type"])
+        lacking = {
+            f"{member_type}|{keys}"
+            for fact_type, _, keys in (fact_id.partition("|") for fact_id in current_fact_ids)
+            if fact_type in started_by
+        }
+        lacking -= set(current_fact_ids) | state.withdrawn_fact_ids
+        if lacking:
+            found[str(declaration["id"])] = tuple(sorted(lacking))
+    return found
 
 
 def families_refused_for_unreported_basis(

@@ -9,8 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule1.taxable-scholarships-on-record",
-    "tax.us.2025.form8863.student-listed"
+    "tax.us.2025.schedule1.taxable-scholarships-on-record"
   ],
   "pins": [],
   "when": true,
@@ -49,6 +48,16 @@
         "op": "all",
         "args": [
           {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student-listed"
+              }
+            ]
+          },
+          {
             "op": "compare",
             "cmp": "eq",
             "left": {
@@ -56,34 +65,60 @@
               "name": "tax.us.2025.form8863.student-listed"
             },
             "right": 1
-          },
-          {
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.students-with-taxable-scholarships"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.students-with-taxable-scholarships"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.schedule1.taxable-scholarships"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
             "op": "conditional_dependency_set",
             "condition": true,
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.form8863.students-with-taxable-scholarships"
+                "name": "tax.us.2025.schedule1.taxable-scholarships"
               }
             ]
           },
-          {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.form8863.students-with-taxable-scholarships"
-            },
-            "right": 0
-          }
-        ]
-      },
-      "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.schedule1.taxable-scholarships"
-        ]
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1.taxable-scholarships"
+          },
+          "else": 0
+        }
       },
       "else": {
         "op": "choose",
@@ -109,8 +144,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule1.taxable-scholarships-on-record",
-      "tax.us.2025.form8863.student-listed"
+      "tax.us.2025.schedule1.taxable-scholarships-on-record"
     ]
   },
   "citations": [
@@ -119,5 +153,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1, line 8r: taxable scholarships and fellowship grants that are not on a Form W-2. $0 is assumed. It is asked when a listed student has a scholarship that is income of the student, because the student may be the person who files or their spouse."
+  "notes": "Schedule 1, line 8r: taxable scholarships and fellowship grants that are not on a Form W-2. $0 is assumed. It is asked when a listed student has a scholarship that is income of the student, because the student may be the person who files or their spouse. An answer settles the line before the list of students is read."
 }

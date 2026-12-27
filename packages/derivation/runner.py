@@ -459,6 +459,10 @@ class _Run:
                 posture_origin=str(pin[3]),
             )
         recorded_admissions.update(self.posture_admissions)
+        # A list with an unfinished entry is not complete, whether that was assumed or said.
+        for unfinished in ctx.unfinished_families:
+            recorded_admissions.pop(unfinished, None)
+            self.posture_admissions.pop(unfinished, None)
         # An empty family's result rests wholly on the posture, so layered
         # rules treat it as assumed rather than as evidence.
         self.assumed_closures = frozenset(self.posture_admissions) - ctx.occupied_families

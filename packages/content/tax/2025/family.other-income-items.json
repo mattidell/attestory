@@ -12,5 +12,8 @@
     "fact_type": "tax.us.2025.other-income.item.amount"
   },
   "authorizes_subtotal": "tax.us.2025.other-income.items-total",
-  "closure_claim": "All other income is listed: gambling winnings not on a recorded Form W-2G, canceled debt, Alaska Permanent Fund dividends, jury duty pay, prizes and awards, hobby income, and any other taxable income with no line of its own."
+  "closure_claim": "All other income is listed: gambling winnings not on a recorded Form W-2G, canceled debt, Alaska Permanent Fund dividends, jury duty pay, prizes and awards, hobby income, and any other taxable income with no line of its own.",
+  "entry_started_by": [
+    "tax.us.2025.other-income.item.kind"
+  ]
 }

@@ -62,6 +62,16 @@
       "type": "string",
       "minLength": 1
     },
+    "entry_started_by": {
+      "description": "Fact types that say something about one entry of the family. An answer to one of them, for an entry whose member fact was never recorded, is an entry that was started and not finished.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "member_constraints": {
       "type": "array",
       "items": {
