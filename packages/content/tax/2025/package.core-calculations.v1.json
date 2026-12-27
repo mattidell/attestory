@@ -3783,6 +3783,10 @@
           {
             "fact_type": "tax.us.2025.eic.taxpayer-valid-ssn",
             "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.odc.taxpayer-tin",
+            "value": "no"
           }
         ],
         "parameter": {
@@ -3803,6 +3807,10 @@
         "answers": [
           {
             "fact_type": "tax.us.2025.eic.spouse-valid-ssn",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.odc.spouse-tin",
             "value": "no"
           }
         ],
@@ -3825,6 +3833,10 @@
           {
             "fact_type": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
             "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.odc.taxpayer-tin",
+            "value": "no"
           }
         ]
       }
@@ -3841,6 +3853,10 @@
         "answers": [
           {
             "fact_type": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.odc.spouse-tin",
             "value": "no"
           }
         ]
@@ -15325,7 +15341,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "3b8d6217fb494c75ba1c3bd17dfa086d187659f8b0fdb1eb14899377727a20bc",
+  "package_checksum": "6fc844af12a6e74500f63e8004ac6eb6e0d402c69260b4e68e30b34b03842b05",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

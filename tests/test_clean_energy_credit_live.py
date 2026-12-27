@@ -183,6 +183,20 @@ def test_the_spouse_with_no_number_for_work_still_needs_a_number(mine: str) -> N
         assert value is None and says[0].startswith("Do you have a Social Security number or an individual taxpayer")
 
 
+@pytest.mark.parametrize(("status", "answers"), [
+    ("married_filing_jointly", {"senior-deduction.taxpayer-valid-ssn": "no", "eic.taxpayer-valid-ssn": "no",
+                                "odc.taxpayer-tin": "yes", "odc.spouse-tin": "no"}),
+    ("married_filing_jointly", {"odc.taxpayer-tin": "no"}),
+    ("married_filing_jointly", {"odc.spouse-tin": "no"}),
+    ("single", {"odc.taxpayer-tin": "no"}),
+    ("married_filing_separately", {"odc.taxpayer-tin": "no"}),
+])
+def test_no_number_at_all_is_no_number_valid_for_work(status: str, answers: dict[str, str]) -> None:
+    """A number valid for work is assumed, but not for someone who has said they have none."""
+    value, says = _line(_model(90000, (), answers, children=1, status=status), "form1040.line-19")
+    assert value is None and says
+
+
 def test_nothing_more_is_assumed_when_there_is_no_tax_to_share() -> None:
     """The worksheet for sharing the tax rests on answers that make no difference here."""
     def assumed(items: tuple[Item, ...]) -> set[str]:

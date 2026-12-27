@@ -1127,13 +1127,16 @@ Each item is its own reviewed change, and each gets a logic review.
      always reach it either. Now one answer serves both.
      The review found the same gap on the other side. When only the spouse has a Social Security
      number valid for work, the person who files still needs a number for the child tax credit,
-     and nothing checked it. It is checked now.
+     and nothing checked it. It is checked now. Nor did an answer that someone has no number at
+     all reach the assumption that their number is valid for work. It does now.
      Decided provisionally:
      - An answer recorded only under the retired question is not carried over. With ordinary
        answers assumed, a no there becomes an assumed yes, on record. There is no released
        version to upgrade from; one would need the answer moved.
      - A number valid for the earned income credit, one valid for work, and any timely number
        stay separate questions. They are different tests, for different credits.
+     - After "no number at all", whether the number is valid for the earned income credit is
+       asked where it matters, though the answer can only be no.
      - *Planned, next:* an answer that contradicts another, such as no number at all and a valid
        Social Security number, stops the line with no reason on the page.
      - *Planned:* other questions that repeat. A state tax refund is asked about by two facts in
