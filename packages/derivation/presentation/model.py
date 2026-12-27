@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import inspect
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
 from packages.derivation.explanation_graph import GraphBuilder
@@ -427,6 +427,36 @@ def _build_field_sections(
     return sections, section_roots, disposition_nodes
 
 
+def _attachment_asks(
+    row: Mapping[str, Any], by_symbol: Mapping[str, list[Mapping[str, Any]]],
+    questions: Mapping[str, str], lines: Collection[str],
+) -> list[str]:
+    """The facts with a question that a blocked attachment waits on, in the order its rows name them.
+
+    What it waits on itself comes first. When it names none, the rules it waits on are
+    followed, and nothing is said unless they lead only to questions. A line of a form
+    is never followed: it gives its own reason.
+    """
+    own = [str(name) for name in row.get("missing") or () if name in questions]
+    if own:
+        return own
+    found: list[str] = []
+    pending, seen = [str(name) for name in row.get("missing") or ()], set()
+    while pending:
+        name = pending.pop(0)
+        if name in seen:
+            continue
+        seen.add(name)
+        blocked = [r for r in by_symbol.get(name, ()) if r.get("disposition") == "blocked"]
+        if name in questions:
+            found.append(name)
+        elif name in lines or not blocked:
+            return []
+        else:
+            pending += [str(missing) for r in blocked for missing in r.get("missing") or ("",)]
+    return found
+
+
 def _build_attachment_outputs(
     *,
     attachments: Sequence[Mapping[str, Any]],
@@ -449,6 +479,7 @@ def _build_attachment_outputs(
     provenance_groups: list[dict[str, Any]] = []
     questions = {str(m["fact_type"]["id"]): str(m["question"]) for m in resolved_members
                  if m.get("schema") == "input-question.v1"}
+    lines = {str(m.get("binds_symbol")) for m in resolved_members if m.get("schema") == "form-field.v1"}
     for attachment in sorted(attachments, key=lambda a: a["id"]):
         resolver_kwargs: dict[str, Any] = {
             "dispositions_by_symbol": by_symbol,
@@ -474,9 +505,8 @@ def _build_attachment_outputs(
             resolver_kwargs["show_f8949_row_codes"] = True
         status, group = _resolve_attachment(attachment, **resolver_kwargs)
         if status["resolved"]["disposition"] == "blocked":
-            # Only the answers the attachment itself waits on. A line it waits on gives its own reason.
             row = _one_row(by_symbol.get(attachment["publishes"], []), symbol=attachment["publishes"])
-            asks = [questions[name] for name in row.get("missing") or () if name in questions]
+            asks = [questions[name] for name in _attachment_asks(row, by_symbol, questions, lines)]
             if asks:
                 status["resolved"]["reasons"] = [{"sentence": ask} for ask in asks]
         attachments_out.append(status)

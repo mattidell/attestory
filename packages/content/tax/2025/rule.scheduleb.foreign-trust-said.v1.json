@@ -1,0 +1,108 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.scheduleb.foreign-trust-said",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.scheduleb.foreign-trust-said",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "What Schedule B was told about a foreign trust: 2 for yes, 1 for no, 0 for nothing.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "on-record",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.scheduleb.foreign-trust",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.scheduleb.foreign-trust"
+        ],
+        "pins": [
+          {
+            "id": "tax.us.2025.scheduleb.foreign-trust",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          }
+        ],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.scheduleb.foreign-trust"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.scheduleb.foreign-trust",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          "then": 2,
+          "else": 1
+        }
+      },
+      {
+        "id": "inert",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.f1098.inert-path-unwritten",
+              "version": "v2"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT"
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "scheduleb-foreign-trust-said-inert-path-conflict"
+      ],
+      "pins": []
+    }
+  }
+}

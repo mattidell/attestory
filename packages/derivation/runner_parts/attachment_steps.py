@@ -257,25 +257,31 @@ def attachment_completeness(
     missing_answers: list[str] = [s for s in required_answers if s not in state.symbols]
     triggered_extra_symbols: list[str] = []
     named_obligations: list[dict[str, str]] = []
-    for branch in branch_requirements:
-        when = branch["when_answer"]
-        trigger_symbol = when["symbol"]
-        if trigger_symbol not in state.symbols:
-            # The trigger answer is itself required and already counted
-            # in missing_answers; its branch cannot be evaluated without
-            # reading a value ahead of presence, so it is skipped, not
-            # guessed at (presence-before-value, never the reverse).
-            continue
-        if str(state.symbols[trigger_symbol]) != when["equals"]:
-            continue
-        for extra in branch.get("adds_required", []):
-            extra_symbol = extra["symbol"]
-            triggered_extra_symbols.append(extra_symbol)
-            answer_specs[extra_symbol] = extra
-            if extra_symbol not in state.symbols:
-                missing_answers.append(extra_symbol)
-        for obligation in branch.get("names_obligations", []):
-            named_obligations.append(dict(obligation))
+    # An answer only another branch asks for counts once that branch applies, so
+    # one left over from an earlier answer opens nothing. Branches are taken in
+    # whatever order they open; those that never do are left out.
+    waiting = list(branch_requirements)
+    added = {extra["symbol"] for branch in branch_requirements for extra in branch.get("adds_required", [])}
+    asked = set(required_answers) | {branch["when_answer"]["symbol"] for branch in branch_requirements} - added
+    while opened := [
+        branch for branch in waiting
+        if (trigger := branch["when_answer"])["symbol"] in asked
+        # An absent trigger answer is already counted in missing_answers; its
+        # branch is skipped, not guessed at (presence before value).
+        and trigger["symbol"] in state.symbols
+        and str(state.symbols[trigger["symbol"]]) == trigger["equals"]
+    ]:
+        waiting = [branch for branch in waiting if branch not in opened]
+        for branch in opened:
+            for extra in branch.get("adds_required", []):
+                extra_symbol = extra["symbol"]
+                asked.add(extra_symbol)
+                triggered_extra_symbols.append(extra_symbol)
+                answer_specs[extra_symbol] = extra
+                if extra_symbol not in state.symbols:
+                    missing_answers.append(extra_symbol)
+            for obligation in branch.get("names_obligations", []):
+                named_obligations.append(dict(obligation))
 
     missing_answers = sorted(set(missing_answers))
     if missing_answers:

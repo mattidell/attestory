@@ -131,6 +131,7 @@ def _run_attachment(*, k1_rows: list[str], k1_subtotal: str, line2b: str) -> Run
     inputs += [
         _input("tax.us.2025.scheduleb.foreign-account", "no"),
         _input("tax.us.2025.scheduleb.foreign-trust", "no"),
+        _input("tax.us.2025.scheduleb.needed-for-part-iii", "0"),
     ]
     sources = [
         SourceFact("tax.us.2025.form1065-k1.box5-interest", value, f"demo.k1.row.{index}")
@@ -140,7 +141,8 @@ def _run_attachment(*, k1_rows: list[str], k1_subtotal: str, line2b: str) -> Run
         RunContext(
             run_id="demo.k1.tieout",
             rules=[attachment],
-            parameters={"tax.us.2025.parameter.schedule-b-threshold": _load("parameter.schedule-b-threshold.json")},
+            parameters={"tax.us.2025.parameter.schedule-b-threshold": _load("parameter.schedule-b-threshold.json"),
+                        "tax.us.2025.parameter.default-zero": _load("parameter.default-zero.json")},
             canon=load_canon(DerivationSchemas()),
             inputs=inputs,
             sources=sources,

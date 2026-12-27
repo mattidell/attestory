@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.scheduleb.fincen-form-114-required",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.scheduleb-fincen-form-114-required",
+  "question": "Do you have to file FinCEN Form 114 to report your foreign accounts? Generally yes if together they held more than $10,000 at any time in 2025. The form's instructions list the exceptions. It is filed with FinCEN, not with this return. Schedule B asks this (line 7a).",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

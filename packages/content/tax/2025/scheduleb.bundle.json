@@ -8,37 +8,135 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.scheduleb.foreign-account",
       "version": "v1",
-      "title": "Schedule B Part III, question 7a: at any time during 2025 did you have a financial interest in or signature authority over a financial account located in a foreign country? (ADR-0036 decision 4: categorical taxpayer-assertion pattern, value domain {yes, no}, never boolean - a no is a present, non-maskable answer.)",
+      "title": "Schedule B, line 7a, first question: at any time in 2025, the person had a financial interest in, or signature authority over, a financial account in a foreign country.",
       "nature": "determinable",
       "identity_keys": [
-        {"name": "tax-year", "kind": "literal", "values": ["2025"]}
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
       ],
-      "value_schema": {"enum": ["yes", "no"]},
-      "supersession": {"policy": "free"}
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
     },
     {
       "schema": "fact-type.v1",
       "id": "tax.us.2025.scheduleb.foreign-trust",
       "version": "v1",
-      "title": "Schedule B Part III, question 8: did you receive a distribution from, or were you the grantor of, or transferor to, a foreign trust? (ADR-0036 decision 4: categorical taxpayer-assertion pattern, value domain {yes, no}, never boolean.)",
+      "title": "Schedule B, line 8: in 2025, the person received a distribution from a foreign trust, or was the grantor of, or transferor to, one.",
       "nature": "determinable",
       "identity_keys": [
-        {"name": "tax-year", "kind": "literal", "values": ["2025"]}
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
       ],
-      "value_schema": {"enum": ["yes", "no"]},
-      "supersession": {"policy": "free"}
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
     },
     {
       "schema": "fact-type.v1",
       "id": "tax.us.2025.scheduleb.7b-country",
       "version": "v1",
-      "title": "Schedule B Part III, question 7b: the name of the foreign country where the financial account is located. Required only when question 7a is answered yes (ADR-0036 decision 4 branch requirement); a categorical closed-country-list domain, never a free-text field.",
+      "title": "Schedule B, line 7b: the foreign country the account is in. Asked only when FinCEN Form 114 is required. A short list, so a country not on it is recorded as other.",
       "nature": "determinable",
       "identity_keys": [
-        {"name": "tax-year", "kind": "literal", "values": ["2025"]}
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
       ],
-      "value_schema": {"enum": ["ca", "gb", "mx", "other"]},
-      "supersession": {"policy": "free"}
+      "value_schema": {
+        "enum": [
+          "ca",
+          "gb",
+          "mx",
+          "other"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.scheduleb.fincen-form-114-required",
+      "version": "v1",
+      "title": "Schedule B, line 7a, second question: the person is required to file FinCEN Form 114 to report a foreign financial account. Asked only when they had one.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.scheduleb.any-foreign-account-or-trust",
+      "version": "v1",
+      "title": "In 2025 the person had a foreign financial account, or received a distribution from a foreign trust, or was the grantor of, or transferor to, one. A yes means Schedule B is needed whatever the interest and dividends. Its own two questions, once answered, are used instead.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        },
+        "description": "In 2025 you had no financial interest in, or signature authority over, a financial account in a foreign country, received nothing from a foreign trust, and weren't the grantor of, or transferor to, one. If any of these isn't so, you need Schedule B, however little interest you had."
+      }
     }
   ]
 }

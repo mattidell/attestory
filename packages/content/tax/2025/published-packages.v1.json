@@ -3436,6 +3436,16 @@
       "version": "v1"
     },
     {
+      "checksum": "698f1c2de8ffe09d75c3471f0409e6ca3d264b1489d5ec983fb461a1230775f7",
+      "id": "tax.us.2025.input-question.scheduleb-any-foreign-account-or-trust",
+      "version": "v1"
+    },
+    {
+      "checksum": "7d9c5cb0b77ee0db33fef1557eb93c264652f272e8ad0d8b2e92c3f18fbd46e3",
+      "id": "tax.us.2025.input-question.scheduleb-fincen-form-114-required",
+      "version": "v1"
+    },
+    {
       "checksum": "00748b5330df7193c37dab83a00053cd76fe8289f0e798eec1696758cb2dc14b",
       "id": "tax.us.2025.input-question.scheduleb-foreign-account",
       "version": "v1"
@@ -4096,7 +4106,7 @@
       "version": "v5"
     },
     {
-      "checksum": "27f27303e169911fba917bd8468c6dbf633b0c5ff6796b83fba89dd215aefbc5",
+      "checksum": "d2200542f20c874495cceeaae29e7d917142c3a171eaec3b4735779e8997903c",
       "id": "tax.us.2025.rule.attachment.schedule-b",
       "version": "v7"
     },
@@ -7556,6 +7566,26 @@
       "version": "v3"
     },
     {
+      "checksum": "2d5ac607cd535d93f3e8193ca08c295325d56898ea0b015cbf276cbff5c76c53",
+      "id": "tax.us.2025.rule.scheduleb.foreign-account-said",
+      "version": "v1"
+    },
+    {
+      "checksum": "fe4566a9e8e0cd5371167780e605007dd1d388f45c8b0359d7337febb9f48f69",
+      "id": "tax.us.2025.rule.scheduleb.foreign-trust-said",
+      "version": "v1"
+    },
+    {
+      "checksum": "3e5e37d217b9566daddbfd7bd5c98f5ed5b89ed974aee0466877b5cf845f6a3c",
+      "id": "tax.us.2025.rule.scheduleb.needed-for-part-iii",
+      "version": "v1"
+    },
+    {
+      "checksum": "17d370f478f9bb8580bed588ea9b95d2f47225733a4646477e18efc4bc867d05",
+      "id": "tax.us.2025.rule.scheduleb.part-iii-below-the-limit",
+      "version": "v1"
+    },
+    {
       "checksum": "a29aff32ef08ebfe2fb3a9ec5a6143a397c60c921adb70dd9f99dbeada30eee4",
       "id": "tax.us.2025.rule.selected-preferential-base",
       "version": "v12"
@@ -8411,7 +8441,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5a0dc23cbf057d3daf98070747a5f212cc7bdb1673d8203da68d9062704250f8",
+      "checksum": "e88e5d65fdb33c14fc29ddea8c09ab6eb24c9f209baaeca3935c957d6979f855",
       "id": "tax.us.2025.scheduleb.vocabulary",
       "version": "v1"
     },
@@ -8583,7 +8613,7 @@
   ],
   "packages": [
     {
-      "checksum": "a754604fc82364224ce83b49dfa3b33799e2775a0f2dfb01c519f7e4b39b067b",
+      "checksum": "374ebe88baa1be5a25627370c445b800e1552f93ca70bfb88e159737889ad79a",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -1,0 +1,72 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.scheduleb.needed-for-part-iii",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.interest.positive-total",
+    "tax.us.2025.dividends.ordinary-total"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.interest.positive-total"
+          },
+          "right": 1500
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.dividends.ordinary-total"
+          },
+          "right": 1500
+        }
+      ]
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.scheduleb.part-iii-below-the-limit"
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.scheduleb.part-iii-below-the-limit"
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.scheduleb.needed-for-part-iii",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.interest.positive-total",
+      "tax.us.2025.dividends.ordinary-total"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when Schedule B is needed only because of a foreign account or a foreign trust."
+}

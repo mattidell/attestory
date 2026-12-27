@@ -1,0 +1,153 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.scheduleb.part-iii-below-the-limit",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.scheduleb.foreign-account-said",
+    "tax.us.2025.scheduleb.foreign-trust-said"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.interest.positive-total"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.dividends.ordinary-total"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "lte",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.interest.positive-total"
+        },
+        "right": 1500
+      },
+      {
+        "op": "compare",
+        "cmp": "lte",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.dividends.ordinary-total"
+        },
+        "right": 1500
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.scheduleb.foreign-account-said"
+          },
+          "right": 2
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.scheduleb.foreign-trust-said"
+          },
+          "right": 2
+        }
+      ]
+    },
+    "then": 1,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.scheduleb.foreign-account-said"
+            },
+            "right": 1
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.scheduleb.foreign-trust-said"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": 0,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.scheduleb.any-foreign-account-or-trust"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.scheduleb.any-foreign-account-or-trust"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.scheduleb.any-foreign-account-or-trust",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
+        },
+        "then": 1,
+        "else": 0
+      }
+    }
+  },
+  "publishes": "tax.us.2025.scheduleb.part-iii-below-the-limit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.scheduleb.foreign-account-said",
+      "tax.us.2025.scheduleb.foreign-trust-said"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when there was a foreign account or a foreign trust. Read only with $1,500 or less of interest and of dividends. Above that, Schedule B is needed anyway and asks. Its own answers settle this when they are on record."
+}

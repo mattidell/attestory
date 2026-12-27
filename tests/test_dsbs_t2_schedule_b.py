@@ -53,6 +53,7 @@ LINE_3B_RULE = "tax.us.2025.rule.form1040-line3b"
 FOREIGN_ACCOUNT_SYMBOL = "tax.us.2025.scheduleb.foreign-account"
 FOREIGN_TRUST_SYMBOL = "tax.us.2025.scheduleb.foreign-trust"
 COUNTRY_SYMBOL = "tax.us.2025.scheduleb.7b-country"
+FINCEN_SYMBOL = "tax.us.2025.scheduleb.fincen-form-114-required"
 DIVIDEND_1A_SUBTOTAL = "tax.us.2025.dividends.1a-subtotal"
 
 
@@ -81,6 +82,8 @@ def _schedule_b_acts(
     foreign_account: str | None = None,
     foreign_trust: str | None = None,
     country: str | None = None,
+    fincen: str | None = None,
+    any_foreign: str | None = None,
 ) -> list[dict[str, object]]:
     """A synthetic live record; ``_run`` finishes it onto the current core.
 
@@ -179,6 +182,11 @@ def _schedule_b_acts(
         add("assertion", {"finding": _attested_finding("demo.dsbs.t2.schb.finding.foreign-account", f"{FOREIGN_ACCOUNT_SYMBOL}|tax-year=2025", foreign_account)})
     if foreign_trust is not None:
         add("assertion", {"finding": _attested_finding("demo.dsbs.t2.schb.finding.foreign-trust", f"{FOREIGN_TRUST_SYMBOL}|tax-year=2025", foreign_trust)})
+    if any_foreign is not None:
+        fact = "tax.us.2025.scheduleb.any-foreign-account-or-trust"
+        add("assertion", {"finding": _attested_finding("demo.dsbs.t2.schb.finding.any-foreign", f"{fact}|tax-year=2025", any_foreign)})
+    if fincen is not None:
+        add("assertion", {"finding": _attested_finding("demo.dsbs.t2.schb.finding.fincen", f"{FINCEN_SYMBOL}|tax-year=2025", fincen)})
     if country is not None:
         add("assertion", {"finding": _attested_finding("demo.dsbs.t2.schb.finding.country", f"{COUNTRY_SYMBOL}|tax-year=2025", country)})
 
@@ -282,10 +290,17 @@ class NotRequired(unittest.TestCase):
     def test_missing_answers_never_block_when_not_required(self) -> None:
         # Not-required short-circuits before completeness is ever read - a
         # missing Part III answer cannot turn a not-required attachment into
-        # a spurious block.
-        report = _run(_schedule_b_acts(box1a=None), "demo.dsbs.t2.schb.not-required-no-answers")
+        # a spurious block. Below the limit the general answer settles it.
+        report = _run(_schedule_b_acts(box1a=None, any_foreign="no"), "demo.dsbs.t2.schb.not-required-no-answers")
         row = _by_artifact(report)[ATTACHMENT_RULE]
         self.assertEqual(row["disposition"], "inapplicable")
+
+    def test_with_assumptions_off_the_general_answer_is_what_is_missing(self) -> None:
+        report = _run(_schedule_b_acts(box1a=None), "demo.dsbs.t2.schb.no-general-answer")
+        rows = _by_artifact(report)
+        self.assertEqual(rows[ATTACHMENT_RULE]["disposition"], "blocked")
+        self.assertEqual(rows["tax.us.2025.rule.scheduleb.part-iii-below-the-limit"]["missing"],
+                         ["tax.us.2025.scheduleb.any-foreign-account-or-trust"])
 
 
 class RequiredAndComplete(unittest.TestCase):
@@ -324,7 +339,7 @@ class RequiredAndComplete(unittest.TestCase):
 
     def test_foreign_account_yes_names_fincen_obligation_and_requires_7b(self) -> None:
         report = _run(
-            _schedule_b_acts(box1a=2000, foreign_account="yes", foreign_trust="no", country="gb"),
+            _schedule_b_acts(box1a=2000, foreign_account="yes", foreign_trust="no", fincen="yes", country="gb"),
             "demo.dsbs.t2.schb.complete-yes-branch",
         )
         row = _by_artifact(report)[ATTACHMENT_RULE]
@@ -400,13 +415,21 @@ class RequiredAndIncomplete(unittest.TestCase):
 
     def test_foreign_account_yes_without_7b_country_blocks_naming_it(self) -> None:
         report = _run(
-            _schedule_b_acts(box1a=2000, foreign_account="yes", foreign_trust="no"),
+            _schedule_b_acts(box1a=2000, foreign_account="yes", foreign_trust="no", fincen="yes"),
             "demo.dsbs.t2.schb.missing-7b",
         )
         row = _by_artifact(report)[ATTACHMENT_RULE]
         self.assertEqual(row["disposition"], "blocked")
         self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(row["missing"], [COUNTRY_SYMBOL])
+
+    def test_foreign_account_yes_asks_whether_form_114_is_required_before_the_country(self) -> None:
+        report = _run(
+            _schedule_b_acts(box1a=2000, foreign_account="yes", foreign_trust="no"),
+            "demo.dsbs.t2.schb.missing-fincen",
+        )
+        row = _by_artifact(report)[ATTACHMENT_RULE]
+        self.assertEqual((row["disposition"], row["missing"]), ("blocked", [FINCEN_SYMBOL]))
 
     def test_open_dividend_family_blocks_on_the_subtotal_symbol(self) -> None:
         # No completeness evaluation is even reached: the requirement
@@ -465,13 +488,16 @@ def _schedule_b_context(
         InputFinding("tax.us.2025.dividends.ordinary-total", dividend_line_value, "demo.div3b", "input"),
         InputFinding(FOREIGN_ACCOUNT_SYMBOL, foreign_account, "demo.fa", "input"),
         InputFinding(FOREIGN_TRUST_SYMBOL, "no", "demo.ft", "input"),
+        InputFinding("tax.us.2025.scheduleb.needed-for-part-iii", 0, "demo.part-iii", "input"),
     ]
     if country is not None:
         inputs.append(InputFinding(COUNTRY_SYMBOL, country, "demo.country", "input"))
+        inputs.append(InputFinding(FINCEN_SYMBOL, "yes", "demo.fincen", "input"))
     context = RunContext(
         run_id=run_id,
         rules=[attachment],
-        parameters={"tax.us.2025.parameter.schedule-b-threshold": threshold},
+        parameters={"tax.us.2025.parameter.schedule-b-threshold": threshold,
+                    "tax.us.2025.parameter.default-zero": core_v1.load_content("parameter.default-zero.json")},
         canon=load_canon(DerivationSchemas()),
         inputs=inputs,
         sources=dividend_rows,
@@ -525,6 +551,12 @@ class WholeFormValueContent(unittest.TestCase):
         self.assertEqual(row_set["rows"], [{"finding_id": "demo.row.box1a", "value": "2000"}])
         self.assertEqual(row_set["row_sum"], "2000")
         self.assertEqual(dividends["tie_out"], {"line_symbol": DIVIDEND_1A_SUBTOTAL, "line_value": "2000"})
+
+    def test_answers_left_over_from_an_account_name_no_obligation(self) -> None:
+        content = self._content(foreign_account="no", country="gb")
+        self.assertNotIn(COUNTRY_SYMBOL, content["answers"])
+        self.assertNotIn(FINCEN_SYMBOL, content["answers"])
+        self.assertEqual(content["named_obligations"], [])
 
     def test_yes_branch_names_fincen_obligation_never_produces_it(self) -> None:
         content = self._content(foreign_account="yes", country="gb")
