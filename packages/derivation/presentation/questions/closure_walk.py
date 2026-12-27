@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Callable, Sequence
 
-from packages.derivation.presentation.questions.reasons import _constraint_meanings
+from packages.derivation.presentation.questions.reasons import _constraint_meanings, _nodes
 from packages.derivation.presentation.questions.roster import _RosterMembers
 from packages.derivation.presentation.questions.statement import _StatementQuestions
 from packages.derivation.presentation.walk import _WalkFrame
@@ -551,6 +551,35 @@ class _ClosureWalk:
         return bool(rows) and all(self.walk_member(r, seen) for r in rows)
 
     def reach_member(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
+        """One of a member's own blocked rows: what it waits for, or failing that, the answer that settles it."""
+        own = _WalkFrame()
+        self.frames.append(own)
+        try:
+            explained = self.reach_member_row(current, seen)
+        finally:
+            self.frames.pop()
+        frame = self.frames[-1]
+        if explained:
+            frame.absorb(own)
+            return True
+        frame.examined |= own.examined
+        frame.hits |= own.hits
+        return self.ask_settling_fact(current)
+
+    def ask_settling_fact(self, current: Mapping[str, Any]) -> bool:
+        """Ask for the unanswered fact about this member that the row's rule itself says would settle it."""
+        assert self.roster_members is not None
+        keys = str(current.get("symbol") or "").rpartition("|")[2]
+        asked = {
+            str(name) for rule in self.members_by_id.get(str(current.get("artifact_id")), ())
+            for node in _nodes(rule.get("value"), "block") for name in node.get("missing") or ()
+            if name in self.input_questions and self.roster_members.keyed_on_member(str(name), keys)
+            and not self.roster_members.on_record(f"{name}|{keys}")
+        }
+        self.frames[-1].member_facts.update((name, keys) for name in asked)
+        return bool(asked)
+
+    def reach_member_row(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
         """One of a member's own blocked rows, recorded under ``<symbol>|<subject fact id>``."""
         assert self.roster_members is not None
         missing = current.get("missing")

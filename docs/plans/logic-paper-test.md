@@ -777,9 +777,9 @@ Each item is its own reviewed change, and each gets a logic review.
        recorded. Line 7b takes "another country" without its name.
      - Schedule A needs seven answers that nobody is asked for, such as "no charitable
        gifts". Most people who itemize have some, so they can't be assumed. *Fixed* below.
-     - *Planned:* a home loan linked to its Form 1098 is asked about on its own card. When it
-       has no yearly balance limit, or no word that it is one continuing loan, the lines
-       that wait say nothing. Nor do they when there is other debt on the home.
+     - A home loan linked to its Form 1098 is asked about on its own card. When it had no
+       yearly balance limit, or no word that it is one continuing loan, the lines that wait
+       said nothing. Nor did they when there was other debt on the home. *Fixed* below.
    - *A form that holds the refund is named. Built.* The code that finds a line's reason
      followed a child or a student to what was missing about them, but stopped at a
      statement, which has two names: who sent it, and its own. Now:
@@ -790,9 +790,8 @@ Each item is its own reviewed change, and each gets a logic review.
        for the balance when the debt limit needs it.
      - Two answers that contradict each other are shown side by side in what the return rests
        on, as decided in Stage 2B. The lines that wait don't repeat it. *Provisional.*
-     - *Planned:* two loans linked to two Forms 1098 ask about other debt, and the answer
-       doesn't settle them. With one balance blank, the lines say nothing. Saying how much
-       of each form's interest can be deducted settles both.
+     - *Planned:* two Forms 1098 linked to one loan ask about other debt, and a "no" doesn't
+       settle them. The app then asks how much of each form's interest counts.
      - *Planned:* the balance in box 2 is asked for even when the loans are already over the
        limit without it.
      - Student loan statements keep their own sentences.
@@ -900,6 +899,14 @@ Each item is its own reviewed change, and each gets a logic review.
        step for it.
      - Boxes on the spouse's form can bring up questions, such as what care cost, that go away
        when the form does.
+   - *Linked home loans that waited and said nothing. Built.* A Form 1098 linked to its loan
+     waits for the loan, and the loan often couldn't say why. Now, when nothing more specific
+     explains the wait, the page asks the question that settles the form: how much of its
+     interest can be deducted. This holds for any form, child or student a total waits on, if
+     the rule itself names such a question and it isn't answered.
+     Left open:
+     - What the loan lacks, such as its yearly balance limit, is still asked only on its card.
+       Answering that would settle a single form without any arithmetic.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1335,6 +1342,10 @@ Each item is its own reviewed change, and each gets a logic review.
   - An answer on record, that the form is the spouse's, made no difference to a separate
     return. *Fixed.*
   - Reasons couldn't name a Form W-2, because it goes by its employer and by itself. *Fixed.*
+- **Step 6, linked home loans.** One and two forms were linked to a loan, and each answer about
+  the loan was left out or changed in turn.
+  - Eleven of the eighteen returns stopped with no reason. *Fixed.* The amount that
+    counts, once given, settled every return tried.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
