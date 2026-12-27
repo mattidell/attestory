@@ -1108,8 +1108,9 @@ Each item is its own reviewed change, and each gets a logic review.
      The whole of it matches a separate calculation on 400 random returns.
      Decided provisionally:
      - *Planned, next:* whether a spouse has a Social Security number or ITIN is recorded twice,
-       once for each credit for children. A yes to one settles the other, and a no does not, so
-       the credit for other dependents can be given when it should not be.
+       once for each credit for children. A no to one does not reach the other, so the credit for
+       other dependents can be given when it should not be. A yes does not always reach it
+       either, once the spouse is known to have no valid Social Security number.
      - A home fuel cell is not worked out. It has its own limit by size, and few homes have one.
        The question about other credits names it.
      - The person takes off rebates and the part used for business. Nothing checks either.
