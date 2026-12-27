@@ -16,7 +16,7 @@
     }
   ],
   "id": "tax.us.2025.rule.w2-box6-total",
-  "notes": "Medicare tax withheld in box 6 of the Forms W-2, added up with cents for Form 8959, line 19, Schedule 8812, line 21, and Credit Limit Worksheet B, line 7. Each of them reads it only when it needs it. Every Form W-2 with box 1 needs its box 6 then, and $0 is an answer.",
+  "notes": "Medicare tax withheld in box 6 of the Forms W-2, added up with cents for Form 8959, line 19, Schedule 8812, line 21 and Credit Limit Worksheet B, line 7. Worked out only when it could matter in one of them. Every Form W-2 with box 1 needs its box 6 then, and $0 is an answer.",
   "pins": [],
   "publishes": "tax.us.2025.w2.box6-total",
   "requires": [],
@@ -39,32 +39,90 @@
   },
   "version": "v2",
   "when": {
-    "op": "any",
+    "op": "all",
     "args": [
       {
-        "op": "all",
+        "op": "any",
         "args": [
           {
-            "op": "require_closed",
-            "source_set": "tax.us.2025.w2-box6"
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8959.needed"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8959.needed"
+                },
+                "right": 1
+              }
+            ]
           },
           {
-            "op": "require_closed",
-            "source_set": "tax.us.2025.w2"
-          },
-          {
-            "op": "require_paired",
-            "key": "w2-slip",
-            "withholding": "tax.us.2025.w2.box6-medicare",
-            "income": [
-              "tax.us.2025.w2.box1-wages"
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.ctc.withheld-tax-may-matter"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ctc.withheld-tax-may-matter"
+                },
+                "right": 1
+              }
             ]
           }
         ]
       },
       {
-        "op": "ref",
-        "name": "tax.us.2025.w2.box6-medicare"
+        "op": "any",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.w2-box6"
+              },
+              {
+                "op": "require_closed",
+                "source_set": "tax.us.2025.w2"
+              },
+              {
+                "op": "require_paired",
+                "key": "w2-slip",
+                "withholding": "tax.us.2025.w2.box6-medicare",
+                "income": [
+                  "tax.us.2025.w2.box1-wages"
+                ]
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.w2.box6-medicare"
+          }
+        ]
       }
     ]
   }

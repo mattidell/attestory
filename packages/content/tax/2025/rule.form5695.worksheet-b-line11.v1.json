@@ -74,6 +74,14 @@
             },
             {
               "op": "ref",
+              "name": "tax.us.2025.schedule2.line11-additional-medicare-tax"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form8959.line24-withheld"
+            },
+            {
+              "op": "ref",
               "name": "tax.us.2025.payments.line27a"
             },
             {
@@ -88,23 +96,39 @@
             {
               "op": "subtract",
               "left": {
-                "op": "round",
-                "mode": {
-                  "op": "ref",
-                  "name": "rounding.convention"
-                },
-                "value": {
+                "op": "subtract",
+                "left": {
                   "op": "add",
                   "args": [
                     {
-                      "op": "ref",
-                      "name": "tax.us.2025.w2.box4-total"
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.box4-total"
+                          },
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.w2.box6-total"
+                          }
+                        ]
+                      }
                     },
                     {
                       "op": "ref",
-                      "name": "tax.us.2025.w2.box6-total"
+                      "name": "tax.us.2025.schedule2.line11-additional-medicare-tax"
                     }
                   ]
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8959.line24-withheld"
                 }
               },
               "right": {
@@ -145,5 +169,5 @@
     ]
   },
   "citations": [],
-  "notes": "Credit Limit Worksheet B, line 11: Social Security and Medicare tax withheld, less the earned income credit and any excess Social Security tax. $0 when lines 7 to 10 are left blank."
+  "notes": "Credit Limit Worksheet B, line 11: Social Security and Medicare tax on wages, less the earned income credit and any excess Social Security tax. $0 when lines 7 to 10 are left blank."
 }

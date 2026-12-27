@@ -1,6 +1,6 @@
 {
   "schema": "rule-artifact.v1",
-  "id": "tax.us.2025.rule.form5695.item.clean-energy-credit",
+  "id": "tax.us.2025.rule.form5695.item.clean-energy-cost",
   "version": "v1",
   "scope": {
     "tax_year": 2025,
@@ -89,12 +89,8 @@
           ]
         },
         "then": {
-          "op": "multiply",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form5695.item.cost"
-          },
-          "right": "0.3"
+          "op": "ref",
+          "name": "tax.us.2025.form5695.item.cost"
         },
         "else": 0
       },
@@ -102,7 +98,7 @@
     },
     "else": 0
   },
-  "publishes": "tax.us.2025.form5695.item.clean-energy-credit",
+  "publishes": "tax.us.2025.form5695.item.clean-energy-cost",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
@@ -111,5 +107,5 @@
     ]
   },
   "citations": [],
-  "notes": "30% of what one listed improvement cost if it belongs in Form 5695, Part I, and counts. There is no limit, and what is not used is carried over, so it is worked out even with no tax to reduce."
+  "notes": "What one listed improvement cost if it belongs in Form 5695, Part I, and counts. There is no limit, and what is not used is carried over, so it is worked out even with no tax to reduce."
 }

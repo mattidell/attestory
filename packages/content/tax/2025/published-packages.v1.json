@@ -2526,7 +2526,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ccb573611adac084e1c113537b08a4fa7b4a46a4438dc9df7dbac065d5dd6bdb",
+      "checksum": "07963eb99b92cdad0b63f5ef5ecda6a349bd84c7cf999f1fafc0dc6ef7e8b880",
       "id": "tax.us.2025.form5695.purchases.vocabulary",
       "version": "v1"
     },
@@ -4476,7 +4476,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c01acd5a2da0b2a7fda731818592d2caed29b6592e96f17524f40108da54500a",
+      "checksum": "84aa35079ccdd7b747714452dca8c0989835c71ec48fac36ca524b6a67afa037",
       "id": "tax.us.2025.rule.ctc-sch8812-line-21",
       "version": "v2"
     },
@@ -4571,7 +4571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fc44a303e8ef23f97cfed06871e9fc64ce96a1814afe1b81590bf0f3e08940cf",
+      "checksum": "0c709b814f36c60c4d80c28dd3b6278e4684945c2041baa36a0a3efe169bebf3",
       "id": "tax.us.2025.rule.ctc-spouse-gate",
       "version": "v2"
     },
@@ -4648,6 +4648,11 @@
     {
       "checksum": "8bf95bfd9d6f2aeabc885f72b8116abb25bebe5cc8a814b12e5a632be805d082",
       "id": "tax.us.2025.rule.ctc.spouse-ssn-or-itin-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "18c3bb23ac137e5beed92b6620e85a1d640a7729e0f466ba4fb97a249237ff61",
+      "id": "tax.us.2025.rule.ctc.withheld-tax-may-matter",
       "version": "v1"
     },
     {
@@ -6396,12 +6401,12 @@
       "version": "v1"
     },
     {
-      "checksum": "61cc13cbdb8fbdf6990eb1382472ff1218c8237bc3f1fbebe1828dda230ca35a",
+      "checksum": "52ae34a87c7cd54da0acbc2a3e65f5db191f174c248c2b03f6cb013c793b99fb",
       "id": "tax.us.2025.rule.form5695.child-credit-first",
       "version": "v1"
     },
     {
-      "checksum": "f079c6983c12eb79fac22f043fe9b0dc6e11b7bc7edcc1713e4415b17a31dd95",
+      "checksum": "bb5058acd4401dbc42fd9004a746930b8094765b314559161db4302b4c01e2c9",
       "id": "tax.us.2025.rule.form5695.clean-energy",
       "version": "v1"
     },
@@ -6446,8 +6451,8 @@
       "version": "v1"
     },
     {
-      "checksum": "4114e75deb250403414bc90594314b7cfa6bb460cc83b52f74411d37ac9f2b77",
-      "id": "tax.us.2025.rule.form5695.item.clean-energy-credit",
+      "checksum": "d8ac728276f63110798205640f2202e5471355d923c591830dcfe8ed14db09cb",
+      "id": "tax.us.2025.rule.form5695.item.clean-energy-cost",
       "version": "v1"
     },
     {
@@ -6511,7 +6516,7 @@
       "version": "v1"
     },
     {
-      "checksum": "792be3c749f14ad2e705fe939d7d4cf4ae6138b017b522ad4f0a9a855b4c5e00",
+      "checksum": "9ca3d7933316e202a190494f0b43c58f2b93169ccee784dff3b04b2c86433d59",
       "id": "tax.us.2025.rule.form5695.line13-clean-energy",
       "version": "v1"
     },
@@ -6531,7 +6536,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6fcbd0b73669cf3141bda3aec14231f4b8b2e053a5b8cc7a6710985a13352921",
+      "checksum": "7ee58693169ed82c3bda7073b1dee557f0446cb601e2bd90da536b78c86872a4",
       "id": "tax.us.2025.rule.form5695.tax-left-for-clean-energy",
       "version": "v1"
     },
@@ -6546,7 +6551,7 @@
       "version": "v1"
     },
     {
-      "checksum": "20ec051f365e21c97278f178f9f0c521ec99fe5f66825bf5e30a573cc2ece0be",
+      "checksum": "84e14b16b5c946f5de4bbb8acc0291f1295743ea3ff04b5d177e18cf44abf48e",
       "id": "tax.us.2025.rule.form5695.worksheet-b-line11",
       "version": "v1"
     },
@@ -6566,7 +6571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6466869d3250f7c863690e0c5c17455f83b491821589232461013d2e2ae86b35",
+      "checksum": "572ae5e188226e036df20526a86ef8f0fefe3b1da67abf5c1786a17e05f57466",
       "id": "tax.us.2025.rule.form5695.worksheet-b-withholding-needed",
       "version": "v1"
     },
@@ -7951,7 +7956,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ad091661314881643f4f8c3101447e0e4820708069252fa439ffed9a3da8b938",
+      "checksum": "7067ceebb02be317b656259726eb3e34a4c3a7bd7cba8229a76e4570f41fa2f6",
       "id": "tax.us.2025.rule.schedule3.line5a-clean-energy-credit",
       "version": "v1"
     },
@@ -8381,7 +8386,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9c628e334ab4d2add9cce1d3c303bd820a2bf9c2437237e3f76faa475f7f1ac7",
+      "checksum": "cb3105ec83d635127547e7483378004356d5b6132b4cd6cf6e624a75f515d8a3",
       "id": "tax.us.2025.rule.w2-box4-total",
       "version": "v2"
     },
@@ -8391,7 +8396,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a973d1809509caef4a4c88e3e03e38480f71f801ecc58498980436e380e18def",
+      "checksum": "33d108a242ed1b8f97157b0207beaf1508c5b7cc09736a0ee1ceee94b99f797d",
       "id": "tax.us.2025.rule.w2-box6-total",
       "version": "v2"
     },
@@ -9068,7 +9073,7 @@
   ],
   "packages": [
     {
-      "checksum": "e88fcfb0d2acd46b49376944c1beb256e8e54400d4294914f3cfda07dd65da15",
+      "checksum": "d2e5ed0e2710597ef7932a7b5f0e9959344847d901c3746d7137203157e7f8c5",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

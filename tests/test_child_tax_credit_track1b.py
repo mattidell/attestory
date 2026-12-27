@@ -173,10 +173,11 @@ class PartIIBComputed(unittest.TestCase):
         self.assertEqual(value(pubs, L21), 0)
         self.assertEqual(value(pubs, L27), 1875)
 
-    def test_box_6_serves_the_credit_while_form_8959_waits_for_box_5(self) -> None:
-        """Box 6 of 3,135 also means Medicare wages over 200,000, so Form 8959 needs box 5."""
+    def test_line_21_waits_for_box_5_with_form_8959(self) -> None:
+        """Box 6 of 3,135 means Medicare wages over 200,000. Form 8959, lines 7 and 22, are part of
+        line 21, and both need box 5."""
         pubs, blocked = run_current(build(wages=15000.0, children=3, base_box=(930.0, 3135.0)), "b-both")
-        self.assertEqual(value(pubs, L21), 4065)
+        self.assertNotIn(L21, pubs)
         self.assertIn("tax.us.2025.rule.schedule2-line11", str(blocked))
 
     def test_fewer_than_three_children_never_asks_box_4_or_6(self) -> None:

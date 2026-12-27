@@ -1097,7 +1097,13 @@ Each item is its own reviewed change, and each gets a logic review.
        paid back gives way, and this credit takes that tax. It is worked out only when there is
        not enough tax for both.
      - Social Security and Medicare tax withheld are asked only for three or more children and
-       earned income too low for the simpler amount.
+       earned income too low for the simpler amount to reach the most that can be paid back.
+     - That amount now counts Additional Medicare Tax, here and on Schedule 8812, line 21, where
+       it was missing.
+     - Another credit the app does not work out would come off the tax first, so this one waits
+       on that answer.
+     - A spouse with no Social Security number or ITIN stops the child tax credit, and the page
+       now says so. It gave no reason before.
      The whole of it matches a separate calculation on 400 random returns.
      Decided provisionally:
      - A home fuel cell is not worked out. It has its own limit by size, and few homes have one.
@@ -1105,6 +1111,10 @@ Each item is its own reviewed change, and each gets a logic review.
      - The person takes off rebates and the part used for business. Nothing checks either.
      - Two people who share a home and don't file together each enter what they paid.
      - The credit lowers the cost of the home for a later sale. Nothing says so yet.
+     - The costs of all kinds are rounded together. The form rounds each kind, which can differ
+       by $1.
+     - A purchase of $0, or one already known not to count, can still bring up its other
+       questions. None of them changes the credit.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1600,8 +1610,8 @@ Each item is its own reviewed change, and each gets a logic review.
   about the return, not about any one credit, and it matters only when the tax runs out. The
   worksheet for it is read only then. The child tax credit had been written as if nothing could
   come before it, and said so in a note; the note was the place to start. Two totals of tax
-  withheld waited on the schedule that used them, which would have made a circle. A total now
-  stands on its own, and whoever needs it decides when to read it.
+  withheld waited on the schedule that used them, which would have made a circle. They now wait
+  on what both users share: enough children, and earnings low enough for the totals to matter.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -12,7 +12,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ctc-sch8812-line-21",
-  "notes": "Line 21: W-2 social security tax (box 4) and Medicare tax (box 6), withheld, summed over the W-2s. Read only on the Part II-B path. Core v66 (itemization-cents, Track 4): the subtotals it adds now carry cents, so this line rounds the total once with the rounding convention. Whole-dollar subtotals give the same value as before.",
+  "notes": "Schedule 8812, line 21: Social Security and Medicare tax withheld in boxes 4 and 6 of the Forms W-2, plus Additional Medicare Tax on wages (Form 8959, line 7), less what was withheld for it (line 22). Read only when Part II-B is needed.",
   "pins": [
     {
       "id": "rounding.convention",
@@ -46,21 +46,7 @@
     },
     "op": "round",
     "value": {
-      "else": "0",
       "op": "choose",
-      "then": {
-        "args": [
-          {
-            "name": "tax.us.2025.w2.box4-total",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.w2.box6-total",
-            "op": "ref"
-          }
-        ],
-        "op": "add"
-      },
       "when": {
         "cmp": "eq",
         "left": {
@@ -69,7 +55,55 @@
         },
         "op": "compare",
         "right": 1
-      }
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule2.line11-additional-medicare-tax"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form8959.line24-withheld"
+            }
+          ]
+        },
+        "then": {
+          "op": "subtract",
+          "left": {
+            "op": "add",
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "tax.us.2025.w2.box4-total",
+                    "op": "ref"
+                  },
+                  {
+                    "name": "tax.us.2025.w2.box6-total",
+                    "op": "ref"
+                  }
+                ],
+                "op": "add"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule2.line11-additional-medicare-tax"
+              }
+            ]
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.line24-withheld"
+          }
+        },
+        "else": 0
+      },
+      "else": 0
     }
   },
   "version": "v2",

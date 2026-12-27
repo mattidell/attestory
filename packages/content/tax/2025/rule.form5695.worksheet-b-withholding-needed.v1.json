@@ -10,7 +10,8 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.ctc.sch8812.line-4",
-    "tax.us.2025.ctc.sch8812.line-12"
+    "tax.us.2025.ctc.sch8812.line-12",
+    "tax.us.2025.ctc.sch8812.line-16b"
   ],
   "pins": [],
   "when": true,
@@ -75,6 +76,18 @@
               "op": "ref",
               "name": "tax.us.2025.ctc.sch8812.line-12"
             }
+          },
+          {
+            "op": "compare",
+            "cmp": "lt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.worksheet-b-line5"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-16b"
+            }
           }
         ]
       },
@@ -88,9 +101,10 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.ctc.sch8812.line-4",
-      "tax.us.2025.ctc.sch8812.line-12"
+      "tax.us.2025.ctc.sch8812.line-12",
+      "tax.us.2025.ctc.sch8812.line-16b"
     ]
   },
   "citations": [],
-  "notes": "1 when Credit Limit Worksheet B, lines 7 to 11, are read: three or more children count, and line 5 is less than the child tax credit before its limit."
+  "notes": "1 when Credit Limit Worksheet B, lines 7 to 11, are read: three or more children count, and line 5 is less than both the child tax credit before its limit and the most that can be paid back. Otherwise they change nothing."
 }

@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "Form 5695, line 6b: 30% of what solar, wind and geothermal energy and batteries cost.",
+  "notes": "Form 5695, line 6a: what solar, wind and geothermal energy and batteries cost.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",
@@ -35,7 +35,7 @@
         },
         "reads_subject_results": [
           {
-            "symbol": "tax.us.2025.form5695.item.clean-energy-credit",
+            "symbol": "tax.us.2025.form5695.item.clean-energy-cost",
             "subject": {
               "id": "tax.us.2025.form5695.item.cost",
               "version": "v1"
@@ -53,7 +53,7 @@
           "args": [
             {
               "op": "collect",
-              "name": "tax.us.2025.form5695.item.clean-energy-credit",
+              "name": "tax.us.2025.form5695.item.clean-energy-cost",
               "source_set": "tax.us.2025.form5695.purchases"
             }
           ]

@@ -28,13 +28,31 @@
           "name": "rounding.convention"
         },
         "value": {
-          "op": "ref",
-          "name": "tax.us.2025.form5695.clean-energy"
+          "op": "multiply",
+          "left": {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "ref",
+              "name": "tax.us.2025.form5695.clean-energy"
+            }
+          },
+          "right": "0.3"
         }
       },
       {
-        "op": "ref",
-        "name": "tax.us.2025.form5695.carried-from-2024"
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.form5695.carried-from-2024"
+        }
       }
     ]
   },
@@ -48,5 +66,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 5695, line 13: this credit for 2025 and what is carried over from 2024. A fuel cell is not worked out here."
+  "notes": "Form 5695, line 13: 30% of what was paid in 2025 and what is carried over from 2024. A fuel cell is not worked out here."
 }

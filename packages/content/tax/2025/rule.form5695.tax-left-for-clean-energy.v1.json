@@ -10,35 +10,63 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.form5695.tax-left",
-    "tax.us.2025.schedule3.line5b-home-improvement-credit"
+    "tax.us.2025.schedule3.line5b-home-improvement-credit",
+    "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
   ],
   "pins": [],
   "when": true,
   "value": {
-    "op": "max",
-    "args": [
-      {
-        "op": "subtract",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.form5695.tax-left"
-        },
-        "right": {
-          "op": "ref",
-          "name": "tax.us.2025.schedule3.line5b-home-improvement-credit"
-        }
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
       },
-      0
-    ]
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.schedule3-scope.no-other-part1-credits",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": {
+      "op": "max",
+      "args": [
+        {
+          "op": "subtract",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.tax-left"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule3.line5b-home-improvement-credit"
+          }
+        },
+        0
+      ]
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.schedule3-scope.no-other-part1-credits"
+      ]
+    }
   },
   "publishes": "tax.us.2025.form5695.tax-left-for-clean-energy",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.form5695.tax-left",
-      "tax.us.2025.schedule3.line5b-home-improvement-credit"
+      "tax.us.2025.schedule3.line5b-home-improvement-credit",
+      "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
     ]
   },
   "citations": [],
-  "notes": "The tax left for this credit before the child tax credit comes off: Form 1040, line 18, less Schedule 3, lines 1 to 4 and 5b."
+  "notes": "The tax left for this credit before the child tax credit comes off: Form 1040, line 18, less Schedule 3, lines 1 to 4 and 5b. Any other credit there is not worked out, so this waits and names that answer."
 }

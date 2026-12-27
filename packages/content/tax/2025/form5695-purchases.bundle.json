@@ -134,7 +134,7 @@
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
         },
-        "description": "Everything on your list of home improvements was for a home in the United States where you lived. Insulation, doors, windows and skylights were for a main home you owned, and an energy audit was for your main home."
+        "description": "This improvement was for a home in the United States where you lived. If it was insulation, a door, a window or a skylight, it was your main home and you owned it. If it was an energy audit, it was your main home."
       }
     },
     {
@@ -171,7 +171,7 @@
           "id": "tax.us.2025.parameter.default-no",
           "version": "v1"
         },
-        "description": "Nothing on your list of home improvements was part of building a new home."
+        "description": "This improvement was not part of building a new home."
       }
     },
     {

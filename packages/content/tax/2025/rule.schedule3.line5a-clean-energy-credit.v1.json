@@ -17,13 +17,27 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "gt",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form5695.line13-clean-energy"
-      },
-      "right": 0
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.line13-clean-energy"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form5695.tax-left-for-clean-energy"
+          },
+          "right": 0
+        }
+      ]
     },
     "then": {
       "op": "choose",

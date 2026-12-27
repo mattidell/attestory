@@ -216,12 +216,6 @@ def _disp(result: Any, rule_id: str) -> dict[str, Any]:
     return next(row for row in result.forward.dispositions if row.get("artifact_id") == rule_id)
 
 
-def _blocked(res: Any) -> list[dict[str, Any]]:
-    """Every blocked row but the two totals of withheld tax, which stand unanswered until a line reads them."""
-    totals = {P + "rule.w2-box4-total", P + "rule.w2-box6-total"}
-    return [dict(row) for row in res.forward.blocked if row["artifact_id"] not in totals]
-
-
 def _waiting_on_eic_answer(result: Any) -> list[str]:
     """Every blocked rule that reads the EIC answer, apart from the rule that resolves it."""
     return [
@@ -299,7 +293,7 @@ def test_single_with_child_credit_absorbed_line_16a_zero_skips_eic_unsupported()
     effective = next(pub.finding for pub in res.forward.publications if pub.finding["symbol"] == UNSUP_EFF)
     assert effective["id"] not in pin_ids
     assert "demo.eic.no-unsupported-situations" not in pin_ids
-    assert _blocked(res) == []
+    assert res.forward.blocked == []
 
 
 def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -> None:
@@ -346,7 +340,7 @@ def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -
     )
     assert effective["id"] in {pin["id"] for pin in finding_18a["pins"]}
     assert "demo.eic.no-unsupported-situations" in {pin["id"] for pin in effective["pins"]}
-    assert _blocked(res_answered) == []
+    assert res_answered.forward.blocked == []
 
 
 def test_joint_childless_return_keeps_spouse_rules_active_and_skips_eic_unsupported() -> None:
@@ -409,7 +403,7 @@ def test_joint_with_child_requires_both_spouse_tin_and_eic_unsupported() -> None
     assert pubs[P + "ctc.sch8812.line-18a"] == "30000"
     assert pubs[P + "ctc.sch8812.line-19"] == "27500"
     assert pubs[P + "ctc.sch8812.line-20"] == "4125"
-    assert _blocked(res_answered) == []
+    assert res_answered.forward.blocked == []
 
 
 def _build_recorded_nonqualifying_child_acts(
@@ -552,4 +546,5 @@ def test_closed_roster_all_children_unclaimed_16a_and_16b_zero_skips_eic_unsuppo
     assert pubs[P + "ctc.sch8812.line-18a"] == "0"
     assert pubs[P + "ctc.sch8812.line-19"] == "0"
     assert pubs[P + "ctc.sch8812.line-20"] == "0"
-    assert [row["artifact_id"] for row in _blocked(res) if "rule.ctc" in row["artifact_id"]] == []
+    # Only the unanswered question and the earned income credit wait on it.
+    assert [row["artifact_id"] for row in res.forward.blocked if "rule.ctc" in row["artifact_id"]] == []

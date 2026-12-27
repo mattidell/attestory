@@ -19,12 +19,26 @@
       "op": "all",
       "args": [
         {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
+          "op": "all",
+          "args": [
             {
-              "op": "ref",
-              "name": "tax.us.2025.form5695.line13-clean-energy"
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form5695.line13-clean-energy"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form5695.line13-clean-energy"
+              },
+              "right": 0
             }
           ]
         },
@@ -33,7 +47,7 @@
           "cmp": "gt",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.form5695.line13-clean-energy"
+            "name": "tax.us.2025.form5695.tax-left-for-clean-energy"
           },
           "right": 0
         }

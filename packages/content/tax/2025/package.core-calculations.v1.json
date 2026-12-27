@@ -15257,7 +15257,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.form5695.item.clean-energy-credit",
+      "id": "tax.us.2025.rule.form5695.item.clean-energy-cost",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15294,6 +15294,12 @@
     },
     {
       "id": "tax.us.2025.rule.form5695.worksheet-b-withholding-needed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ctc.withheld-tax-may-matter",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15353,7 +15359,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "e88fcfb0d2acd46b49376944c1beb256e8e54400d4294914f3cfda07dd65da15",
+  "package_checksum": "d2e5ed0e2710597ef7932a7b5f0e9959344847d901c3746d7137203157e7f8c5",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

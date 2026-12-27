@@ -443,8 +443,7 @@ class ChildAndRelativeCases(unittest.TestCase):
     def test_child_tax_credit_only_return_publishes_line_19(self) -> None:
         """Two children who pass every child tax credit test, with no TIN answer.
 
-        Line 19 is the child tax credit: 2,200 each, 4,400. Nothing is blocked but the
-        two totals of withheld tax, which no line reads here.
+        Line 19 is the child tax credit: 2,200 each, 4,400. Nothing is blocked.
         """
         kids = {
             "demo-child-1": without(ctc_child(), C_TIN),
@@ -456,7 +455,7 @@ class ChildAndRelativeCases(unittest.TestCase):
             (str(row["artifact_id"]).removeprefix("tax.us.2025."), str(row["code"]))
             for row in blocked
         }
-        self.assertEqual(unexpected, {("rule.w2-box4-total", "SOURCE_SET_UNCLOSED"), ("rule.w2-box6-total", "SOURCE_SET_UNCLOSED")})
+        self.assertEqual(unexpected, set())
         self.assertEqual(int(value(pubs, LINE19)), 4400)
         self.assertEqual(int(value(pubs, COUNT_CTC)), 2)
 
