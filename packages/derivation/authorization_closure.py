@@ -346,6 +346,8 @@ def build_pinned_dependency_edges(
             for other_pin, other in corpus.items():
                 if other.get("schema") in FAMILY_BLOCK_EXPLANATION_SCHEMAS and other.get("family_id") == pin[0]:
                     pinned_dependencies.add(other_pin)
+            for entry_fact in citizen.get("entry_started_by", ()):
+                pinned_dependencies.update(bundles_for_fact.get(entry_fact, set()))
             fact_type = citizen.get("member_predicate", {}).get("fact_type")
             if isinstance(fact_type, str):
                 pinned_dependencies.update(bundles_for_fact.get(fact_type, set()))
