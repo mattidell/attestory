@@ -47,7 +47,7 @@ def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | 
     if child:
         who = {"child": r.entity("child", "eic-child", "Demo child")}
         r.member("eic.child-roster", "eic.child.relationship", who, "yes")
-        r.answer("birth-date.child", child, who)
+        r.answer(*(("ctc.child.under-17", "yes") if child == "under 17" else ("birth-date.child", child)), who)
         r.answer("ctc.child.claimed-as-dependent", claimed, who)
         r.answer("eic.child.age", "yes", who)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -210,3 +210,4 @@ def test_college_costs_are_not_asked_about_when_they_cannot_matter() -> None:
     assert _both(_model(95000, (), child=grown)) == (0, 0)
     assert _both(_model(60000, (), child=grown, status="married_filing_separately")) == (0, 0)
     assert _both(_model(60000, (), child=grown, claimed="no")) == (0, 0)
+    assert _both(_model(60000, (), child="under 17")) == (0, 0)

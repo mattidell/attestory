@@ -39,6 +39,25 @@
             "members": [
               {
                 "op": "ref",
+                "name": "tax.us.2025.ctc.child.under-17-met"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.child.under-17-met"
+            },
+            "right": 0
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
                 "name": "tax.us.2025.birth-date.child"
               }
             ]
