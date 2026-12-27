@@ -1507,8 +1507,8 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, taxable scholarships.** What is recorded for a credit is also evidence about income.
   The two were kept apart, so the return could rest on an assumption ("no taxable scholarship")
   that its own list of students contradicted. The assumption now gives way when they conflict.
-  The evidence says that somebody has income but not whose it is, so the app asks and does not
-  conclude.
+  The evidence says that somebody may have income, but not whose it is or for which year, so the
+  app asks and does not conclude.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
