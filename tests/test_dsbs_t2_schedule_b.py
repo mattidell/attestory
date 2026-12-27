@@ -295,6 +295,13 @@ class NotRequired(unittest.TestCase):
         row = _by_artifact(report)[ATTACHMENT_RULE]
         self.assertEqual(row["disposition"], "inapplicable")
 
+    def test_with_assumptions_off_the_general_answer_is_what_is_missing(self) -> None:
+        report = _run(_schedule_b_acts(box1a=None), "demo.dsbs.t2.schb.no-general-answer")
+        rows = _by_artifact(report)
+        self.assertEqual(rows[ATTACHMENT_RULE]["disposition"], "blocked")
+        self.assertEqual(rows["tax.us.2025.rule.scheduleb.part-iii-below-the-limit"]["missing"],
+                         ["tax.us.2025.scheduleb.any-foreign-account-or-trust"])
+
 
 class RequiredAndComplete(unittest.TestCase):
     """Charter Verification item 4: required-and-complete (the whole form -
@@ -544,6 +551,12 @@ class WholeFormValueContent(unittest.TestCase):
         self.assertEqual(row_set["rows"], [{"finding_id": "demo.row.box1a", "value": "2000"}])
         self.assertEqual(row_set["row_sum"], "2000")
         self.assertEqual(dividends["tie_out"], {"line_symbol": DIVIDEND_1A_SUBTOTAL, "line_value": "2000"})
+
+    def test_answers_left_over_from_an_account_name_no_obligation(self) -> None:
+        content = self._content(foreign_account="no", country="gb")
+        self.assertNotIn(COUNTRY_SYMBOL, content["answers"])
+        self.assertNotIn(FINCEN_SYMBOL, content["answers"])
+        self.assertEqual(content["named_obligations"], [])
 
     def test_yes_branch_names_fincen_obligation_never_produces_it(self) -> None:
         content = self._content(foreign_account="yes", country="gb")

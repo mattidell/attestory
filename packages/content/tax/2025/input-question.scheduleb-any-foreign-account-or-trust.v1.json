@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.scheduleb-any-foreign-account-or-trust",
-  "question": "In 2025, did you have a financial account in a foreign country or signature authority over one, or did you receive money from a foreign trust, set one up or transfer anything to one? If yes, you need Schedule B, however little interest or dividends you had.",
+  "question": "In 2025, did you have a financial interest in, or signature authority over, a financial account in a foreign country? Or did you receive a distribution of money or property from a foreign trust, or were you the grantor of, or transferor to, one? Answer yes if either is so. You then need Schedule B, however little interest or dividends you had.",
   "schema": "input-question.v1",
   "version": "v1"
 }

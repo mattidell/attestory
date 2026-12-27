@@ -257,9 +257,14 @@ def attachment_completeness(
     missing_answers: list[str] = [s for s in required_answers if s not in state.symbols]
     triggered_extra_symbols: list[str] = []
     named_obligations: list[dict[str, str]] = []
+    # An answer another branch adds counts only once that branch applies, so
+    # one left over from an earlier answer opens nothing.
+    added_by_branches = {extra["symbol"] for branch in branch_requirements for extra in branch.get("adds_required", [])}
     for branch in branch_requirements:
         when = branch["when_answer"]
         trigger_symbol = when["symbol"]
+        if trigger_symbol in added_by_branches and trigger_symbol not in triggered_extra_symbols:
+            continue
         if trigger_symbol not in state.symbols:
             # The trigger answer is itself required and already counted
             # in missing_answers; its branch cannot be evaluated without

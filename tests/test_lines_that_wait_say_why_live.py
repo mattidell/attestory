@@ -85,6 +85,8 @@ FINCEN_114 = "Do you have to file FinCEN Form 114 to report your foreign account
      ("blocked", ["In which foreign country is the financial account: Canada, the United Kingdom, Mexico, or another"])),
     (2000, {ACCOUNT: "yes", TRUST: "no", FINCEN: "no"}, ("published", [])),
     (2000, {ACCOUNT: "no", TRUST: "no"}, ("published", [])),
+    # Left over from when there was an account.
+    (2000, {ACCOUNT: "no", TRUST: "no", FINCEN: "yes"}, ("published", [])),
     # A foreign account or trust needs Schedule B, however little interest there is.
     (10, {ACCOUNT: "yes", TRUST: "no"}, ("blocked", [FINCEN_114])),
     (10, {ACCOUNT: "yes", TRUST: "no", FINCEN: "yes", "scheduleb.7b-country": "ca"}, ("published", [])),
@@ -98,6 +100,14 @@ FINCEN_114 = "Do you have to file FinCEN Form 114 to report your foreign account
 ])
 def test_schedule_b_asks_its_own_questions(interest: int, answers: dict[str, Any], expected: tuple[str, list[str]]) -> None:
     assert _schedule_b(_model(50000, answers, interest=interest)) == expected
+
+
+@pytest.mark.parametrize("interest", [0, 1500])
+def test_with_assumptions_off_schedule_b_asks_the_general_question(interest: int) -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "about-you", "value": "off"}]}}
+    disposition, [ask] = _schedule_b(_model(50000, off, interest=interest))
+    assert disposition == "blocked"
+    assert ask.startswith("In 2025, did you have a financial interest in, or signature authority over, a financial account")
 
 
 @pytest.mark.parametrize(("interest", "answers", "assumed"), [

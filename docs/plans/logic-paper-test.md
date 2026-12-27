@@ -937,8 +937,12 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - The app doesn't work out whether FinCEN Form 114 is required. The question gives the
        $10,000 test and points to the form's instructions.
-     - *Planned:* Form 3520 and Form 8938, which a foreign trust or larger foreign assets can
-       bring, are only mentioned.
+     - *Planned:* a foreign trust can bring Form 3520, which the app only mentions, and larger
+       foreign assets can bring Form 8938, which it doesn't.
+     - A general "yes" beside two specific "no" answers doesn't bring Schedule B, and nothing
+       says the answers disagree.
+     - Interest passed on to someone else brings Schedule B, and the app then asks both
+       foreign questions. The form needs them only above the limit or after a "yes".
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1399,6 +1403,10 @@ Each item is its own reviewed change, and each gets a logic review.
   - The country was asked for even when the form doesn't want it. *Fixed.*
   - The first draft let the assumption answer Schedule B's own questions above the limit.
     *Fixed* with a separate general answer.
+  - An answer about FinCEN Form 114, left over after the account answer became "no", still
+    named that duty and asked for a country. *Fixed.*
+  - With assumptions off, the schedule waited for the general answer and didn't ask it.
+    *Fixed:* a schedule now asks what the rules it waits on lack.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

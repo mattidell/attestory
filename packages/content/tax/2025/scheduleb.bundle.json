@@ -110,7 +110,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.scheduleb.any-foreign-account-or-trust",
       "version": "v1",
-      "title": "In 2025 the person had a foreign financial account, or had to do with a foreign trust, in a way Schedule B asks about. A yes means Schedule B is needed whatever the interest and dividends. Its own two questions, once answered, are used instead.",
+      "title": "In 2025 the person had a foreign financial account, or received a distribution from a foreign trust, or was the grantor of, or transferor to, one. A yes means Schedule B is needed whatever the interest and dividends. Its own two questions, once answered, are used instead.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -135,7 +135,7 @@
           "id": "tax.us.2025.parameter.default-no",
           "version": "v1"
         },
-        "description": "You had no financial account in a foreign country in 2025, no say over one, and nothing to do with a foreign trust. If you did, you need Schedule B, however little interest you had."
+        "description": "In 2025 you had no financial interest in, or signature authority over, a financial account in a foreign country, received nothing from a foreign trust, and weren't the grantor of, or transferor to, one. If any of these isn't so, you need Schedule B, however little interest you had."
       }
     }
   ]

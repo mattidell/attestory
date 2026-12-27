@@ -3436,7 +3436,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9c3bb76160f8324dcddedee8af957f1a08c81bf66024275cbaff522723fe9d68",
+      "checksum": "698f1c2de8ffe09d75c3471f0409e6ca3d264b1489d5ec983fb461a1230775f7",
       "id": "tax.us.2025.input-question.scheduleb-any-foreign-account-or-trust",
       "version": "v1"
     },
@@ -8441,7 +8441,7 @@
       "version": "v1"
     },
     {
-      "checksum": "07a39f0dd577d5c69687862d32519ff140e9e575231f321024586d496d1cf85d",
+      "checksum": "e88e5d65fdb33c14fc29ddea8c09ab6eb24c9f209baaeca3935c957d6979f855",
       "id": "tax.us.2025.scheduleb.vocabulary",
       "version": "v1"
     },
