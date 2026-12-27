@@ -448,10 +448,14 @@ class ChildAndRosterCases(unittest.TestCase):
                 self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", [CLAIM, contrary]))
                 self.assertNotIn(LINE19, pubs)
 
-    def test_a_child_not_on_the_list_is_not_counted(self) -> None:
-        pubs, _ = run_current(with_relationship(build_acts(wages=62000.0, children=kids(2)), None, child="demo-child-2"),
-                              "one-listed")
-        self.assertEqual((int(value(pubs, COUNT)), int(value(pubs, LINE19))), (1, 2200))
+    def test_a_child_with_answers_but_no_relationship_holds_up_the_count(self) -> None:
+        """The child is not on the list, but the answers show that the list lacks one."""
+        pubs, blocked = run_current(
+            with_relationship(build_acts(wages=62000.0, children=kids(2)), None, child="demo-child-2"), "one-listed")
+        self.assertNotIn(COUNT, pubs)
+        self.assertNotIn(LINE19, pubs)
+        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-child-count"))
+        self.assertEqual((row["code"], row["missing"]), ("SOURCE_SET_UNCLOSED", ["tax.us.2025.eic.child-roster"]))
 
 
 class ReturnCases(unittest.TestCase):
