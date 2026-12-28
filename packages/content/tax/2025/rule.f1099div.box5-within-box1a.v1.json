@@ -1,0 +1,66 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099div.box5-within-box1a",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.f1099div.box5-without-box1a-count",
+    "tax.us.2025.f1099div.box5-over-box1a-count"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099div.box5-without-box1a-count"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.f1099div.box1a-ordinary"
+      ]
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099div.box5-over-box1a-count"
+        },
+        "right": 0
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.f1099div.box5-section-199a-dividends"
+        ]
+      },
+      "else": 1
+    }
+  },
+  "publishes": "tax.us.2025.f1099div.box5-within-box1a",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099div.box5-without-box1a-count",
+      "tax.us.2025.f1099div.box5-over-box1a-count"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when box 5 fits in box 1a on every Form 1099-DIV. It waits for box 1a when a form has none, and names box 5 when the amounts disagree. A rule of its own, so that line 13a can still say which form is missing box 5."
+}

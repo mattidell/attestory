@@ -500,8 +500,8 @@ Each item is its own reviewed change, and each gets a logic review.
      funds pay a few REIT dividends, so the assumption cost money. New:
      - Box 5 is entered on each Form 1099-DIV. A box left blank is assumed to be $0, on
        the list, and only when there is a form. With no form there is nothing to assume.
-     - Box 5 can't be more than box 1a of the same form. One can't be saved without the
-       other agreeing, and correcting box 1a checks it again.
+     - Box 5 can't be more than box 1a of the same form. That was written down and not applied in
+       the app. *Fixed* below.
      - Line 13a is 20% of it, limited to 20% of taxable income without capital gain and
        qualified dividends (Form 8995).
      - Business and partnership income still stops the return and says why. The question
@@ -1285,7 +1285,9 @@ Each item is its own reviewed change, and each gets a logic review.
      down, but only the tests applied it. A form with more in box 1b than in box 1a moved income to
      the lower rates that was never there. Now line 3a waits and says the two boxes disagree, and
      line 13a waits for box 5. It is checked form by form, so another form's dividends don't hide
-     it. No saved return changed.
+     it. Section 199A dividends are never qualified, so boxes 1b and 5 are checked together. An
+     amount in either on a form with no box 1a asks for box 1a, even when another box is filled.
+     No saved return changed.
      Decided provisionally:
      - The amounts are kept as entered, and the lines wait. They are not refused, because either
        box can be the wrong one.
@@ -1551,9 +1553,9 @@ Each item is its own reviewed change, and each gets a logic review.
   - It was first built as one total, beside an older record of box 5 on each form that no
     line read, so the same box had two places. *Fixed.* It is recorded once, on the form.
   - An amount larger than all ordinary dividends can't be right, and nothing said so.
-    *Fixed.* It is turned away when it is entered.
+    *Fixed* later: the line waits.
   - Boxes 1b and 5 are separate parts of box 1a, so together they can't be more than it.
-    Each is checked alone. *Planned.*
+    *Fixed* later: they are checked together.
 - **Step 6, self-employment.** Each remaining answer was reversed, and the retired ones
   were checked against it.
   - Three answers could only repeat, or contradict, the answers about self-employment, a

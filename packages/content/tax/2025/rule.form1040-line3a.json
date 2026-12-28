@@ -11,7 +11,7 @@
   "requires": [
     "tax.us.2025.dividends.1b-subtotal",
     "tax.us.2025.form8814.no-child-income-on-this-return-resolved",
-    "tax.us.2025.f1099div.box1b-over-box1a-count"
+    "tax.us.2025.f1099div.box1b-within-box1a"
   ],
   "pins": [
     {
@@ -61,24 +61,18 @@
     "op": "choose",
     "when": {
       "op": "compare",
-      "cmp": "gt",
+      "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.f1099div.box1b-over-box1a-count"
+        "name": "tax.us.2025.f1099div.box1b-within-box1a"
       },
-      "right": 0
+      "right": 1
     },
     "then": {
-      "op": "block",
-      "code": "DEPENDENCY_ABSENT",
-      "missing": [
-        "tax.us.2025.f1099div.box1b-qualified"
-      ]
-    },
-    "else": {
       "op": "ref",
       "name": "tax.us.2025.dividends.1b-subtotal"
-    }
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.dividends.qualified-total",
   "blocked": {
@@ -87,5 +81,5 @@
       "tax.us.2025.dividends.1b-subtotal"
     ]
   },
-  "notes": "Form 1040 Line 3a: qualified dividends. Composes from box 1b over the closed tax.us.2025.f1099div.1b family only (ADR-0035 decisions 1-2, per-box closure independence): closed-empty publishes an honest zero, undeclared or open blocks this line independently of line 3b's box-1a family. Waits when a child's income is reported on this return, because Form 8814 can add to this line. Qualified dividends are part of ordinary dividends, so the line waits when box 1b is more than box 1a on any form."
+  "notes": "Form 1040 Line 3a: qualified dividends. Composes from box 1b over the closed tax.us.2025.f1099div.1b family only (ADR-0035 decisions 1-2, per-box closure independence): closed-empty publishes an honest zero, undeclared or open blocks this line independently of line 3b's box-1a family. Waits when a child's income is reported on this return, because Form 8814 can add to this line. Qualified dividends are part of ordinary dividends, so the line waits when box 1b is more than box 1a on any form, or box 1a is not recorded."
 }

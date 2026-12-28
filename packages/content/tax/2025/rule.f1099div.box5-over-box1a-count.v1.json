@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "How many Forms 1099-DIV have more in box 5 than in box 1a.",
+  "notes": "How many Forms 1099-DIV have more in boxes 1b and 5 than in box 1a.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",

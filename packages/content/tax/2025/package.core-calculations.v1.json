@@ -15598,6 +15598,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099div.box1b-without-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.f1099div.box1b-over-box1a",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15610,7 +15616,31 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099div.box1b-without-box1a-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box1b-within-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.f1099div.box5-form-has-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box5-without-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box5-form-has-box1b",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15628,13 +15658,25 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099div.box5-without-box1a-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box5-within-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.f1099div-box1b",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
     }
   ],
-  "package_checksum": "4866d6be4aa0d339992352f912d9d48ce49a33fac0c89d412be054c04bfb0499",
+  "package_checksum": "f69e82d9497473ccb6d6b05fa7f98cb04fed0e7d4aa36de1e982245dc547aa59",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

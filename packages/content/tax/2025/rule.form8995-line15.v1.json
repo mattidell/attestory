@@ -11,7 +11,7 @@
   "requires": [
     "tax.us.2025.dividends.box5-subtotal",
     "rounding.convention",
-    "tax.us.2025.f1099div.box5-over-box1a-count"
+    "tax.us.2025.f1099div.box5-within-box1a"
   ],
   "pins": [],
   "when": {
@@ -53,21 +53,14 @@
     "op": "choose",
     "when": {
       "op": "compare",
-      "cmp": "gt",
+      "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.f1099div.box5-over-box1a-count"
+        "name": "tax.us.2025.f1099div.box5-within-box1a"
       },
-      "right": 0
+      "right": 1
     },
     "then": {
-      "op": "block",
-      "code": "DEPENDENCY_ABSENT",
-      "missing": [
-        "tax.us.2025.f1099div.box5-section-199a-dividends"
-      ]
-    },
-    "else": {
       "op": "choose",
       "when": {
         "op": "all",
@@ -315,7 +308,8 @@
         }
       },
       "else": 0
-    }
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.form8995.line15-deduction",
   "blocked": {
@@ -331,5 +325,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of what is left of them after the loss from 2024 on line 7, and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way. Every Form 1099-DIV with box 1a needs its box 5, entered or assumed blank. Section 199A dividends are part of ordinary dividends, so the line waits when box 5 is more than box 1a on any form."
+  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of what is left of them after the loss from 2024 on line 7, and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way. Every Form 1099-DIV with box 1a needs its box 5, entered or assumed blank. Section 199A dividends are part of ordinary dividends, so the line waits when boxes 1b and 5 together are more than box 1a on any form, or box 1a is not recorded."
 }
