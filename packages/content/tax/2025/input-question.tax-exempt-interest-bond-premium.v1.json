@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.tax-exempt-interest.bond-premium",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.tax-exempt-interest-bond-premium",
+  "question": "How much bond premium comes off your tax-exempt interest for 2025? If you paid extra for a tax-exempt bond, part of the extra comes off its interest each year. Box 13 of Form 1099-INT shows it, and a Form 1099-OID can show it too. Don't count more than the interest on the same bond, or premium already taken off the interest you entered. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

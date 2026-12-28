@@ -1140,7 +1140,7 @@ Each item is its own reviewed change, and each gets a logic review.
        number, stop some lines with no reason on the page. *Fixed* next.
      - Other questions repeat. A state tax refund was asked about by two facts in the same
        words (*fixed* below). *Planned:* whether a head of household was unmarried is asked in two opposite ways.
-       Seven answers about tax-exempt interest share two questions between them.
+       Seven answers about tax-exempt interest shared two questions between them (*fixed* below).
    - *Answers that disagree. Built.* A contradiction is usually caught when an answer is
      recorded: the app shows which earlier answers the new one would replace, and records it
      only once that is confirmed. Answers sent together that contradict each other are refused.
@@ -1170,6 +1170,30 @@ Each item is its own reviewed change, and each gets a logic review.
        There is no released version to upgrade from; one would need the answer moved.
      - *Planned:* entering a taxable amount settles the line, but "no refund" still appears
        among the assumptions.
+   - *Tax-exempt interest. Built.* Form 1040, line 2a, waited on seven yes-or-no answers that
+     shared two questions. Three were about the amount: interest on a Form 1099-OID, interest on
+     no form, and bond premium. A no stopped the line, though it only needed a figure. They are
+     now two amounts: other tax-exempt interest, and bond premium. Each is $0 unless entered, as
+     an assumption on record.
+     The other four asked about Form 6251, Form 8814, and credits and deductions that count this
+     interest. None of them changes how much interest there was. The Social Security worksheet and
+     the earned income credit's investment limit already read the line, and the premium tax credit
+     is an amount the person works out on Form 8962. The rest are asked about once, where they
+     matter: any other tax on Form 1040, line 16 or 17. That question now names the alternative
+     minimum tax, Form 8814 and the other taxes that go there, and an answer that one is owed
+     stops the total tax. Before, saying "yes, I file Form 6251" stopped line 2a and left the
+     total tax standing.
+     Decided provisionally:
+     - Bond premium is one total for the year. That it can't be more than the interest on the
+       same bond is in the question. The line only checks that it doesn't go below $0.
+     - Answers recorded under the seven retired facts are not carried over.
+     - Whether to report a child's interest and dividends on Form 8814 is a choice. It is assumed
+       not taken, on record, because the return is right without it: the child files instead.
+     Left open:
+     - *Planned:* the alternative minimum tax is assumed not to apply. Most of what Form 6251
+       needs is on record, so it could be worked out instead.
+     - A test now fails if two facts are asked about in the same words. The lists of stock sales
+       are the exception: one amount, asked the same way for each kind of sale.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1681,6 +1705,11 @@ Each item is its own reviewed change, and each gets a logic review.
   place on a form, the same event can be held once for each place it touches. The event should
   carry the name. The kept fact's id still names the box; its title and its question say what
   happened.
+- **Step 6, tax-exempt interest.** A line should wait only for what changes it. Four of the
+  seven answers were about what reads the line, not what it holds. The check sat at the
+  wrong end, so it stopped an amount that was right and let through a total that was not. The
+  uses belong with the tax they affect. The other three asked whether something existed when the
+  line needed how much. Zero answers both.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

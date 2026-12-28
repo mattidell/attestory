@@ -3,14 +3,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.dividends.12-subtotal",
-      "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-      "tax.us.2025.line2a-scope.no-f1099oid-tax-exempt-resolved",
-      "tax.us.2025.line2a-scope.no-unreported-tax-exempt-resolved",
-      "tax.us.2025.line2a-scope.no-premium-adjustment-resolved",
-      "tax.us.2025.line2a-scope.no-child-income-election-resolved",
-      "tax.us.2025.line2a-scope.no-amt-form-6251-resolved",
-      "tax.us.2025.line2a-scope.no-credit-using-tax-exempt-resolved",
-      "tax.us.2025.line2a-scope.no-deduction-using-tax-exempt-resolved"
+      "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved"
     ]
   },
   "citations": [
@@ -32,7 +25,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line2a",
-  "notes": "Form 1040 line 2a successor for the bounded 2025 multi-family class: closed box-12 subtotal plus Path A (no-f1099int-tax-exempt=yes \u2192 INT contribution 0) or Path B (box-8 family closed \u2192 closed box-8 subtotal). Box-9 absence/zero is enforced at admission on each statement companion. Residual scope components remain unconditional yes. Historical @v1 (box-12-only with unconditional no-f1099int=yes) remains immutable. Line 2a is reported-but-not-directly-taxable and is never an input to line 9 or taxable-income arithmetic. Successor v3 drops the no-taxable-social-security residual because the bounded Social Security Benefits Worksheet now consumes line 2a; historical v1/v2 remain immutable. Core v66 (itemization-cents, Track 4): the subtotals it adds now carry cents, so this line rounds the total once with the rounding convention. Whole-dollar subtotals give the same value as before. v5 (answers-record-proves): the predecessor's expression; it reads the line 2a effective answer where it read the line 2a answer.",
+  "notes": "Form 1040, line 2a: tax-exempt interest from box 8 of the Forms 1099-INT, box 12 of the Forms 1099-DIV and anywhere else, less bond premium, rounded once. Nothing is taxed from this line. The Social Security worksheet and the investment income limit for the earned income credit read it.",
   "pins": [
     {
       "id": "rounding.convention",
@@ -47,49 +40,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.line2a-scope.no-amt-form-6251-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.line2a-scope.no-child-income-election-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.line2a-scope.no-credit-using-tax-exempt-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.line2a-scope.no-deduction-using-tax-exempt-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.line2a-scope.no-f1099oid-tax-exempt-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.line2a-scope.no-premium-adjustment-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.line2a-scope.no-unreported-tax-exempt-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -99,14 +50,9 @@
   "requires": [
     "rounding.convention",
     "tax.us.2025.dividends.12-subtotal",
-    "tax.us.2025.line2a-scope.no-amt-form-6251-resolved",
-    "tax.us.2025.line2a-scope.no-child-income-election-resolved",
-    "tax.us.2025.line2a-scope.no-credit-using-tax-exempt-resolved",
-    "tax.us.2025.line2a-scope.no-deduction-using-tax-exempt-resolved",
     "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-    "tax.us.2025.line2a-scope.no-f1099oid-tax-exempt-resolved",
-    "tax.us.2025.line2a-scope.no-premium-adjustment-resolved",
-    "tax.us.2025.line2a-scope.no-unreported-tax-exempt-resolved"
+    "tax.us.2025.tax-exempt-interest.bond-premium",
+    "tax.us.2025.tax-exempt-interest.other-amount"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -122,37 +68,54 @@
     },
     "op": "round",
     "value": {
+      "op": "max",
       "args": [
         {
-          "name": "tax.us.2025.dividends.12-subtotal",
-          "op": "ref"
-        },
-        {
-          "else": {
-            "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
-            "op": "ref"
-          },
-          "op": "choose",
-          "then": 0,
-          "when": {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
-                "version": "v1"
+          "op": "subtract",
+          "left": {
+            "op": "add",
+            "args": [
+              {
+                "name": "tax.us.2025.dividends.12-subtotal",
+                "op": "ref"
               },
-              "op": "category_literal",
-              "value": "yes"
-            }
+              {
+                "else": {
+                  "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
+                  "op": "ref"
+                },
+                "op": "choose",
+                "then": 0,
+                "when": {
+                  "cmp": "eq",
+                  "left": {
+                    "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
+                    "op": "ref"
+                  },
+                  "op": "categorical_compare",
+                  "right": {
+                    "fact_type": {
+                      "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+                      "version": "v1"
+                    },
+                    "op": "category_literal",
+                    "value": "yes"
+                  }
+                }
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.tax-exempt-interest.other-amount"
+              }
+            ]
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.tax-exempt-interest.bond-premium"
           }
-        }
-      ],
-      "op": "add"
+        },
+        0
+      ]
     }
   },
   "version": "v5",
@@ -161,118 +124,6 @@
       {
         "op": "require_closed",
         "source_set": "tax.us.2025.f1099div.12"
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.line2a-scope.no-f1099oid-tax-exempt-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.line2a-scope.no-f1099oid-tax-exempt",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.line2a-scope.no-unreported-tax-exempt-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.line2a-scope.no-unreported-tax-exempt",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.line2a-scope.no-premium-adjustment-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.line2a-scope.no-premium-adjustment",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.line2a-scope.no-child-income-election-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.line2a-scope.no-child-income-election",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.line2a-scope.no-amt-form-6251-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.line2a-scope.no-amt-form-6251",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.line2a-scope.no-credit-using-tax-exempt-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.line2a-scope.no-credit-using-tax-exempt",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.line2a-scope.no-deduction-using-tax-exempt-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.line2a-scope.no-deduction-using-tax-exempt",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
       },
       {
         "else": {

@@ -43,18 +43,7 @@ BOX12_FAMILY = "tax.us.2025.f1099div.12"
 BOX13_AUTH = "tax.us.2025.f1099div.box13-specified-pab-authority"
 LINE2A = "tax.us.2025.rule.form1040-line2a"
 
-# Residual scope under successor (no-f1099int is Path A/B gate, not residual).
-RESIDUAL_SCOPE_TOKENS = (
-    "no-f1099oid-tax-exempt",
-    "no-unreported-tax-exempt",
-    "no-premium-adjustment",
-    "no-child-income-election",
-    "no-taxable-social-security",
-    "no-amt-form-6251",
-    "no-credit-using-tax-exempt",
-    "no-deduction-using-tax-exempt",
-)
-ALL_SCOPE_TOKENS = ("no-f1099int-tax-exempt",) + RESIDUAL_SCOPE_TOKENS
+ALL_SCOPE_TOKENS = ("no-f1099int-tax-exempt",)
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -975,30 +964,6 @@ class LiveEvidenceCases(unittest.TestCase):
         message = str(ctx.exception).lower()
         self.assertIn("contradiction", message)
         self.assertIn("no-f1099int", message.replace("_", "-") or message)
-
-    def test_n4_oid_scope_no_blocks(self) -> None:
-        _, model = _run(
-            _b8_acts(box8_values=[80], path="B", scope={"no-f1099oid-tax-exempt": "no"}),
-            "demo.b8.n4",
-        )
-        disp = _section(model, "line-2a")["resolved"]["disposition"]
-        self.assertIn(disp, {"blocked", "guard_inapplicable"}, disp)
-
-    def test_n5_premium_scope_no_blocks(self) -> None:
-        _, model = _run(
-            _b8_acts(box8_values=[80], path="B", scope={"no-premium-adjustment": "no"}),
-            "demo.b8.n5",
-        )
-        disp = _section(model, "line-2a")["resolved"]["disposition"]
-        self.assertIn(disp, {"blocked", "guard_inapplicable"}, disp)
-
-    def test_n6_excluded_downstream_consumer_blocks(self) -> None:
-        _, model = _run(
-            _b8_acts(box8_values=[80], path="B", scope={"no-amt-form-6251": "no"}),
-            "demo.b8.n6",
-        )
-        disp = _section(model, "line-2a")["resolved"]["disposition"]
-        self.assertIn(disp, {"blocked", "guard_inapplicable"}, disp)
 
     def test_p11_line2a_changes_line9_and_taxable_income_unchanged(self) -> None:
         _, with_te = _run(

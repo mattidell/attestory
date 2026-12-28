@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.direct-ftc-scope-no-line17-schedule2-additional-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said you owe the alternative minimum tax or another tax that is added to your income tax. This return doesn't work that out."
+}

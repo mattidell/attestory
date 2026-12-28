@@ -42,14 +42,6 @@ LINE2A = "tax.us.2025.rule.form1040-line2a"
 
 SCOPE_TOKENS = (
     "no-f1099int-tax-exempt",
-    "no-f1099oid-tax-exempt",
-    "no-unreported-tax-exempt",
-    "no-premium-adjustment",
-    "no-child-income-election",
-    "no-taxable-social-security",
-    "no-amt-form-6251",
-    "no-credit-using-tax-exempt",
-    "no-deduction-using-tax-exempt",
 )
 
 def _load(name: str) -> dict[str, Any]:
@@ -580,21 +572,6 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertIn(BOX12_AMOUNT, message)
         self.assertIn(BOX13_AUTH, message)
         self.assertNotIn("6251", message.lower())
-
-    def test_n2_to_n7_scope_no_blocks_line2a(self) -> None:
-        for token in (
-            "no-f1099oid-tax-exempt",  # N3
-            "no-unreported-tax-exempt",  # N4
-            "no-premium-adjustment",  # N5
-            "no-amt-form-6251",  # N7 partial
-        ):
-            with self.subTest(token=token):
-                _, model = _run(
-                    _b12_acts(box12_values=[80], scope={token: "no"}),
-                    f"demo.b12.scope-{token}",
-                )
-                disp = _section(model, "line-2a")["resolved"]["disposition"]
-                self.assertIn(disp, {"blocked", "guard_inapplicable"}, disp)
 
     def test_answering_that_int_interest_exists_uses_the_closed_int_family(self) -> None:
         _, model = _run(

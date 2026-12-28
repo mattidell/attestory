@@ -116,7 +116,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Direct foreign-tax-credit scope component: Form 1040 line 17 / Schedule 2 additional tax affecting line 18 is absent for the bounded class. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named condition for the bounded class; no asserts the blocking condition is present.",
+      "title": "Form 1040, line 16, holds only the tax on the person's own taxable income, and line 17 is $0: no alternative minimum tax, other tax in Schedule 2, Part I, tax from Form 8814 or 4972, or other tax added on line 16. yes means none.",
       "value_schema": {
         "enum": [
           "yes",

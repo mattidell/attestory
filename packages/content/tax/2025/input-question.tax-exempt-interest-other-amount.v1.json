@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.tax-exempt-interest.other-amount",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.tax-exempt-interest-other-amount",
+  "question": "How much other tax-exempt interest did you get in 2025, such as from state or city bonds? Count interest that came on no form, and tax-exempt interest on a Form 1099-OID: box 11, and any part of box 2 that is tax-exempt. Leave out box 8 of Form 1099-INT, box 12 of Form 1099-DIV, and interest earned inside an IRA or a health savings account. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

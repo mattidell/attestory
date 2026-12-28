@@ -26,12 +26,6 @@ from tools.package_successor import load_corpus
 
 P = "tax.us.2025."
 NODES = {
-    "tax-exempt-interest": [
-        "line2a-scope.no-f1099oid-tax-exempt",
-        "line2a-scope.no-unreported-tax-exempt", "line2a-scope.no-premium-adjustment",
-        "line2a-scope.no-child-income-election", "line2a-scope.no-amt-form-6251",
-        "line2a-scope.no-credit-using-tax-exempt", "line2a-scope.no-deduction-using-tax-exempt",
-    ],
     "gambling-winnings": ["w2g-scope.no-sch1-other-income-except-w2g"],
     "return-level-lines": [
         "schedule2-partii-scope.no-line21-additional-taxes",
@@ -180,8 +174,6 @@ def test_box8_interest_reaches_line_2a_on_assumptions() -> None:
     assert line["value"] == 80
     nodes = {n["node"]: n for n in model["assumptionTree"]["nodes"].values() if "node" in n}
     assert not nodes[INT]["assumed"] and nodes[INT]["value"] == "no"
-    for suffix in NODES["tax-exempt-interest"]:
-        assert nodes[P + suffix]["assumed"]
 
 
 @pytest.mark.live

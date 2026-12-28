@@ -42,7 +42,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
     ('FTC9', 'Do you claim any other credit on Schedule 3, lines 5a or 6, such as for a home fuel cell, adoption, an electric or hybrid car, or the general business credit?',
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
-    ('FTC10', 'Does the tax on your 2025 Form 1040 line 16 include tax from a lump-sum distribution (Form 4972), or do you have any additional tax on Form 1040 line 17 (from Schedule 2)?',
+    ('FTC10', "Do you owe any of these for 2025: the alternative minimum tax (Form 6251) or another tax in Part I of Schedule 2, such as paying back advance payments of the premium tax credit; tax on a child's interest and dividends that you choose to report on your own return (Form 8814); tax on a lump-sum distribution (Form 4972); or any other tax added on Form 1040, line 16, such as paying back an education credit from an earlier year?",
      [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
     ('S1A19', 'Did you pay alimony in 2025 under a divorce or separation agreement made on or before December 31, 2018?',
      [('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base')]),
@@ -64,10 +64,6 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('schedule1-part1-scope.no-unemployment-repayment', 'abs', 'base')]),
     ('L2A1', 'Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?',
      [('line2a-scope.no-f1099int-tax-exempt', 'abs', 'base')]),
-    ('L2A2', 'Did you receive tax-exempt interest or tax-exempt original issue discount shown on a Form 1099-OID, tax-exempt interest that was not reported on any form, or have an adjustment for bond premium or acquisition premium on tax-exempt bonds?',
-     [('line2a-scope.no-f1099oid-tax-exempt', 'abs', 'base'), ('line2a-scope.no-unreported-tax-exempt', 'abs', 'base'), ('line2a-scope.no-premium-adjustment', 'abs', 'base')]),
-    ('L2A3', "Does your 2025 return include Form 6251 (alternative minimum tax), Form 8814 (election to report your child's interest and dividends), or a credit or deduction that counts your tax-exempt interest as part of your income?",
-     [('line2a-scope.no-amt-form-6251', 'abs', 'base'), ('line2a-scope.no-credit-using-tax-exempt', 'abs', 'base'), ('line2a-scope.no-deduction-using-tax-exempt', 'abs', 'base'), ('line2a-scope.no-child-income-election', 'abs', 'base')]),
     ('DEP1', 'Can someone else claim you (or your spouse, on a joint return) as a dependent on their 2025 return?',
      [('standard-deduction.can-be-claimed-as-dependent', 'pos', 'base')]),
     ('DEP2', 'Is someone else claiming you (or your spouse, on a joint return) as a dependent on their 2025 return?',
@@ -179,7 +175,7 @@ def run(case: str, core: str = "v73") -> str:
         ret, _, facts = rest.partition(":")
         acts = withheld(facts.split(","), ret)
     elif kind == "box2+scope":
-        acts = drop(c.base_return(), P + "w2.box2-withholding", P + "line2a-scope.no-amt-form-6251")
+        acts = drop(c.base_return(), P + "w2.box2-withholding", P + "line2a-scope.no-f1099int-tax-exempt")
     else:
         raise KeyError(case)
     return json.dumps(run_model(acts, f"demo.saq.{abs(hash(case)) % 10**8}.{core}", core), sort_keys=True)
@@ -227,21 +223,13 @@ for _gid, _text, _members in GROUPS:
 
 
 class SeveralFactsOfOneGroup(unittest.TestCase):
-    def test_a_group_question_is_shown_once_when_every_member_is_missing(self) -> None:
-        members = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["L2A3"]]
-        self.assertEqual(len(members), 4)
-        got = lines_with(loaded("withhold:base:" + ",".join(members)))
-        self.assertTrue(got)
-        for line, reasons in got.items():
-            self.assertEqual(reasons, [SENTENCE["L2A3"]], line)
-
     def test_two_groups_missing_together_name_both_sorted_where_a_line_waits_on_both(self) -> None:
         a = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1C"]]
-        b = ["line2a-scope.no-amt-form-6251"]
+        b = ["line2a-scope.no-f1099int-tax-exempt"]
         got = lines_with(loaded("withhold:base:" + ",".join(a + b)))
-        both = sorted([SENTENCE["S1C"], SENTENCE["L2A3"]])
+        both = sorted([SENTENCE["S1C"], SENTENCE["L2A1"]])
         self.assertIn(both, got.values())
-        self.assertLessEqual({tuple(r) for r in got.values() if r}, {tuple(both), (SENTENCE["S1C"],), (SENTENCE["L2A3"],)})
+        self.assertLessEqual({tuple(r) for r in got.values() if r}, {tuple(both), (SENTENCE["S1C"],), (SENTENCE["L2A1"],)})
         self.assertTrue(all(got.values()))
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
@@ -250,11 +238,11 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_names_both(self) -> None:
-        acts = drop(c.base_return(), "rounding.convention", P + "line2a-scope.no-amt-form-6251")
+        acts = drop(c.base_return(), "rounding.convention", P + "line2a-scope.no-f1099int-tax-exempt")
         got = lines_with(run_model_json(acts, "demo.saq.rounding-and-scope"))
         rounding = ("This return rounds every amount to whole dollars: under 50 cents is dropped, and 50 cents or more goes up. "
                     "It has no other way to round. Confirm this to go on.")
-        self.assertEqual({sentence for reasons in got.values() for sentence in reasons or ()}, {rounding, SENTENCE["L2A3"]})
+        self.assertEqual({sentence for reasons in got.values() for sentence in reasons or ()}, {rounding, SENTENCE["L2A1"]})
 
 
 def run_model_json(acts: list[dict[str, object]], name: str) -> dict[str, Any]:
@@ -264,7 +252,7 @@ def run_model_json(acts: list[dict[str, object]], name: str) -> dict[str, Any]:
 class MixedWithAnAmount(unittest.TestCase):
     def test_a_line_waiting_on_a_missing_amount_and_a_scope_answer_names_both_sorted(self) -> None:
         got = lines_with(loaded("box2+scope"))
-        w2, scope = miq.QUESTION["w2.box2-withholding"], SENTENCE["L2A3"]
+        w2, scope = miq.QUESTION["w2.box2-withholding"], SENTENCE["L2A1"]
         self.assertEqual(got["25a"], [w2])
         self.assertEqual(got["2a"], [scope])
         both = sorted([w2, scope])
@@ -292,8 +280,8 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 43)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 48)
+        self.assertEqual(len(GROUPS), 41)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 41)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -403,8 +391,19 @@ class Polarity(unittest.TestCase):
     def facts(self) -> list[tuple[str, str]]:
         return [(f, pol) for _, _, ms in GROUPS for f, pol, _ in ms if pol != "choice"]
 
-    def test_there_are_47_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 47)
+    def test_no_two_facts_are_asked_about_in_the_same_words(self) -> None:
+        corpus = miq._corpus()
+        asked: dict[str, set[str]] = {}
+        for pin in core_v1.package()["members"]:
+            if pin["role"] == "input-question":
+                body = corpus[(pin["id"], pin["version"])]
+                asked.setdefault(body["question"], set()).add(body["fact_type"]["id"])
+        # The lists of sales on Forms 1099-B and 8949 hold the same amount for each kind of sale.
+        repeats = [facts for facts in asked.values() if len(facts) > 1 and not all(f.endswith("-txn") for f in facts)]
+        self.assertEqual(repeats, [])
+
+    def test_there_are_40_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 40)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:

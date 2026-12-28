@@ -33,7 +33,6 @@ P = ccr.P
 SCOPE = P + "f1098-scope.no-mortgage-statement"
 INT = P + "line2a-scope.no-f1099int-tax-exempt"
 ELECTION = P + "direct-ftc.election"
-OID = P + "line2a-scope.no-f1099oid-tax-exempt"
 EXC = (
     P + "exception1.only-box2a-capital-gains",
     P + "exception1.no-capital-losses",
@@ -42,7 +41,6 @@ EXC = (
 )
 M1 = "Did you receive a Form 1098"
 FTC = "Do you want to claim the foreign tax on your Forms 1099-DIV as a credit"
-OID_Q = "Form 1099-OID"
 EXC_Q = "box 2b, 2c or 2d"
 LINE12E = P + "deductions.line-12e"
 LINE8A = P + "schedule-a.line8a"
@@ -97,10 +95,6 @@ def _acts(kind: str) -> list[dict[str, object]]:
         return ccr.add_foreign_tax_1099div(_return(joint=True), [700.0])
     if kind == "l2a-proved":
         return miq.drop(ccr.add_tax_exempt_interest_1099int(_return(), [125.0]), INT)
-    if kind == "oid-silent":
-        return miq.drop(_return(), OID)
-    if kind == "oid-box1":
-        return miq.drop(ccr._record_members(_return(), P + "f1099oid.b1", [75.0], tag="oid1"), OID)
     if kind == "exc-silent":
         return miq.drop(_return(), *EXC)
     if kind == "exc-box2a":
@@ -232,6 +226,6 @@ def test_foreign_tax_above_the_limit_waits_on_the_choice() -> None:
         assert (row["code"], row["missing"]) == ("DEPENDENCY_INVALID", [ELECTION])
 
 
-def test_oid_and_exception_1_still_ask() -> None:
-    for kind, fragment in (("oid-silent", OID_Q), ("oid-box1", OID_Q), ("exc-silent", EXC_Q), ("exc-box2a", EXC_Q)):
+def test_exception_1_still_asks() -> None:
+    for kind, fragment in (("exc-silent", EXC_Q), ("exc-box2a", EXC_Q)):
         assert _asks(go(kind), fragment), kind
