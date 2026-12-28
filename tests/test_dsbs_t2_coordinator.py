@@ -268,6 +268,7 @@ class Line3a3bAndLine9Values(unittest.TestCase):
         self.family_1b = core_v1.load_content("family.f1099div-1b.json")
         self.mapping_1a = core_v1.load_content("closure-mapping.f1099div-1a.json")
         self.mapping_1b = core_v1.load_content("closure-mapping.f1099div-1b.json")
+        self.no_child_income = core_v1.load_content("rule.form8814.no-child-income-on-this-return-resolved.v1.json")
         self.subtotal_1a = core_v1.load_content("rule.f1099div-1a-subtotal.json")
         self.subtotal_1b = core_v1.load_content("rule.f1099div-1b-subtotal.json")
         self.line3a = core_v1.load_content("rule.form1040-line3a.json")
@@ -277,12 +278,13 @@ class Line3a3bAndLine9Values(unittest.TestCase):
     def _context(self, sources: list[SourceFact]) -> RunContext:
         return RunContext(
             run_id="demo.dsbs.t2.values",
-            rules=[self.subtotal_1a, self.subtotal_1b, self.line3a, self.line3b, self.line9],
+            rules=[self.no_child_income, self.subtotal_1a, self.subtotal_1b, self.line3a, self.line3b, self.line9],
             parameters={},
             canon=self.canon,
             inputs=[
                 InputFinding("rounding.convention", "half_up", "demo.round", "input"),
                 InputFinding("tax.us.2025.f1099div.boxes-on-forms", 1, "demo.boxes-on-forms", "input"),
+                InputFinding("tax.us.2025.form8814.no-child-income-on-this-return", "yes", "demo.no-child-income", "input"),
                 # Line 9's other lines are zero, so its value is line 3b alone.
                 *(
                     InputFinding(symbol, "0", f"demo.zero.{index}", "input")
@@ -290,6 +292,7 @@ class Line3a3bAndLine9Values(unittest.TestCase):
                 ),
             ],
             sources=sources,
+            fact_types=core_v1.load_content("direct-ftc-scope.bundle.json")["fact_types"],
             adoption_pin={"role": "adoption", "id": core_v1.PACKAGE_ID, "version": core_v1.PACKAGE_VERSION},
             governance_pins=[],
             family_declarations=[self.family_1a, self.family_1b],
