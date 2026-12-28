@@ -1162,8 +1162,8 @@ Each item is its own reviewed change, and each gets a logic review.
        says so, and the lines below it give no reason.
    - *One answer about a state tax refund. Built.* Two facts held the same answer, whether a
      refund, credit or offset of state or local income tax was received in 2025. Schedule 1,
-     line 1, read both, so a no to either was needed only once and a yes was needed twice. One
-     is left. No saved return changed.
+     line 1, read both: "no refund" had to be on record twice before the line was $0, and a
+     refund on either led to the next question. One is left. No saved return changed.
      Decided provisionally:
      - An answer recorded only under the retired question is not carried over. With ordinary
        answers assumed, a "yes, I had a refund" there becomes an assumed "none", on record.
