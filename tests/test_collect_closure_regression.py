@@ -139,6 +139,7 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "f1099b.covered-lt",
         "f1099b.covered-st",
         "f1099int.b8",
+        "f1099int.b9",  # read unconfirmed only to notice an amount beside "I have none"; the total waits
         "form8863.student-roster",  # line 8r asks when one student is counted; no amount
         "w2-box2",
         "w2-box4",

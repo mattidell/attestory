@@ -59,48 +59,9 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "User-attested closure of the Form 1099-DIV box-12 source family for 2025, keyed on the family membership horizon current at attestation (ADR-0017): true asserts every furnished 1099-DIV box-12 amount is recorded as of that horizon. This claim covers box 12 only \u2014 never boxes 1a/1b/2a, residual recorded boxes, or Form 1040 line 2a completeness. A later membership transition displaces this closure through horizon succession; re-attestation on the successor horizon is required.",
+      "title": "User-attested closure of the Form 1099-DIV box-12 source family for 2025, keyed on the family membership horizon current at attestation (ADR-0017): true asserts every furnished 1099-DIV box-12 amount is recorded as of that horizon. This claim covers box 12 only — never boxes 1a/1b/2a, residual recorded boxes, or Form 1040 line 2a completeness. A later membership transition displaces this closure through horizon succession; re-attestation on the successor horizon is required.",
       "value_schema": {
         "type": "boolean"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.f1099div.box13-specified-pab-authority",
-      "identity_keys": [
-        {
-          "entity_kind": "tax.us.dividend-payer",
-          "kind": "entity",
-          "name": "payer"
-        },
-        {
-          "entity_kind": "tax.us.1099div-statement",
-          "kind": "entity",
-          "name": "statement"
-        },
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Explicit companion authority for Form 1099-DIV box 13 (specified private activity bond interest dividends) on the same logical statement as a box-12 member. Only explicit null (absent) or numeric zero is admissible on the bounded line-2a route. A nonzero value is a hard admission block and never creates Form 6251 or AMT input. This is an authority witness, not a composed amount.",
-      "value_schema": {
-        "anyOf": [
-          {
-            "type": "null"
-          },
-          {
-            "const": 0
-          }
-        ]
       },
       "version": "v1"
     }

@@ -1583,10 +1583,6 @@ _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("tax.us.2025.f1098e.box1-student-loan-interest",
       "tax.us.2025.f1098e.box2-checked-authority"),
      "tax.us.2025.f1098e.1"),
-    ("companion-presence f1099div box12/box13",
-     ("tax.us.2025.f1099div.box12-exempt-interest-dividends",
-      "tax.us.2025.f1099div.box13-specified-pab-authority"),
-     "tax.us.2025.f1099div.box12"),
     ("companion-presence f1099div box7/box8+box1a",
      ("tax.us.2025.f1099div.box7-foreign-tax-paid",
       "tax.us.2025.f1099div.box8-country-companion",
@@ -1596,10 +1592,6 @@ _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("tax.us.2025.f1099g.box1-unemployment",
       "tax.us.2025.f1099g.box4-federal-withholding-authority"),
      "tax.us.2025.f1099g.box1"),
-    ("companion-presence f1099int box8/box9",
-     ("tax.us.2025.f1099int.box8-tax-exempt-interest",
-      "tax.us.2025.f1099int.box9-specified-pab-authority"),
-     "tax.us.2025.f1099int.box8"),
     ("companion-presence + equality f1099r IRA",
      ("tax.us.2025.f1099r.ira-box1-taxable-distribution",
       "tax.us.2025.f1099r.ira-box2a-taxable-amount",
@@ -1620,6 +1612,14 @@ _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("tax.us.2025.f1099div.box1b-qualified",
       "tax.us.2025.f1099div.box1a-ordinary"),
      "tax.us.2025.f1099div"),
+    ("subset f1099div box13 <= box12",
+     ("tax.us.2025.f1099div.box13-private-activity-bond-interest",
+      "tax.us.2025.f1099div.box12-exempt-interest-dividends"),
+     "tax.us.2025.f1099div.box12"),
+    ("subset f1099int box9 <= box8",
+     ("tax.us.2025.f1099int.box9-private-activity-bond-interest",
+      "tax.us.2025.f1099int.box8-tax-exempt-interest"),
+     "tax.us.2025.f1099int.box8"),
     ("subset f1099div box5 <= box1a",
      ("tax.us.2025.f1099div.box5-section-199a-dividends",
       "tax.us.2025.f1099div.box1a-ordinary"),
@@ -1869,21 +1869,21 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         self.assertEqual(sorted(member_fenced), [
             "tax.us.2025.f1098e.box1-student-loan-interest",
             "tax.us.2025.f1099div.box12-exempt-interest-dividends",
+            "tax.us.2025.f1099div.box13-private-activity-bond-interest",
             "tax.us.2025.f1099div.box1a-ordinary",
             "tax.us.2025.f1099div.box1b-qualified",
             "tax.us.2025.f1099div.box5-section-199a-dividends",
             "tax.us.2025.f1099div.box7-foreign-tax-paid",
             "tax.us.2025.f1099g.box1-unemployment",
             "tax.us.2025.f1099int.box8-tax-exempt-interest",
+            "tax.us.2025.f1099int.box9-private-activity-bond-interest",
             "tax.us.2025.f1099r.ira-box1-taxable-distribution",
             "tax.us.2025.ssa1099.box5-net-benefits",
         ])
         self.assertEqual(sorted(invariant_fenced), [
             "tax.us.2025.f1098e.box2-checked-authority",
-            "tax.us.2025.f1099div.box13-specified-pab-authority",
             "tax.us.2025.f1099div.box8-country-companion",
             "tax.us.2025.f1099g.box4-federal-withholding-authority",
-            "tax.us.2025.f1099int.box9-specified-pab-authority",
             "tax.us.2025.f1099r.box2b-not-determined",
             "tax.us.2025.f1099r.distribution-code",
             "tax.us.2025.f1099r.ira-box2a-taxable-amount",
@@ -1902,7 +1902,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         retraction is refused above, so no longer order can exist. The
         richest relation's 42 ordered pairs are executed as the empirical
         backstop for that argument."""
-        label, types, family = _RELATION_GROUPS[6]
+        label, types, family = next(g for g in _RELATION_GROUPS if "ssa1099" in g[0])
         self.assertIn("ssa1099", label)
         acts, finding_ids, _, nxt = self._build(types, family)
         admitted_pairs = [
@@ -1917,7 +1917,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         order of *retractions*' rather than 'unreachable'. Withdrawing the
         subordinate through the declared member-transition route - the same
         route refusal 5 names - makes every companion retractable."""
-        label, types, family = _RELATION_GROUPS[6]
+        label, types, family = next(g for g in _RELATION_GROUPS if "ssa1099" in g[0])
         acts, finding_ids, fact_ids, nxt = self._build(types, family)
         subordinate = "tax.us.2025.ssa1099.box5-net-benefits"
         removal = act(nxt, "member-transition", {
@@ -1937,7 +1937,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         """The other mitigation, and the reason the third set is narrower
         than 'the user cannot change this answer': only withdrawal-to-no-
         answer is blocked. Every fenced participant can still be corrected."""
-        label, types, family = _RELATION_GROUPS[6]
+        label, types, family = next(g for g in _RELATION_GROUPS if "ssa1099" in g[0])
         acts, _, fact_ids, nxt = self._build(types, family)
         for type_id in types:
             if type_id in self.registry.family_member_predicates:

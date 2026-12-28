@@ -109,18 +109,15 @@ def _citations(model: dict[str, Any], pins: set[str]) -> list[tuple[str, str]]:
     ("wages", "rounding.convention", 18, "How amounts were rounded for 2025 federal income tax"),
     ("tax-exempt-interest", "tax.us.2025.f1099int.box8-tax-exempt-interest", 1,
      "The tax-exempt interest amount in Form 1099-INT box 8"),
-    ("tax-exempt-interest", "tax.us.2025.f1099int.box9-specified-pab-authority", 1,
-     "Whether Form 1099-INT box 9 was blank or zero"),
-    ("tax-exempt-interest", "tax.us.2025.f1099div.box13-specified-pab-authority", 1,
-     "Whether Form 1099-DIV box 13 was blank or zero"),
+    ("tax-exempt-interest", "tax.us.2025.f1099int.box9-private-activity-bond-interest", 1,
+     "The private activity bond interest in box 9 of your Form 1099-INT"),
+    ("tax-exempt-interest", "tax.us.2025.f1099div.box13-private-activity-bond-interest", 1,
+     "The private activity bond interest in box 13 of your Form 1099-DIV"),
     ("children", "tax.us.2025.ctc.child.under-17", 3, "Whether this child was under 17 at the end of 2025"),
 ])
 def test_demo_citation_shows_exact_package_name(demo: str, fact_type: str, count: int, name: str) -> None:
     acts = _demo(demo)
     pins = _pins(acts, fact_type)
-    if fact_type.endswith("-specified-pab-authority"):
-        assert [finding["value"] for act in acts if (finding := act_finding(act))
-                if finding["id"] in pins] == [None]
     run = rr.saved_output(CORE, acts, "demo.citation-name.control")
     assert run["outcome"] == "success"
     citations = _citations(run["model"], pins)

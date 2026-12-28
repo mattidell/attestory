@@ -15,6 +15,7 @@
     "tax.us.2025.schedule1.line1-taxable-refunds",
     "tax.us.2025.other-income.tax-refund",
     "tax.us.2025.form6251.line2a-taxes-or-standard-deduction",
+    "tax.us.2025.form6251.line2g-private-activity-bonds",
     "tax.us.2025.form6251.no-other-adjustments-resolved",
     "rounding.convention"
   ],
@@ -83,6 +84,10 @@
         {
           "op": "ref",
           "name": "tax.us.2025.form6251.line2a-taxes-or-standard-deduction"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.line2g-private-activity-bonds"
         }
       ]
     },
@@ -104,6 +109,7 @@
       "tax.us.2025.schedule1.line1-taxable-refunds",
       "tax.us.2025.other-income.tax-refund",
       "tax.us.2025.form6251.line2a-taxes-or-standard-deduction",
+      "tax.us.2025.form6251.line2g-private-activity-bonds",
       "tax.us.2025.form6251.no-other-adjustments-resolved",
       "rounding.convention"
     ]
@@ -114,5 +120,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 6251, lines 1a to 3 added up: adjusted gross income less deductions, leaving out the deduction for people 65 or older, plus line 2a and less taxable refunds of tax (line 2b). Everything else on lines 2c to 3 is an answer."
+  "notes": "Form 6251, lines 1a to 3 added up: adjusted gross income less deductions, leaving out the deduction for people 65 or older, plus line 2a and less taxable refunds of tax (line 2b). Private activity bond interest is added (line 2g). Everything else on lines 2c to 3 is an answer."
 }

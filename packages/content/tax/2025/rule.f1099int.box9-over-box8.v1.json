@@ -1,0 +1,88 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099int.box9-over-box8",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099int.box9-private-activity-bond-interest",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099int.box9-private-activity-bond-interest",
+    "tax.us.2025.f1099int.box9-form-has-box8"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099int.box9-private-activity-bond-interest"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099int.box9-form-has-box8"
+        },
+        "right": 0
+      },
+      "then": 1,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099int.box8-tax-exempt-interest"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099int.box9-private-activity-bond-interest"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099int.box8-tax-exempt-interest"
+            }
+          },
+          "then": 0,
+          "else": 1
+        },
+        "else": 0
+      }
+    }
+  },
+  "publishes": "tax.us.2025.f1099int.box9-over-box8",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099int.box9-private-activity-bond-interest",
+      "tax.us.2025.f1099int.box9-form-has-box8"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when box 9 of one Form 1099-INT is more than box 8, which it is part of, or has an amount when box 8 is not recorded."
+}

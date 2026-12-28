@@ -36,11 +36,9 @@ SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 BOX8_AMOUNT = "tax.us.2025.f1099int.box8-tax-exempt-interest"
 BOX8_CLOSURE = "tax.us.2025.f1099int.b8.source-closure"
 BOX8_FAMILY = "tax.us.2025.f1099int.b8"
-BOX9_AUTH = "tax.us.2025.f1099int.box9-specified-pab-authority"
 BOX12_AMOUNT = "tax.us.2025.f1099div.box12-exempt-interest-dividends"
 BOX12_CLOSURE = "tax.us.2025.f1099div.12.source-closure"
 BOX12_FAMILY = "tax.us.2025.f1099div.12"
-BOX13_AUTH = "tax.us.2025.f1099div.box13-specified-pab-authority"
 LINE2A = "tax.us.2025.rule.form1040-line2a"
 
 ALL_SCOPE_TOKENS = ("no-f1099int-tax-exempt",)
@@ -137,13 +135,11 @@ def _finding_fact_id(act: dict[str, object]) -> str:
 def _b8_acts(
     *,
     box8_values: list[float] | None = None,
-    box9_values: list[object] | None = None,
     close_box8: bool = True,
     box12_values: list[float] | None = None,
     close_box12: bool = True,
     path: str = "B",
     scope: dict[str, str] | None = None,
-    include_box9: bool = True,
     wages: float = 90000,
 ) -> list[dict[str, object]]:
     """Production-shaped act log on core v1 for the multi-family line-2a route.
@@ -153,8 +149,6 @@ def _b8_acts(
     """
     if box8_values is None:
         box8_values = [80.0] if path == "B" else []
-    if box9_values is None:
-        box9_values = [None] * max(1, len(box8_values))
     if box12_values is None:
         box12_values = [] if path == "B" else [100.0]
 
@@ -167,10 +161,8 @@ def _b8_acts(
     stripped_prefixes = (
         BOX8_AMOUNT + "|",
         BOX8_CLOSURE + "|",
-        BOX9_AUTH + "|",
         BOX12_AMOUNT + "|",
         BOX12_CLOSURE + "|",
-        BOX13_AUTH + "|",
         "tax.us.2025.line2a-scope.",
     )
     acts: list[dict[str, object]] = []
@@ -244,16 +236,6 @@ def _b8_acts(
                 }
             },
         )
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    f"demo.b12.finding.box13.{index}",
-                    f"{BOX13_AUTH}|payer={payer},statement={stmt},tax-year=2025",
-                    None,
-                )
-            },
-        )
         next_b12 = f"demo.b12.h{index + 1}"
         add(
             "member-transition",
@@ -321,17 +303,6 @@ def _b8_acts(
                     }
                 },
             )
-            if include_box9:
-                add(
-                    "assertion",
-                    {
-                        "finding": _attested(
-                            f"demo.b8.finding.box9.{index}",
-                            f"{BOX9_AUTH}|payer={payer},statement={stmt},tax-year=2025",
-                            box9_values[index] if index < len(box9_values) else None,
-                        )
-                    },
-                )
             next_horizon = f"demo.b8.h{index + 1}"
             add(
                 "member-transition",
@@ -423,21 +394,6 @@ class CitizenContractCases(unittest.TestCase):
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(-1, amount["value_schema"])
 
-    def test_box9_admits_only_absent_or_zero(self) -> None:
-        bundle = _load("f1099int-box8.bundle.json")
-        auth = next(ft for ft in bundle["fact_types"] if ft["id"] == BOX9_AUTH)
-        jsonschema.validate(None, auth["value_schema"])
-        jsonschema.validate(0, auth["value_schema"])
-        with self.assertRaises(jsonschema.ValidationError):
-            jsonschema.validate(5, auth["value_schema"])
-
-    def test_companion_pair_registered_on_domain_and_registry(self) -> None:
-        reg = tax_registry()
-        self.assertEqual(
-            domain_companion_presence_pairs()[BOX8_AMOUNT],
-            BOX9_AUTH,
-        )
-        self.assertEqual(reg.companion_presence_pairs[BOX8_AMOUNT], BOX9_AUTH)
 
 
 class PackageExclusivityCases(unittest.TestCase):
@@ -655,61 +611,6 @@ class LiveEvidenceCases(unittest.TestCase):
         )
         self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 180)
 
-    def test_p6_box9_null_admissible(self) -> None:
-        _, model = _run(
-            _b8_acts(box8_values=[25], box9_values=[None], path="B"), "demo.b8.p6"
-        )
-        self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 25)
-
-    def test_p7_box9_zero_admissible(self) -> None:
-        _, model = _run(
-            _b8_acts(box8_values=[25], box9_values=[0], path="B"), "demo.b8.p7"
-        )
-        self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 25)
-
-    def test_n1_missing_box9_companion_rejected_on_live_path(self) -> None:
-        acts = _b8_acts(box8_values=[80], include_box9=False, path="B")
-        with self.assertRaises(FindingModelError) as ctx:
-            with TemporaryDirectory() as tmp:
-                live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id="demo.b8.n1-missing",
-                    governance_pins=[],
-                    surface=_surface(),
-                    output_name="out.json",
-                )
-        message = str(ctx.exception)
-        self.assertIn("companion presence violated", message)
-        self.assertIn(BOX8_AMOUNT, message)
-        self.assertIn(BOX9_AUTH, message)
-        self.assertNotIn("6251", message.lower())
-
-    def test_n2_nonzero_box9_rejected_without_form_6251(self) -> None:
-        acts = _b8_acts(box8_values=[80], box9_values=[5], path="B")
-        with self.assertRaises(FindingModelError) as ctx:
-            with TemporaryDirectory() as tmp:
-                live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id="demo.b8.n2",
-                    governance_pins=[],
-                    surface=_surface(),
-                    output_name="out.json",
-                )
-        message = str(ctx.exception).lower()
-        self.assertNotIn("6251", message)
-
     def test_n3_open_box8_under_path_b_blocks(self) -> None:
         _, model = _run(
             _b8_acts(box8_values=[80], close_box8=False, path="B"), "demo.b8.n3"
@@ -745,19 +646,6 @@ class LiveEvidenceCases(unittest.TestCase):
                         "kind": "tax.us.1099int-statement",
                         "label": "Synthetic late box-8 statement",
                     }
-                },
-            )
-        )
-        acts.append(
-            _act(
-                len(acts),
-                "assertion",
-                {
-                    "finding": _attested(
-                        "demo.b8.finding.box9.late",
-                        f"{BOX9_AUTH}|payer=demo.b8.payer.late,statement=demo.b8.stmt.late,tax-year=2025",
-                        None,
-                    )
                 },
             )
         )
@@ -830,40 +718,6 @@ class LiveEvidenceCases(unittest.TestCase):
         _, model = _run(acts, "demo.b8.p9")
         self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 95)
 
-    def test_box9_correction_displaces_line2a(self) -> None:
-        """Same-statement box-9 null→0 re-derives line 2a (ADR-0010 companion pin)."""
-        acts = _b8_acts(box8_values=[80], path="B", box9_values=[None])
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-        _, first = _run(acts, "demo.b8.box9-disp-1")
-        section1 = _section(first, "line-2a")
-        self.assertEqual(section1["resolved"]["value"], 80)
-        id1 = _derived_id(section1)
-
-        acts.append(
-            _act(
-                len(acts),
-                "assertion",
-                {
-                    "finding": _attested(
-                        "demo.b8.finding.box9.corrected",
-                        f"{BOX9_AUTH}|payer=demo.b8.payer.0,statement=demo.b8.stmt.0,tax-year=2025",
-                        0,
-                    )
-                },
-            )
-        )
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-        _, second = _run(acts, "demo.b8.box9-disp-2")
-        section2 = _section(second, "line-2a")
-        self.assertEqual(section2["resolved"]["value"], 80)
-        id2 = _derived_id(section2)
-        self.assertNotEqual(id1, id2, "box-9 correction must re-derive line 2a")
-        # Intermediate subtotal (or presentation) must pin the corrected companion.
-        blob = json.dumps(second)
-        self.assertIn("demo.b8.finding.box9.corrected", blob)
-
     def test_p10_path_switch_displaces(self) -> None:
         """One act log: Path A → Path B by correcting the INT absence declaration."""
         acts = _b8_acts(
@@ -929,7 +783,7 @@ class LiveEvidenceCases(unittest.TestCase):
                 finding_raw = pl.get("finding")
                 finding = finding_raw if isinstance(finding_raw, dict) else {}
                 fact_id = str(finding.get("fact_id") or "")
-                if fact_id.startswith(BOX8_AMOUNT) or fact_id.startswith(BOX9_AUTH) or fact_id.startswith(BOX8_CLOSURE):
+                if fact_id.startswith(BOX8_AMOUNT) or fact_id.startswith(BOX8_CLOSURE):
                     acts.append(dict(act))
                 continue
         for index, act in enumerate(acts):
@@ -1099,7 +953,7 @@ class LiveEvidenceCases(unittest.TestCase):
 
 
 class CompanionProvenanceFailClosedCases(unittest.TestCase):
-    """Companion pin edges must fail closed (shared box-9 / box-13 path)."""
+    """Companion pin edges must fail closed, shown with a synthetic pair."""
 
     def test_runner_fails_closed_when_box13_companion_source_missing(self) -> None:
         """Generic pin path: collecting box-12 without a same-statement box-13 source stops."""
@@ -1109,7 +963,7 @@ class CompanionProvenanceFailClosedCases(unittest.TestCase):
         from packages.derivation.source_authority import SourceAuthorityError
 
         box12 = "tax.us.2025.f1099div.box12-exempt-interest-dividends"
-        box13 = "tax.us.2025.f1099div.box13-specified-pab-authority"
+        box13 = "demo.f1099div.box13-companion"
         suffix = "payer=demo.b12.payer.0,statement=demo.b12.stmt.0,tax-year=2025"
         ctx = RunContext(
             run_id="demo.b12.companion-pin-fail-closed",
@@ -1148,7 +1002,7 @@ class CompanionProvenanceFailClosedCases(unittest.TestCase):
         from packages.derivation.runner import RunContext, SourceFact, _Run
 
         box12 = "tax.us.2025.f1099div.box12-exempt-interest-dividends"
-        box13 = "tax.us.2025.f1099div.box13-specified-pab-authority"
+        box13 = "demo.f1099div.box13-companion"
         suffix = "payer=demo.b12.payer.0,statement=demo.b12.stmt.0,tax-year=2025"
         ctx = RunContext(
             run_id="demo.b12.companion-pin-ok",
@@ -1186,13 +1040,12 @@ class CompanionProvenanceFailClosedCases(unittest.TestCase):
         self.assertIn("demo.b12.finding.box13.0", pin_ids)
 
     @pytest.mark.live
-    def test_live_material_includes_box13_and_box9_companions_in_collect_names(self) -> None:
+    def test_live_material_includes_companions_in_collect_names(self) -> None:
         """_resolved_run_material admits companions for every collected subordinate family."""
         from packages.derivation.live import _resolved_run_material
         from packages.derivation.loader import DerivationSchemas
         from packages.derivation.production_resolver import resolve_production_package
 
-        # Production package on this branch resolves both box-8 and box-12 families.
         acts = _b8_acts(box8_values=[80], box12_values=[100], path="B")
         schemas = DerivationSchemas()
         from packages.derivation.production_resolver import ResolvedGraph
@@ -1208,12 +1061,8 @@ class CompanionProvenanceFailClosedCases(unittest.TestCase):
         self.assertIsInstance(resolved, ResolvedGraph)
         assert isinstance(resolved, ResolvedGraph)
         *_, collect_names = _resolved_run_material(resolved)
-        box12 = "tax.us.2025.f1099div.box12-exempt-interest-dividends"
-        box13 = "tax.us.2025.f1099div.box13-specified-pab-authority"
-        self.assertIn(box12, collect_names)
-        self.assertIn(box13, collect_names)
-        self.assertIn(BOX8_AMOUNT, collect_names)
-        self.assertIn(BOX9_AUTH, collect_names)
+        self.assertIn("tax.us.2025.f1099div.box7-foreign-tax-paid", collect_names)
+        self.assertIn("tax.us.2025.f1099div.box8-country-companion", collect_names)
 
 
 

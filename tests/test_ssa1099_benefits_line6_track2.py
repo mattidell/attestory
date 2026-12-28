@@ -472,17 +472,6 @@ def _ssa_acts(
             "assertion",
             {
                 "finding": _attested(
-                    "demo.ssa.div12.box13",
-                    "tax.us.2025.f1099div.box13-specified-pab-authority|"
-                    f"payer={payer},statement={statement},tax-year=2025",
-                    None,
-                )
-            },
-        )
-        add(
-            "assertion",
-            {
-                "finding": _attested(
                     "demo.ssa.div12.box12",
                     "tax.us.2025.f1099div.box12-exempt-interest-dividends|"
                     f"payer={payer},statement={statement},tax-year=2025",

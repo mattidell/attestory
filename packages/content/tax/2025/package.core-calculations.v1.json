@@ -2074,7 +2074,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099div.box13-specified-pab-authority",
+      "id": "tax.us.2025.citation-name.f1099div.box13-private-activity-bond-interest",
       "version": "v1"
     },
     {
@@ -2098,7 +2098,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099int.box9-specified-pab-authority",
+      "id": "tax.us.2025.citation-name.f1099int.box9-private-activity-bond-interest",
       "version": "v1"
     },
     {
@@ -2923,6 +2923,18 @@
     },
     {
       "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-2555-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099int-box9",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099div-box13",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form6251-premium-on-private-activity-bonds",
       "version": "v1"
     }
   ],
@@ -4448,6 +4460,24 @@
       "mode": "optional_default",
       "posture_scope": "tax-exempt-interest",
       "symbol": "tax.us.2025.tax-exempt-interest.bond-premium"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099int.box9-private-activity-bond-interest",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "tax-exempt-interest",
+      "symbol": "tax.us.2025.f1099int.box9-private-activity-bond-interest"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099div.box13-private-activity-bond-interest",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "tax-exempt-interest",
+      "symbol": "tax.us.2025.f1099div.box13-private-activity-bond-interest"
     }
   ],
   "members": [
@@ -10944,7 +10974,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099div.box13-specified-pab-authority",
+      "id": "tax.us.2025.citation-name.f1099div.box13-private-activity-bond-interest",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -10980,7 +11010,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099int.box9-specified-pab-authority",
+      "id": "tax.us.2025.citation-name.f1099int.box9-private-activity-bond-interest",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -15418,9 +15448,147 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.f1099int-b9",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099int.b9",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099int.box9.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int-b9-subtotal",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099int-box9",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.box9-form-has-box8",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.box9-over-box8",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.box9-over-box8-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.box9-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.b9-recorded-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form6251.f1099int-box9-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.f1099div-13",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099div.13",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099div.box13.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div-13-subtotal",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099div-box13",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box13-form-has-box12",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box13-over-box12",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box13-over-box12-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box13-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form6251.f1099div-box13-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form6251-premium-on-private-activity-bonds",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "5df5f157ff4c5add1f552939a222e36b9f49c7239d15f2aa921c642876538413",
+  "package_checksum": "fb8a74403e401e8f5551a9d5ee000a32d23cd6efe4ac758669d7e2ce91c3f81c",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099div.box13-private-activity-bond-interest",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099div-box13",
+  "question": "Enter the private activity bond interest in box 13 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. It is part of the tax-exempt interest in box 12, so it can't be more than that box shows. It counts for the alternative minimum tax. If box 13 is blank, enter $0.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

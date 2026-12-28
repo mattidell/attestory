@@ -84,6 +84,29 @@
         },
         "description": "You had no bond premium or acquisition premium to take off your tax-exempt interest."
       }
+    },
+    {
+      "id": "tax.us.2025.form6251.premium-on-private-activity-bonds",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "How much of the bond premium that comes off tax-exempt interest for 2025 belongs to private activity bonds the person owns directly, in box 9 of a Form 1099-INT (Form 6251, line 2g). No ordinary answer.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.line2a-scope.vocabulary",

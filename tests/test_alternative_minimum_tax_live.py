@@ -22,7 +22,8 @@ LINES = {"amt": "schedule2.line-2", "16": "form1040.line-16", "17": "form1040.li
 
 def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, status: str = "single", estate_tax: int = 0,
          qualified: int = 0, ordinary: int = 0, gains: int = 0, foreign: int = 0, child: bool = False, elect: bool = True,
-         other_income: tuple[str, int] | None = None) -> dict[str, dict[str, Any]]:
+         other_income: tuple[str, int] | None = None,
+         bonds: tuple[int | None, int | None, int, int | None] | None = None) -> dict[str, dict[str, Any]]:
     """``taxes`` is Schedule A, line 6, which has no limit."""
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
@@ -36,6 +37,19 @@ def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, s
             r.answer("schedule-a.item.kind", kind, what)
     if foreign and elect:
         r.answer("direct-ftc.election", (answers or {}).get("direct-ftc.election", "yes"))
+    if bonds:  # boxes 8 and 9 of a Form 1099-INT, and boxes 12 and 13 of a Form 1099-DIV
+        bank = {"payer": r.entity("bank", "interest-payer", "Demo bank"),
+                "statement": r.entity("1099int", "1099int-statement", "Demo 1099-INT")}
+        bond_fund = {"payer": r.entity("bond-fund", "dividend-payer", "Demo bond fund"),
+                     "statement": r.entity("1099div-2", "1099div-statement", "Demo 1099-DIV 2")}
+        for family, fact, form, shown in (
+            ("f1099int.b8", "f1099int.box8-tax-exempt-interest", bank, bonds[0]),
+            ("f1099int.b9", "f1099int.box9-private-activity-bond-interest", bank, bonds[1]),
+            ("f1099div.12", "f1099div.box12-exempt-interest-dividends", bond_fund, bonds[2]),
+            ("f1099div.13", "f1099div.box13-private-activity-bond-interest", bond_fund, bonds[3]),
+        ):
+            if shown is not None:
+                r.member(family, fact, form, shown)
     if other_income:
         item = {"income": r.entity("income", "other-income", "Demo other income")}
         r.member("other-income.items", "other-income.item.amount", item, other_income[1])
@@ -204,3 +218,83 @@ def test_a_refund_of_property_tax_comes_off_like_a_state_refund() -> None:
         after = _run(300000, 60000, estate_tax=40000, other_income=(kind, 1000))
         assert after["16"]["value"] - before["16"]["value"] == 320
         assert after["amt"]["value"] - before["amt"]["value"] == change, kind
+
+
+def test_private_activity_bond_interest_counts_and_the_rest_of_tax_exempt_interest_does_not() -> None:
+    plain = _run(300000, 100000)
+    blank = _run(300000, 100000, bonds=(9000, None, 6000, None))
+    filled = _run(300000, 100000, bonds=(9000, 4000, 6000, 1000))
+    assert blank["amt"]["value"] == plain["amt"]["value"]
+    assert filled["amt"]["value"] - plain["amt"]["value"] == 1300  # 26% of 5,000
+    assert filled["16"]["value"] == plain["16"]["value"]
+
+
+@pytest.mark.parametrize("bonds", [(9000, 9001, 6000, None), (9000, None, 6000, 6001)])
+def test_the_part_cannot_be_more_than_the_tax_exempt_interest_beside_it(bonds: tuple[int, int | None, int, int | None]) -> None:
+    line = _run(300000, 100000, bonds=bonds)["amt"]
+    assert line["disposition"] == "blocked"
+    assert ("in box 9 of each Form 1099-INT" if bonds[1] else "in box 13 of each Form 1099-DIV") in str(line)
+
+
+def test_an_amount_with_no_tax_exempt_interest_beside_it_waits_and_zero_does_not() -> None:
+    line = _run(300000, 100000, bonds=(None, 5, 0, None))["amt"]
+    assert line["disposition"] == "blocked" and "box 9 of each Form 1099-INT" in str(line)
+    denied = {"line2a-scope.no-f1099int-tax-exempt": "yes"}
+    line = _run(300000, 100000, denied, bonds=(None, 5, 0, None))["amt"]
+    assert line["disposition"] == "blocked" and "box 9 of each Form 1099-INT" in str(line)
+
+
+def test_saying_there_is_no_tax_exempt_interest_answers_box_9() -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "f1099int.b9", "value": "off"}]}}
+    assert _run(300000, 100000, off, bonds=(9000, None, 0, None))["amt"]["disposition"] == "blocked"
+    assert "value" in _run(300000, 100000, {**off, "line2a-scope.no-f1099int-tax-exempt": "yes"})["amt"]
+
+
+def test_premium_on_these_bonds_comes_off() -> None:
+    premium, share = "tax-exempt-interest.bond-premium", "form6251.premium-on-private-activity-bonds"
+    plain = _run(300000, 100000)["amt"]["value"]
+    line = _run(300000, 100000, {premium: 5000}, bonds=(9000, 9000, 0, None))["amt"]
+    assert line["disposition"] == "blocked" and "belongs to private activity bonds" in str(line)
+    for part, counted in ((5000, 4000), (0, 9000), (2000, 7000)):
+        line = _run(300000, 100000, {premium: 5000, share: part}, bonds=(9000, 9000, 0, None))["amt"]
+        assert line["value"] - plain == counted * 26 // 100, part
+    assert _run(300000, 100000, {premium: 5000}, bonds=(9000, None, 0, None))["amt"]["value"] == plain
+    assert _run(300000, 100000, {premium: 5000, share: 5001}, bonds=(9000, 9000, 0, None))["amt"]["disposition"] == "blocked"
+
+
+def test_premium_does_not_come_off_what_a_fund_reports() -> None:
+    premium, share = "tax-exempt-interest.bond-premium", "form6251.premium-on-private-activity-bonds"
+    plain = _run(300000, 100000)["amt"]["value"]
+    assert _run(300000, 100000, {premium: 50}, bonds=(1000, 0, 300, 100))["amt"]["value"] - plain == 26
+    both = _run(300000, 100000, {premium: 700, share: 600}, bonds=(1000, 600, 300, 100))["amt"]
+    assert both["value"] - plain == 26
+    over = _run(300000, 100000, {premium: 700, share: 601}, bonds=(1000, 600, 300, 100))["amt"]
+    assert over["disposition"] == "blocked"
+
+
+def test_a_blank_box_is_asked_about_when_it_may_not_be_assumed() -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "tax-exempt-interest", "value": "off"}]},
+           "tax-exempt-interest.other-amount": 0, "tax-exempt-interest.bond-premium": 0}
+    line = _run(300000, 100000, off, bonds=(9000, None, 6000, 0))["amt"]
+    assert line["disposition"] == "blocked" and "box 9 of each Form 1099-INT" in str(line)
+    assert "value" in _run(300000, 100000, off, bonds=(9000, 0, 6000, 0))["amt"]
+
+
+def test_the_form_that_is_missing_the_box_is_named() -> None:
+    r = Return()
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", "single")
+    r.answer("posture.ordinary-defaults",
+             {"default": "on", "overrides": [{"scope": "tax-exempt-interest", "value": "off"}]})
+    for form, kind, whole, part in (("f1099int", "interest", ("b8", "box8-tax-exempt-interest"), ("b9", "box9-private-activity-bond-interest")),
+                                    ("f1099div", "dividend", ("12", "box12-exempt-interest-dividends"), ("13", "box13-private-activity-bond-interest"))):
+        for name in ("Full", "Missing"):
+            keys = {"payer": r.entity(f"{form}-{name}-payer".lower(), f"{kind}-payer", f"Demo {name} {form} payer"),
+                    "statement": r.entity(f"{form}-{name}".lower(), f"{form[1:]}-statement", f"Demo {name} {form}")}
+            r.member(f"{form}.{whole[0]}", f"{form}.{whole[1]}", keys, 900)
+            if name == "Full":
+                r.member(f"{form}.{part[0]}", f"{form}.{part[1]}", keys, 0)
+    model = ro.run_saved(ro.materialize(r.person(), record_settings=False))["model"]
+    [line] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + LINES["amt"]]
+    named = str([reason["statementLabel"] for reason in line["reasons"] if "statementLabel" in reason])
+    assert "Demo Missing f1099int" in named and "Demo Missing f1099div" in named and "Full" not in named

@@ -37,7 +37,6 @@ SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 BOX12_AMOUNT = "tax.us.2025.f1099div.box12-exempt-interest-dividends"
 BOX12_CLOSURE = "tax.us.2025.f1099div.12.source-closure"
 BOX12_FAMILY = "tax.us.2025.f1099div.12"
-BOX13_AUTH = "tax.us.2025.f1099div.box13-specified-pab-authority"
 LINE2A = "tax.us.2025.rule.form1040-line2a"
 
 SCOPE_TOKENS = (
@@ -94,19 +93,15 @@ def _scope_id(token: str) -> str:
 def _b12_acts(
     *,
     box12_values: list[float] | None = None,
-    box13_values: list[object] | None = None,
     close_box12: bool = True,
     scope: dict[str, str] | None = None,
     box1a: float | None = 0,
     box1b: float | None = 0,
     box2a: float | None = None,
     wages: float = 90000,
-    include_box13: bool = True,
 ) -> list[dict[str, object]]:
     """Build a production-shaped act log on the current core with box-12 facts."""
     box12_values = [100.0] if box12_values is None else box12_values
-    if box13_values is None:
-        box13_values = [None] * max(1, len(box12_values))
     scope_vals = {token: "yes" for token in SCOPE_TOKENS}
     if scope:
         scope_vals.update(scope)
@@ -167,17 +162,6 @@ def _b12_acts(
     horizon = "demo.b12.h0"
     for index, amount in enumerate(box12_values):
         payer, stmt = payers_stmts[index]
-        if include_box13:
-            add(
-                "assertion",
-                {
-                    "finding": _attested(
-                        f"demo.b12.finding.box13.{index}",
-                        f"{BOX13_AUTH}|payer={payer},statement={stmt},tax-year=2025",
-                        box13_values[index] if index < len(box13_values) else None,
-                    )
-                },
-            )
         next_horizon = f"demo.b12.h{index + 1}"
         add(
             "member-transition",
@@ -284,15 +268,6 @@ class CitizenContractCases(unittest.TestCase):
         self.assertNotIn("12", residual["value_schema"]["properties"])
         self.assertNotIn("2a", residual["value_schema"]["properties"])
 
-
-    def test_box13_admits_only_absent_or_zero(self) -> None:
-        # B12-C3 / N1 schema surface.
-        bundle = _load("f1099div-box12.bundle.json")
-        auth = next(ft for ft in bundle["fact_types"] if ft["id"] == BOX13_AUTH)
-        jsonschema.validate(None, auth["value_schema"])
-        jsonschema.validate(0, auth["value_schema"])
-        with self.assertRaises(jsonschema.ValidationError):
-            jsonschema.validate(5, auth["value_schema"])
 
     def test_dividend_universe_composable_includes_12(self) -> None:
         universe = _load("dividend-universe.json")
@@ -466,24 +441,6 @@ class PackageExclusivityCases(unittest.TestCase):
         self.assertIn("RAW_BOX12_DOWNSTREAM_READ", codes, result.issues)
 
 
-class CompanionAdmissionCases(unittest.TestCase):
-    def test_box12_without_box13_companion_is_rejected(self) -> None:
-        # B12-C3: domain registry declares the companion-presence pair.
-        # Production-path missing-companion rejection is LiveEvidenceCases.N1-missing.
-        from packages.tax.loader import domain_companion_presence_pairs, tax_registry
-
-        reg = tax_registry()
-        self.assertIn(BOX12_AMOUNT, reg.companion_presence_pairs)
-        self.assertEqual(
-            reg.companion_presence_pairs[BOX12_AMOUNT],
-            BOX13_AUTH,
-        )
-        self.assertEqual(
-            domain_companion_presence_pairs()[BOX12_AMOUNT],
-            BOX13_AUTH,
-        )
-
-
 class LiveEvidenceCases(unittest.TestCase):
     """P1–P8 / N1–N12 through live_coordinate_run where honest."""
 
@@ -519,59 +476,6 @@ class LiveEvidenceCases(unittest.TestCase):
             "demo.b12.p6-open",
         )
         self.assertEqual(_section(model, "line-2a")["resolved"]["disposition"], "blocked")
-
-    def test_p7_box13_absent_and_zero_admissible(self) -> None:
-        _, absent = _run(_b12_acts(box12_values=[25], box13_values=[None]), "demo.b12.p7-null")
-        self.assertEqual(_section(absent, "line-2a")["resolved"]["value"], 25)
-        _, zero = _run(_b12_acts(box12_values=[25], box13_values=[0]), "demo.b12.p7-zero")
-        self.assertEqual(_section(zero, "line-2a")["resolved"]["value"], 25)
-
-    def test_n1_nonzero_box13_rejected_at_admission(self) -> None:
-        # B12-C3 / N1: nonzero box 13 is a hard admission block; no Form 6251.
-        acts = _b12_acts(box12_values=[100], box13_values=[5])
-        with self.assertRaises(FindingModelError) as ctx:
-            with TemporaryDirectory() as tmp:
-                live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id="demo.b12.n1",
-                    governance_pins=[],
-                    surface=_surface(),
-                    output_name="out.json",
-                )
-        message = str(ctx.exception).lower()
-        self.assertIn("box13", message.replace("_", "").replace("-", "") or message)
-        self.assertNotIn("6251", message)
-
-    def test_n1_missing_box13_companion_rejected_on_live_path(self) -> None:
-        # B12-C3 / N1: missing companion must not be treated as absent on the
-        # production live path. Would publish line 2a before the repair.
-        acts = _b12_acts(box12_values=[100], include_box13=False)
-        with self.assertRaises(FindingModelError) as ctx:
-            with TemporaryDirectory() as tmp:
-                live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id="demo.b12.n1-missing-companion",
-                    governance_pins=[],
-                    surface=_surface(),
-                    output_name="out.json",
-                )
-        message = str(ctx.exception)
-        self.assertIn("companion presence violated", message)
-        self.assertIn(BOX12_AMOUNT, message)
-        self.assertIn(BOX13_AUTH, message)
-        self.assertNotIn("6251", message.lower())
 
     def test_answering_that_int_interest_exists_uses_the_closed_int_family(self) -> None:
         _, model = _run(

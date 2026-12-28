@@ -1,0 +1,23 @@
+{
+  "admission": {
+    "condition": "current-literal-true"
+  },
+  "admits_symbol": "tax.us.2025.dividends.box13-private-activity-bond-subtotal",
+  "closure_fact_type": {
+    "id": "tax.us.2025.f1099div.13.source-closure",
+    "version": "v1"
+  },
+  "closure_horizon_key": "family-horizon",
+  "closure_question": "Have you recorded the private activity bond interest in box 13 of every Form 1099-DIV you (and your spouse, on a joint return) received for 2025?",
+  "family": {
+    "id": "tax.us.2025.f1099div.13",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.closure-mapping.f1099div-13",
+  "member_fact_type": {
+    "id": "tax.us.2025.f1099div.box13-private-activity-bond-interest",
+    "version": "v1"
+  },
+  "schema": "source-closure-mapping.v1",
+  "version": "v1"
+}

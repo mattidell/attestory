@@ -1,0 +1,157 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form6251.f1099int-box9-amount",
+    "tax.us.2025.form6251.f1099div-box13-amount",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "round",
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
+    },
+    "value": {
+      "op": "add",
+      "args": [
+        {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.f1099int-box9-amount"
+            },
+            "right": 0
+          },
+          "then": 0,
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.tax-exempt-interest.bond-premium"
+                }
+              ]
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.tax-exempt-interest.bond-premium"
+                },
+                "right": 0
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.form6251.f1099int-box9-amount"
+              },
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form6251.premium-on-private-activity-bonds"
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "choose",
+                  "when": {
+                    "op": "any",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form6251.premium-on-private-activity-bonds"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.tax-exempt-interest.bond-premium"
+                        }
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form6251.premium-on-private-activity-bonds"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form6251.f1099int-box9-amount"
+                        }
+                      }
+                    ]
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.form6251.premium-on-private-activity-bonds"
+                    ]
+                  },
+                  "else": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form6251.f1099int-box9-amount"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form6251.premium-on-private-activity-bonds"
+                    }
+                  }
+                },
+                "else": 0
+              }
+            },
+            "else": 0
+          }
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.f1099div-box13-amount"
+        }
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.form6251.line2g-private-activity-bonds",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form6251.f1099int-box9-amount",
+      "tax.us.2025.form6251.f1099div-box13-amount",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 6251, line 2g: interest from private activity bonds, from box 9 of the Forms 1099-INT less the bond premium that belongs to those bonds, and from box 13 of the Forms 1099-DIV, rounded once. A fund has already taken its costs off box 13. With both box 9 interest and bond premium on record, how much of the premium belongs to those bonds is asked."
+}

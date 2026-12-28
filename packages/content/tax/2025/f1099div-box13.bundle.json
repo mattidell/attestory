@@ -1,0 +1,75 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.f1099div.box13-private-activity-bond-interest",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.dividend-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099div-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Interest from private activity bonds in box 13 of one Form 1099-DIV for 2025, on the same statement as box 12 and part of it. It counts for the alternative minimum tax (Form 6251, line 2g) and not for the regular tax.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No Form 1099-DIV with box 13 left blank has an amount there. Check box 13 if you own city or state bonds or a fund that does."
+      }
+    },
+    {
+      "id": "tax.us.2025.f1099div.13.source-closure",
+      "identity_keys": [
+        {
+          "entity_kind": "kernel.family-horizon",
+          "kind": "entity",
+          "name": "family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every box 13 amount on a Form 1099-DIV is recorded, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.f1099div.box13.vocabulary",
+  "label": "Form 1099-DIV box 13 private activity bond interest for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

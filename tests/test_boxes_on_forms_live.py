@@ -30,7 +30,6 @@ BENEFITS = ({"statement": "ssa1099-statement"}, ("ssa1099.benefits", "ssa1099.bo
             "A Form SSA-1099 has another box")
 # What the record already asks for beside an amount on the same form.
 BESIDE: dict[str, dict[str, Any]] = {
-    "f1099int.box8-tax-exempt-interest": {"f1099int.box9-specified-pab-authority": None},
     "f1099r.ira-box1-taxable-distribution": {
         "f1099r.ira-box2a-taxable-amount": 1000, "f1099r.ira-sep-simple-checkbox": True, "f1099r.distribution-code": "7",
         "f1099r.box2b-not-determined": False},
@@ -49,6 +48,8 @@ BOXES = [
     (UNEMPLOYMENT, "f1099g.b4", "f1099g.box4-withholding"), (IRA, "f1099r.box4", "f1099r.ira-box4-withholding"),
     (BENEFITS, "ssa1099.b6", "ssa1099.box6-voluntary-withholding"),
     (DIV, "f1099div.1b", "f1099div.box1b-qualified"), (DIV, "f1099div.5", "f1099div.box5-section-199a-dividends"),
+    (DIV, "f1099div.13", "f1099div.box13-private-activity-bond-interest"),
+    (INT, "f1099int.b9", "f1099int.box9-private-activity-bond-interest"),
 ]
 
 
