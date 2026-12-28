@@ -351,7 +351,8 @@ pins down to asserted findings (origin `assertion`), deduplicated:
 - A proposed answer contradicting a proof supersedes the asserted answers
   the proof was derived from.
 - The filing status is superseded only when nothing else lies on that side. It
-  says which questions apply, not what the answer is.
+  is the context for the other answers, and correcting one of them should leave
+  it alone even where it affects the result.
 - When the opposite side reaches no single retractable answer, the preview
   marks the conflict `not_retractable` and names the evidence: a statement
   amount, a roster member, an aggregate of several members, a derived

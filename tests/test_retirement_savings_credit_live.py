@@ -28,7 +28,8 @@ Model = dict[str, Any]
 
 def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born: str | None = "1985-06-15",
            ira: int | None = None, plans: tuple[tuple[int | None, str | None], ...] = ((0, None),),
-           spouse_born: str = "1985-06-15") -> Model:
+           spouse_born: str = "1985-06-15", students: int = 0, grown_child: bool = False,
+           relative: str | None = None) -> Model:
     """``plans``: for each Form W-2, its plan pay in box 12 and whether it is the spouse's. The first has the wages."""
     r = Return()
     for index, (plan, spouses) in enumerate(plans):
@@ -54,6 +55,18 @@ def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born:
         r.answer("birth-date.child", "2015-06-15", child)
     if status == "qualifying_surviving_spouse":
         r.answer("qss.tests-met", "yes")
+    for index in range(students):
+        keys = {"student": r.entity(f"student-{index}", "college-student", f"Demo student {index}")}
+        r.member("form8863.student-roster", "form8863.student.tuition", keys, 4000)
+        for fact, value in (("scholarships", 0), ("in-first-four-years", "yes")):
+            r.answer("form8863.student." + fact, value, keys)
+    if grown_child:
+        keys = {"child": r.entity("child", "eic-child", "Demo child")}
+        r.member("eic.child-roster", "eic.child.relationship", keys, "yes")
+        r.answer("birth-date.child", "2005-06-15", keys)
+    if relative is not None:
+        keys = {"dependent": r.entity("relative", "odc-dependent", "Demo relative")}
+        r.member("odc.relative-roster", "odc.dependent.other-dependent-box", keys, relative)
     if ira is not None:
         keys = {"payer": r.entity("ira", "ira-payer", "Demo IRA"), "statement": r.entity("1099r", "1099r-statement", "Demo 1099-R")}
         for fact, value in (("ira-box2a-taxable-amount", ira), ("ira-sep-simple-checkbox", True),
@@ -232,3 +245,61 @@ def test_nothing_is_read_about_someone_who_can_be_claimed_or_is_too_young() -> N
     assert _line(couple)["value"] == 100 and "taxpayer-contributions" not in _assumed(couple)
     both = _model(60000, {}, status="married_filing_jointly", born="2008-01-02", spouse_born="2008-01-02", plans=((1000, None),))
     assert _line(both) == {"value": 0, "says": []} and _assumed(both) == set()
+
+
+STUDENT, SPOUSE_STUDENT, COLLEGE = F + "taxpayer-not-student", F + "spouse-not-student", "form8863.full-time-student"
+ASKS_ME, ASKS_SPOUSE = "Were you a full-time student", "Was your spouse a full-time student"
+
+
+def _asks(model: Model) -> list[str]:
+    return [says.partition(",")[0] for says in _line(model)["says"]]
+
+
+def test_a_full_time_student_for_the_education_credit_is_asked_and_not_assumed_not_to_be_one() -> None:
+    """That form counts an online school and this one doesn't, so the yes raises the question and doesn't answer it."""
+    said = {MINE: 1000, COLLEGE: "yes"}
+    model = _model(35000, said)
+    assert _asks(model) == [ASKS_ME] and "taxpayer-not-student" not in _assumed(model)
+    assert _line(_model(35000, {**said, STUDENT: "yes"}))["value"] == 100
+    assert _line(_model(35000, {**said, STUDENT: "no"}))["value"] == 0
+    assert _line(_model(35000, {MINE: 1000, COLLEGE: "no"}))["value"] == 100
+    # Without money in a retirement plan there is nothing to ask for.
+    assert _line(_model(35000, {COLLEGE: "yes"})) == {"value": 0, "says": []}
+
+
+def test_a_listed_student_who_can_only_be_the_person_who_files() -> None:
+    assert _asks(_model(35000, {MINE: 1000}, students=1)) == [ASKS_ME]
+    assert _line(_model(35000, {MINE: 1000, STUDENT: "yes"}, students=1))["value"] == 100
+    # Someone else on the return could be the student.
+    assert _line(_model(35000, {MINE: 1000}, students=1, grown_child=True))["value"] == 100
+    assert _line(_model(35000, {MINE: 1000}, students=1, relative="yes"))["value"] == 100
+
+
+def test_on_a_joint_return_the_student_is_one_of_the_two() -> None:
+    def joint(answers: dict[str, Any], students: int = 1, wages: int = 60000) -> Model:
+        return _model(wages, {MINE: 1000, THEIRS: 1000, **answers}, status="married_filing_jointly", students=students)
+
+    assert set(_asks(joint({}))) == {ASKS_ME, ASKS_SPOUSE}
+    assert _asks(joint({STUDENT: "yes"})) == [ASKS_SPOUSE]
+    # Once one of them was the student, the list says nothing about the other.
+    assert _line(joint({STUDENT: "no"}))["value"] == 100
+    assert _line(joint({SPOUSE_STUDENT: "no"}))["value"] == 100
+    assert _line(joint({STUDENT: "yes", SPOUSE_STUDENT: "yes"}))["value"] == 200
+    # Two listed students are both of them, unless their education credits already take all the tax.
+    assert _asks(joint({STUDENT: "no"}, 2, wages=75000)) == [ASKS_SPOUSE]
+    assert _line(joint({STUDENT: "no"}, 2)) == {"value": 0, "says": []}
+
+
+def test_a_former_spouses_answer_does_not_explain_the_listed_student() -> None:
+    assert _asks(_model(35000, {MINE: 1000, SPOUSE_STUDENT: "no"}, students=1)) == [ASKS_ME]
+
+
+def test_a_relative_who_is_not_claimed_is_not_the_student() -> None:
+    assert _asks(_model(35000, {MINE: 1000}, students=1, relative="no")) == [ASKS_ME]
+
+
+@pytest.mark.parametrize(("wages", "more"), [(10000, {}), (35000, {TAKEN: 1000}), (35000, {TAKEN: 1500})])
+def test_being_a_student_is_not_asked_when_there_is_no_credit_either_way(wages: int, more: dict[str, Any]) -> None:
+    """No tax for the credit to reduce, or as much taken out as was put in."""
+    assert _line(_model(wages, {MINE: 1000, COLLEGE: "yes", **more})) == {"value": 0, "says": []}
+    assert _asks(_model(35000, {MINE: 1000, COLLEGE: "yes", TAKEN: 999})) == [ASKS_ME]
