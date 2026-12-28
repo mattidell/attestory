@@ -1180,12 +1180,15 @@ Each item is its own reviewed change, and each gets a logic review.
      the earned income credit's investment limit already read the line, and the premium tax credit
      is an amount the person works out on Form 8962. The rest are now three questions, each read
      where it matters:
-     - A child's interest and dividends reported on Form 8814 can add to income, so line 8 waits,
-       and everything that reads income waits with it. That covers the earned income credit, which
+     - A child's interest and dividends reported on Form 8814 can add to lines 3a and 3b,
+       Schedule D, line 13, and Schedule 1, line 8z. Those lines wait, and everything that reads
+       them waits too, including Schedules B and 1. That covers the earned income credit, which
        asked about the form again and no longer does.
      - Other tax added on line 16, such as Form 4972, stops line 16. It used to stop only the
        total tax, and line 16 showed an amount that was too low.
      - The alternative minimum tax and the rest of Schedule 2, Part I, stop the total tax.
+     No saved return's amount changed to another. Seven that turn assumptions off and leave
+     answers out now wait on dividend and capital gain lines, for the child's income.
      Before, saying "yes, I file Form 6251" stopped line 2a and left the total tax standing.
      Decided provisionally:
      - Premium is one total for the year: bond premium, and acquisition premium on a Form
@@ -1195,8 +1198,6 @@ Each item is its own reviewed change, and each gets a logic review.
      - Form 8814 is a choice, and choices are not assumed. What is assumed is that none was made.
        The person makes it by attaching the form, so with no form the law treats it as not made.
        It is on record and can be changed. Asking every parent would cost more than it finds.
-     - With Form 8814, lines 3a, 3b and 7a still show the person's own amounts. The form can add
-       to them.
      Left open:
      - *Planned:* the alternative minimum tax is assumed not to apply. Most of what Form 6251
        needs is on record, so it could be worked out instead.
@@ -1718,8 +1719,9 @@ Each item is its own reviewed change, and each gets a logic review.
   wrong end, so it stopped an amount that was right and let through a total that was not.
   The first repair moved all four into one question about other tax. The review showed that was
   the same mistake again: one answer stood for three effects, so a yes couldn't say which line
-  was wrong. Line 16 and the earned income credit still showed amounts. A question is one
-  question when a yes has one effect. The other three asked whether something existed when the
+  was wrong. Line 16 and the earned income credit still showed amounts. The second repair
+  put the child's income where income is totalled, after the schedules had shown it as missing.
+  Read a fact where what it changes enters the return, not where it adds up. The other three asked whether something existed when the
   line needed how much. Zero answers both.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure

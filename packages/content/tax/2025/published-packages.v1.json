@@ -2371,7 +2371,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3a58ae9aafeadfe6cf7e25e7ea8781d2bd2adbeed2bbbc6314723133bb7476e1",
+      "checksum": "34c8dfe80f585a978c8975e5968e5589087295a5727103d3d1f1bb6ec4ffb794",
       "id": "tax.us.2025.form1040.line-2a",
       "version": "v3"
     },
@@ -3156,7 +3156,7 @@
       "version": "v1"
     },
     {
-      "checksum": "debfd99ac8536505673f7f1df1f5aec25b0d52424f7482a5608397de7741389d",
+      "checksum": "f75e7a19564e02cdcdbb3a85680937267178bccf606ecb4dbd3f9610b194408c",
       "id": "tax.us.2025.input-question.line16-scope-no-added-tax",
       "version": "v1"
     },
@@ -6181,12 +6181,12 @@
       "version": "v1"
     },
     {
-      "checksum": "2cb7d701c231e7b431adc79bc593bb0d03001e1f023f795e05348638e0dd3418",
+      "checksum": "8370c7eab9e95e594b310f7934973786c66368a5bf65c370d2c170da0b27f393",
       "id": "tax.us.2025.rule.form1040-line3a",
       "version": "v1"
     },
     {
-      "checksum": "11eccaee7bf184d92e49e6903fc406cccb04eea1e8f8d87040d32013f671bdf7",
+      "checksum": "4208bb8f905643b0a278b60790a2afa06812cef5037fe809110311bfaad7372e",
       "id": "tax.us.2025.rule.form1040-line3b",
       "version": "v2"
     },
@@ -6226,7 +6226,7 @@
       "version": "v2"
     },
     {
-      "checksum": "013dc4615d77a710f64f3feb31fed9c7f32b195bdba2503213ed6b28aaf7b16c",
+      "checksum": "01ea79d02c8c498397e0586cc1217fa695faa1bbcf58de88f270ef041ea8e805",
       "id": "tax.us.2025.rule.form1040-line8",
       "version": "v1"
     },
@@ -7476,7 +7476,7 @@
       "version": "v4"
     },
     {
-      "checksum": "2e368a8ad5645979592ef37378007ca9af422374e652505cdfd20b85be196417",
+      "checksum": "fb777700ad98b8ef7aa675616f02c5ecb844940c7c63f773d9d3b358223bc8e6",
       "id": "tax.us.2025.rule.schedule-d-line13",
       "version": "v1"
     },
@@ -7711,7 +7711,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c657f594929ee2d8cb678fb8a500f7be0cb6e2f2c1b70851f5575e6c8886184a",
+      "checksum": "27892318393834661cd526e906b6ac3842782383dd801e1368ec18b7adfe8522",
       "id": "tax.us.2025.rule.schedule1.line8z-income",
       "version": "v1"
     },
