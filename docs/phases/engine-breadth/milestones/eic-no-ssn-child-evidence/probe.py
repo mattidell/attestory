@@ -79,7 +79,7 @@ NOSSN_CHILD = "demo-ens-child-nossn"
 EIC_AGE = P + "eic.child.age"
 EIC_RES = P + "eic.child.residency"
 SEP = P + "eic.separated-spouse"
-NOT_MARRIED = P + "eic.not-married"
+NOT_MARRIED = P + "eic.married-taxpayer"
 HOH_TESTS = P + "hoh.tests-met"
 CORE_BUNDLE = json.loads((h.CONTENT / "core_calculations.bundle.v4.json").read_text())["id"]
 STEP4 = (P + "eic.age-25-under-65", P + "eic.main-home-in-us")
@@ -194,10 +194,10 @@ def build(key: str, content: Path = h.CONTENT) -> h.Acts:
             acts = h.say(acts, P + fact, False, "ens-" + fact, content)
     if status_key == "hoh":
         acts = h.say(acts, HOH_TESTS, "yes", "ens-hoh-tests", content)
-        acts = h.say(acts, NOT_MARRIED, "no", "ens-not-married", content)
+        acts = h.say(acts, NOT_MARRIED, "yes", "ens-not-married", content)
     if status_key == "uhoh":
         acts = h.say(acts, HOH_TESTS, "yes", "ens-hoh-tests", content)
-        acts = h.say(acts, NOT_MARRIED, "yes", "ens-not-married", content)
+        acts = h.say(acts, NOT_MARRIED, "no", "ens-not-married", content)
     if status_key == "qss":
         acts = h.say(acts, P + "qss.tests-met", "yes", "ens-qss-tests", content)
     acts = h.say(acts, SEP, "yes" if sep in ("apart", "writing") else "no", "ens-separated", content)

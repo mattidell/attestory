@@ -93,20 +93,3 @@ def test_question_6_no_stops_the_credit_after_a_married_no() -> None:
     assert row["asked"]["separated-spouse"] is False
     assert row["asked"]["not-qc"] is True
 
-
-def test_stored_inert_fact_is_refused_with_and_without_a_separated_answer() -> None:
-    """A stored inert fact is refused at assertion, so it cannot block line 27a or trip two paths."""
-    core = _core()
-    inert = probe.p0.P + "eic.married-taxpayer-inert"
-    for key in ("q3-no/ssn", "hoh-unmarried/ssn/apart"):
-        legal = probe.observe(core, key)
-        assert legal["credit"] == 2389
-        assert "eic-married-taxpayer-two-paths" not in (legal.get("blocked_missing") or [])
-        acts = probe.h.renumber(probe.h.say(probe.build(key, core.content), inert, "yes", "esm-inert", core.content))
-        try:
-            probe.run(core, acts, "inert-" + key)
-        except Exception as exc:  # noqa: BLE001 - the assertion boundary is the result
-            assert type(exc).__name__ == "FindingModelError"
-            assert "eic.married-taxpayer-inert" in str(exc)
-            continue
-        raise AssertionError(key)

@@ -1566,17 +1566,12 @@
       "version": "v1"
     },
     {
-      "checksum": "c02d5e2015602bd7507ff897f331be9a1b18c3dacc56a7a92fbfbd9c887e717d",
+      "checksum": "c3c470e027d2971d933a41be0286d248cd414a43ea0cc35ae2b0cd046cb6acde",
       "id": "tax.us.2025.eic-child-roster.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "0b9af4b7286e1fe0744a69acb521c48520bd61eac70b44184afe0a0e447d83e4",
-      "id": "tax.us.2025.eic-marital-status.vocabulary",
-      "version": "v1"
-    },
-    {
-      "checksum": "ce78572a87963e1077d9dccc54e888147f557bec24f520a9d399164918d0f032",
+      "checksum": "a2624e3e2f911c8185cec9a652c6e8eac75e7d8aecfa4dc63e1ba87964fb9374",
       "id": "tax.us.2025.eic-married-taxpayer.vocabulary",
       "version": "v1"
     },
@@ -2706,7 +2701,7 @@
       "version": "v1"
     },
     {
-      "checksum": "41e0fc20dee13a6db5eaeb1fea6503200809bb559e9b9d0431231e460f3e2326",
+      "checksum": "5fba5851abee3cba33e14025ce1d7fb2017fca2a502fa73daeab616d21949454",
       "id": "tax.us.2025.input-question.eic-married-taxpayer",
       "version": "v1"
     },
@@ -2721,11 +2716,6 @@
       "version": "v1"
     },
     {
-      "checksum": "9e6c3182cade984d9302b0660e9acf2dc0d378863080fc524916ff01bc1c7516",
-      "id": "tax.us.2025.input-question.eic-not-married",
-      "version": "v1"
-    },
-    {
       "checksum": "d40c6ffe357de5fb79b2efffd4dbf4d91239dc35939a350c66a16f26e8dbe93a",
       "id": "tax.us.2025.input-question.eic-not-nonresident-alien",
       "version": "v1"
@@ -2736,7 +2726,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ad82f138b3815b0c394248d2d598cbcdf733ca9d6d25aaa0ebb4253d06f0878c",
+      "checksum": "e2023687e82cfac931af6e8fbb6a508a8593a7795f4d786f47388dfff065e72c",
       "id": "tax.us.2025.input-question.eic-separated-spouse",
       "version": "v1"
     },
@@ -4701,7 +4691,7 @@
       "version": "v5"
     },
     {
-      "checksum": "012f0e5524f2350175d68bef7a1d9eb6bee75d8ce1f23403d18bfb654fd947d3",
+      "checksum": "617b8ebb5ff15772d1abcca4601a0c4b41b7e069adde5168d9f61c9842c7f21c",
       "id": "tax.us.2025.rule.eic-answer.not-married",
       "version": "v2"
     },
@@ -4886,6 +4876,11 @@
       "version": "v1"
     },
     {
+      "checksum": "aa2e0485e91bf24147249301e2cd5835d08c345b4d21f7ceab2d49922962eae9",
+      "id": "tax.us.2025.rule.eic.married-taxpayer-answered-no",
+      "version": "v1"
+    },
+    {
       "checksum": "06f61fa9ab45cd93f0ca21ed57e90095396cfb1bd4b770de1060d64e817fcea2",
       "id": "tax.us.2025.rule.eic.no-unsupported-situations-current-yes",
       "version": "v1"
@@ -4901,7 +4896,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a95bb4b4d873ed7d711e21da639f736f7659e9504bbdb2feac366c89fc8cd6bf",
+      "checksum": "bb77ca5560047e8c95e3b0d9d47dd3bf24205b1bd6c6391f0e829ca9584a8156",
       "id": "tax.us.2025.rule.eic.separated-spouse-answered-no",
       "version": "v1"
     },
@@ -6846,7 +6841,7 @@
       "version": "v1"
     },
     {
-      "checksum": "da2e8f705d43201276d5090884e425dc5281c3ddf0b281cc581b7cf8288ce84f",
+      "checksum": "f0b51f12a494053900f48c7a496f8852beb7a9a4bca2c005b3c837104612798c",
       "id": "tax.us.2025.rule.hoh.tests-met-effective",
       "version": "v1"
     },
@@ -7796,7 +7791,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7ef63921c42ecfdfafaec55e743bb6e1d888a8534e3ce960cc1cfa18a936d170",
+      "checksum": "f16492ee58f300cab16d55d3ec80d7b52a8402705568729147f500c7850f16fa",
       "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
       "version": "v6"
     },
@@ -8973,7 +8968,7 @@
   ],
   "packages": [
     {
-      "checksum": "1bc99dfca04d528f609413c0e435547a2b7b107b4f627e8ffebc394ea6dcc4a2",
+      "checksum": "0574f5bbf3e2d491799555434fff5747f7b660951cc9f3f13f633303b8c28282",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

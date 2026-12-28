@@ -1602,14 +1602,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.eic-marital-status.vocabulary",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.eic-not-married",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.eic-separated-spouse",
       "version": "v1"
     },
@@ -4033,27 +4025,6 @@
       "symbol": "tax.us.2025.eic.married-taxpayer",
       "when_recorded": {
         "answers": [
-          {
-            "fact_type": "tax.us.2025.eic.separated-spouse",
-            "value": "no"
-          }
-        ]
-      }
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.eic.not-married",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "about-you",
-      "symbol": "tax.us.2025.eic.not-married",
-      "when_recorded": {
-        "answers": [
-          {
-            "fact_type": "tax.us.2025.eic.married-taxpayer",
-            "value": "yes"
-          },
           {
             "fact_type": "tax.us.2025.eic.separated-spouse",
             "value": "no"
@@ -9845,18 +9816,6 @@
       "version": "v2"
     },
     {
-      "id": "tax.us.2025.eic-marital-status.vocabulary",
-      "role": "fact-type-bundle",
-      "schema": "bundle.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.eic-not-married",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.eic-separated-spouse",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -15231,9 +15190,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.married-taxpayer-answered-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "1bc99dfca04d528f609413c0e435547a2b7b107b4f627e8ffebc394ea6dcc4a2",
+  "package_checksum": "0574f5bbf3e2d491799555434fff5747f7b660951cc9f3f13f633303b8c28282",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

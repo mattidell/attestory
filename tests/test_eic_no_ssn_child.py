@@ -68,24 +68,19 @@ def _run(key: str) -> Any:
     return row
 
 
-MARRIED_TAXPAYER = "tax.us.2025.eic.married-taxpayer"
-
-
 @pytest.mark.parametrize(("key", "column", "table_key"), [
     ("hoh/both/no/lm", 0, "other-0"),
     ("hoh/both/no/ml", 1, "other-1"),
 ])
-def test_mixed_roster_counts_its_child_then_asks_the_married_question(key: str, column: int, table_key: str) -> None:
+def test_mixed_roster_counts_its_child_and_a_married_filer_who_shared_a_home_gets_nothing(key: str, column: int, table_key: str) -> None:
     """The SSN child lived with the filer less (lm) or more (ml) than half the year, the
     no-SSN child the other way: one qualifying child either way, in the self-only or
-    one-child column. Separated-spouse no then waits on the married-taxpayer answer."""
+    one-child column. They are married and did not live apart, so the credit is 0."""
     row = _run(key)
     assert row["symbols"]["eic.qualifying-child-present"] == 1
     assert row["symbols"]["eic.column-count"] == column
     assert row["symbols"]["eic.table-key"] == table_key
-    assert row["credit"] is None and row["credit_disposition"] == "blocked"
-    assert "eic-answer.married-taxpayer:DEPENDENCY_ABSENT" in row["blocked_rules"]
-    assert MARRIED_TAXPAYER in row["blocked_missing"]
+    assert row["credit"] == 0
 
 
 @pytest.mark.parametrize("key", KEYS)

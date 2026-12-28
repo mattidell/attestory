@@ -282,7 +282,7 @@ Under `all` and `same`, a child that would be assumed is refused if
 answering it answers one of those facts, including through a helper that
 republishes the fact. Tier 3 questions get no layered default. The rationale report
 also gives no default to marital-status facts (`eic.married-taxpayer`,
-`eic.not-married`, `eic.separated-spouse`, `hoh.tests-met`,
+`eic.separated-spouse`, `hoh.tests-met`,
 `qss.tests-met`, `mfs-lived-apart-all-year`); validation does not refuse
 those, and content must not default them.
 

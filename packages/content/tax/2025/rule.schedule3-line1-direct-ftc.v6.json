@@ -28,7 +28,7 @@
     }
   ],
   "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
-  "notes": "Schedule 3, line 1, without Form 1116: the smaller of the foreign tax on Forms 1099-DIV and the regular tax. Zero with no foreign tax, no tax to reduce, or a choice not to claim the credit; none of those asks anything more, except that tax on Form 1040, line 17, could leave something for the credit when line 16 is $0, so the line waits then. Foreign tax above $300 ($600 on a joint return) needs Form 1116, so the line waits on that choice. Carryovers can't be used in a year this way of claiming applies to, so none is asked about.",
+  "notes": "Schedule 3, line 1, without Form 1116: the smaller of the foreign tax on Forms 1099-DIV and the regular tax. Zero with no foreign tax, no tax to reduce, or a choice not to claim the credit; none of those asks anything more, except that tax on Form 1040, line 17, could leave something for the credit when line 16 is $0, so the line waits then, unless the credit is declined. Foreign tax above $300 ($600 on a joint return) needs Form 1116, so the line waits on that choice. Carryovers can't be used in a year this way of claiming applies to, so none is asked about.",
   "pins": [],
   "publishes": "tax.us.2025.schedule3.line1-direct-ftc",
   "requires": [
@@ -103,11 +103,46 @@
         },
         "then": 0,
         "else": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
-          ]
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.direct-ftc.election-resolved"
+                  }
+                ]
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.direct-ftc.election-resolved"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.direct-ftc.election",
+                    "version": "v1"
+                  },
+                  "value": "no"
+                }
+              }
+            ]
+          },
+          "then": 0,
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+            ]
+          }
         }
       },
       "else": {

@@ -68,11 +68,6 @@ def _probe() -> Any:
     return evidence_loader.load(EVIDENCE / "probe.py", "hoh_eic_t1_probe")
 
 
-@lru_cache(maxsize=1)
-def _design() -> Any:
-    return evidence_loader.load(EVIDENCE / "design.py", "hoh_eic_t1_design")
-
-
 @lru_cache(maxsize=None)
 def _run(key: str, answer: str = "none", core: str = "v1", skip_step4: bool = False) -> dict[str, Any]:
     """Run on the current core. ``core`` is accepted and ignored."""
@@ -80,6 +75,11 @@ def _run(key: str, answer: str = "none", core: str = "v1", skip_step4: bool = Fa
     probe = _probe()
     published = probe.h.Core("v1", "v1", "v1")
     return dict(probe.observe(published, key, answer, probe.STEP4_ANSWERS if skip_step4 else ()))
+
+
+def _question(name: str) -> str:
+    body = json.loads((CONTENT / f"input-question.{name}.v1.json").read_text(encoding="utf-8"))
+    return str(body["question"])
 
 
 def _line(run: dict[str, Any], name: str) -> tuple[Any, Any]:
@@ -94,21 +94,18 @@ def _amounts(run: dict[str, Any]) -> tuple[Any, Any]:
     return _line(run, EIC)[1], _line(run, REFUND)[1]
 
 
-def test_the_published_questions_carry_the_designed_wording() -> None:
-    design = _design()
-    body = json.loads((CONTENT / "input-question.eic-not-married.v1.json").read_text(encoding="utf-8"))
-    assert body["question"] == design.QUESTION
-    assert body["fact_type"]["id"] == "tax.us.2025.eic.not-married"
-    body = json.loads((CONTENT / "input-question.eic-separated-spouse.v1.json").read_text(encoding="utf-8"))
-    assert body["question"] == design.SEP_QUESTION
-    assert body["fact_type"]["id"] == "tax.us.2025.eic.separated-spouse"
+def test_being_married_and_living_apart_are_asked_separately() -> None:
+    assert "Were you still married at the end of 2025?" in _question("eic-married-taxpayer")
+    apart = _question("eic-separated-spouse")
+    assert "same principal residence for the last 6 months of 2025" in apart and "legally separated" in apart
+    assert "not married" not in apart
 
 
 @pytest.mark.parametrize("key", sorted(YES))
 def test_unmarried_head_of_household_without_a_counted_child_gets_the_single_amounts(key: str) -> None:
     run = _run(key, "yes")
     assert _amounts(run) == YES[key]
-    assert _design().QUESTION not in run["sentences"]
+    assert _question("eic-married-taxpayer") not in run["sentences"]
     # The same wages on a single return give the same credit.
     single = _run("single/none/" + key.split("/")[2], "none")
     assert _line(single, EIC)[1] == YES[key][0]
@@ -127,7 +124,7 @@ def test_the_answer_changes_nothing_when_the_credit_is_zero_anyway() -> None:
         run = _run("hoh/parent/50000", answer)
         assert _open_blocks(run["blocked_rules"]) == []
         assert _line(run, EIC)[1] == 0
-        assert _design().QUESTION not in run["sentences"]
+        assert _question("eic-married-taxpayer") not in run["sentences"]
 
 
 @pytest.mark.parametrize("key", sorted(YES))
@@ -137,8 +134,8 @@ def test_unanswered_asks_the_question(key: str) -> None:
     for name in DOWNSTREAM:
         assert _line(run, name) == ("blocked", None), name
     assert RULE_BLOCKED in run["blocked_rules"]
-    assert _design().QUESTION in run["sentences"]
-    assert _design().QUESTION in run["lines"][EIC]["said"]
+    assert _question("eic-married-taxpayer") in run["sentences"]
+    assert _question("eic-married-taxpayer") in run["lines"][EIC]["said"]
 
 
 @pytest.mark.parametrize("key", ("hoh/parent/7000", "hoh/oldchild/16000"))
@@ -157,7 +154,7 @@ def test_head_of_household_with_a_counted_child_is_unchanged(key: str) -> None:
     for answer in ("none", "yes", "no"):
         run = _run(key, answer)
         assert _amounts(run) == KEPT[key]
-        assert not any(_design().QUESTION in s for s in run["sentences"])
+        assert not any(_question("eic-married-taxpayer") in s for s in run["sentences"])
     assert _run(key, "none")["symbols"]["eic.answer.not-married"] == 1
 
 
@@ -169,17 +166,15 @@ def test_head_of_household_with_a_counted_child_and_no_separated_spouse_answer_s
     assert "eic-answer.separated-spouse:DEPENDENCY_ABSENT" in run["blocked_rules"]
     # v1 asks the married-taxpayer question (Publication 596, Rule 3) on this
     # return. The separated-spouse rule stays blocked and is not the sentence shown.
-    married = json.loads((CONTENT / "input-question.eic-married-taxpayer.v1.json").read_text(encoding="utf-8"))
-    assert married["question"] in run["sentences"]
-    assert married["question"] in run["lines"][EIC]["said"]
-    assert _design().QUESTION not in run["sentences"]
+    assert _question("eic-married-taxpayer") in run["sentences"]
+    assert _question("eic-married-taxpayer") in run["lines"][EIC]["said"]
 
 
 @pytest.mark.parametrize("key", sorted(CONTROLS))
 def test_other_statuses_keep_their_numbers_and_ask_nothing_new(key: str) -> None:
     run = _run(key)
     assert _amounts(run) == CONTROLS[key]
-    assert not any(q in s for s in run["sentences"] for q in (_design().QUESTION, _design().SEP_QUESTION))
+    assert not any(q in s for s in run["sentences"] for q in (_question("eic-married-taxpayer"), _question("eic-separated-spouse")))
 
 
 @pytest.mark.parametrize("key", sorted(NO))
@@ -189,7 +184,7 @@ def test_married_head_of_household_is_not_asked_the_other_step_4_answers(key: st
     assert _amounts(run) == NO[key]
     assert _line(run, EIC)[1] == 0
     assert _open_blocks(run["blocked_rules"]) == []
-    assert not any(q in s for s in run["sentences"] for q in (_design().QUESTION, _design().SEP_QUESTION))
+    assert not any(q in s for s in run["sentences"] for q in (_question("eic-married-taxpayer"), _question("eic-separated-spouse")))
 
 
 @pytest.mark.parametrize("key", sorted(YES))

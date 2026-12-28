@@ -168,15 +168,20 @@ def test_a_dependent_relative_is_enough_beside_a_child_who_lived_elsewhere() -> 
 def test_a_married_head_of_household_still_answers_the_credits_own_question() -> None:
     """Head of household can treat a married person as unmarried; the earned income credit doesn't."""
     lines, says = _run(HOH, {MARRIED: "yes"}, child={})
-    assert "value" not in lines["form1040.line-27a"] and any("separated-spouse rule" in s for s in _sentences(lines))
+    assert "value" not in lines["form1040.line-27a"] and any("Did you live apart from your spouse" in s for s in _sentences(lines))
     assert _run(HOH, {MARRIED: "yes", SEPARATED: "yes"}, child={})[0]["form1040.line-27a"]["value"] > 0
 
 
-@pytest.mark.parametrize("answer", [{MARRIED: "yes"}, {SEPARATED: "no"}], ids=["married", "shared-a-home"])
-def test_without_a_child_a_married_head_of_household_is_asked_before_the_credit(answer: dict[str, str]) -> None:
-    lines, says = _run(HOH, {FACT[HOH]: "yes", **answer}, wages=7000)
-    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and "value" not in lines["form1040.line-27a"]
+def test_without_a_child_a_married_head_of_household_gets_no_credit() -> None:
+    credit = {answer: _run(HOH, {FACT[HOH]: "yes", MARRIED: answer}, wages=7000)[0]["form1040.line-27a"]["value"] for answer in ("yes", "no")}
+    assert credit == {"yes": 0, "no": 537}
     assert _run(HOH, {FACT[HOH]: "yes"}, wages=7000)[0]["form1040.line-27a"]["value"] == 537
+
+
+def test_without_a_child_an_answer_about_sharing_a_home_asks_whether_they_are_married() -> None:
+    lines, says = _run(HOH, {FACT[HOH]: "yes", SEPARATED: "no"}, wages=7000)
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and "value" not in lines["form1040.line-27a"]
+    assert any("Were you still married at the end of 2025?" in s for s in _sentences(lines))
 
 
 def test_a_surviving_spouse_is_not_asked_because_of_the_credits_question() -> None:
@@ -194,6 +199,12 @@ def test_a_no_stops_the_status_and_says_so(status: str) -> None:
     lines, _ = _run(status, {FACT[status]: "no"}, child={})
     asked, told = (reason["sentence"] for reason in lines["form1040.line-12e"]["reasons"])
     assert asked.startswith(ASKS[status]) and told.startswith("You said the")
+
+
+def test_an_unmarried_persons_answer_about_living_apart_does_not_matter() -> None:
+    lines, says = _run(HOH, {MARRIED: "no", SEPARATED: "no"}, child={})
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and says == set()
+    assert lines["form1040.line-27a"]["value"] == _run(HOH, child={})[0]["form1040.line-27a"]["value"] > 0
 
 
 def test_sharing_a_home_with_a_spouse_brings_the_head_of_household_question_back() -> None:
