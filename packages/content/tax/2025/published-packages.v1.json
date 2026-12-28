@@ -466,18 +466,13 @@
       "version": "v1"
     },
     {
-      "checksum": "cdfa034512e3f6e3d32b4c8a5fb9d523aab5f27dccb0c0392b025298ce5e593e",
+      "checksum": "cd4e413766f8cc990a959e8e91d4d5c3054b2df1e8205c00f0310f20d321114b",
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-f1099g-box2-state-refund",
       "version": "v1"
     },
     {
       "checksum": "6d737cbc9f1dbf6bdd7547ef69dbdd382da075656f5e2b6d63ed03f268df902e",
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-f1099g-other-payment-classes",
-      "version": "v1"
-    },
-    {
-      "checksum": "15976501d73cbde0fe12bfe60083916745fa950b1cd335ea4496f87d22b47405",
-      "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
       "version": "v1"
     },
     {
@@ -3453,11 +3448,6 @@
     {
       "checksum": "447dbbe784f5ebd19cd30c93f1af1cd33bd2d43d1d9d6429ee51fd1e7331a0ac",
       "id": "tax.us.2025.input-question.schedule1-part1-scope-no-f1099g-other-payment-classes",
-      "version": "v1"
-    },
-    {
-      "checksum": "f8457ce26077e4dbbacfb48932e83b47f17012eca242cc7bfd52b254c9c8994c",
-      "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line1-taxable-refunds",
       "version": "v1"
     },
     {
@@ -7641,7 +7631,7 @@
       "version": "v1"
     },
     {
-      "checksum": "47a1370186228684f10a9d76fdc9bbf469631d10dbe9d46e179cd58c9dcea44b",
+      "checksum": "9ccc29cc40dc653dc6f9f28bdd2f20e734c49a522326b5ef8159d67610fdd20b",
       "id": "tax.us.2025.rule.schedule1-line1",
       "version": "v1"
     },
@@ -7706,18 +7696,13 @@
       "version": "v2"
     },
     {
-      "checksum": "d118bd65a254f356e67a0d69b6e8b67ff647cc60e11bec610da62f8a61865249",
+      "checksum": "f54af304df5d9b5c86bf7c5b92c0ce96e8411ecf2e0a5d47f7f0354c4b3d36da",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
       "version": "v1"
     },
     {
       "checksum": "ef7a13af77f534b9cac3f6d04062e2e50fd972957020b5f366a9e13cbf1c684b",
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "8169062c61ca1a8a910fb3384a08fa21117af3c7b8326f2ef7a9c62c6060c2d4",
-      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
       "version": "v1"
     },
     {
@@ -8646,7 +8631,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bb092635e9a124f50e7f3d0e4f33eaf5cdee7915352bd2bd612a10591ad97694",
+      "checksum": "69950a0b1411a0a2eb89a753bd45ea7dee5b21f81b1cfafa908eee9d4eaaba89",
       "id": "tax.us.2025.schedule1-part1-scope.vocabulary",
       "version": "v1"
     },
@@ -9048,7 +9033,7 @@
   ],
   "packages": [
     {
-      "checksum": "6fc844af12a6e74500f63e8004ac6eb6e0d402c69260b4e68e30b34b03842b05",
+      "checksum": "a5a56c6aab2049b038b7bc40c228cb29ba6114b0c8afb220fd750ec92035231b",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

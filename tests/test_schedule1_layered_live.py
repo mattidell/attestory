@@ -25,7 +25,6 @@ LINE37 = P + "payments.line37-amount-owed"
 POSTURE = P + "posture.ordinary-defaults"
 SOURCE = P + "posture.source-completeness"
 SCOPE_FACTS = (
-    P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds",
     P + "schedule1-part1-scope.no-sch1-line2a-alimony",
     P + "schedule1-part1-scope.no-sch1-line3-business",
     P + "schedule1-part1-scope.no-sch1-line4-other-gains",

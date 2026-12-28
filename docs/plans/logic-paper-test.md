@@ -324,9 +324,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The entered amount wins over the answers.
      - Whether they deducted the tax is asked, not assumed. Something on record points
        to it, and a wrong guess would leave income out.
-     - Two answers about whether there was a refund at all are still held. Each used to
-       stop a different part of Schedule 1, and their question is the same. They should
-       be one. *Planned.*
+     - Two answers about whether there was a refund at all were still held. Each used to
+       stop a different part of Schedule 1, and their question was the same. *Fixed* below.
      - The app doesn't work out the worksheet itself, because it needs six figures from
        the 2024 return.
    - *Filing status. Built.* Choosing head of household or qualifying surviving spouse
@@ -1139,8 +1138,8 @@ Each item is its own reviewed change, and each gets a logic review.
        asked where it matters, though the answer can only be no.
      - Answers that contradict each other, such as no number at all and a valid Social Security
        number, stop some lines with no reason on the page. *Fixed* next.
-     - *Planned:* other questions that repeat. A state tax refund is asked about by two facts in
-       the same words. Whether a head of household was unmarried is asked in two opposite ways.
+     - Other questions repeat. A state tax refund was asked about by two facts in the same
+       words (*fixed* below). *Planned:* whether a head of household was unmarried is asked in two opposite ways.
        Seven answers about tax-exempt interest share two questions between them.
    - *Answers that disagree. Built.* A contradiction is usually caught when an answer is
      recorded: the app shows which earlier answers the new one would replace, and records it
@@ -1156,9 +1155,21 @@ Each item is its own reviewed change, and each gets a logic review.
      - The check can be missed. Linking a loan to a form can bring two earlier answers into
        conflict, and the check looks only at the answers being recorded. The recorders for
        Forms 1098, home loans and student loans run it only when their caller asks them to.
-       *Planned:* checking for any new conflict, whatever brought it about.
+       Decided provisionally: this stays as it is. An answer can be right and still bring two
+       earlier ones into conflict: "we file jointly" makes the questions about a spouse apply.
+       Refusing the right answer would be wrong. The page shows the two that conflict.
      - *Planned:* when answers about a student loan disagree or are missing, Schedule 1, line 21,
        says so, and the lines below it give no reason.
+   - *One answer about a state tax refund. Built.* Two facts held the same answer, whether a
+     refund, credit or offset of state or local income tax was received in 2025. Schedule 1,
+     line 1, read both: "no refund" had to be on record twice before the line was $0, and a
+     refund on either led to the next question. One is left. No saved return changed.
+     Decided provisionally:
+     - An answer recorded only under the retired question is not carried over. With ordinary
+       answers assumed, a "yes, I had a refund" there becomes an assumed "none", on record.
+       There is no released version to upgrade from; one would need the answer moved.
+     - *Planned:* entering a taxable amount settles the line, but "no refund" still appears
+       among the assumptions.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1665,6 +1676,11 @@ Each item is its own reviewed change, and each gets a logic review.
   to replace the other. That check is the right place, because the person is present and knows
   which is true. It has a gap: it asks whether the new answer conflicts, not whether the record
   now does. The lines need only say what they are waiting for.
+- **Step 6, one answer about a state tax refund.** The two facts were made for two places on
+  the form: one for the line and one for the box that feeds it. Where a fact is named after a
+  place on a form, the same event can be held once for each place it touches. The event should
+  carry the name. The kept fact's id still names the box; its title and its question say what
+  happened.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

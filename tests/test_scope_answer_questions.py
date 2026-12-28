@@ -57,7 +57,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
     ('S1B6', "In 2025, did you have income or loss from farming?",
      [('schedule1-part1-scope.no-sch1-line6-farm', 'abs', 'base')]),
     ('S1C', 'Did you receive a refund, credit or offset of state or local income tax in 2025?',
-     [('schedule1-part1-scope.no-f1099g-box2-state-refund', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line1-taxable-refunds', 'abs', 'base')]),
+     [('schedule1-part1-scope.no-f1099g-box2-state-refund', 'abs', 'base')]),
     ('S1D', 'Did you receive any other payment on a Form 1099-G besides unemployment compensation and state or local tax refunds (for example a taxable grant or an agriculture payment)?',
      [('schedule1-part1-scope.no-f1099g-other-payment-classes', 'abs', 'base')]),
     ('S1E', 'Did you repay any unemployment compensation in 2025?',
@@ -228,12 +228,12 @@ for _gid, _text, _members in GROUPS:
 
 class SeveralFactsOfOneGroup(unittest.TestCase):
     def test_a_group_question_is_shown_once_when_every_member_is_missing(self) -> None:
-        members = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1C"]]
-        self.assertEqual(len(members), 2)
+        members = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["L2A3"]]
+        self.assertEqual(len(members), 4)
         got = lines_with(loaded("withhold:base:" + ",".join(members)))
         self.assertTrue(got)
         for line, reasons in got.items():
-            self.assertEqual(reasons, [SENTENCE["S1C"]], line)
+            self.assertEqual(reasons, [SENTENCE["L2A3"]], line)
 
     def test_two_groups_missing_together_name_both_sorted_where_a_line_waits_on_both(self) -> None:
         a = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1C"]]
@@ -275,7 +275,7 @@ class MixedWithAnAmount(unittest.TestCase):
 
 
 class Declaration(unittest.TestCase):
-    def test_fifty_three_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
+    def test_there_is_one_citizen_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
         corpus = miq._corpus()
         package = core_v1.package()
         pinned = [m for m in package["members"] if m["role"] == "input-question"]
@@ -293,7 +293,7 @@ class Declaration(unittest.TestCase):
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
         self.assertEqual(len(GROUPS), 43)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 49)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 48)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -403,8 +403,8 @@ class Polarity(unittest.TestCase):
     def facts(self) -> list[tuple[str, str]]:
         return [(f, pol) for _, _, ms in GROUPS for f, pol, _ in ms if pol != "choice"]
 
-    def test_there_are_48_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 48)
+    def test_there_are_47_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 47)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:

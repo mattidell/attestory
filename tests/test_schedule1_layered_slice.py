@@ -33,9 +33,8 @@ PART1_EFFECTIVE = (
     P + "schedule1-part1-scope.no-unemployment-repayment-effective",
     P + "schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
 )
-# Schedule 1 line 1 reads these; line 10 and the attachment read its amount.
+# Schedule 1 line 1 reads this; line 10 and the attachment read its amount.
 REFUND_EFFECTIVE = (
-    P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
     P + "schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
 )
 ADJUST_EFFECTIVE = (

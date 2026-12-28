@@ -15,7 +15,6 @@ from tools.generate_stage3_scenarios import P, Return, _wages
 pytestmark = pytest.mark.live
 
 REFUND = "schedule1-part1-scope.no-f1099g-box2-state-refund"
-TAXABLE_REFUND = "schedule1-part1-scope.no-sch1-line1-taxable-refunds"
 DEDUCTED, AMOUNT = "state-refund.deducted-state-income-tax", "state-refund.taxable-amount"
 ASKS_DEDUCTED = "Did you itemize deductions on your federal return for the year your state or local income tax refund, credit or offset is for"
 ASKS_AMOUNT = "How much of your state or local income tax refund, credit or offset is taxable?"
@@ -44,12 +43,11 @@ def _run(answers: dict[str, Any], *, unemployment: int = 0, assume: bool = True)
 @pytest.mark.parametrize(("answers", "taxable"), [
     ({DEDUCTED: "no"}, 0),
     ({REFUND: "no", DEDUCTED: "no"}, 0),
-    ({TAXABLE_REFUND: "no", DEDUCTED: "no"}, 0),
     ({REFUND: "no", DEDUCTED: "yes", AMOUNT: 0}, 0),
     ({REFUND: "no", DEDUCTED: "yes", AMOUNT: 400.4}, 400),
     ({AMOUNT: 400}, 400),
     ({REFUND: "yes", DEDUCTED: "no", AMOUNT: 400}, 400),
-], ids=["only-not-deducted", "not-deducted", "not-deducted-other-question", "none-taxable", "some-taxable", "amount-alone",
+], ids=["only-not-deducted", "not-deducted", "none-taxable", "some-taxable", "amount-alone",
         "amount-beats-the-answers"])
 @pytest.mark.parametrize("unemployment", [0, 1200])
 def test_a_settled_refund_adds_only_its_taxable_part(answers: dict[str, Any], taxable: int, unemployment: int) -> None:
@@ -72,10 +70,9 @@ def test_line_1_needs_no_assumption_once_settled(answers: dict[str, Any], taxabl
 
 @pytest.mark.parametrize(("answers", "question"), [
     ({REFUND: "no"}, ASKS_DEDUCTED),
-    ({TAXABLE_REFUND: "no"}, ASKS_DEDUCTED),
     ({REFUND: "no", DEDUCTED: "yes"}, ASKS_AMOUNT),
     ({DEDUCTED: "yes"}, ASKS_AMOUNT),
-], ids=["refund", "taxable-refund", "deducted", "only-deducted"])
+], ids=["refund", "deducted", "only-deducted"])
 def test_a_refund_asks_one_thing_at_a_time(answers: dict[str, Any], question: str) -> None:
     lines, _ = _run(answers)
     for line in ("schedule1.line-1", "form1040.line-24"):
