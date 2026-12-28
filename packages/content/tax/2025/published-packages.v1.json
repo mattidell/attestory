@@ -5801,6 +5801,11 @@
       "version": "v1"
     },
     {
+      "checksum": "9cd1fbbc9f87da1af79e4ddf78aaae7a1cf0876116fcec9f6979029f28cb081c",
+      "id": "tax.us.2025.rule.f1099div.box13-known",
+      "version": "v1"
+    },
+    {
       "checksum": "cc37a1d2040094be1ad5fb2dfc15cd814abfc68ad20a8506f0504c1b590673f1",
       "id": "tax.us.2025.rule.f1099div.box13-over-box12",
       "version": "v1"
@@ -5878,6 +5883,11 @@
     {
       "checksum": "695419995964adb2a6886318d2dbdc52f4272da282503872eb27b9cc074126d1",
       "id": "tax.us.2025.rule.f1099int.box9-form-has-box8",
+      "version": "v1"
+    },
+    {
+      "checksum": "23ccea5346b88011fb12da91570e5a374bc7b5633a4149e51284f3eda65d35f6",
+      "id": "tax.us.2025.rule.f1099int.box9-known",
       "version": "v1"
     },
     {
@@ -6666,12 +6676,12 @@
       "version": "v1"
     },
     {
-      "checksum": "4f79d2a608c0110c0858dd9fc01cd81c0bec196162aa5bf68eb7f4b4d10904f6",
+      "checksum": "5e4d5e83963c309412b329cb081c13371e029f6f455cda9a8db574aa79415ea6",
       "id": "tax.us.2025.rule.form6251.f1099div-box13-amount",
       "version": "v1"
     },
     {
-      "checksum": "75cdf36445838ddbe01bf121853f04f358087e93b779bd5dfdedcf8ec8edd7a6",
+      "checksum": "caf255de6602a6d2276d3073f704ed1abe1d3742ad960c671ce9500dc645c197",
       "id": "tax.us.2025.rule.form6251.f1099int-box9-amount",
       "version": "v1"
     },
@@ -9248,7 +9258,7 @@
   ],
   "packages": [
     {
-      "checksum": "07683516714089f4b4db48d8b37db86a00dd8e2dc01357d7320e75b5dd2969bb",
+      "checksum": "fb8a74403e401e8f5551a9d5ee000a32d23cd6efe4ac758669d7e2ce91c3f81c",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

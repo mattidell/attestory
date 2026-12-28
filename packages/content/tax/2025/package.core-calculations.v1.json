@@ -15498,6 +15498,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099int.box9-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.f1099int.b9-recorded-amount",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15558,6 +15564,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099div.box13-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.form6251.f1099div-box13-amount",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15576,7 +15588,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "07683516714089f4b4db48d8b37db86a00dd8e2dc01357d7320e75b5dd2969bb",
+  "package_checksum": "fb8a74403e401e8f5551a9d5ee000a32d23cd6efe4ac758669d7e2ce91c3f81c",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

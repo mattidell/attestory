@@ -278,3 +278,23 @@ def test_a_blank_box_is_asked_about_when_it_may_not_be_assumed() -> None:
     line = _run(300000, 100000, off, bonds=(9000, None, 6000, 0))["amt"]
     assert line["disposition"] == "blocked" and "box 9 of each Form 1099-INT" in str(line)
     assert "value" in _run(300000, 100000, off, bonds=(9000, 0, 6000, 0))["amt"]
+
+
+def test_the_form_that_is_missing_the_box_is_named() -> None:
+    r = Return()
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", "single")
+    r.answer("posture.ordinary-defaults",
+             {"default": "on", "overrides": [{"scope": "tax-exempt-interest", "value": "off"}]})
+    for form, kind, whole, part in (("f1099int", "interest", ("b8", "box8-tax-exempt-interest"), ("b9", "box9-private-activity-bond-interest")),
+                                    ("f1099div", "dividend", ("12", "box12-exempt-interest-dividends"), ("13", "box13-private-activity-bond-interest"))):
+        for name in ("Full", "Missing"):
+            keys = {"payer": r.entity(f"{form}-{name}-payer".lower(), f"{kind}-payer", f"Demo {name} {form} payer"),
+                    "statement": r.entity(f"{form}-{name}".lower(), f"{form[1:]}-statement", f"Demo {name} {form}")}
+            r.member(f"{form}.{whole[0]}", f"{form}.{whole[1]}", keys, 900)
+            if name == "Full":
+                r.member(f"{form}.{part[0]}", f"{form}.{part[1]}", keys, 0)
+    model = ro.run_saved(ro.materialize(r.person(), record_settings=False))["model"]
+    [line] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + LINES["amt"]]
+    named = str([reason["statementLabel"] for reason in line["reasons"] if "statementLabel" in reason])
+    assert "Demo Missing f1099int" in named and "Demo Missing f1099div" in named and "Full" not in named

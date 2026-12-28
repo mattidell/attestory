@@ -154,13 +154,13 @@ _WITHHOLDING_STATEMENT_QUESTION_ENTITIES: dict[str, dict[str, str]] = {
 # The rule whose block names the statements still waiting for an answer: Form
 # 1040 line 25b for withholding, Form 8995 line 15 for section 199A
 # dividends, Schedule 1 line 18 for early withdrawal penalties,
-# and Form 6251 line 2g for private activity bond interest.
+# and the check that box 9 or 13 is known for private activity bond interest.
 _LINE_25B = "tax.us.2025.rule.form1040-line25b"
 STATEMENT_QUESTION_RULE: Mapping[str, str] = {
     **dict.fromkeys(_WITHHOLDING_STATEMENT_QUESTION_ENTITIES, _LINE_25B),
     "tax.us.2025.f1099div.box5-section-199a-dividends": "tax.us.2025.rule.form8995-line15",
-    "tax.us.2025.f1099int.box9-private-activity-bond-interest": "tax.us.2025.rule.form6251.f1099int-box9-amount",
-    "tax.us.2025.f1099div.box13-private-activity-bond-interest": "tax.us.2025.rule.form6251.f1099div-box13-amount",
+    "tax.us.2025.f1099int.box9-private-activity-bond-interest": "tax.us.2025.rule.f1099int.box9-known",
+    "tax.us.2025.f1099div.box13-private-activity-bond-interest": "tax.us.2025.rule.f1099div.box13-known",
     "tax.us.2025.f1099int.box2-early-withdrawal-penalty": "tax.us.2025.rule.schedule1-line18",
     "tax.us.2025.f1099oid.box3-early-withdrawal-penalty": "tax.us.2025.rule.schedule1-line18",
 }
