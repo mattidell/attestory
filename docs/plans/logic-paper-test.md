@@ -1288,6 +1288,9 @@ Each item is its own reviewed change, and each gets a logic review.
      it. Section 199A dividends are never qualified, so boxes 1b and 5 are checked together. An
      amount in either on a form with no box 1a asks for box 1a, even when another box is filled.
      No saved return changed.
+     The first version put "no Form 1099-INT with box 9 left blank has an amount there" among
+     everyone's assumptions, with or without such a form, and so had the topic before it. A rule
+     that only looks for an entry now assumes nothing when there is none.
      Decided provisionally:
      - The amounts are kept as entered, and the lines wait. They are not refused, because either
        box can be the wrong one.

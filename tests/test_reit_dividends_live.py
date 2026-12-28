@@ -80,6 +80,10 @@ def test_a_blank_box_5_is_an_assumption_only_beside_a_form_1099_div() -> None:
     assert blank not in _assumed(_model(48000, {"1a": 1000, "5": 600}))
 
 
+def test_nothing_is_assumed_about_forms_the_person_does_not_have() -> None:
+    assert "No Form 1099" not in _assumed(_model(48000))
+
+
 def test_box_5_is_asked_about_the_form_that_leaves_it_blank_when_nothing_is_assumed() -> None:
     settings = {"posture.ordinary-defaults": {"default": "on", "overrides": [
         {"scope": "additional-deductions", "value": "off"}]}}

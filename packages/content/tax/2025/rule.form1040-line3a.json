@@ -10,8 +10,7 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.dividends.1b-subtotal",
-    "tax.us.2025.form8814.no-child-income-on-this-return-resolved",
-    "tax.us.2025.f1099div.box1b-within-box1a"
+    "tax.us.2025.form8814.no-child-income-on-this-return-resolved"
   ],
   "pins": [
     {
@@ -60,13 +59,28 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099div.box1b-within-box1a"
-      },
-      "right": 1
+      "op": "all",
+      "args": [
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099div.box1b-within-box1a"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box1b-within-box1a"
+          },
+          "right": 1
+        }
+      ]
     },
     "then": {
       "op": "ref",

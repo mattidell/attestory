@@ -415,6 +415,9 @@ and no form identifiers; applicability and bridges are rules.
 - A return-level selection path that reads per-subject results lists them in
   `reads_subject_results` and refuses unless each subject has exactly one
   result. A `source_nonempty` selection path waits only on its `ref` names.
+  With no entry, the default rests on what is assumed in its place, such as a
+  box left blank. A path that only looks for an entry says
+  `assumes_nothing_when_empty`, and then nothing is assumed.
 - **Pairing-scoped rules** run once per recorded pairing through the real
   evaluator, so the published rule's expression, not Python, controls the
   value.

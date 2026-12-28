@@ -303,7 +303,8 @@ def _nothing_recorded_pins(state: _Run, rule: dict[str, Any]) -> set[tuple[str, 
     found = (
         state.default_pin(member)
         for path in (rule.get("selection") or {}).get("paths") or []
-        for kind, members in [_activity_members(path.get("activity"))] if kind == "source_nonempty"
+        for kind, members in [_activity_members(path.get("activity"))]
+        if kind == "source_nonempty" and not path["activity"].get("assumes_nothing_when_empty")
         for member in members
     )
     return {pin for pin in found if pin is not None}
