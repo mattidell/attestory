@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099div.box1b-qualified",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099div-box1b",
+  "question": "A Form 1099-DIV has more in box 1b (qualified dividends) than in box 1a (ordinary dividends). Box 1b is part of box 1a, so one of them is wrong. Check both boxes on each form. If box 1b is blank, enter $0.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

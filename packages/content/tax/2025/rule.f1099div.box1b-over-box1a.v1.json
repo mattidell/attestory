@@ -1,0 +1,89 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099div.box1b-over-box1a",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099div.box1b-qualified",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099div.box1b-qualified",
+    "tax.us.2025.f1099div.box1b-form-has-box1a"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box1b-qualified"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box1b-form-has-box1a"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box1a-ordinary"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lte",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box1b-qualified"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box1a-ordinary"
+          }
+        },
+        "then": 0,
+        "else": 1
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.f1099div.box1b-over-box1a",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099div.box1b-qualified",
+      "tax.us.2025.f1099div.box1b-form-has-box1a"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when box 1b of one Form 1099-DIV is more than box 1a, which it is part of. A form with no box 1a is asked about on its own."
+}

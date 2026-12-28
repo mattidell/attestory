@@ -54,52 +54,176 @@
       "op": "all",
       "args": [
         {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.dividends.box5-subtotal"
-          },
-          "right": 0
-        },
-        {
           "op": "conditional_dependency_set",
           "condition": true,
           "members": [
             {
               "op": "ref",
-              "name": "tax.us.2025.income.agi"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.deductions.line-12e"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.deductions.schedule-1a"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.dividends.qualified-total"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.capital-gains.selected-preferential-base"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.form8995.loss-carryforward"
+              "name": "tax.us.2025.f1099div.box5-within-box1a"
             }
           ]
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box5-within-box1a"
+          },
+          "right": 1
         }
       ]
     },
     "then": {
       "op": "choose",
       "when": {
-        "op": "compare",
-        "cmp": "lt",
-        "left": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.dividends.box5-subtotal"
+            },
+            "right": 0
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.income.agi"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.deductions.line-12e"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.deductions.schedule-1a"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.dividends.qualified-total"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.capital-gains.selected-preferential-base"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8995.loss-carryforward"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lt",
+          "left": {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "multiply",
+              "left": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "ref",
+                        "name": "tax.us.2025.dividends.box5-subtotal"
+                      }
+                    },
+                    "right": {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8995.loss-carryforward"
+                      }
+                    }
+                  },
+                  0
+                ]
+              },
+              "right": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.qbi-rate-2025"
+              }
+            }
+          },
+          "right": {
+            "op": "round",
+            "mode": {
+              "op": "ref",
+              "name": "rounding.convention"
+            },
+            "value": {
+              "op": "multiply",
+              "left": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.income.agi"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.deductions.line-12e"
+                          }
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.deductions.schedule-1a"
+                        }
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.dividends.qualified-total"
+                      }
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.capital-gains.selected-preferential-base"
+                    }
+                  },
+                  0
+                ]
+              },
+              "right": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.qbi-rate-2025"
+              }
+            }
+          }
+        },
+        "then": {
           "op": "round",
           "mode": {
             "op": "ref",
@@ -144,7 +268,7 @@
             }
           }
         },
-        "right": {
+        "else": {
           "op": "round",
           "mode": {
             "op": "ref",
@@ -197,103 +321,7 @@
           }
         }
       },
-      "then": {
-        "op": "round",
-        "mode": {
-          "op": "ref",
-          "name": "rounding.convention"
-        },
-        "value": {
-          "op": "multiply",
-          "left": {
-            "op": "max",
-            "args": [
-              {
-                "op": "subtract",
-                "left": {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "ref",
-                    "name": "tax.us.2025.dividends.box5-subtotal"
-                  }
-                },
-                "right": {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8995.loss-carryforward"
-                  }
-                }
-              },
-              0
-            ]
-          },
-          "right": {
-            "op": "parameter",
-            "parameter_id": "tax.us.2025.parameter.qbi-rate-2025"
-          }
-        }
-      },
-      "else": {
-        "op": "round",
-        "mode": {
-          "op": "ref",
-          "name": "rounding.convention"
-        },
-        "value": {
-          "op": "multiply",
-          "left": {
-            "op": "max",
-            "args": [
-              {
-                "op": "subtract",
-                "left": {
-                  "op": "subtract",
-                  "left": {
-                    "op": "subtract",
-                    "left": {
-                      "op": "subtract",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.income.agi"
-                      },
-                      "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.deductions.line-12e"
-                      }
-                    },
-                    "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.deductions.schedule-1a"
-                    }
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.dividends.qualified-total"
-                  }
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.capital-gains.selected-preferential-base"
-                }
-              },
-              0
-            ]
-          },
-          "right": {
-            "op": "parameter",
-            "parameter_id": "tax.us.2025.parameter.qbi-rate-2025"
-          }
-        }
-      }
+      "else": 0
     },
     "else": 0
   },
@@ -311,5 +339,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of what is left of them after the loss from 2024 on line 7, and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way. Every Form 1099-DIV with box 1a needs its box 5, entered or assumed blank."
+  "notes": "Form 8995, line 15, with REIT dividends only: the smaller of 20% of what is left of them after the loss from 2024 on line 7, and 20% of taxable income before this deduction less net capital gain and qualified dividends. Taxable income before it is adjusted gross income less Form 1040 lines 12e and 13b. Above $197,300 ($394,600 on a joint return) Form 8995-A is used, and it figures REIT dividends the same way. Every Form 1099-DIV with box 1a needs its box 5, entered or assumed blank. Section 199A dividends are part of ordinary dividends, so the line waits when boxes 1b and 5 together are more than box 1a on any form, or box 1a is not recorded."
 }

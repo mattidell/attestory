@@ -401,6 +401,10 @@
               },
               "minItems": 1,
               "uniqueItems": true
+            },
+            "assumes_nothing_when_empty": {
+              "const": true,
+              "description": "The path only looks for an entry. With none, the default is chosen and rests on no assumption, even when a blank entry has a declared default."
             }
           },
           "required": [

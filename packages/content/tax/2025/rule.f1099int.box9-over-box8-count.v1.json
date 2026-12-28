@@ -31,7 +31,8 @@
               "id": "tax.us.2025.f1099int.box9-private-activity-bond-interest",
               "version": "v1"
             }
-          ]
+          ],
+          "assumes_nothing_when_empty": true
         },
         "reads_subject_results": [
           {

@@ -1,0 +1,143 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099div.box5-over-box1a",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099div.box5-section-199a-dividends",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099div.box5-section-199a-dividends",
+    "tax.us.2025.f1099div.box5-form-has-box1a",
+    "tax.us.2025.f1099div.box5-form-has-box1b"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box5-section-199a-dividends"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box5-form-has-box1a"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box1a-ordinary"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box5-form-has-box1b"
+          },
+          "right": 0
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099div.box5-section-199a-dividends"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099div.box1a-ordinary"
+            }
+          },
+          "then": 0,
+          "else": 1
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099div.box1b-qualified"
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lte",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099div.box5-section-199a-dividends"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099div.box1b-qualified"
+                  }
+                ]
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099div.box1a-ordinary"
+              }
+            },
+            "then": 0,
+            "else": 1
+          },
+          "else": 0
+        }
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.f1099div.box5-over-box1a",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099div.box5-section-199a-dividends",
+      "tax.us.2025.f1099div.box5-form-has-box1a",
+      "tax.us.2025.f1099div.box5-form-has-box1b"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when box 5 of one Form 1099-DIV, with box 1b, is more than box 1a. Section 199A dividends are not qualified dividends, so the two are separate parts of box 1a. A form with no box 1a is asked about on its own."
+}

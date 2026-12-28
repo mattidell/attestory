@@ -57,8 +57,36 @@
     ]
   },
   "value": {
-    "op": "ref",
-    "name": "tax.us.2025.dividends.1b-subtotal"
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099div.box1b-within-box1a"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099div.box1b-within-box1a"
+          },
+          "right": 1
+        }
+      ]
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.dividends.1b-subtotal"
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.dividends.qualified-total",
   "blocked": {
@@ -67,5 +95,5 @@
       "tax.us.2025.dividends.1b-subtotal"
     ]
   },
-  "notes": "Form 1040 Line 3a: qualified dividends. Composes from box 1b over the closed tax.us.2025.f1099div.1b family only (ADR-0035 decisions 1-2, per-box closure independence): closed-empty publishes an honest zero, undeclared or open blocks this line independently of line 3b's box-1a family. The line-level relation 3a <= 3b holds by construction of the admission-checked 1b <= 1a pair (ADR-0035 decision 4); this rule performs no separate re-check. Waits when a child's income is reported on this return, because Form 8814 can add to this line."
+  "notes": "Form 1040 Line 3a: qualified dividends. Composes from box 1b over the closed tax.us.2025.f1099div.1b family only (ADR-0035 decisions 1-2, per-box closure independence): closed-empty publishes an honest zero, undeclared or open blocks this line independently of line 3b's box-1a family. Waits when a child's income is reported on this return, because Form 8814 can add to this line. Qualified dividends are part of ordinary dividends, so the line waits when box 1b is more than box 1a on any form, or box 1a is not recorded."
 }
