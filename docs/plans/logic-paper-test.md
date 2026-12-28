@@ -1400,6 +1400,8 @@ Each item is its own reviewed change, and each gets a logic review.
        becomes one person's, and still counts as evidence, since nothing says whose it was.
      - A taxable scholarship also stops that credit's assumption that nobody was a student. Only the
        person's own or their spouse's goes on this return.
+       On a joint return, once one of the two says they were a student, the scholarship is taken to
+       be theirs, and the other is assumed not to have been one, on record.
      - The list is asked about even when no education credit could be paid back and there is no tax.
        Knowing that takes answers about support and living parents, which are asked only once a
        student is listed. One question about the list is fewer.
