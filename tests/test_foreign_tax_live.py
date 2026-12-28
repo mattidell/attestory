@@ -79,7 +79,8 @@ def test_the_limit_is_on_the_exact_total() -> None:
 @pytest.mark.parametrize("taxable", [None, 0])
 def test_foreign_tax_needs_taxable_interest_on_the_same_form(taxable: int | None) -> None:
     line = _line(_model(interest=50, answers={CLAIM: "yes"}, taxable=taxable, exempt=1200), CREDIT)
-    assert line["disposition"] == "blocked" and "A Form 1099-INT has another box entered but no interest." in str(line)
+    assert line["disposition"] == "blocked" and "counts only when box 1 shows some" in str(line)
+    assert "Answer no to go without the credit." in str(line)
 
 
 @pytest.mark.parametrize("off", [
@@ -128,3 +129,15 @@ def test_a_blank_box_6_is_an_assumption_only_beside_a_form() -> None:
     blank = "No Form 1099-INT with box 6 left blank has foreign tax there."
     assert blank in str(_model()["assumptionTree"])
     assert blank not in str(_model(interest=0)["assumptionTree"])
+
+
+def test_a_credit_that_rounds_to_nothing_does_not_have_to_be_decided() -> None:
+    assert _line(_model(interest=0.24), CREDIT)["value"] == 0
+    assert _line(_model(interest=0.24, dividends=0.26), CREDIT)["disposition"] == "blocked"
+
+
+@pytest.mark.parametrize("family", ["f1099int.b6", "f1099div.7"])
+def test_going_without_the_credit_settles_the_whole_return(family: str) -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + family, "value": "off"}]}}
+    declined = _model(interest=15, dividends=20, answers={**off, CLAIM: "no"})
+    assert _line(declined, TOTAL)["value"] == _line(_model(interest=0, dividends=0), TOTAL)["value"]

@@ -14,10 +14,7 @@
     "filing_status"
   ],
   "pins": [],
-  "when": {
-    "op": "require_closed",
-    "source_set": "tax.us.2025.f1099div.7"
-  },
+  "when": true,
   "value": {
     "op": "choose",
     "when": {

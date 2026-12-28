@@ -17,11 +17,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Your foreign tax credit is zero because your Forms 1099-INT and 1099-DIV show no foreign tax, you have no tax for it to reduce, or you go without it.",
+      "explain": "Your foreign tax credit is zero because your Forms 1099-INT and 1099-DIV show no foreign tax or less than 50 cents, you have no tax for it to reduce, or you go without it.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your foreign tax credit is zero because your Forms 1099-INT and 1099-DIV show no foreign tax, you have no tax for it to reduce, or you go without it.",
+      "explain": "Your foreign tax credit is zero because your Forms 1099-INT and 1099-DIV show no foreign tax or less than 50 cents, you have no tax for it to reduce, or you go without it.",
       "render": "0"
     },
     "guard_inapplicable": {

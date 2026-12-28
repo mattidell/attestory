@@ -3001,7 +3001,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e16c919b2b3beadb4d807d1d1e76686c199b5d12493a522e0c71bdf4919b012d",
+      "checksum": "d525fce303814f56ed13d36c82f511abd597ded49e08d52cf86f8d3e26ab7f6e",
       "id": "tax.us.2025.input-question.f1099int-box6",
       "version": "v1"
     },
@@ -6271,7 +6271,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c14d6140579d013b914f5ed088d8087d54d7217627fc68c503c20ac8b5468928",
+      "checksum": "de166f2cbad482188378ee71484a06d18a834c50166614bfdfa5315099fdf1f0",
       "id": "tax.us.2025.rule.foreign-tax.on-forms",
       "version": "v1"
     },
@@ -6821,7 +6821,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f2555bada1675f8dc3a121066492c9c86e75e8ae5a494d0cbcdd0c42b4d0e956",
+      "checksum": "531e11b5dd11773a9a9b7cbcc4ccf6796f410fcc27fbe17b0d1283018ee816c4",
       "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
       "version": "v1"
     },
@@ -8201,7 +8201,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e3af8c650492a9db1b4ab71b2429c4c3a6a3d97d41cd641421a30a9b309fd968",
+      "checksum": "d2e7244aea3f892d263c8fbdf41969e7f1665082c2d28f818d07cc29fddf54f7",
       "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
       "version": "v6"
     },
@@ -9141,7 +9141,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0f2e3cf91fa81784c497c3f4b8274a77b4a535995bfb3b7ba982dc1ee43ef710",
+      "checksum": "549fde0f60db4f0d41bca30d48aae11a90b52726f75d3a28fceed0d0cde52e56",
       "id": "tax.us.2025.schedule3.line-1",
       "version": "v3"
     },

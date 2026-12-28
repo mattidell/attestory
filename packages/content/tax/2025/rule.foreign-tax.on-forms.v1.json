@@ -52,7 +52,8 @@
       "op": "block",
       "code": "DEPENDENCY_ABSENT",
       "missing": [
-        "tax.us.2025.f1099int.box1-interest"
+        "tax.us.2025.direct-ftc.election",
+        "tax.us.2025.f1099int.box6-foreign-tax"
       ]
     },
     "else": {
@@ -80,5 +81,5 @@
     ]
   },
   "citations": [],
-  "notes": "Foreign tax on the forms: box 7 of the Forms 1099-DIV and box 6 of the Forms 1099-INT, added up with cents. The limit for going without Form 1116 is on this amount; only the credit is rounded. It waits for box 1 of a Form 1099-INT that shows foreign tax and no taxable interest."
+  "notes": "Foreign tax on the forms: box 7 of the Forms 1099-DIV and box 6 of the Forms 1099-INT, added up with cents. The limit for going without Form 1116 is on this amount; only the credit is rounded. It waits when a Form 1099-INT shows foreign tax and no taxable interest in box 1, and names box 6 and the choice to go without the credit."
 }
