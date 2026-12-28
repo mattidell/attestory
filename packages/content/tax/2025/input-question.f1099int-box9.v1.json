@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099int.box9-private-activity-bond-interest",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099int-box9",
+  "question": "Enter the private activity bond interest in box 9 of each Form 1099-INT you (and your spouse, on a joint return) received for 2025. It is part of the tax-exempt interest in box 8, and counts for the alternative minimum tax. If box 9 is blank, enter $0.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

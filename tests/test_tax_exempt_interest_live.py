@@ -35,7 +35,6 @@ def _run(answers: dict[str, Any], *, box8: float = 0, wages: int = 48000, benefi
     if box8:
         keys = {"payer": r.entity("bank", "interest-payer", "Demo Bank"),
                 "statement": r.entity("1099int", "1099int-statement", "Demo 1099-INT")}
-        r.answer("f1099int.box9-specified-pab-authority", None, keys)
         r.member("f1099int.b8", "f1099int.box8-tax-exempt-interest", keys, box8)
     if benefits:
         keys = {"statement": r.entity("ssa", "ssa1099-statement", "Demo SSA-1099")}

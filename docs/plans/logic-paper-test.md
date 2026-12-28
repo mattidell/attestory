@@ -1255,8 +1255,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Each printed line of the form is rounded to a dollar, not only the last. The worksheet for
        the regular tax on gains still rounds once at the end.
      Left open:
-     - *Planned:* interest from private activity bonds (box 9 of Form 1099-INT and box 13 of Form
-       1099-DIV) counts for this tax. The app still refuses a form that shows any.
+     - Interest from private activity bonds (box 9 of Form 1099-INT and box 13 of Form 1099-DIV)
+       counts for this tax. The app refused a form that showed any. *Fixed* below.
      - *Planned:* someone who files Form 2555 needs a different worksheet for line 16 as well as for
        this tax. This tax waits. Line 16 still shows an amount, as it did before.
      - A foreign tax credit for tax that no Form 1099-DIV shows, or carried over from another year,
@@ -1265,6 +1265,21 @@ Each item is its own reviewed change, and each gets a logic review.
        together, and only the tax can bring a credit.
      - Form 6251 can have to be attached when no tax is due, for example with a foreign tax
        credit. The app asks for it only when there is tax.
+   - *Private activity bond interest. Built.* Every Form 1099-INT with tax-exempt interest needed
+     an answer that box 9 was blank or $0, and every Form 1099-DIV the same for box 13. A form
+     with an amount there was refused, because the app had no alternative minimum tax to put it
+     in. Each box is now an amount, $0 unless entered, as an assumption on record. What is
+     entered counts on Form 6251, line 2g. No saved return's amount changed.
+     Decided provisionally:
+     - The amount is part of the tax-exempt interest on the same form. When it is more, the tax
+       waits and names the box.
+     - Bond premium on these bonds isn't taken off for this tax. The app has one total for all
+       tax-exempt bonds, so it can't tell. The tax comes out a little high, never low.
+     - Interest on these bonds that no form shows is part of the "anything else" answer.
+     - *Planned:* the same check for the other boxes that are part of another: qualified dividends
+       (box 1b) and section 199A dividends (box 5) within ordinary dividends (box 1a). It is written
+       down for them, but only the tests apply it, so a return can show more qualified than ordinary
+       dividends from one form.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1797,6 +1812,9 @@ Each item is its own reviewed change, and each gets a logic review.
   and it is a result. Everything that decides it for most people was already on record, so the
   assumption could be false while the record showed it. Only what the record can't show is left to
   assume. Ask of each assumption whether something already held could contradict it.
+- **Step 6, private activity bond interest.** The app asked people to say a box was blank, and a
+  blank is not a fact about the person. The question existed because the app couldn't use the
+  answer. Look for other places that ask only so that the app can refuse.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

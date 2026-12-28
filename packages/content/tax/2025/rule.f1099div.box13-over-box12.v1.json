@@ -1,0 +1,48 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099div.box13-over-box12",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099div.box13-private-activity-bond-interest",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099div.box13-private-activity-bond-interest",
+    "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "lte",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099div.box13-private-activity-bond-interest"
+      },
+      "right": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+      }
+    },
+    "then": 0,
+    "else": 1
+  },
+  "publishes": "tax.us.2025.f1099div.box13-over-box12",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099div.box13-private-activity-bond-interest",
+      "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when box 13 of one Form 1099-DIV is more than box 12, which it is part of."
+}

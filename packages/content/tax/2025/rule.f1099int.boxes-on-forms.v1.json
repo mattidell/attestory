@@ -36,6 +36,18 @@
           "tax.us.2025.f1099int.box10-market-discount"
         ],
         "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099int.box9-private-activity-bond-interest",
+        "income": [
+          "tax.us.2025.f1099int.box1-interest",
+          "tax.us.2025.f1099int.box3-interest",
+          "tax.us.2025.f1099int.box8-tax-exempt-interest",
+          "tax.us.2025.f1099int.box10-market-discount"
+        ],
+        "income_required": true
       }
     ]
   },

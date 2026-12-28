@@ -56,7 +56,7 @@
       "version": "v1"
     },
     {
-      "checksum": "27011c8a958efe7b79ae9e068cdfdb1df081bf459e671dfea26380f547e0a637",
+      "checksum": "1e3a0c257e4240e10c90ac176745c015cdff0b4603d30134992ee50d15e70c82",
       "id": "tax.us.2025.answer-explanation.form6251-no-other-adjustments-no",
       "version": "v1"
     },
@@ -341,8 +341,8 @@
       "version": "v1"
     },
     {
-      "checksum": "7297008b40413391e330784c0c68dbf61cdc0c6cf3915ad07f2b15383ae7a0ce",
-      "id": "tax.us.2025.citation-name.f1099div.box13-specified-pab-authority",
+      "checksum": "65be6f848797022e38a7ac89c37af48eb72e1baf03dae2dd6314cf59360b5701",
+      "id": "tax.us.2025.citation-name.f1099div.box13-private-activity-bond-interest",
       "version": "v1"
     },
     {
@@ -371,8 +371,8 @@
       "version": "v1"
     },
     {
-      "checksum": "ff9db2a4df86b0505f23873fea8cba592a626f3f23e4aa0dc7a3d0f18b7786bb",
-      "id": "tax.us.2025.citation-name.f1099int.box9-specified-pab-authority",
+      "checksum": "20c7ae8c8d35b688c12beda42b56c4ec9590b280f4eb46248aa9cd0140420970",
+      "id": "tax.us.2025.citation-name.f1099int.box9-private-activity-bond-interest",
       "version": "v1"
     },
     {
@@ -1346,6 +1346,11 @@
       "version": "v2"
     },
     {
+      "checksum": "5bf618a275a013a444a1f10cb1e213b55588b6690d575cc857b3e567fa2b639c",
+      "id": "tax.us.2025.closure-mapping.f1099div-13",
+      "version": "v1"
+    },
+    {
       "checksum": "9985aae2c6d9b6388aee7f59748e57332e4d08fc6597474ac17858c2645cbd68",
       "id": "tax.us.2025.closure-mapping.f1099div-1a",
       "version": "v2"
@@ -1414,6 +1419,11 @@
       "checksum": "37bc6b373b9a1bc13c46bd76884a305ed349ce10cafa5a13d3fb18719139d264",
       "id": "tax.us.2025.closure-mapping.f1099int-b8",
       "version": "v2"
+    },
+    {
+      "checksum": "df1b570f9d5aa2eab2a96ac2239f787401bccaabdc46072e79683892c4a85ad4",
+      "id": "tax.us.2025.closure-mapping.f1099int-b9",
+      "version": "v1"
     },
     {
       "checksum": "f1f1337fd25e10e65524c0a57f3921e0b972a439d06901adbc39fcaa995c6ff9",
@@ -1786,6 +1796,11 @@
       "version": "v1"
     },
     {
+      "checksum": "97a847a770635f4d39fa1373c986056e47e0343e98330b73833b3bebb3bb1863",
+      "id": "tax.us.2025.f1099div.13",
+      "version": "v1"
+    },
+    {
       "checksum": "8d918ec1d9b285193ccc378a697d0051779a68a8156127b4d83ce1b077b41a0a",
       "id": "tax.us.2025.f1099div.1a",
       "version": "v1"
@@ -1816,9 +1831,14 @@
       "version": "v1"
     },
     {
-      "checksum": "88139fa19fca68906a816840e51a497f28f05ba75c1343166bf3b766cad021b1",
+      "checksum": "0d181721d14a6432c19f6428d2711474e9c8bf7cf2a2e46e9b12b1d1bc5c8a3d",
       "id": "tax.us.2025.f1099div.box12.vocabulary",
       "version": "v2"
+    },
+    {
+      "checksum": "88e4b05e06e65b32a7284db5b69512760ca88fbe5960b1920c7dd2672090050d",
+      "id": "tax.us.2025.f1099div.box13.vocabulary",
+      "version": "v1"
     },
     {
       "checksum": "d09d44c7510697b6437baf4200cc982d52ce116c51ceb3d713d8d0c85333bb6b",
@@ -1901,6 +1921,11 @@
       "version": "v1"
     },
     {
+      "checksum": "e1b145fc17f69e8eca1c79e738f94c1f9de4928bec60d46ed5d948da5c4a0eb3",
+      "id": "tax.us.2025.f1099int.b9",
+      "version": "v1"
+    },
+    {
       "checksum": "c8e75173d0223de6ccfce1b02f117c0719b0afe54367163827e15526a8486a47",
       "id": "tax.us.2025.f1099int.box2.vocabulary",
       "version": "v1"
@@ -1911,8 +1936,13 @@
       "version": "v1"
     },
     {
-      "checksum": "49a161ad4997d64c8dff68c81249f297ece0b630982b92dd6e0f15582c6372a9",
+      "checksum": "17484cf30a6ed240e544829414e54e35103d83b78e6f9d677895af97d7773a71",
       "id": "tax.us.2025.f1099int.box8.vocabulary",
+      "version": "v1"
+    },
+    {
+      "checksum": "0b92e09ca12887072634a6a71cf877371b172e21fa6537c561921c97166174d4",
+      "id": "tax.us.2025.f1099int.box9.vocabulary",
       "version": "v1"
     },
     {
@@ -2901,6 +2931,11 @@
       "version": "v1"
     },
     {
+      "checksum": "c0e91eb04d98f59b43415e57dd2fef3956e8b48b7c600567866df6abf84a0f61",
+      "id": "tax.us.2025.input-question.f1099div-box13",
+      "version": "v1"
+    },
+    {
       "checksum": "134448fcc0a9623ec5c5115a4e731848d39f5cf9ab4f7396bb5d2d6f7d1134cc",
       "id": "tax.us.2025.input-question.f1099div-box1a",
       "version": "v1"
@@ -2938,6 +2973,11 @@
     {
       "checksum": "2eda2936356e2e0eeee06bfebf5235a9c8e704020ada81523f7e825c4308369e",
       "id": "tax.us.2025.input-question.f1099int-box4",
+      "version": "v1"
+    },
+    {
+      "checksum": "7f86b81c624d7b77b52d41deadc11331c54e42cf2d89162bfb6ef47a89e7915c",
+      "id": "tax.us.2025.input-question.f1099int-box9",
       "version": "v1"
     },
     {
@@ -3056,7 +3096,7 @@
       "version": "v1"
     },
     {
-      "checksum": "02d7df7442b6ab58acb893ef9a7361792b20fb5c2e41b4029b2c493c8664d3d0",
+      "checksum": "4685b991988a87b9a3e28ba31c5630b9ac185da17aa2b2a116959c3a43f4bde4",
       "id": "tax.us.2025.input-question.form6251-no-other-adjustments",
       "version": "v1"
     },
@@ -5716,6 +5756,11 @@
       "version": "v2"
     },
     {
+      "checksum": "7dd6436dda9b04553ac67ff9e82c12ac7b9ea3a893c3ccf7601f4632f0719077",
+      "id": "tax.us.2025.rule.f1099div-13-subtotal",
+      "version": "v1"
+    },
+    {
       "checksum": "cb9a3588ccd8974efa673fdd5c8b109465ebeec59735e285efb0b49f936b6c5d",
       "id": "tax.us.2025.rule.f1099div-1a-subtotal",
       "version": "v2"
@@ -5746,7 +5791,17 @@
       "version": "v2"
     },
     {
-      "checksum": "0955dbd2dd7d8bdb459fd19eb2624e39982288821b4f6828051c516958849508",
+      "checksum": "fec20ee1d43131ccca43ea8c005b0c70a5f32c9bb7c9b05df09aeb5d701e7598",
+      "id": "tax.us.2025.rule.f1099div.box13-over-box12",
+      "version": "v1"
+    },
+    {
+      "checksum": "32f8e224cdffb84ee6e3eab6f8062e76f56334ebee4c4631b20f5eec46d1f25c",
+      "id": "tax.us.2025.rule.f1099div.box13-over-box12-count",
+      "version": "v1"
+    },
+    {
+      "checksum": "3b3cd8c4dc6668463e46a8ccc29ae97f849405c818a0f0679dd506742dfa023d",
       "id": "tax.us.2025.rule.f1099div.boxes-on-forms",
       "version": "v1"
     },
@@ -5796,12 +5851,27 @@
       "version": "v2"
     },
     {
+      "checksum": "3bb2c4ab5ae57adefd639e6038aa9c80879728e1c328524478ce1da5f95369e1",
+      "id": "tax.us.2025.rule.f1099int-b9-subtotal",
+      "version": "v1"
+    },
+    {
       "checksum": "20bdf0c0b2e55faef2e9feede826ed8c46de0996aba271a644d7153d2a214f31",
       "id": "tax.us.2025.rule.f1099int.b8-recorded-amount",
       "version": "v1"
     },
     {
-      "checksum": "15182680592daffa03e30427d3c0cd2221b8a064d13337eba26625621d6628d3",
+      "checksum": "27917460b4cd4c49f5aec4f3f7e9ba0b48b53be91b783d95d682fcb714cb7f8d",
+      "id": "tax.us.2025.rule.f1099int.box9-over-box8",
+      "version": "v1"
+    },
+    {
+      "checksum": "2ee78f181e0ab65e9dddb4bfdcc9aae0a01ccfd03c9995a1f2b9e3549775560c",
+      "id": "tax.us.2025.rule.f1099int.box9-over-box8-count",
+      "version": "v1"
+    },
+    {
+      "checksum": "c5ae0c697dad611c75c6293800ffce255c6c8b1a59dbe8889d861f98802c6e5f",
       "id": "tax.us.2025.rule.f1099int.boxes-on-forms",
       "version": "v1"
     },
@@ -6611,6 +6681,11 @@
       "version": "v1"
     },
     {
+      "checksum": "24ca4f254f6b35171aa85db04deb8cd163bba03eb02515a6c557980404ec5452",
+      "id": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
+      "version": "v1"
+    },
+    {
       "checksum": "f2dc5e5d64cf440d1cee1835fc9ac110cd71ecadac4d28ff8f230fdc172988d2",
       "id": "tax.us.2025.rule.form6251.line30-taxed-at-fifteen",
       "version": "v1"
@@ -6621,7 +6696,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5d6b7b7803a7b2ef4ed7c39542dfd7ada520d6be4d761e725ddde59baf46552f",
+      "checksum": "56a445808f297c4f3de6bee1d7231fede0ef2f08a1858be4b6546491563aa48f",
       "id": "tax.us.2025.rule.form6251.line4-before-separate-addition",
       "version": "v1"
     },
@@ -9126,7 +9201,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e3f05b6ffe9ae27b023d7801f7cee2817b0355dfc7353ede7d26da648132581a",
+      "checksum": "abad4c26888b243b7d91bf30706e64e91e1dffaa6ecfdfc5fa509439ac8e4580",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -9143,7 +9218,7 @@
   ],
   "packages": [
     {
-      "checksum": "5df5f157ff4c5add1f552939a222e36b9f49c7239d15f2aa921c642876538413",
+      "checksum": "6f1188a707569499554a050237bc118190e9bdf72f1a6171d4729310de13baf1",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -45,6 +45,17 @@
           "tax.us.2025.f1099div.box12-exempt-interest-dividends"
         ],
         "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099div.box13-private-activity-bond-interest",
+        "income": [
+          "tax.us.2025.f1099div.box1a-ordinary",
+          "tax.us.2025.f1099div.box2a-capital-gain-distribution",
+          "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+        ],
+        "income_required": true
       }
     ]
   },

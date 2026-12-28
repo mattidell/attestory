@@ -68,8 +68,6 @@ BOX8_SUBTOTAL = P + "interest.b8-tax-exempt-subtotal"
 BOX12_SUBTOTAL = P + "dividends.12-subtotal"
 
 LINE2A_NO_INT_SCOPE = P + "line2a-scope.no-f1099int-tax-exempt"
-BOX9_COMPANION = P + "f1099int.box9-specified-pab-authority"
-BOX13_COMPANION = P + "f1099div.box13-specified-pab-authority"
 BOX2_COMPANION = P + "f1098e.box2-checked-authority"
 BOX7_COUNTRY_COMPANION = P + "f1099div.box8-country-companion"
 BOX7_ORDINARY_COMPANION = P + "f1099div.box1a-ordinary"
@@ -335,7 +333,8 @@ def add_tax_exempt_interest_1099int(acts: list[dict[str, object]], amounts: Sequ
     """
     acts = copy.deepcopy(acts)
     _set_answer(acts, LINE2A_NO_INT_SCOPE, "no")
-    acts = _record_members(acts, P + "f1099int.b8", amounts, tag="b8", companions=[(BOX9_COMPANION, None)])
+    acts = _record_members(acts, P + "f1099int.b8", amounts, tag="b8")
+    acts = _pair_zero(acts, P + "f1099int.b9", tag="b8", suffix="p", count=len(amounts))
     return _pair_box4(acts, P + "f1099int.b4", tag="b8", count=len(amounts))
 
 
@@ -349,7 +348,8 @@ def add_exempt_interest_dividends_1099div(acts: list[dict[str, object]], amounts
     All amounts go in one call: a second call on the same return raises ``AssertionError``.
     Does not change ``acts``; returns a new act list.
     """
-    acts = _record_members(acts, P + "f1099div.12", amounts, tag="b12", companions=[(BOX13_COMPANION, None)])
+    acts = _record_members(acts, P + "f1099div.12", amounts, tag="b12")
+    acts = _pair_zero(acts, P + "f1099div.13", tag="b12", suffix="p", count=len(amounts))
     return _pair_box4(acts, P + "f1099div.b4", tag="b12", count=len(amounts))
 
 
@@ -383,9 +383,14 @@ def _pair_box4(acts: list[dict[str, object]], family: str, *, tag: str, count: i
     The current core pairs every Form 1099-INT and 1099-DIV statement with its box 4 answer;
     without one, line 25b waits. The box 4 family is re-closed after the last answer.
     """
+    return _pair_zero(acts, family, tag=tag, suffix="w", count=count)
+
+
+def _pair_zero(acts: list[dict[str, object]], family: str, *, tag: str, suffix: str, count: int) -> list[dict[str, object]]:
+    """A box recorded as 0 on each statement ``tag`` recorded, its family closed after the last."""
     for i in range(count):
         statement = {"payer": f"demo.ccr.{tag}{i}.payer", "statement": f"demo.ccr.{tag}{i}.statement"}
-        acts = _record_members(acts, family, [0.0], tag=f"{tag}w{i}", entities=statement)
+        acts = _record_members(acts, family, [0.0], tag=f"{tag}{suffix}{i}", entities=statement)
     return acts
 
 

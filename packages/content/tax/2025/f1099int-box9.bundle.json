@@ -1,0 +1,75 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.f1099int.box9-private-activity-bond-interest",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.interest-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099int-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Interest from private activity bonds in box 9 of one Form 1099-INT for 2025, on the same statement as box 8 and part of it. It counts for the alternative minimum tax (Form 6251, line 2g) and not for the regular tax.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No Form 1099-INT with box 9 left blank has an amount there. Check box 9 if you own city or state bonds or a fund that does."
+      }
+    },
+    {
+      "id": "tax.us.2025.f1099int.b9.source-closure",
+      "identity_keys": [
+        {
+          "entity_kind": "kernel.family-horizon",
+          "kind": "entity",
+          "name": "family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every box 9 amount on a Form 1099-INT is recorded, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.f1099int.box9.vocabulary",
+  "label": "Form 1099-INT box 9 private activity bond interest for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

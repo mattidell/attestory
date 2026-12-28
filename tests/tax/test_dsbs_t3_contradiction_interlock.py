@@ -16,12 +16,10 @@ from tests import core_v1
 
 NONE_EXEMPT = "tax.us.2025.line2a-scope.no-f1099int-tax-exempt"
 BOX8 = "tax.us.2025.f1099int.box8-tax-exempt-interest"
-BOX9 = "tax.us.2025.f1099int.box9-specified-pab-authority"
 PAYER = "demo.dsbs.t3.payer.alpha"
 STATEMENT = "demo.dsbs.t3.stmt.alpha-1"
 DECLARATION_FACT_ID = f"{NONE_EXEMPT}|tax-year=2025"
 BOX8_FACT_ID = f"{BOX8}|payer={PAYER},statement={STATEMENT},tax-year=2025"
-BOX9_FACT_ID = f"{BOX9}|payer={PAYER},statement={STATEMENT},tax-year=2025"
 FAMILY_B8 = {"id": "tax.us.2025.f1099int.b8", "version": "v1"}
 SCOPE = {"tax-year": "2025"}
 H0 = "demo.dsbs.t3.box8.h0"
@@ -68,7 +66,7 @@ def _box8_member_act(index: int, finding_id: str, amount: float, *, predecessor:
 
 
 class InterlockFixture(unittest.TestCase):
-    """Base acts: both vocabularies, the family horizon, and a statement with its box 9 answer."""
+    """Base acts: both vocabularies, the family horizon, and a statement."""
 
     def setUp(self) -> None:
         self.registry = tax_registry()
@@ -88,7 +86,9 @@ class InterlockFixture(unittest.TestCase):
                 "scope": SCOPE,
                 "horizon_id": H0,
             }),
-            _act(5, "assertion", {"finding": _finding("demo.dsbs.t3.finding.box9", BOX9_FACT_ID, None)}),
+            _act(5, "entity-introduced", {"entity": {
+                "schema": "entity.v1", "id": "demo.dsbs.t3.payer.other", "kind": "tax.us.interest-payer", "label": "Demo other payer",
+            }}),
         )
         # family citizen is loaded via tax_registry family_member_predicates
         project(self.base, self.registry)
