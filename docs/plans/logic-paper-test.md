@@ -1363,8 +1363,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - a college student is listed and nobody else on record could be that student: no child, and
        no other relative who is or may be a dependent. A listed student is the person who files, a
        spouse or a dependent, so here it is one of the first two.
-     Nothing about being a student is read when there is no credit either way: no tax is left to
-     reduce, or what was taken out covers what was put in.
+     Nobody is asked about being a student, or assumed not to be one, when there is no credit either
+     way: no tax is left to reduce, or what was taken out covers what was put in.
      Decided provisionally:
      - It asks and doesn't conclude. The education credit counts online schools and this one
        doesn't, and a listed student may not have been full-time.
@@ -1374,6 +1374,9 @@ Each item is its own reviewed change, and each gets a logic review.
        counts even when not claimed. Saying who each student is, planned above, would settle it.
      - A listed student who was below half-time still brings the question up.
      - So does a credit so small that it rounds to $0, with a few dollars left after withdrawals.
+     - On a joint return, one spouse's credit can use up the tax that is left. The other is still
+       asked, though the answer changes nothing. Few returns are that close to the limit.
+     - *Planned:* what else was put into a retirement plan is still asked when no tax is left.
      - *Planned:* a taxable scholarship entered with nobody on the list of students suggests that
        someone was in college. The app assumes nobody was.
    - The rest, most-asked first.
