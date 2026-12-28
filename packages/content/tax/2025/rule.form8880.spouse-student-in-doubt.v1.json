@@ -1,0 +1,162 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8880.spouse-student-in-doubt",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status",
+    "tax.us.2025.form8880.spouse-counted"
+  ],
+  "pins": [],
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.form8880.spouse-counted"
+    },
+    "right": 1
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.spouse-student-answer"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.spouse-student-answer"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.filer-is-a-student"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.filer-is-a-student"
+                  },
+                  "right": 1
+                }
+              ]
+            },
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.students-on-list"
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "value": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "parameter",
+                      "parameter_id": "tax.us.2025.parameter.people-on-return",
+                      "key": {
+                        "op": "ref",
+                        "name": "filing_status"
+                      }
+                    },
+                    "right": 2
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.taxpayer-student-answer"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.taxpayer-student-answer"
+                        },
+                        "right": 2
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.students-on-list"
+                    },
+                    "right": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8880.spouse-student-in-doubt",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status",
+      "tax.us.2025.form8880.spouse-counted"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when the record suggests this person was a student and they have not answered for Form 8880, so it can not be assumed that they were not. So does a listed student who can only be the person who files or their spouse. On a joint return, one listed student says nothing more once the other one has said it was them."
+}

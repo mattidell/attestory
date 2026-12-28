@@ -1,0 +1,98 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8880.filer-is-a-student",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.students-on-list"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.students-on-list"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.filing-status.children-on-record"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.filing-status.children-on-record"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.filing-status.relative-on-record"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "lte",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.filing-status.relative-on-record"
+          },
+          "right": 1
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8880.filer-is-a-student",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "1 when a college student is listed, no child is, and no other relative is known or likely to be a dependent. A listed student is on the return as the person who files, a spouse or a dependent, so here it is one of the first two."
+}

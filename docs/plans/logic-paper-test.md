@@ -664,7 +664,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - Whether someone under 24 was a full-time student is asked, not assumed, since they
        may be the student on the list. It is its own answer: this form counts an online
        school and Form 8880 doesn't. The retirement savings credit still assumes they
-       weren't a student.
+       weren't a student. *Fixed* below: it asks.
      - Until income is known, both lines wait, even with no student listed.
      - Left open: a tax ID number for the student in time, a ban on claiming the credit
        after an earlier wrong claim, income left out on Form 2555, Form 4563 or as Puerto
@@ -1351,9 +1351,34 @@ Each item is its own reviewed change, and each gets a logic review.
        left over from before the filing status changed says nothing.
      - Whether the two answers agree is checked only while the credit asks about living apart. Over
        the income limit, or without a child, they are both kept and nothing is said.
+     - *Planned:* with no wages, or no Social Security number that counts, there is no credit
+       whatever the answers, and the credit still waits when they disagree.
      - The other direction isn't used: "not the last six months either" means "not all year". That
        would save a question only for someone with Social Security benefits as well.
      Also, foreign tax on the forms that rounds to $0 no longer holds up the alternative minimum tax.
+   - *A student on record. Built.* The retirement savings credit isn't for full-time students,
+     and the app assumed nobody was one. It did so even for someone who had said, for the education
+     credit, that they were a full-time student. Now it asks instead of assuming when:
+     - the person has said yes to that question, or
+     - a college student is listed and nobody else on record could be that student: no child, and
+       no other relative who is or may be a dependent. A listed student is the person who files, a
+       spouse or a dependent, so here it is one of the first two.
+     Nobody is asked about being a student, or assumed not to be one, when there is no credit either
+     way: no tax is left to reduce, or what was taken out covers what was put in.
+     Decided provisionally:
+     - It asks and doesn't conclude. The education credit counts online schools and this one
+       doesn't, and a listed student may not have been full-time.
+     - On a joint return with one student listed, once one of the two says they were a student, the
+       list says nothing about the other, who is again assumed not to be. Two listed are both.
+     - With a child, or a relative who may be a dependent, the assumption stands, on record. A child
+       counts even when not claimed. Saying who each student is, planned above, would settle it.
+     - A listed student who was below half-time still brings the question up.
+     - So does a credit so small that it rounds to $0, with a few dollars left after withdrawals.
+     - On a joint return, one spouse's credit can use up the tax that is left. The other is still
+       asked, though the answer changes nothing. Few returns are that close to the limit.
+     - *Planned:* what else was put into a retirement plan is still asked when no tax is left.
+     - *Planned:* a taxable scholarship entered with nobody on the list of students suggests that
+       someone was in college. The app assumes nobody was.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1905,6 +1930,13 @@ Each item is its own reviewed change, and each gets a logic review.
   wrong the same way: 11 older test returns said "apart all year" and "not apart", and nothing
   objected. The first draft let the all-year answer settle the credit under any filing status. An
   answer used in a second place still has to meet the conditions its question was asked under.
+- **Step 6, a student on record.** This assumption was once left standing on purpose, because the
+  two forms define a student differently. That is a reason not to conclude, and not a reason to
+  keep assuming. An answer that nearly settles a question is enough to stop an assumption. Read
+  each assumption again beside every answer that makes it unlikely, not only those that disprove it.
+  The review found that the first draft let a former spouse's answer explain the student on a
+  return for one person, and asked when no tax was left. Stopping an assumption adds a question, so
+  it needs the same care as any question: is it about someone on this return, and can it matter?
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

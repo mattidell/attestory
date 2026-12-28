@@ -41,6 +41,8 @@ def _run(wages: int, credits: dict[str, int], *, child: bool = False, no: str | 
             r.answer("form8863.student.in-first-four-years", "no", student)
         elif line == "4":  # And a tenth of what went into a retirement plan.
             r.answer("form8880.taxpayer-contributions", amount * 10)
+            if "3" in credits:  # The listed student is this person, who was not a full-time one.
+                r.answer("form8880.taxpayer-not-student", "yes")
         elif line == "5b":  # And 30% of what insulation cost.
             purchase = {"purchase": r.entity("purchase", "home-improvement", "Demo insulation")}
             r.member("form5695.purchases", "form5695.item.cost", purchase, round(amount / 0.3))

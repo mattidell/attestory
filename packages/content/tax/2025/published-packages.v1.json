@@ -6931,6 +6931,11 @@
       "version": "v1"
     },
     {
+      "checksum": "cb19f365bbf95810adc3f99d88b2415086f137e7a7b5a2129cef0bff95e9eac1",
+      "id": "tax.us.2025.rule.form8863.full-time-student-answered-yes",
+      "version": "v1"
+    },
+    {
       "checksum": "cb51dd0be95df60d1dda3ac562896146e490a10579e0022ef6fa1cdb1fb3bd61",
       "id": "tax.us.2025.rule.form8863.grown-child-claimed",
       "version": "v1"
@@ -7021,6 +7026,11 @@
       "version": "v1"
     },
     {
+      "checksum": "760612c22665d8e20b4134cd8644d2114fe3d9aa2c207d7459b569e1f78b8634",
+      "id": "tax.us.2025.rule.form8863.student.on-list",
+      "version": "v1"
+    },
+    {
       "checksum": "bcc8a8b254c3cf38160e0bede379ea38c1f1f849e325d31f7af420338e933193",
       "id": "tax.us.2025.rule.form8863.student.other-help-on-record",
       "version": "v1"
@@ -7066,6 +7076,11 @@
       "version": "v1"
     },
     {
+      "checksum": "90b23b1e4d13e3e6a3e1c38c045e32e8f2215a1a6ebe535c1761d7037da53909",
+      "id": "tax.us.2025.rule.form8863.students-on-list",
+      "version": "v1"
+    },
+    {
       "checksum": "c56c558a407d97ae5bb4a28a236246c82ca13ad8aeb8e13a53aeb9a92d1085c4",
       "id": "tax.us.2025.rule.form8863.students-with-costs",
       "version": "v1"
@@ -7083,6 +7098,11 @@
     {
       "checksum": "ebd9675d5779770a6a2d342eff39f31f5a0c570c90208b7983184bd38da25378",
       "id": "tax.us.2025.rule.form8880.distributions-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "66b8e59cfc5ea5980482cc52f7218acc590a9b2f26891e990e2104a2f70fff7d",
+      "id": "tax.us.2025.rule.form8880.filer-is-a-student",
       "version": "v1"
     },
     {
@@ -7111,7 +7131,7 @@
       "version": "v1"
     },
     {
-      "checksum": "652578ebaed40b6807b9a3b0bbf2a1a5f4f72a46ddcd36a4a570f58d138768be",
+      "checksum": "725274d326d23cc6ad2369ee3504f0c636285c8517b8f547f27133c26304c090",
       "id": "tax.us.2025.rule.form8880.spouse-line6",
       "version": "v1"
     },
@@ -7136,6 +7156,16 @@
       "version": "v1"
     },
     {
+      "checksum": "b259d78b30163deb071aafadf2afbffef237a13048cc0e27e69fc4f26dacbdc0",
+      "id": "tax.us.2025.rule.form8880.spouse-student-answer",
+      "version": "v1"
+    },
+    {
+      "checksum": "0f92693b62e35d7e9706753930e39400cf369921cbd2fb9b96216a67ec0cf994",
+      "id": "tax.us.2025.rule.form8880.spouse-student-in-doubt",
+      "version": "v1"
+    },
+    {
       "checksum": "51efece4a5a6ba5ad20563b5d39bccdad6bcfa86b6ce731f835eb1760cd12683",
       "id": "tax.us.2025.rule.form8880.taxpayer-contributions-entered",
       "version": "v1"
@@ -7146,7 +7176,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b7ac364711d4907efff5e5bc5f6ac836b2aca5c0bcf9d5d98fba0d475a730636",
+      "checksum": "0be912fd6d945f32996c18359f0848be32902245b15eba62672a80a9ed100eb7",
       "id": "tax.us.2025.rule.form8880.taxpayer-line6",
       "version": "v1"
     },
@@ -7168,6 +7198,16 @@
     {
       "checksum": "0ecf85d9b0ef11c0438a982909a0ff2ef097f9467b2955eeada10311c1df2f75",
       "id": "tax.us.2025.rule.form8880.taxpayer-put-in",
+      "version": "v1"
+    },
+    {
+      "checksum": "35e8b8991e0275cf7ce0f50bc641215306c675fbfeac9d17877f7f80efeeda7d",
+      "id": "tax.us.2025.rule.form8880.taxpayer-student-answer",
+      "version": "v1"
+    },
+    {
+      "checksum": "f4085f802bc26a49778c00b151bbd850fd5199b89e21b2508bc51b3e13717ba3",
+      "id": "tax.us.2025.rule.form8880.taxpayer-student-in-doubt",
       "version": "v1"
     },
     {
@@ -9403,7 +9443,7 @@
   ],
   "packages": [
     {
-      "checksum": "8aa024a63d95cb669a961fa2829902e49e5f62f9006657340b4cdc0385ae579c",
+      "checksum": "4ce80ba609fc7bbccc2d0c14e8af6e42bb54b5e110c5e6f0ae8f48f028ff122a",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
