@@ -1232,7 +1232,7 @@ Each item is its own reviewed change, and each gets a logic review.
        answered it. The app asks again, and doesn't notice if the second answer disagrees.
    - *Alternative minimum tax. Built.* The app assumed nobody owed it. It is now worked out on
      Form 6251 from what is already on record: income, the standard deduction or the taxes on
-     Schedule A, a taxable refund of state income tax, dividends and gains. It asks nothing new.
+     Schedule A, taxable refunds of tax, dividends and gains. It asks nothing new.
      Schedule 2, line 2, and Form 1040, lines 17 and 18, are shown, and the credits that are
      limited by line 18 use it.
      Decided provisionally:
@@ -1242,11 +1242,20 @@ Each item is its own reviewed change, and each gets a logic review.
      - The larger of the standard deduction and Schedule A is still taken for the regular tax.
        Someone who owes this tax can sometimes pay less in all by itemizing for less. The app
        doesn't look for that.
-     - The foreign tax credit comes off both sides of the form, so it isn't read. It is never more
-       than the regular tax here.
+     - The foreign tax credit, taken without Form 1116, comes off both sides of the form and
+       changes nothing, because it is never more than the regular tax here. When the credit needs
+       Form 1116, this tax waits with it.
+     - When there would be tax to pay, it waits for the amounts on Schedule 2, lines 1a to 1y,
+       which lower it. When there would be none, it doesn't ask.
+     - A refund of property, sales or foreign tax is now a kind of its own in the list of other
+       income, because it comes off here. It still goes on Schedule 1, line 8z.
+     - Each printed line of the form is rounded to a dollar, not only the last. The worksheet for
+       the regular tax on gains still rounds once at the end.
      Left open:
      - *Planned:* interest from private activity bonds (box 9 of Form 1099-INT and box 13 of Form
        1099-DIV) counts for this tax. The app still refuses a form that shows any.
+     - *Planned:* someone who files Form 2555 needs a different worksheet for line 16 as well as for
+       this tax. This tax waits. Line 16 still shows an amount, as it did before.
      - Form 6251 can have to be attached when no tax is due, for example with a foreign tax
        credit. The app asks for it only when there is tax.
    - The rest, most-asked first.

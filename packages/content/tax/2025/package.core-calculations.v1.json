@@ -2920,6 +2920,10 @@
     {
       "id": "tax.us.2025.answer-explanation.form6251-no-other-adjustments-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-2555-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -15236,6 +15240,18 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.other-income.item.tax-refund",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.other-income.tax-refund",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.parameter.amt-exemption-2025",
       "role": "parameter",
       "schema": "parameter-declaration.v1",
@@ -15326,6 +15342,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-2555-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.form6251.line11-tax",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15380,7 +15402,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "b4a03ff411add7c4e5dc0c0c6b85fe180a74dbf91f53c60c3ae9ea35b53a103e",
+  "package_checksum": "d46d7a79a80d57616a4e9032fd622b861efb05bb87658871b35b3380a3c79673",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

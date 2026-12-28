@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "Nothing else you have counts differently for the alternative minimum tax, such as an incentive stock option (Form 6251, lines 2c to 3)."
+      "description": "Nothing else you have counts differently for the alternative minimum tax, such as stock from an incentive stock option (Form 6251)."
     },
     "combine": "all",
     "children": [],

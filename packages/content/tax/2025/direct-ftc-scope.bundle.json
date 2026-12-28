@@ -566,7 +566,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Form 6251, lines 2c to 2t and 3, are $0: nothing that counts differently for the alternative minimum tax besides taxes, the standard deduction and a refund of state income tax, which are worked out. yes means none.",
+      "title": "Form 6251, lines 2c to 2t and 3, are $0: there is nothing that counts differently for the alternative minimum tax besides taxes, the standard deduction and tax refunds, which are worked out; and Schedule A, line 6, holds no generation-skipping transfer tax. yes means none.",
       "value_schema": {
         "enum": [
           "yes",

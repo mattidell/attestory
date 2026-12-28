@@ -42,7 +42,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
     ('FTC9', 'Do you claim any other credit on Schedule 3, lines 5a or 6, such as for a home fuel cell, adoption, an electric or hybrid car, or the general business credit?',
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
-    ('FTC10', "Do you have to pay back any of the premium tax credit that was paid in advance for your health insurance, or a clean vehicle credit you got from a dealer (Schedule 2, Part I, lines 1a to 1y)?",
+    ('FTC10', "Do you have any amount on lines 1a to 1y of Schedule 2, Part I, such as premium tax credit that was paid in advance and has to be paid back, a clean vehicle credit you got from a dealer and have to pay back, or another credit you have to pay back from an earlier year?",
      [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
     ('S1A19', 'Did you pay alimony in 2025 under a divorce or separation agreement made on or before December 31, 2018?',
      [('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base')]),

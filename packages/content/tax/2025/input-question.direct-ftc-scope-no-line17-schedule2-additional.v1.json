@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.direct-ftc-scope-no-line17-schedule2-additional",
-  "question": "Do you have to pay back any of the premium tax credit that was paid in advance for your health insurance, or a clean vehicle credit you got from a dealer (Schedule 2, Part I, lines 1a to 1y)?",
+  "question": "Do you have any amount on lines 1a to 1y of Schedule 2, Part I, such as premium tax credit that was paid in advance and has to be paid back, a clean vehicle credit you got from a dealer and have to pay back, or another credit you have to pay back from an earlier year?",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -84,7 +84,7 @@ def test_interest_on_no_form_counts_toward_the_investment_income_limit() -> None
 @pytest.mark.parametrize(("answer", "waits", "stays", "told"), [
     (CHILD_INCOME, ("3a", "3b", "7a", "8", "9", "11a", "16", "24", "27a"), ("1z", "2a", "2b"), "You said you are reporting a child's interest and dividends"),
     (LINE_16_TAX, ("16", "24"), ("2a", "9", "15"), "You said another tax is added on line 16."),
-    (LINE_17_TAX, ("24",), ("2a", "9", "16"), "You said you have a credit to pay back in Part I of Schedule 2."),
+    (LINE_17_TAX, ("24",), ("2a", "9", "16"), "You said you have an amount on lines 1a to 1y of Schedule 2."),
 ], ids=["child-income", "line-16", "line-17"])
 def test_what_is_not_worked_out_stops_only_what_it_changes(
     answer: str, waits: tuple[str, ...], stays: tuple[str, ...], told: str,

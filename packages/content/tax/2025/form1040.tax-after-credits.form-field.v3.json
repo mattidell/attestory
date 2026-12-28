@@ -13,7 +13,7 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Tax after credits is waiting for the tax on line 16, the credits on lines 19 and 20, or your answer about tax on line 17. Tax from Form 4972 or on line 17 isn't worked out here.",
+      "explain": "Tax after credits is waiting for the tax on line 18 or the credits on lines 19 and 20.",
       "render": ""
     },
     "closure_backed_zero": {
@@ -21,15 +21,15 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your tax after credits is zero because line 16 is not more than your nonrefundable credits on lines 19 and 20.",
+      "explain": "Your tax after credits is zero because line 18 is not more than your nonrefundable credits on lines 19 and 20.",
       "render": "0"
     },
     "guard_inapplicable": {
-      "explain": "This line is computed only when you have no Form 4972 tax on line 16 and no additional tax from Schedule 2. You have not answered that question, or you said you have one.",
+      "explain": "Tax after credits doesn't apply to this return.",
       "render": ""
     },
     "published_value": {
-      "explain": "Your tax after nonrefundable credits is your tax on line 16 minus your child tax credit on line 19 and your other nonrefundable credits on line 20, and is not below zero. This return has no additional tax from Schedule 2 on line 17.",
+      "explain": "Your tax after nonrefundable credits is your tax on line 18 minus your child tax credit on line 19 and your other nonrefundable credits on line 20, and is not below zero.",
       "render": "{value}"
     }
   },

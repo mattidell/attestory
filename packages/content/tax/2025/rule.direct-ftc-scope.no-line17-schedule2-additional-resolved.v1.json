@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You have no advance premium tax credit or clean vehicle credit to pay back (Schedule 2, lines 1a to 1y)."
+      "description": "You have nothing on lines 1a to 1y of Schedule 2, such as advance premium tax credit to pay back."
     },
     "combine": "all",
     "children": [],

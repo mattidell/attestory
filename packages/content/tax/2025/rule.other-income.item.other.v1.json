@@ -21,20 +21,41 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.other-income.item.kind"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.other-income.item.kind",
-          "version": "v1"
+      "op": "any",
+      "args": [
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.other-income.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.other-income.item.kind",
+              "version": "v1"
+            },
+            "value": "other"
+          }
         },
-        "value": "other"
-      }
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.other-income.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.other-income.item.kind",
+              "version": "v1"
+            },
+            "value": "tax-refund"
+          }
+        }
+      ]
     },
     "then": {
       "op": "ref",
@@ -51,5 +72,5 @@
     ]
   },
   "citations": [],
-  "notes": "The amount of one listed other income if it is other."
+  "notes": "The amount of one listed other income if it goes on Schedule 1, line 8z."
 }

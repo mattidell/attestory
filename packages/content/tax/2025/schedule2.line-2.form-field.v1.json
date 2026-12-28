@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "This tax works from a wider income: the standard deduction or state taxes are added back, and an exemption comes off. Tax on what is left at 26% and 28% comes to more than your regular tax, and this is the difference. Attach Schedule 2 and Form 6251.",
+      "explain": "This tax works from a wider income: the standard deduction or the taxes you itemized are added back, and an exemption comes off. What is left is taxed at 26% and 28%, with the usual lower rates for qualified dividends and long-term gains. That comes to more than your regular tax, and this is the difference. Attach Schedule 2 and Form 6251.",
       "render": "{value}"
     }
   },

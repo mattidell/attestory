@@ -11,41 +11,16 @@
   "requires": [
     "tax.us.2025.form6251.line18-tax-on-ordinary",
     "tax.us.2025.form6251.gains-tax",
-    "tax.us.2025.form6251.line39-tax-without-lower-rates",
-    "rounding.convention"
+    "tax.us.2025.form6251.line39-tax-without-lower-rates"
   ],
   "pins": [],
   "when": true,
   "value": {
-    "op": "round",
-    "mode": {
-      "op": "ref",
-      "name": "rounding.convention"
-    },
-    "value": {
-      "op": "choose",
-      "when": {
-        "op": "compare",
-        "cmp": "lt",
-        "left": {
-          "op": "add",
-          "args": [
-            {
-              "op": "ref",
-              "name": "tax.us.2025.form6251.line18-tax-on-ordinary"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.form6251.gains-tax"
-            }
-          ]
-        },
-        "right": {
-          "op": "ref",
-          "name": "tax.us.2025.form6251.line39-tax-without-lower-rates"
-        }
-      },
-      "then": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "lt",
+      "left": {
         "op": "add",
         "args": [
           {
@@ -58,10 +33,27 @@
           }
         ]
       },
-      "else": {
+      "right": {
         "op": "ref",
         "name": "tax.us.2025.form6251.line39-tax-without-lower-rates"
       }
+    },
+    "then": {
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.line18-tax-on-ordinary"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.gains-tax"
+        }
+      ]
+    },
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.form6251.line39-tax-without-lower-rates"
     }
   },
   "publishes": "tax.us.2025.form6251.line7-tentative-tax",
@@ -70,8 +62,7 @@
     "missing": [
       "tax.us.2025.form6251.line18-tax-on-ordinary",
       "tax.us.2025.form6251.gains-tax",
-      "tax.us.2025.form6251.line39-tax-without-lower-rates",
-      "rounding.convention"
+      "tax.us.2025.form6251.line39-tax-without-lower-rates"
     ]
   },
   "citations": [

@@ -10,32 +10,52 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.form6251.line6-taxable",
-    "filing_status"
+    "filing_status",
+    "rounding.convention"
   ],
   "pins": [],
   "when": true,
   "value": {
-    "op": "subtract",
-    "left": {
-      "op": "multiply",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form6251.line6-taxable"
-      },
-      "right": "0.28"
+    "op": "round",
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
     },
-    "right": {
-      "op": "multiply",
+    "value": {
+      "op": "subtract",
       "left": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "lt",
-          "left": {
+        "op": "multiply",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.line6-taxable"
+        },
+        "right": "0.28"
+      },
+      "right": {
+        "op": "multiply",
+        "left": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.line6-taxable"
+            },
+            "right": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.amt-26-percent-up-to-2025",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            }
+          },
+          "then": {
             "op": "ref",
             "name": "tax.us.2025.form6251.line6-taxable"
           },
-          "right": {
+          "else": {
             "op": "parameter",
             "parameter_id": "tax.us.2025.parameter.amt-26-percent-up-to-2025",
             "key": {
@@ -44,20 +64,8 @@
             }
           }
         },
-        "then": {
-          "op": "ref",
-          "name": "tax.us.2025.form6251.line6-taxable"
-        },
-        "else": {
-          "op": "parameter",
-          "parameter_id": "tax.us.2025.parameter.amt-26-percent-up-to-2025",
-          "key": {
-            "op": "ref",
-            "name": "filing_status"
-          }
-        }
-      },
-      "right": "0.02"
+        "right": "0.02"
+      }
     }
   },
   "publishes": "tax.us.2025.form6251.line39-tax-without-lower-rates",
@@ -65,7 +73,8 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.form6251.line6-taxable",
-      "filing_status"
+      "filing_status",
+      "rounding.convention"
     ]
   },
   "citations": [

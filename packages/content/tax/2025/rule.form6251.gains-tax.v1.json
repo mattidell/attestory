@@ -12,42 +12,66 @@
     "tax.us.2025.form6251.line6-taxable",
     "tax.us.2025.form6251.line17-ordinary",
     "tax.us.2025.form6251.line23-taxed-at-zero",
-    "tax.us.2025.form6251.line30-taxed-at-fifteen"
+    "tax.us.2025.form6251.line30-taxed-at-fifteen",
+    "rounding.convention"
   ],
   "pins": [],
   "when": true,
   "value": {
-    "op": "subtract",
-    "left": {
-      "op": "multiply",
-      "left": {
-        "op": "subtract",
-        "left": {
-          "op": "subtract",
+    "op": "add",
+    "args": [
+      {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "multiply",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.form6251.line6-taxable"
+            "name": "tax.us.2025.form6251.line30-taxed-at-fifteen"
           },
-          "right": {
-            "op": "ref",
-            "name": "tax.us.2025.form6251.line17-ordinary"
-          }
-        },
-        "right": {
-          "op": "ref",
-          "name": "tax.us.2025.form6251.line23-taxed-at-zero"
+          "right": "0.15"
         }
       },
-      "right": "0.2"
-    },
-    "right": {
-      "op": "multiply",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form6251.line30-taxed-at-fifteen"
-      },
-      "right": "0.05"
-    }
+      {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "multiply",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form6251.line6-taxable"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form6251.line17-ordinary"
+                }
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form6251.line23-taxed-at-zero"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.line30-taxed-at-fifteen"
+            }
+          },
+          "right": "0.2"
+        }
+      }
+    ]
   },
   "publishes": "tax.us.2025.form6251.gains-tax",
   "blocked": {
@@ -56,7 +80,8 @@
       "tax.us.2025.form6251.line6-taxable",
       "tax.us.2025.form6251.line17-ordinary",
       "tax.us.2025.form6251.line23-taxed-at-zero",
-      "tax.us.2025.form6251.line30-taxed-at-fifteen"
+      "tax.us.2025.form6251.line30-taxed-at-fifteen",
+      "rounding.convention"
     ]
   },
   "citations": [

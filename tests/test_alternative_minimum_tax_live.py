@@ -21,7 +21,8 @@ LINES = {"amt": "schedule2.line-2", "16": "form1040.line-16", "17": "form1040.li
 
 
 def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, status: str = "single", estate_tax: int = 0,
-         qualified: int = 0, gains: int = 0, foreign: int = 0, child: bool = False) -> dict[str, dict[str, Any]]:
+         qualified: int = 0, gains: int = 0, foreign: int = 0, child: bool = False,
+         other_income: tuple[str, int] | None = None) -> dict[str, dict[str, Any]]:
     """``taxes`` is Schedule A, line 6, which has no limit."""
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
@@ -33,6 +34,10 @@ def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, s
             what = {"deduction": r.entity(kind, "itemized-deduction", f"Demo {kind}")}
             r.member("schedule-a.items", "schedule-a.item.amount", what, amount)
             r.answer("schedule-a.item.kind", kind, what)
+    if other_income:
+        item = {"income": r.entity("income", "other-income", "Demo other income")}
+        r.member("other-income.items", "other-income.item.amount", item, other_income[1])
+        r.answer("other-income.item.kind", other_income[0], item)
     if qualified or gains or foreign:
         fund = {"payer": r.entity("fund", "dividend-payer", "Demo fund"),
                 "statement": r.entity("1099div", "1099div-statement", "Demo 1099-DIV")}
@@ -120,9 +125,32 @@ def test_the_child_tax_credit_can_be_used_against_it() -> None:
 
 @pytest.mark.parametrize(("answer", "waits", "stays", "told"), [
     (OTHER, ("amt", "17", "18", "24"), ("16",), "You said something else counts differently for the alternative minimum tax."),
-    (PAID_BACK, ("17", "18", "24"), ("16", "amt"), "You said you have a credit to pay back in Part I of Schedule 2."),
+    (PAID_BACK, ("17", "18", "24"), ("16", "amt"), "You said you have an amount on lines 1a to 1y of Schedule 2."),
 ])
 def test_what_is_not_worked_out_waits_and_says_why(answer: str, waits: tuple[str, ...], stays: tuple[str, ...], told: str) -> None:
     lines = _run(60000, answers={answer: "no"})
     assert all(lines[n]["disposition"] == "blocked" and told in str(lines[n]) for n in waits)
     assert all("value" in lines[n] for n in stays)
+
+
+@pytest.mark.parametrize(("answer", "told"), [
+    ({PAID_BACK: "no"}, "You said you have an amount on lines 1a to 1y of Schedule 2."),
+    ({"income-exclusions.no-form-2555": "no"}, "You said you file Form 2555."),
+])
+def test_it_waits_for_what_could_change_it_only_when_there_is_tax(answer: dict[str, Any], told: str) -> None:
+    line = _run(300000, 100000, answer)["amt"]
+    assert line["disposition"] == "blocked" and told in str(line)
+
+
+def test_it_waits_for_a_foreign_tax_credit_that_needs_form_1116() -> None:
+    line = _run(300000, 100000, qualified=5000, foreign=450)["amt"]
+    assert line["disposition"] == "blocked" and "Form 1116" in str(line)
+
+
+def test_a_refund_of_property_tax_comes_off_like_a_state_refund() -> None:
+    # 1,000 of other income is taxed at 32% by the regular tax. As a refund it is not taxed by this one at all.
+    before = _run(300000, 60000, estate_tax=40000)
+    for kind, change in (("tax-refund", -320), ("other", 260 - 320)):
+        after = _run(300000, 60000, estate_tax=40000, other_income=(kind, 1000))
+        assert after["16"]["value"] - before["16"]["value"] == 320
+        assert after["amt"]["value"] - before["amt"]["value"] == change, kind
