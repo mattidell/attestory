@@ -16,7 +16,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line8",
-  "notes": "Form 1040 line 8 for the bounded 2025 class: equals complete Schedule 1 line 10 additional income. Published once into line-9 v5. Closed-empty with complete absences yields explicit zero rather than silent omission.",
+  "notes": "Form 1040, line 8: Schedule 1, line 10. Waits when a child's interest and dividends are reported on this return, because Form 8814 can add to income there. Everything that reads income waits with it.",
   "pins": [
     {
       "id": "tax.us.2025.schedule1.line10-additional-income",
@@ -27,7 +27,8 @@
   ],
   "publishes": "tax.us.2025.income.additional-income",
   "requires": [
-    "tax.us.2025.schedule1.line10-additional-income"
+    "tax.us.2025.schedule1.line10-additional-income",
+    "tax.us.2025.form8814.no-child-income-on-this-return-resolved"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -41,5 +42,31 @@
     "op": "ref"
   },
   "version": "v1",
-  "when": true
+  "when": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "ne",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8814.no-child-income-on-this-return-resolved"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.form8814.no-child-income-on-this-return",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.form8814.no-child-income-on-this-return"
+      ]
+    },
+    "else": true
+  }
 }

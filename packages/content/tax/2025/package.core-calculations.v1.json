@@ -2904,6 +2904,22 @@
     {
       "id": "tax.us.2025.answer-explanation.direct-ftc-scope-no-line17-schedule2-additional-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8814-no-child-income-on-this-return",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.form8814-no-child-income-on-this-return-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line16-scope-no-added-tax",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.line16-scope-no-added-tax-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4438,7 +4454,7 @@
         "version": "v1"
       },
       "mode": "optional_default",
-      "posture_scope": "return-level-lines",
+      "posture_scope": "tax-exempt-interest",
       "symbol": "tax.us.2025.tax-exempt-interest.other-amount"
     },
     {
@@ -4447,7 +4463,7 @@
         "version": "v1"
       },
       "mode": "optional_default",
-      "posture_scope": "return-level-lines",
+      "posture_scope": "tax-exempt-interest",
       "symbol": "tax.us.2025.tax-exempt-interest.bond-premium"
     }
   ],
@@ -15179,9 +15195,45 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8814-no-child-income-on-this-return",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.form8814-no-child-income-on-this-return-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8814.no-child-income-on-this-return-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line16-scope-no-added-tax",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.line16-scope-no-added-tax-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line16-scope.no-added-tax-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "26e1c12f8e972c76574d26e61ce66e4efabdf923a158b9498352b1b76b5fa116",
+  "package_checksum": "1bc99dfca04d528f609413c0e435547a2b7b107b4f627e8ffebc394ea6dcc4a2",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -16,11 +16,12 @@ pytestmark = pytest.mark.live
 
 OTHER, PREMIUM = "tax-exempt-interest.other-amount", "tax-exempt-interest.bond-premium"
 ADDED_TAX = "direct-ftc-scope.no-line17-schedule2-additional"
+CHILD_INCOME, LINE_16_TAX = "form8814.no-child-income-on-this-return", "line16-scope.no-added-tax"
 ASKS_OTHER = "How much other tax-exempt interest did you get in 2025"
-ASKS_PREMIUM = "How much bond premium comes off your tax-exempt interest"
+ASKS_PREMIUM = "How much premium comes off your tax-exempt interest"
 
 
-def _run(answers: dict[str, Any], *, box8: float = 0, wages: int = 48000, assume: bool = True) -> dict[str, dict[str, Any]]:
+def _run(answers: dict[str, Any], *, box8: float = 0, wages: int = 48000, benefits: int = 0, assume: bool = True) -> dict[str, dict[str, Any]]:
     r = Return()
     _wages(r, wages, 5000)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -30,12 +31,19 @@ def _run(answers: dict[str, Any], *, box8: float = 0, wages: int = 48000, assume
         r.answer(fact, value)
     if not assume:
         r.answer("posture.ordinary-defaults",
-                 {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]})
+                 {"default": "on", "overrides": [{"scope": "tax-exempt-interest", "value": "off"}]})
     if box8:
         keys = {"payer": r.entity("bank", "interest-payer", "Demo Bank"),
                 "statement": r.entity("1099int", "1099int-statement", "Demo 1099-INT")}
         r.answer("f1099int.box9-specified-pab-authority", None, keys)
         r.member("f1099int.b8", "f1099int.box8-tax-exempt-interest", keys, box8)
+    if benefits:
+        keys = {"statement": r.entity("ssa", "ssa1099-statement", "Demo SSA-1099")}
+        boxes = {"box3-benefits-paid": benefits, "box4-repayment": 0, "box6-withholding": 0,
+                 "recipient": "taxpayer", "statement-kind": "ssa-1099", "lump-sum-election": False}
+        for box, amount in boxes.items():
+            r.answer(f"ssa1099.{box}", amount, keys)
+        r.member("ssa1099.benefits", "ssa1099.box5-net-benefits", keys, benefits)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
     return {s["field"]["id"].removeprefix(P): s["resolved"] for s in saved["model"]["sections"]}
@@ -69,8 +77,24 @@ def test_interest_on_no_form_counts_toward_the_investment_income_limit() -> None
     assert _run({OTHER: 11951}, wages=12000)["form1040.line-27a"]["value"] == 0
 
 
-def test_a_tax_added_to_the_return_stops_the_total_and_not_line_2a() -> None:
-    lines = _run({ADDED_TAX: "no"}, box8=80)
-    assert lines["form1040.line-2a"]["value"] == 80
-    assert lines["form1040.line-24"]["disposition"] == "blocked"
-    assert "You said you owe the alternative minimum tax or another tax" in str(lines["form1040.line-24"])
+@pytest.mark.parametrize(("answer", "waits", "stays", "told"), [
+    (CHILD_INCOME, ("8", "9", "11a", "16", "24", "27a"), ("1z", "2a"), "You said you are reporting a child's interest and dividends"),
+    (LINE_16_TAX, ("16", "24"), ("2a", "9", "15"), "You said another tax is added on line 16."),
+    (ADDED_TAX, ("24",), ("2a", "9", "16"), "You said you owe the alternative minimum tax"),
+], ids=["child-income", "line-16", "line-17"])
+def test_what_is_not_worked_out_stops_only_what_it_changes(
+    answer: str, waits: tuple[str, ...], stays: tuple[str, ...], told: str,
+) -> None:
+    lines = _run({answer: "no"}, box8=80, wages=12000)
+    for line in waits:
+        row = lines[f"form1040.line-{line}"]
+        assert row["disposition"] == "blocked" and told in str(row), line
+    for line in stays:
+        assert "value" in lines[f"form1040.line-{line}"], line
+    assert lines["form1040.line-34"]["disposition"] == "blocked"
+
+
+def test_a_childs_income_does_not_reach_taxable_benefits_unseen() -> None:
+    """The Social Security worksheet reads income too."""
+    assert _run({CHILD_INCOME: "no"}, benefits=20000)["form1040.line-6b"]["disposition"] == "blocked"
+    assert "value" in _run({LINE_16_TAX: "no"}, benefits=20000)["form1040.line-6b"]

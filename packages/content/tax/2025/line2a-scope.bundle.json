@@ -71,7 +71,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Bond premium for 2025 that comes off tax-exempt interest (Form 1040, line 2a). $0 means none.",
+      "title": "Bond premium and acquisition premium for 2025 that come off tax-exempt interest (Form 1040, line 2a). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -82,7 +82,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You had no bond premium to take off your tax-exempt interest."
+        "description": "You had no bond premium or acquisition premium to take off your tax-exempt interest."
       }
     }
   ],

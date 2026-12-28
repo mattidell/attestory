@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "Line 16 of Form 1040 is only the tax on your own taxable income, and you have no alternative minimum tax or other tax on line 17. You did not choose to report a child's interest and dividends on your return."
+      "description": "You owe no alternative minimum tax or other tax in Part I of Schedule 2 (Form 1040, line 17)."
     },
     "combine": "all",
     "children": [],

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.line16-scope.no-added-tax",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.line16-scope-no-added-tax",
+  "question": "Is any other tax added on your Form 1040, line 16? It could be tax on a lump-sum distribution (Form 4972), paying back an education credit from an earlier year, tax on a foreign corporation or fund you own (section 962 or Form 8621), or a partner's audit tax (Form 8978).",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

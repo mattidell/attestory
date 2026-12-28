@@ -1178,17 +1178,25 @@ Each item is its own reviewed change, and each gets a logic review.
      The other four asked about Form 6251, Form 8814, and credits and deductions that count this
      interest. None of them changes how much interest there was. The Social Security worksheet and
      the earned income credit's investment limit already read the line, and the premium tax credit
-     is an amount the person works out on Form 8962. The rest are asked about once, where they
-     matter: any other tax on Form 1040, line 16 or 17. That question now names the alternative
-     minimum tax, Form 8814 and the other taxes that go there, and an answer that one is owed
-     stops the total tax. Before, saying "yes, I file Form 6251" stopped line 2a and left the
-     total tax standing.
+     is an amount the person works out on Form 8962. The rest are now three questions, each read
+     where it matters:
+     - A child's interest and dividends reported on Form 8814 can add to income, so line 8 waits,
+       and everything that reads income waits with it. That covers the earned income credit, which
+       asked about the form again and no longer does.
+     - Other tax added on line 16, such as Form 4972, stops line 16. It used to stop only the
+       total tax, and line 16 showed an amount that was too low.
+     - The alternative minimum tax and the rest of Schedule 2, Part I, stop the total tax.
+     Before, saying "yes, I file Form 6251" stopped line 2a and left the total tax standing.
      Decided provisionally:
-     - Bond premium is one total for the year. That it can't be more than the interest on the
-       same bond is in the question. The line only checks that it doesn't go below $0.
+     - Premium is one total for the year: bond premium, and acquisition premium on a Form
+       1099-OID. That it can't be more than the interest on the same bond is in the question. The
+       line only checks that it doesn't go below $0.
      - Answers recorded under the seven retired facts are not carried over.
-     - Whether to report a child's interest and dividends on Form 8814 is a choice. It is assumed
-       not taken, on record, because the return is right without it: the child files instead.
+     - Form 8814 is a choice, and choices are not assumed. What is assumed is that none was made.
+       The person makes it by attaching the form, so with no form the law treats it as not made.
+       It is on record and can be changed. Asking every parent would cost more than it finds.
+     - With Form 8814, lines 3a, 3b and 7a still show the person's own amounts. The form can add
+       to them.
      Left open:
      - *Planned:* the alternative minimum tax is assumed not to apply. Most of what Form 6251
        needs is on record, so it could be worked out instead.
@@ -1707,8 +1715,11 @@ Each item is its own reviewed change, and each gets a logic review.
   happened.
 - **Step 6, tax-exempt interest.** A line should wait only for what changes it. Four of the
   seven answers were about what reads the line, not what it holds. The check sat at the
-  wrong end, so it stopped an amount that was right and let through a total that was not. The
-  uses belong with the tax they affect. The other three asked whether something existed when the
+  wrong end, so it stopped an amount that was right and let through a total that was not.
+  The first repair moved all four into one question about other tax. The review showed that was
+  the same mistake again: one answer stood for three effects, so a yes couldn't say which line
+  was wrong. Line 16 and the earned income credit still showed amounts. A question is one
+  question when a yes has one effect. The other three asked whether something existed when the
   line needed how much. Zero answers both.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure

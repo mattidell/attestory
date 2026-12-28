@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.direct-ftc-scope-no-line17-schedule2-additional",
-  "question": "Do you owe any of these for 2025: the alternative minimum tax (Form 6251) or another tax in Part I of Schedule 2, such as paying back advance payments of the premium tax credit; tax on a child's interest and dividends that you choose to report on your own return (Form 8814); tax on a lump-sum distribution (Form 4972); or any other tax added on Form 1040, line 16, such as paying back an education credit from an earlier year?",
+  "question": "Do you owe the alternative minimum tax (Form 6251), or another tax in Part I of Schedule 2, such as paying back advance payments of the premium tax credit or a clean vehicle credit?",
   "schema": "input-question.v1",
   "version": "v1"
 }

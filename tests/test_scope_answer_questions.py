@@ -42,7 +42,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
     ('FTC9', 'Do you claim any other credit on Schedule 3, lines 5a or 6, such as for a home fuel cell, adoption, an electric or hybrid car, or the general business credit?',
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
-    ('FTC10', "Do you owe any of these for 2025: the alternative minimum tax (Form 6251) or another tax in Part I of Schedule 2, such as paying back advance payments of the premium tax credit; tax on a child's interest and dividends that you choose to report on your own return (Form 8814); tax on a lump-sum distribution (Form 4972); or any other tax added on Form 1040, line 16, such as paying back an education credit from an earlier year?",
+    ('FTC10', "Do you owe the alternative minimum tax (Form 6251), or another tax in Part I of Schedule 2, such as paying back advance payments of the premium tax credit or a clean vehicle credit?",
      [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
     ('S1A19', 'Did you pay alimony in 2025 under a divorce or separation agreement made on or before December 31, 2018?',
      [('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base')]),
@@ -84,7 +84,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('eic.not-nonresident-alien', 'abs', 'part-ii-b')]),
     ('EIC3', 'Could you be a qualifying child of another person for 2025 (do not count the case where that person is not required to file a 2025 return and is not filing one, or is filing only to claim a refund of withheld or estimated tax)?',
      [('eic.not-qualifying-child-of-another', 'abs', 'part-ii-b')]),
-    ('EIC4', 'Does any of these apply to you for 2025: you file Form 2555; you must file Form 8862 or are barred from the earned income credit for a prior year; you are self-employed with Schedule SE or Schedule C as a statutory employee, or you are a member of the clergy or had church employee income of $108.28 or more; you elect to include nontaxable combat pay; you excluded a Medicaid waiver payment on Schedule 1 line 8s; or you have Schedule E, Form 4797, Form 8814, personal property rental, or passive activity income or loss?',
+    ('EIC4', 'Does any of these apply to you for 2025: you file Form 2555; you must file Form 8862 or are barred from the earned income credit for a prior year; you are self-employed with Schedule SE or Schedule C as a statutory employee, or you are a member of the clergy or had church employee income of $108.28 or more; you elect to include nontaxable combat pay; you excluded a Medicaid waiver payment on Schedule 1 line 8s; or you have Schedule E, Form 4797, personal property rental, or passive activity income or loss?',
      [('eic.no-unsupported-situations', 'abs', 'part-ii-b')]),
     ('CG1', ("Is it true that you had no capital gains in 2025 other than capital gain distributions in box 2a of Form 1099-DIV,"
              " and that you had no sale in 2025 of stock, bonds, funds or other property that you must report on Form 8949 or"
