@@ -1,0 +1,88 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.line2a-taxes-or-standard-deduction",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule-a.excess-over-standard",
+    "tax.us.2025.deductions.line-12e",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.excess-over-standard"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.line5e-taxes"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.other-tax"
+          }
+        ]
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.line5e-taxes"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.other-tax"
+            }
+          ]
+        }
+      },
+      "else": 0
+    },
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.deductions.line-12e"
+    }
+  },
+  "publishes": "tax.us.2025.form6251.line2a-taxes-or-standard-deduction",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule-a.excess-over-standard",
+      "tax.us.2025.deductions.line-12e",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 6251, line 2a: the taxes on Schedule A, line 7, for someone who itemizes. Otherwise the standard deduction. Neither lowers income for this tax."
+}

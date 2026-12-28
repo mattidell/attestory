@@ -817,8 +817,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - State tax on Form W-2, box 17, is on a form the person has, and was typed in again.
        *Fixed* next.
-     - *Planned:* taxes deducted here can bring on the alternative minimum tax, which is
-       assumed not to apply.
+     - Taxes deducted here can bring on the alternative minimum tax, which was assumed not to
+       apply. *Fixed* below.
      - Foreign tax can be deducted or credited but not both. The question says so, and nothing
        checks it.
      - *Planned:* Form 1040 has a box to check when a spouse who files separately itemizes
@@ -1207,8 +1207,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - Some credits wait for these answers when they would be $0 either way, such as the foreign
        tax credit with no foreign tax while line 16 is waiting.
-     - *Planned:* the alternative minimum tax is assumed not to apply. Most of what Form 6251
-       needs is on record, so it could be worked out instead.
+     - The alternative minimum tax was assumed not to apply, though most of what Form 6251 needs
+       is on record. *Fixed* below.
      - A test now fails if two facts are asked about in the same words. The lists of stock sales
        are the exception: one amount, asked the same way for each kind of sale.
    - *Whether a head of household was married. Built.* The earned income credit asked this in two
@@ -1230,6 +1230,25 @@ Each item is its own reviewed change, and each gets a logic review.
      who was not married can answer it either way, and nothing changes.
      - *Planned:* someone married filing separately who says they lived apart all year has already
        answered it. The app asks again, and doesn't notice if the second answer disagrees.
+   - *Alternative minimum tax. Built.* The app assumed nobody owed it. It is now worked out on
+     Form 6251 from what is already on record: income, the standard deduction or the taxes on
+     Schedule A, a taxable refund of state income tax, dividends and gains. It asks nothing new.
+     Schedule 2, line 2, and Form 1040, lines 17 and 18, are shown, and the credits that are
+     limited by line 18 use it.
+     Decided provisionally:
+     - Anything else that counts differently for this tax, such as an incentive stock option, is
+       one answer, assumed to be none, on record. A no stops this tax and says why.
+     - Credits to pay back in Part I of Schedule 2 are now a question of their own.
+     - The larger of the standard deduction and Schedule A is still taken for the regular tax.
+       Someone who owes this tax can sometimes pay less in all by itemizing for less. The app
+       doesn't look for that.
+     - The foreign tax credit comes off both sides of the form, so it isn't read. It is never more
+       than the regular tax here.
+     Left open:
+     - *Planned:* interest from private activity bonds (box 9 of Form 1099-INT and box 13 of Form
+       1099-DIV) counts for this tax. The app still refuses a form that shows any.
+     - Form 6251 can have to be attached when no tax is due, for example with a foreign tax
+       credit. The app asks for it only when there is tax.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1758,6 +1777,10 @@ Each item is its own reviewed change, and each gets a logic review.
   who was not married.
   The assumption showed it: each had its own default and the same sentence for it. Where two
   assumptions read alike, look for one fact.
+- **Step 6, alternative minimum tax.** "You owe none" was held as an assumption about the person,
+  and it is a result. Everything that decides it for most people was already on record, so the
+  assumption could be false while the record showed it. Only what the record can't show is left to
+  assume. Ask of each assumption whether something already held could contradict it.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

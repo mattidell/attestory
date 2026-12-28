@@ -2,9 +2,8 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.tax.total-tax",
+      "tax.us.2025.tax.line18-tax-before-credits",
       "tax.us.2025.credits.form1040-line20",
-      "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved",
       "tax.us.2025.ctc.form1040-line19",
       "rounding.convention"
     ]
@@ -16,22 +15,16 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-tax-after-credits",
-  "notes": "Bounded tax after nonrefundable credits, v2 (Track 1a): line 18 less line 20 less the computed child tax credit (Form 1040 line 19), floored at zero. The v1 absence of line 19 is no longer read; line 17 remains declared absent.",
+  "notes": "Form 1040, line 22: line 18 less lines 19 and 20, not below zero.",
   "pins": [
     {
-      "id": "tax.us.2025.tax.total-tax",
+      "id": "tax.us.2025.tax.line18-tax-before-credits",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.credits.form1040-line20",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -51,9 +44,8 @@
   ],
   "publishes": "tax.us.2025.tax.after-nonrefundable-credits",
   "requires": [
-    "tax.us.2025.tax.total-tax",
+    "tax.us.2025.tax.line18-tax-before-credits",
     "tax.us.2025.credits.form1040-line20",
-    "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved",
     "tax.us.2025.ctc.form1040-line19",
     "rounding.convention"
   ],
@@ -65,60 +57,34 @@
     "tax_year": 2025
   },
   "value": {
-    "op": "choose",
-    "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
-          "version": "v1"
-        },
-        "value": "yes"
-      }
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
     },
-    "then": {
-      "mode": {
-        "op": "ref",
-        "name": "rounding.convention"
-      },
-      "op": "round",
-      "value": {
-        "args": [
-          {
+    "op": "round",
+    "value": {
+      "args": [
+        {
+          "left": {
+            "op": "subtract",
             "left": {
-              "op": "subtract",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.tax.total-tax"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.credits.form1040-line20"
-              }
+              "op": "ref",
+              "name": "tax.us.2025.tax.line18-tax-before-credits"
             },
             "right": {
               "op": "ref",
-              "name": "tax.us.2025.ctc.form1040-line19"
-            },
-            "op": "subtract"
+              "name": "tax.us.2025.credits.form1040-line20"
+            }
           },
-          0
-        ],
-        "op": "max"
-      }
-    },
-    "else": {
-      "op": "block",
-      "code": "DEPENDENCY_INVALID",
-      "missing": [
-        "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
-      ]
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.form1040-line19"
+          },
+          "op": "subtract"
+        },
+        0
+      ],
+      "op": "max"
     }
   },
   "version": "v2",

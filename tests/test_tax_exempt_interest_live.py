@@ -15,7 +15,7 @@ from tools.generate_stage3_scenarios import P, Return, _sales_mortgage, _wages
 pytestmark = pytest.mark.live
 
 OTHER, PREMIUM = "tax-exempt-interest.other-amount", "tax-exempt-interest.bond-premium"
-ADDED_TAX = "direct-ftc-scope.no-line17-schedule2-additional"
+LINE_17_TAX = "direct-ftc-scope.no-line17-schedule2-additional"
 CHILD_INCOME, LINE_16_TAX = "form8814.no-child-income-on-this-return", "line16-scope.no-added-tax"
 ASKS_OTHER = "How much other tax-exempt interest did you get in 2025"
 ASKS_PREMIUM = "How much premium comes off your tax-exempt interest"
@@ -84,7 +84,7 @@ def test_interest_on_no_form_counts_toward_the_investment_income_limit() -> None
 @pytest.mark.parametrize(("answer", "waits", "stays", "told"), [
     (CHILD_INCOME, ("3a", "3b", "7a", "8", "9", "11a", "16", "24", "27a"), ("1z", "2a", "2b"), "You said you are reporting a child's interest and dividends"),
     (LINE_16_TAX, ("16", "24"), ("2a", "9", "15"), "You said another tax is added on line 16."),
-    (ADDED_TAX, ("24",), ("2a", "9", "16"), "You said you owe the alternative minimum tax"),
+    (LINE_17_TAX, ("24",), ("2a", "9", "16"), "You said you have a credit to pay back in Part I of Schedule 2."),
 ], ids=["child-income", "line-16", "line-17"])
 def test_what_is_not_worked_out_stops_only_what_it_changes(
     answer: str, waits: tuple[str, ...], stays: tuple[str, ...], told: str,

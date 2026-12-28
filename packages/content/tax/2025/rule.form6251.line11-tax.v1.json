@@ -1,0 +1,78 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.line11-tax",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form6251.line7-tentative-tax"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form6251.line7-tentative-tax"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.tax.total-tax"
+          }
+        ]
+      },
+      "then": {
+        "op": "max",
+        "args": [
+          {
+            "op": "subtract",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.line7-tentative-tax"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.tax.total-tax"
+            }
+          },
+          0
+        ]
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.form6251.line11-tax",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form6251.line7-tentative-tax"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule2.line-2",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 6251, line 11: what line 7 comes to above the regular tax. The foreign tax credit is taken off both sides (lines 8 and 10) and changes nothing here, because it is never more than the regular tax."
+}

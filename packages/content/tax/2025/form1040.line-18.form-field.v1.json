@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.tax.line18-tax-before-credits",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line-18",
+    "version": "v1"
+  },
+  "description": "Form 1040 (2025), line 18: lines 16 and 17 added up.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Line 18 waits for line 16 or line 17.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You have no tax on lines 16 and 17.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You have no tax on lines 16 and 17.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your tax on line 16 and any alternative minimum tax on line 17.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form1040.line-18",
+  "label": "Tax before credits",
+  "line": "18",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

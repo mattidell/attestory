@@ -1,0 +1,214 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.line30-taxed-at-fifteen",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form6251.line6-taxable",
+    "tax.us.2025.form6251.line17-ordinary",
+    "tax.us.2025.form6251.line23-taxed-at-zero",
+    "filing_status"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "subtract",
+        "left": {
+          "op": "subtract",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line6-taxable"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line17-ordinary"
+          }
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.line23-taxed-at-zero"
+        }
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.qdcg-worksheet.line-5"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lt",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form6251.line6-taxable"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form6251.line17-ordinary"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.line23-taxed-at-zero"
+            }
+          },
+          "right": {
+            "op": "max",
+            "args": [
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "parameter",
+                  "parameter_id": "tax.us.2025.parameter.preferential-fifteen-ceiling",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  }
+                },
+                "right": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "max",
+                      "args": [
+                        {
+                          "op": "subtract",
+                          "left": {
+                            "op": "parameter",
+                            "parameter_id": "tax.us.2025.parameter.preferential-zero-ceiling",
+                            "key": {
+                              "op": "ref",
+                              "name": "filing_status"
+                            }
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.qdcg-worksheet.line-5"
+                          }
+                        },
+                        0
+                      ]
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.qdcg-worksheet.line-5"
+                    }
+                  ]
+                }
+              },
+              0
+            ]
+          }
+        },
+        "then": {
+          "op": "subtract",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.line6-taxable"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.line17-ordinary"
+            }
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line23-taxed-at-zero"
+          }
+        },
+        "else": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.preferential-fifteen-ceiling",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                }
+              },
+              "right": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "subtract",
+                        "left": {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.parameter.preferential-zero-ceiling",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          }
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.qdcg-worksheet.line-5"
+                        }
+                      },
+                      0
+                    ]
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.qdcg-worksheet.line-5"
+                  }
+                ]
+              }
+            },
+            0
+          ]
+        }
+      },
+      "else": 0
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form6251.line30-taxed-at-fifteen",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form6251.line6-taxable",
+      "tax.us.2025.form6251.line17-ordinary",
+      "tax.us.2025.form6251.line23-taxed-at-zero",
+      "filing_status"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 6251, line 30: qualified dividends and long-term gain taxed at 15%. The brackets are filled first by ordinary income, as on the regular worksheet."
+}

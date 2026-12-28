@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form6251.no-other-adjustments",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form6251-no-other-adjustments",
+  "question": "Does anything else you have count differently for the alternative minimum tax (Form 6251, lines 2c to 3)? The most common is stock you bought in 2025 by using an incentive stock option and still held at the end of the year. Others are a Schedule K-1 that lists alternative minimum tax items, a net operating loss, depletion, special depreciation, and a refund of property or sales tax in your other income.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

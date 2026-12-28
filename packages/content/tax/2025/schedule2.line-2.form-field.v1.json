@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.form6251.line11-tax",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule2.line-2",
+    "version": "v1"
+  },
+  "description": "Schedule 2 (Form 1040) 2025, line 2: Alternative minimum tax (Form 6251).",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 2 line 2 waits for your income and deductions, the regular tax, or an answer about something that counts differently for this tax.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You owe no alternative minimum tax. Your income for this tax is within the exemption, or the tax on it is no more than your regular tax.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You owe no alternative minimum tax. Your income for this tax is within the exemption, or the tax on it is no more than your regular tax.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "This tax works from a wider income: the standard deduction or state taxes are added back, and an exemption comes off. Tax on what is left at 26% and 28% comes to more than your regular tax, and this is the difference. Attach Schedule 2 and Form 6251.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-2",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule2.line-2",
+  "label": "Alternative minimum tax",
+  "line": "sch2-2",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

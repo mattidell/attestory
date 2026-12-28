@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.direct-ftc-scope-no-line17-schedule2-additional",
-  "question": "Do you owe the alternative minimum tax (Form 6251), or another tax in Part I of Schedule 2, such as paying back advance payments of the premium tax credit or a clean vehicle credit?",
+  "question": "Do you have to pay back any of the premium tax credit that was paid in advance for your health insurance, or a clean vehicle credit you got from a dealer (Schedule 2, Part I, lines 1a to 1y)?",
   "schema": "input-question.v1",
   "version": "v1"
 }

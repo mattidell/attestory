@@ -1,0 +1,69 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.gains-tax",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form6251.line6-taxable",
+    "tax.us.2025.form6251.line17-ordinary",
+    "tax.us.2025.form6251.line23-taxed-at-zero",
+    "tax.us.2025.form6251.line30-taxed-at-fifteen"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "subtract",
+    "left": {
+      "op": "multiply",
+      "left": {
+        "op": "subtract",
+        "left": {
+          "op": "subtract",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line6-taxable"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line17-ordinary"
+          }
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.line23-taxed-at-zero"
+        }
+      },
+      "right": "0.2"
+    },
+    "right": {
+      "op": "multiply",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form6251.line30-taxed-at-fifteen"
+      },
+      "right": "0.05"
+    }
+  },
+  "publishes": "tax.us.2025.form6251.gains-tax",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form6251.line6-taxable",
+      "tax.us.2025.form6251.line17-ordinary",
+      "tax.us.2025.form6251.line23-taxed-at-zero",
+      "tax.us.2025.form6251.line30-taxed-at-fifteen"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 6251, lines 31 and 34: 15% of line 30 and 20% of the qualified dividends and long-term gain above it."
+}

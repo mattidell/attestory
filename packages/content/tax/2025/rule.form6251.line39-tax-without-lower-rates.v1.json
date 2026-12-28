@@ -1,0 +1,78 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.line39-tax-without-lower-rates",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form6251.line6-taxable",
+    "filing_status"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "subtract",
+    "left": {
+      "op": "multiply",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form6251.line6-taxable"
+      },
+      "right": "0.28"
+    },
+    "right": {
+      "op": "multiply",
+      "left": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line6-taxable"
+          },
+          "right": {
+            "op": "parameter",
+            "parameter_id": "tax.us.2025.parameter.amt-26-percent-up-to-2025",
+            "key": {
+              "op": "ref",
+              "name": "filing_status"
+            }
+          }
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.line6-taxable"
+        },
+        "else": {
+          "op": "parameter",
+          "parameter_id": "tax.us.2025.parameter.amt-26-percent-up-to-2025",
+          "key": {
+            "op": "ref",
+            "name": "filing_status"
+          }
+        }
+      },
+      "right": "0.02"
+    }
+  },
+  "publishes": "tax.us.2025.form6251.line39-tax-without-lower-rates",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form6251.line6-taxable",
+      "filing_status"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 6251, line 39: the same rates on all of line 6."
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.line4-before-separate-addition",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.income.agi",
+    "tax.us.2025.deductions.line-14",
+    "tax.us.2025.schedule1a.line37-enhanced-deduction-total",
+    "tax.us.2025.schedule1.line1-taxable-refunds",
+    "tax.us.2025.form6251.line2a-taxes-or-standard-deduction",
+    "tax.us.2025.form6251.no-other-adjustments-resolved"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form6251.no-other-adjustments-resolved"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.form6251.no-other-adjustments",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": {
+      "op": "add",
+      "args": [
+        {
+          "op": "subtract",
+          "left": {
+            "op": "subtract",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.income.agi"
+            },
+            "right": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.deductions.line-14"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule1a.line37-enhanced-deduction-total"
+              }
+            }
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1.line1-taxable-refunds"
+          }
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.line2a-taxes-or-standard-deduction"
+        }
+      ]
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.form6251.no-other-adjustments"
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.form6251.line4-before-separate-addition",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.income.agi",
+      "tax.us.2025.deductions.line-14",
+      "tax.us.2025.schedule1a.line37-enhanced-deduction-total",
+      "tax.us.2025.schedule1.line1-taxable-refunds",
+      "tax.us.2025.form6251.line2a-taxes-or-standard-deduction",
+      "tax.us.2025.form6251.no-other-adjustments-resolved"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 6251, lines 1a to 3 added up: adjusted gross income less deductions, leaving out the deduction for people 65 or older, plus line 2a and less a taxable refund of state income tax. Everything else on lines 2c to 3 is an answer."
+}

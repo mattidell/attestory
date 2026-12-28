@@ -1,0 +1,84 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.line7-tentative-tax",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form6251.line18-tax-on-ordinary",
+    "tax.us.2025.form6251.gains-tax",
+    "tax.us.2025.form6251.line39-tax-without-lower-rates",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "round",
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
+    },
+    "value": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lt",
+        "left": {
+          "op": "add",
+          "args": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.line18-tax-on-ordinary"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form6251.gains-tax"
+            }
+          ]
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.form6251.line39-tax-without-lower-rates"
+        }
+      },
+      "then": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line18-tax-on-ordinary"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.gains-tax"
+          }
+        ]
+      },
+      "else": {
+        "op": "ref",
+        "name": "tax.us.2025.form6251.line39-tax-without-lower-rates"
+      }
+    }
+  },
+  "publishes": "tax.us.2025.form6251.line7-tentative-tax",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form6251.line18-tax-on-ordinary",
+      "tax.us.2025.form6251.gains-tax",
+      "tax.us.2025.form6251.line39-tax-without-lower-rates",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 6251, line 7: the tax on ordinary income and on gains, or the tax without the lower rates for gains if that is less."
+}
