@@ -21,7 +21,7 @@ LINES = {"amt": "schedule2.line-2", "16": "form1040.line-16", "17": "form1040.li
 
 
 def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, status: str = "single", estate_tax: int = 0,
-         qualified: int = 0, ordinary: int = 0, gains: int = 0, foreign: int = 0, child: bool = False,
+         qualified: int = 0, ordinary: int = 0, gains: int = 0, foreign: int = 0, child: bool = False, elect: bool = True,
          other_income: tuple[str, int] | None = None) -> dict[str, dict[str, Any]]:
     """``taxes`` is Schedule A, line 6, which has no limit."""
     r = Return()
@@ -34,6 +34,8 @@ def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, s
             what = {"deduction": r.entity(kind, "itemized-deduction", f"Demo {kind}")}
             r.member("schedule-a.items", "schedule-a.item.amount", what, amount)
             r.answer("schedule-a.item.kind", kind, what)
+    if foreign and elect:
+        r.answer("direct-ftc.election", (answers or {}).get("direct-ftc.election", "yes"))
     if other_income:
         item = {"income": r.entity("income", "other-income", "Demo other income")}
         r.member("other-income.items", "other-income.item.amount", item, other_income[1])
@@ -47,7 +49,6 @@ def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, s
         if foreign:
             r.answer("f1099div.box8-country-companion", "FR", fund)
             r.member("f1099div.7", "f1099div.box7-foreign-tax-paid", fund, foreign)
-            r.answer("direct-ftc.election", (answers or {}).get("direct-ftc.election", "yes"))
     if child:
         who = {"child": r.entity("child", "eic-child", "Demo Child")}
         r.member("eic.child-roster", "eic.child.relationship", who, "yes")
@@ -157,6 +158,24 @@ def test_it_waits_for_a_foreign_tax_credit_that_needs_form_1116(wages: int, taxe
 
 def test_a_foreign_tax_credit_that_could_not_matter_is_not_waited_for() -> None:
     assert _run(60000, ordinary=5000, foreign=450)["amt"]["value"] == 0
+
+
+@pytest.mark.parametrize(("wages", "taxes", "foreign"), [
+    (145000, 150000, 300),  # regular tax is $0
+    (295000, 55000, 250),   # regular tax is 369 above line 7, and the other foreign tax is unknown
+    (295000, 95000, 0),
+])
+def test_foreign_tax_that_no_form_shows_is_waited_for(wages: int, taxes: int, foreign: int) -> None:
+    elsewhere = {"direct-ftc-scope.all-foreign-income-on-1099div": "no"}
+    line = _run(wages, taxes, elsewhere, ordinary=5000, foreign=foreign)["amt"]
+    assert line["disposition"] == "blocked" and "foreign" in str(line["reasons"])
+    assert "value" in _run(wages, taxes, {**elsewhere, "direct-ftc.election": "no"}, ordinary=5000, foreign=foreign or 1)["amt"]
+
+
+@pytest.mark.parametrize(("taxes", "due"), [(56100, 0), (95000, None)])
+def test_a_small_foreign_tax_credit_does_not_have_to_be_decided(taxes: int, due: int | None) -> None:
+    open_, none = (_run(295000, taxes, ordinary=5000, foreign=tax, elect=False)["amt"] for tax in (250, 0))
+    assert open_["value"] == none["value"] and (due is None or none["value"] == due)
 
 
 def test_an_amount_on_form_2555_is_named_when_it_is_what_is_recorded() -> None:

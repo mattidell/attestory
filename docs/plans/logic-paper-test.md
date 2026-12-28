@@ -1243,9 +1243,11 @@ Each item is its own reviewed change, and each gets a logic review.
        Someone who owes this tax can sometimes pay less in all by itemizing for less. The app
        doesn't look for that.
      - The foreign tax credit, taken without Form 1116, comes off both sides of the form and
-       changes nothing, because it is never more than the regular tax here. When the credit needs
-       Form 1116, the two sides can differ. Then this tax waits whenever the foreign tax could
-       make a difference, even if the regular tax is a little higher or is $0.
+       changes nothing, because it is never more than the regular tax here. With Form 1116
+       the two sides can differ. So this tax waits when there is foreign income or tax that no
+       Form 1099-DIV shows, and when the tax on those forms needs Form 1116 and could make a
+       difference. Going without the credit settles it. A small credit doesn't have to be decided
+       first, because claiming it or not gives the same tax here.
      - When there would be tax to pay, it waits for the amounts on Schedule 2, lines 1a to 1y,
        which lower it. When there would be none, it doesn't ask.
      - A refund of property, sales or foreign tax is now a kind of its own in the list of other
