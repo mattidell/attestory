@@ -1008,47 +1008,29 @@ class TestUnclosedNonemptyReplacesTheSupersededPrototype(unittest.TestCase):
         self.assertLessEqual({FAMILY, CLOSURE_MAPPING}, pins)
 
 
-class TestDependencyCostWitness(unittest.TestCase):
-    """Durable witness for the worksheet notes' six-of-seven claim.
+class TestIncomeIsReadOnlyWithBenefits(unittest.TestCase):
+    """With no benefits line 6b is $0 at once. The seven incomes are read only when there are some."""
 
-    An earlier draft of this rule's notes claimed rule.form1040-line9
-    requires all seven of the unconditional numeric worksheet inputs; a
-    targeted review (``docs/reviews/2026-08-13-ssa-no-activity-v4-targeted-
-    rereview.md``, finding F2) found that claim existed only as prose and
-    generator text, not as a committed regression, and required a durable
-    witness before it could be trusted. These tests are that witness.
-    """
-
-    def test_worksheet_has_exactly_seven_numeric_prerequisites(self) -> None:
+    def test_the_seven_incomes_are_conditional(self) -> None:
         rule = _load(WORKSHEET_FILE)
-        non_numeric = {
-            NO_RRB,
-            "tax.us.2025.social-security.line6a",
-            "filing_status",
-            "rounding.convention",
-        }
-        numeric = [r for r in rule["requires"] if r not in non_numeric]
-        self.assertEqual(len(numeric), 7)
-        self.assertEqual(set(numeric), set(WORKSHEET_DEPENDENCY_SYMBOLS[:7]))
+        self.assertEqual(
+            set(rule["requires"]),
+            {NO_RRB, "tax.us.2025.social-security.line6a", "filing_status", "rounding.convention"},
+        )
+        members = {m["name"] for m in rule["value"]["else"]["when"]["members"]}
+        self.assertEqual(members, set(WORKSHEET_DEPENDENCY_SYMBOLS[:7]))
 
-    def test_line9_shares_six_of_seven_and_line2a_total_is_the_sole_exception(self) -> None:
-        line9 = _load("rule.form1040-line9.json")
-        numeric = set(WORKSHEET_DEPENDENCY_SYMBOLS[:7])
-        shared = numeric & set(line9["requires"])
-        missing = numeric - set(line9["requires"])
-        self.assertEqual(len(shared), 6)
-        self.assertEqual(missing, {LINE2A_TOTAL})
-
-    def test_dropping_the_line2a_scope_declarations_blocks_on_line2a_total_only(self) -> None:
+    def test_a_missing_income_answer_matters_only_with_benefits(self) -> None:
         drop_ids = {f"tax.us.2025.line2a-scope.{token}" for token in LINE2A_SCOPE_TOKENS}
-        acts = build_acts(drop_fact_types=tuple(drop_ids), **CLOSED_EMPTY)
-        report, _model, refusal = execute(acts, "track1.f2-witness.line2a-scope-absent")
-        self.assertIsNone(refusal)
-        rows = worksheet_rows(report)
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["disposition"], "blocked")
-        self.assertEqual(rows[0]["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(set(rows[0]["missing"]), {LINE2A_TOTAL})
+        for case, disposition in ((CLOSED_EMPTY, "published"), (CLOSED_NONEMPTY, "blocked")):
+            with self.subTest(disposition):
+                acts = build_acts(drop_fact_types=tuple(drop_ids), **case)
+                report, _model, refusal = execute(acts, f"track1.line2a-scope-absent.{disposition}")
+                self.assertIsNone(refusal)
+                [row] = worksheet_rows(report)
+                self.assertEqual(row["disposition"], disposition)
+                if disposition == "blocked":
+                    self.assertEqual(set(row["missing"]), {LINE2A_TOTAL})
 
 
 if __name__ == "__main__":  # pragma: no cover

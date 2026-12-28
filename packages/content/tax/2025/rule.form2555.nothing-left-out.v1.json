@@ -1,0 +1,96 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form2555.nothing-left-out",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.income-exclusions.no-form-2555-current-no",
+    "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.income-exclusions.no-form-2555-current-no"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": 1,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.no-form-2555-amounts-effective"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.no-form-2555-amounts-effective"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          }
+        ]
+      },
+      "then": 1,
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
+        ]
+      }
+    }
+  },
+  "publishes": "tax.us.2025.form2555.nothing-left-out",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.income-exclusions.no-form-2555-current-no",
+      "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when nothing on record says income earned abroad is left out on Form 2555, or the form is filed and has no amount on line 45 or line 50. When the form is filed, whether it has one is asked. With one it waits: the amount comes off income on Schedule 1, line 8d, and the tax on the rest needs another worksheet."
+}

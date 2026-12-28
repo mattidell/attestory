@@ -10,27 +10,42 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule1-adjustments.other-adjustments",
-    "rounding.convention"
+    "rounding.convention",
+    "tax.us.2025.form2555.nothing-left-out"
   ],
   "pins": [],
   "when": true,
   "value": {
-    "op": "round",
-    "mode": {
-      "op": "ref",
-      "name": "rounding.convention"
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form2555.nothing-left-out"
+      },
+      "right": 1
     },
-    "value": {
-      "op": "ref",
-      "name": "tax.us.2025.schedule1-adjustments.other-adjustments"
-    }
+    "then": {
+      "op": "round",
+      "mode": {
+        "op": "ref",
+        "name": "rounding.convention"
+      },
+      "value": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1-adjustments.other-adjustments"
+      }
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.schedule1.line25-other-adjustments",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule1-adjustments.other-adjustments",
-      "rounding.convention"
+      "rounding.convention",
+      "tax.us.2025.form2555.nothing-left-out"
     ]
   },
   "citations": [
@@ -39,5 +54,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1 (Form 1040) 2025, line 25: total other adjustments. The amount the person enters, or $0 while none is assumed. It is taken as given."
+  "notes": "Schedule 1 (Form 1040) 2025, line 25: total other adjustments. The amount the person enters, or $0 while none is assumed. It is taken as given. It waits when Form 2555 has an amount, because a housing deduction belongs on line 24j."
 }

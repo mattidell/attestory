@@ -1951,8 +1951,8 @@ class TestSsaVerificationRepair(unittest.TestCase):
     def test_worksheet_when_names_every_scope_token(self) -> None:
         """Every accepted exception token is required yes in the worksheet when-clause."""
         worksheet = _load("rule.ss-benefits-worksheet.json")
-        # Total pay is required outright, because the worksheet always adds it.
-        blob = json.dumps([worksheet["when"], worksheet["requires"]])
+        # Total pay is read with the other income, when there are benefits.
+        blob = json.dumps([worksheet["when"], worksheet["requires"], worksheet["value"]])
         for token in SCOPE_TOKENS:
             self.assertIn(_scope_pin(token), blob, token)
             self.assertEqual(

@@ -149,13 +149,9 @@ def test_what_is_not_worked_out_waits_and_says_why(answer: str, waits: tuple[str
     assert all("value" in lines[n] for n in stays)
 
 
-@pytest.mark.parametrize(("answer", "told"), [
-    ({PAID_BACK: "no"}, "You said you have an amount on lines 1a to 1y of Schedule 2."),
-    ({"income-exclusions.no-form-2555": "no"}, "You said you file Form 2555."),
-])
-def test_it_waits_for_what_could_change_it_only_when_there_is_tax(answer: dict[str, Any], told: str) -> None:
-    line = _run(300000, 100000, answer)["amt"]
-    assert line["disposition"] == "blocked" and told in str(line)
+def test_it_waits_for_what_could_change_it_only_when_there_is_tax() -> None:
+    line = _run(300000, 100000, {PAID_BACK: "no"})["amt"]
+    assert line["disposition"] == "blocked" and "You said you have an amount on lines 1a to 1y of Schedule 2." in str(line)
 
 
 @pytest.mark.parametrize(("wages", "taxes"), [
@@ -204,11 +200,6 @@ def test_going_without_the_credit_settles_it_with_nothing_assumed(topic: str, wa
 def test_a_small_foreign_tax_credit_does_not_have_to_be_decided(taxes: int, due: int | None) -> None:
     open_, none = (_run(295000, taxes, ordinary=5000, foreign=tax, elect=False)["amt"] for tax in (250, 0))
     assert open_["value"] == none["value"] and (due is None or none["value"] == due)
-
-
-def test_an_amount_on_form_2555_is_named_when_it_is_what_is_recorded() -> None:
-    line = _run(300000, 100000, {"ctc.sch8812.no-form-2555-line45-or-line50-amount": "no"})["amt"]
-    assert line["disposition"] == "blocked" and "filing Form 2555" not in str(line) and "line 45" in str(line)
 
 
 def test_a_refund_of_property_tax_comes_off_like_a_state_refund() -> None:

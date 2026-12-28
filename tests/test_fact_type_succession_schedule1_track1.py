@@ -180,8 +180,10 @@ class TestPublishedCitizens(unittest.TestCase):
         worksheet = _load(WORKSHEET)
         self.assertIn(NO_RRB_ID + "-resolved", worksheet["requires"])
         guard = next(arg for arg in worksheet["when"]["args"] if arg["op"] == "conditional_dependency_set")
-        self.assertEqual(guard["condition"]["left"]["source_set"], "tax.us.2025.ssa1099.benefits")
-        self.assertEqual((guard["condition"]["cmp"], guard["condition"]["right"]), ("gt", 0))
+        recorded, above_zero = guard["condition"]["args"]
+        self.assertEqual(recorded["left"]["source_set"], "tax.us.2025.ssa1099.benefits")
+        self.assertEqual(above_zero["left"]["name"], "tax.us.2025.social-security.line6a")
+        self.assertEqual({(test["cmp"], test["right"]) for test in (recorded, above_zero)}, {("gt", 0)})
         names = {member["name"] for member in guard["members"] if "name" in member}
         self.assertIn(adjustments.TOTAL, names)
         total = _load("rule.schedule1-adjustments-except-student-loan-interest.v1.json")
@@ -223,7 +225,7 @@ class TestPackageAdmission(unittest.TestCase):
         worksheet = _load(WORKSHEET)
         guard = next(arg for arg in worksheet["when"]["args"] if arg["op"] == "conditional_dependency_set")
         guard["members"].append({"op": "ref", "name": PREDECESSOR_IDS[0]})
-        check = worksheet["when"]["args"][-1]["args"][1]["args"]
+        check = worksheet["when"]["args"][-1]["args"][-1]["args"]
         check.append({
             "op": "categorical_compare", "cmp": "eq",
             "left": {"op": "ref", "name": PREDECESSOR_IDS[0]},
