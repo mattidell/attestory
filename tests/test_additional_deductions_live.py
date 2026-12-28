@@ -52,7 +52,7 @@ def _run(
     (SEPARATE, 60000, TIPS, 8000, 0),
     ("single", 60000, OVERTIME, 14000, 12500),
     (JOINT, 60000, OVERTIME, 14000, 14000),
-    (JOINT, 60000, OVERTIME, 26000, 25000),
+    (JOINT, 78000, OVERTIME, 26000, 25000),
     ("single", 152500, OVERTIME, 3000, 2800),
     (SEPARATE, 60000, OVERTIME, 3000, 0),
     (HEAD, 60000, OVERTIME, 14000, 12500),
@@ -124,3 +124,38 @@ def test_an_entered_amount_is_no_longer_assumed_to_be_zero() -> None:
     assumed = {item["source"].removeprefix(P) for node in model["assumptionTree"]["nodes"].values()
                for item in node["assumed"]}
     assert TIPS not in assumed and {OVERTIME, CAR} <= assumed
+
+
+@pytest.mark.parametrize(("wages", "fact", "most"), [(12000, TIPS, 12000), (30000, OVERTIME, 10000)])
+def test_an_amount_that_the_pay_can_not_hold_is_asked_about_again(wages: int, fact: str, most: int) -> None:
+    """Tips are part of pay. The part of time-and-a-half that counts is a third of it."""
+    def enter(amount: int) -> dict[str, Any]:
+        lines = _run(wages, tips=amount)[0] if fact == TIPS else _run(wages, overtime=amount)[0]
+        return lines[LINE[fact]]
+
+    assert enter(most)["value"] == most
+    line = enter(most + 1)
+    [reason] = line["reasons"]
+    assert line["disposition"] == "blocked" and "of your 2025" in reason["sentence"] and "can't come to more than" in reason["sentence"]
+
+
+def test_pay_put_into_a_retirement_plan_counts_as_pay() -> None:
+    def tips(plan: int) -> Any:
+        r = Return()
+        keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
+        for family, fact, amount in (("w2", "box1-wages", 10000), ("w2-box2", "box2-withholding", 0),
+                                     ("w2-box12", "box12-retirement-plan-pay", plan)):
+            r.member(family, f"w2.{fact}", keys, amount)
+        r.answer("rounding.convention", "half_up", prefix="")
+        r.answer("filing-status", "single")
+        r.answer("birth-date.taxpayer", "1985-06-15")
+        r.answer(TIPS, 12000)
+        saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+        return {s["field"]["id"].removeprefix(P): s["resolved"] for s in saved["model"]["sections"]}[LINE[TIPS]].get("value")
+
+    assert (tips(1000), tips(2000)) == (None, 12000)
+
+
+@pytest.mark.parametrize(("status", "wages"), [(SEPARATE, 3000), ("single", 400000)])
+def test_an_amount_that_gives_no_deduction_is_not_questioned(status: str, wages: int) -> None:
+    assert _run(wages, status, tips=wages + 1)[0][LINE[TIPS]]["value"] == 0
