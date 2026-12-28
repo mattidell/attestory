@@ -1010,35 +1010,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.line2a-scope-no-amt-form-6251",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-child-income-election",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-credit-using-tax-exempt",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-deduction-using-tax-exempt",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.line2a-scope-no-f1099int-tax-exempt",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-f1099oid-tax-exempt",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-premium-adjustment",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-unreported-tax-exempt",
       "version": "v1"
     },
     {
@@ -2158,35 +2130,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-amt-form-6251",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-child-income-election",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-credit-using-tax-exempt",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-deduction-using-tax-exempt",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.line2a-scope.no-f1099int-tax-exempt",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-f1099oid-tax-exempt",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-premium-adjustment",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-unreported-tax-exempt",
       "version": "v1"
     },
     {
@@ -2947,6 +2891,34 @@
     },
     {
       "id": "tax.us.2025.input-question.form5695-carried-from-2024",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.tax-exempt-interest-other-amount",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.tax-exempt-interest-bond-premium",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.direct-ftc-scope-no-line17-schedule2-additional-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8814-no-child-income-on-this-return",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.form8814-no-child-income-on-this-return-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line16-scope-no-added-tax",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.line16-scope-no-added-tax-no",
       "version": "v1"
     }
   ],
@@ -4475,6 +4447,24 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.form5695.carried-from-2024"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.tax-exempt-interest.other-amount",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "tax-exempt-interest",
+      "symbol": "tax.us.2025.tax-exempt-interest.other-amount"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.tax-exempt-interest.bond-premium",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "tax-exempt-interest",
+      "symbol": "tax.us.2025.tax-exempt-interest.bond-premium"
     }
   ],
   "members": [
@@ -8769,49 +8759,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.line2a-scope-no-amt-form-6251",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-child-income-election",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-credit-using-tax-exempt",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-deduction-using-tax-exempt",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.line2a-scope-no-f1099int-tax-exempt",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-f1099oid-tax-exempt",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-premium-adjustment",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.line2a-scope-no-unreported-tax-exempt",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -11097,49 +11045,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-amt-form-6251",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-child-income-election",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-credit-using-tax-exempt",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-deduction-using-tax-exempt",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.line2a-scope.no-f1099int-tax-exempt",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-f1099oid-tax-exempt",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-premium-adjustment",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.line2a-scope.no-unreported-tax-exempt",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -11469,49 +11375,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.line2a-scope.no-amt-form-6251-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.line2a-scope.no-child-income-election-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.line2a-scope.no-credit-using-tax-exempt-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.line2a-scope.no-deduction-using-tax-exempt-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.line2a-scope.no-f1099int-tax-exempt-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.line2a-scope.no-f1099oid-tax-exempt-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.line2a-scope.no-premium-adjustment-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.line2a-scope.no-unreported-tax-exempt-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15313,9 +15177,63 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.tax-exempt-interest-other-amount",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.tax-exempt-interest-bond-premium",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.direct-ftc-scope-no-line17-schedule2-additional-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8814-no-child-income-on-this-return",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.form8814-no-child-income-on-this-return-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8814.no-child-income-on-this-return-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.line16-scope-no-added-tax",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.line16-scope-no-added-tax-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line16-scope.no-added-tax-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "a5a56c6aab2049b038b7bc40c228cb29ba6114b0c8afb220fd750ec92035231b",
+  "package_checksum": "1bc99dfca04d528f609413c0e435547a2b7b107b4f627e8ffebc394ea6dcc4a2",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

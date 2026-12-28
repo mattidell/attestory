@@ -116,7 +116,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Direct foreign-tax-credit scope component: Form 1040 line 17 / Schedule 2 additional tax affecting line 18 is absent for the bounded class. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named condition for the bounded class; no asserts the blocking condition is present.",
+      "title": "Form 1040, line 17, is $0: no alternative minimum tax or other tax in Schedule 2, Part I. yes means none.",
       "value_schema": {
         "enum": [
           "yes",
@@ -499,6 +499,56 @@
         },
         "description": "You had no clean energy credit left over from 2024, such as for solar panels."
       }
+    },
+    {
+      "id": "tax.us.2025.form8814.no-child-income-on-this-return",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "No child's interest and dividends are reported on this return with Form 8814. The person chooses that by attaching the form. yes means none.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.line16-scope.no-added-tax",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Form 1040, line 16, holds only the tax on taxable income: no tax from Form 4972, no education credit paid back, and no tax from section 962, Form 8621 or Form 8978. Tax from Form 8814 is a separate answer. yes means none.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.direct-ftc-scope.vocabulary",

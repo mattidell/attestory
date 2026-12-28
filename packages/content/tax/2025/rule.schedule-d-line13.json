@@ -12,7 +12,7 @@
     }
   ],
   "id": "tax.us.2025.rule.schedule-d-line13",
-  "notes": "Schedule D (2025) line 13: capital gain distributions, the Form 1099-DIV box 2a subtotal rounded once with the rounding convention (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). The subtotal carries cents so the attachment ties out; this line is the whole-dollar figure Schedule D line 15 and the preferential base read.",
+  "notes": "Schedule D (2025) line 13: capital gain distributions, the Form 1099-DIV box 2a subtotal rounded once with the rounding convention (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). The subtotal carries cents so the attachment ties out; this line is the whole-dollar figure Schedule D line 15 and the preferential base read. Waits when a child's income is reported on this return, because Form 8814 can add to this line.",
   "pins": [
     {
       "id": "rounding.convention",
@@ -30,7 +30,8 @@
   "publishes": "tax.us.2025.schedule-d.line-13",
   "requires": [
     "rounding.convention",
-    "tax.us.2025.dividends.2a-subtotal"
+    "tax.us.2025.dividends.2a-subtotal",
+    "tax.us.2025.form8814.no-child-income-on-this-return-resolved"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -51,5 +52,31 @@
     }
   },
   "version": "v1",
-  "when": true
+  "when": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "ne",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8814.no-child-income-on-this-return-resolved"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.form8814.no-child-income-on-this-return",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.form8814.no-child-income-on-this-return"
+      ]
+    },
+    "else": true
+  }
 }

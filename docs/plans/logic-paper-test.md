@@ -1140,7 +1140,7 @@ Each item is its own reviewed change, and each gets a logic review.
        number, stop some lines with no reason on the page. *Fixed* next.
      - Other questions repeat. A state tax refund was asked about by two facts in the same
        words (*fixed* below). *Planned:* whether a head of household was unmarried is asked in two opposite ways.
-       Seven answers about tax-exempt interest share two questions between them.
+       Seven answers about tax-exempt interest shared two questions between them (*fixed* below).
    - *Answers that disagree. Built.* A contradiction is usually caught when an answer is
      recorded: the app shows which earlier answers the new one would replace, and records it
      only once that is confirmed. Answers sent together that contradict each other are refused.
@@ -1170,6 +1170,44 @@ Each item is its own reviewed change, and each gets a logic review.
        There is no released version to upgrade from; one would need the answer moved.
      - *Planned:* entering a taxable amount settles the line, but "no refund" still appears
        among the assumptions.
+   - *Tax-exempt interest. Built.* Form 1040, line 2a, waited on seven yes-or-no answers that
+     shared two questions. Three were about the amount: interest on a Form 1099-OID, interest on
+     no form, and bond premium. A no stopped the line, though it only needed a figure. They are
+     now two amounts: other tax-exempt interest, and bond premium. Each is $0 unless entered, as
+     an assumption on record.
+     The other four asked about Form 6251, Form 8814, and credits and deductions that count this
+     interest. None of them changes how much interest there was. The Social Security worksheet and
+     the earned income credit's investment limit already read the line, and the premium tax credit
+     is an amount the person works out on Form 8962. The rest are now three questions, each read
+     where it matters:
+     - A child's interest and dividends reported on Form 8814 can add to lines 3a and 3b,
+       Schedule D, line 13, and Schedule 1, line 8z. Those lines wait, and everything that reads
+       them waits too, including Schedules B and 1. That covers the earned income credit, which
+       asked about the form again and no longer does.
+     - Other tax added on line 16, such as Form 4972, stops line 16. It used to stop only the
+       total tax, and line 16 showed an amount that was too low.
+     - The alternative minimum tax and the rest of Schedule 2, Part I, stop the total tax.
+     No saved return's amount changed to another. Fifteen returns that turn assumptions off and
+     leave answers out now also wait for the child's income. Seven of them used to show an amount
+     on a dividend or capital gain line.
+     Before, saying "yes, I file Form 6251" stopped line 2a and left the total tax standing.
+     Decided provisionally:
+     - Premium is one total for the year: bond premium, and acquisition premium on a Form
+       1099-OID. That it can't be more than the interest on the same bond is in the question. The
+       line only checks that it doesn't go below $0.
+     - Answers recorded under the seven retired facts are not carried over.
+     - Form 8814 is a choice, and choices are not assumed. What is assumed is that none was made.
+       The person makes it by attaching the form, so with no form the law treats it as not made.
+       It is on record and can be changed. Asking every parent would cost more than it finds.
+     - Schedule D waits as a whole for the child's income. The foreign tax credit used to be $0
+       whenever line 16 was $0. A tax on line 17 can leave something for it, so it waits then.
+     Left open:
+     - Some credits wait for these answers when they would be $0 either way, such as the foreign
+       tax credit with no foreign tax while line 16 is waiting.
+     - *Planned:* the alternative minimum tax is assumed not to apply. Most of what Form 6251
+       needs is on record, so it could be worked out instead.
+     - A test now fails if two facts are asked about in the same words. The lists of stock sales
+       are the exception: one amount, asked the same way for each kind of sale.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1681,6 +1719,15 @@ Each item is its own reviewed change, and each gets a logic review.
   place on a form, the same event can be held once for each place it touches. The event should
   carry the name. The kept fact's id still names the box; its title and its question say what
   happened.
+- **Step 6, tax-exempt interest.** A line should wait only for what changes it. Four of the
+  seven answers were about what reads the line, not what it holds. The check sat at the
+  wrong end, so it stopped an amount that was right and let through a total that was not.
+  The first repair moved all four into one question about other tax. The review showed that was
+  the same mistake again: one answer stood for three effects, so a yes couldn't say which line
+  was wrong. Line 16 and the earned income credit still showed amounts. The second repair
+  put the child's income where income is totalled, after the schedules had shown it as missing.
+  Read a fact where what it changes enters the return, not where it adds up. The other three asked whether something existed when the
+  line needed how much. Zero answers both.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

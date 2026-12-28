@@ -4,9 +4,9 @@
     "missing": []
   },
   "citations": [],
-  "id": "tax.us.2025.rule.line2a-scope.no-credit-using-tax-exempt-resolved",
+  "id": "tax.us.2025.rule.line16-scope.no-added-tax-resolved",
   "pins": [],
-  "publishes": "tax.us.2025.line2a-scope.no-credit-using-tax-exempt-resolved",
+  "publishes": "tax.us.2025.line16-scope.no-added-tax-resolved",
   "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -20,7 +20,7 @@
   "layered": {
     "node": {
       "fact_type": {
-        "id": "tax.us.2025.line2a-scope.no-credit-using-tax-exempt",
+        "id": "tax.us.2025.line16-scope.no-added-tax",
         "version": "v1"
       },
       "qualifies": [
@@ -29,19 +29,17 @@
       "fails": [
         "no"
       ],
-      "description": "You claim no credit that counts your tax-exempt interest as income."
+      "description": "No other tax is added on line 16 of your Form 1040."
     },
     "combine": "all",
     "children": [],
-    "left_with_person": [
-      "The sources do not list which credits count tax-exempt interest."
-    ],
+    "left_with_person": [],
     "standing_default": {
       "posture": {
         "id": "tax.us.2025.posture.ordinary-defaults",
         "version": "v1"
       },
-      "scope": "tax-exempt-interest",
+      "scope": "return-level-lines",
       "value": "yes"
     }
   }

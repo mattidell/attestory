@@ -187,13 +187,6 @@ def _ssa_acts(
         add("bundle-adoption", {"bundle": _load("line2a-scope.bundle.json")})
     line2a_scope_tokens = (
         "no-f1099int-tax-exempt",
-        "no-f1099oid-tax-exempt",
-        "no-unreported-tax-exempt",
-        "no-premium-adjustment",
-        "no-child-income-election",
-        "no-amt-form-6251",
-        "no-credit-using-tax-exempt",
-        "no-deduction-using-tax-exempt",
     )
     for token in line2a_scope_tokens:
         fid = f"tax.us.2025.line2a-scope.{token}"

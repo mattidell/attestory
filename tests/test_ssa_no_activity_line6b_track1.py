@@ -81,17 +81,9 @@ WORKSHEET_DEPENDENCY_SYMBOLS = (
     "tax.us.2025.social-security.line6a",
 )
 
-# The eight no-default line2a-scope declarations rule.form1040-line2a.v3
-# requires to publish tax-exempt-interest.line2a-total.
+# The answer rule.form1040-line2a requires to publish tax-exempt-interest.line2a-total.
 LINE2A_SCOPE_TOKENS = (
     "no-f1099int-tax-exempt",
-    "no-f1099oid-tax-exempt",
-    "no-unreported-tax-exempt",
-    "no-premium-adjustment",
-    "no-child-income-election",
-    "no-amt-form-6251",
-    "no-credit-using-tax-exempt",
-    "no-deduction-using-tax-exempt",
 )
 LINE2A_TOTAL = "tax.us.2025.tax-exempt-interest.line2a-total"
 

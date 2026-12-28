@@ -9,7 +9,8 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.dividends.1b-subtotal"
+    "tax.us.2025.dividends.1b-subtotal",
+    "tax.us.2025.form8814.no-child-income-on-this-return-resolved"
   ],
   "pins": [
     {
@@ -20,8 +21,40 @@
     }
   ],
   "when": {
-    "op": "require_closed",
-    "source_set": "tax.us.2025.f1099div.1b"
+    "op": "all",
+    "args": [
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099div.1b"
+      },
+      {
+        "op": "choose",
+        "when": {
+          "op": "categorical_compare",
+          "cmp": "ne",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8814.no-child-income-on-this-return-resolved"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.form8814.no-child-income-on-this-return",
+              "version": "v1"
+            },
+            "value": "yes"
+          }
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.form8814.no-child-income-on-this-return"
+          ]
+        },
+        "else": true
+      }
+    ]
   },
   "value": {
     "op": "ref",
@@ -34,5 +67,5 @@
       "tax.us.2025.dividends.1b-subtotal"
     ]
   },
-  "notes": "Form 1040 Line 3a: qualified dividends. Composes from box 1b over the closed tax.us.2025.f1099div.1b family only (ADR-0035 decisions 1-2, per-box closure independence): closed-empty publishes an honest zero, undeclared or open blocks this line independently of line 3b's box-1a family. The line-level relation 3a <= 3b holds by construction of the admission-checked 1b <= 1a pair (ADR-0035 decision 4); this rule performs no separate re-check."
+  "notes": "Form 1040 Line 3a: qualified dividends. Composes from box 1b over the closed tax.us.2025.f1099div.1b family only (ADR-0035 decisions 1-2, per-box closure independence): closed-empty publishes an honest zero, undeclared or open blocks this line independently of line 3b's box-1a family. The line-level relation 3a <= 3b holds by construction of the admission-checked 1b <= 1a pair (ADR-0035 decision 4); this rule performs no separate re-check. Waits when a child's income is reported on this return, because Form 8814 can add to this line."
 }
