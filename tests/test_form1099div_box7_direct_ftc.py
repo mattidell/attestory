@@ -790,6 +790,13 @@ class LiveEvidenceCases(unittest.TestCase):
             if _disp(model, "line-Sch3-1") == "published_value":
                 self.assertGreaterEqual(float(_val(model, "line-Sch3-1")), 0)
 
+    def test_a_tax_on_line_17_keeps_the_credit_open_when_line_16_is_zero(self) -> None:
+        for answer, disposition in (("yes", "computed_zero"), ("no", "blocked")):
+            _, model = _run(_b7_acts(box7_values=[50], wages=14000, scope={"no-line17-schedule2-additional": answer}),
+                            f"demo.b7.zero-tax-{answer}")
+            self.assertEqual(_val(model, "line-16"), 0)
+            self.assertEqual(_disp(model, "line-Sch3-1"), disposition)
+
     def test_n3_to_n8_scope_no_blocks_and_names_the_answer(self) -> None:
         # N3–N8 via scope component flip to no.
         cases = {
@@ -807,7 +814,9 @@ class LiveEvidenceCases(unittest.TestCase):
                 )
                 self.assertEqual(_disp(model, "line-Sch3-1"), "blocked", label)
                 reasons = {r["sentence"] for r in _section(model, "line-Sch3-1")["resolved"]["reasons"]}
-                self.assertEqual(reasons, {_question(f"direct-ftc-scope-{token}"), _question("direct-ftc-election")}, label)
+                told = {said for said in reasons if said.startswith("You said you owe the alternative minimum tax")}
+                self.assertEqual(len(told), token == "no-line17-schedule2-additional", label)
+                self.assertEqual(reasons - told, {_question(f"direct-ftc-scope-{token}"), _question("direct-ftc-election")}, label)
 
     def test_n11_other_sch3_credit_blocks_line8(self) -> None:
         # N11.

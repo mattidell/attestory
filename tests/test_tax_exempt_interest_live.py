@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from tools import reference_outputs as ro
-from tools.generate_stage3_scenarios import P, Return, _wages
+from tools.generate_stage3_scenarios import P, Return, _sales_mortgage, _wages
 
 pytestmark = pytest.mark.live
 
@@ -65,11 +65,15 @@ def test_line_2a_adds_what_is_exempt_and_takes_off_premium(answers: dict[str, An
         assert lines[line]["value"] == none[line]["value"], line
 
 
-@pytest.mark.parametrize(("known", "question"), [({PREMIUM: 0}, ASKS_OTHER), ({OTHER: 0}, ASKS_PREMIUM)])
+@pytest.mark.parametrize(("known", "question"), [({PREMIUM: 0}, ASKS_OTHER), ({OTHER: 5}, ASKS_PREMIUM)])
 def test_each_amount_is_asked_when_it_may_not_be_assumed(known: dict[str, Any], question: str) -> None:
     line = _run(known, assume=False)["form1040.line-2a"]
     assert line["disposition"] == "blocked"
     assert question in str(line)
+
+
+def test_premium_is_not_asked_about_with_no_interest_to_take_it_off() -> None:
+    assert _run({OTHER: 0}, assume=False)["form1040.line-2a"]["value"] == 0
 
 
 def test_interest_on_no_form_counts_toward_the_investment_income_limit() -> None:
@@ -101,3 +105,18 @@ def test_a_childs_income_does_not_reach_taxable_benefits_unseen() -> None:
     """The Social Security worksheet reads income too."""
     assert _run({CHILD_INCOME: "no"}, benefits=20000)["form1040.line-6b"]["disposition"] == "blocked"
     assert "value" in _run({LINE_16_TAX: "no"}, benefits=20000)["form1040.line-6b"]
+
+
+def test_schedule_d_waits_for_a_childs_capital_gain_distributions() -> None:
+    settled = {}
+    for answer in ("yes", "no"):
+        r = _sales_mortgage()
+        keys = {"payer": r.entity("fund", "dividend-payer", "Demo Fund"),
+                "statement": r.entity("1099div", "1099div-statement", "Demo 1099-DIV")}
+        r.member("f1099div.2a", "f1099div.box2a-capital-gain-distribution", keys, 100)
+        r.answer(CHILD_INCOME, answer)
+        saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+        assert saved["outcome"] == "success", saved
+        [settled[answer]] = [row["disposition"] for row in saved["report"]["dispositions"]
+                             if row["artifact_id"] == P + "rule.attachment.schedule-d"]
+    assert settled == {"yes": "published", "no": "blocked"}

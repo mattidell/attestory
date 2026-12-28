@@ -4176,7 +4176,7 @@
       "version": "v7"
     },
     {
-      "checksum": "b69cfe2f7893328330380e8dfb5cb3dd189c1cdde998330fe928d7f0b1561820",
+      "checksum": "9fd2be8c9f6da11758d2c339a4faaf8dd19697985a79e66efe3a1d8ab66cfcff",
       "id": "tax.us.2025.rule.attachment.schedule-d",
       "version": "v12"
     },
@@ -6131,7 +6131,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f80754236d66a27180d5b57fff754378b135f19f76a31b645e59988928829e99",
+      "checksum": "d45e787c6d58a4ac03bf5a00db34f660aa1927494dae9ec4e46923560910b32f",
       "id": "tax.us.2025.rule.form1040-line2a",
       "version": "v5"
     },
@@ -7796,7 +7796,7 @@
       "version": "v1"
     },
     {
-      "checksum": "54fc5644da7c771f26683adb7302be5421738a5458065a677d1e8785fc9f8aca",
+      "checksum": "7ef63921c42ecfdfafaec55e743bb6e1d888a8534e3ce960cc1cfa18a936d170",
       "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
       "version": "v6"
     },

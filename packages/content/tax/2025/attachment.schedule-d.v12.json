@@ -49,6 +49,15 @@
         },
         "symbol": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof",
         "equals": "yes"
+      },
+      {
+        "check": "value",
+        "equals": "yes",
+        "fact_type": {
+          "id": "tax.us.2025.form8814.no-child-income-on-this-return",
+          "version": "v1"
+        },
+        "symbol": "tax.us.2025.form8814.no-child-income-on-this-return-resolved"
       }
     ],
     "branch_requirements": [

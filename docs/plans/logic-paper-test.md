@@ -1187,8 +1187,9 @@ Each item is its own reviewed change, and each gets a logic review.
      - Other tax added on line 16, such as Form 4972, stops line 16. It used to stop only the
        total tax, and line 16 showed an amount that was too low.
      - The alternative minimum tax and the rest of Schedule 2, Part I, stop the total tax.
-     No saved return's amount changed to another. Seven that turn assumptions off and leave
-     answers out now wait on dividend and capital gain lines, for the child's income.
+     No saved return's amount changed to another. Fifteen returns that turn assumptions off and
+     leave answers out now also wait for the child's income. Seven of them used to show an amount
+     on a dividend or capital gain line.
      Before, saying "yes, I file Form 6251" stopped line 2a and left the total tax standing.
      Decided provisionally:
      - Premium is one total for the year: bond premium, and acquisition premium on a Form
@@ -1198,7 +1199,11 @@ Each item is its own reviewed change, and each gets a logic review.
      - Form 8814 is a choice, and choices are not assumed. What is assumed is that none was made.
        The person makes it by attaching the form, so with no form the law treats it as not made.
        It is on record and can be changed. Asking every parent would cost more than it finds.
+     - Schedule D waits as a whole for the child's income. The foreign tax credit used to be $0
+       whenever line 16 was $0. A tax on line 17 can leave something for it, so it waits then.
      Left open:
+     - Some credits wait for these answers when they would be $0 either way, such as the foreign
+       tax credit with no foreign tax while line 16 is waiting.
      - *Planned:* the alternative minimum tax is assumed not to apply. Most of what Form 6251
        needs is on record, so it could be worked out instead.
      - A test now fails if two facts are asked about in the same words. The lists of stock sales

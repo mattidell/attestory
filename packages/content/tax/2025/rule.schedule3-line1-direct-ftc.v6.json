@@ -1,256 +1,296 @@
 {
- "blocked": {
-  "code": "DEPENDENCY_ABSENT",
-  "missing": [
-   "tax.us.2025.foreign-tax.box7-subtotal",
-   "tax.us.2025.tax.total-tax",
-   "filing_status",
-   "rounding.convention",
-   "tax.us.2025.f1099div.7.closure-check"
-  ]
- },
- "citations": [
-  {
-   "id": "tax.us.2025.citation.schedule3.line1",
-   "version": "v1"
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.foreign-tax.box7-subtotal",
+      "tax.us.2025.tax.total-tax",
+      "filing_status",
+      "rounding.convention",
+      "tax.us.2025.f1099div.7.closure-check"
+    ]
   },
-  {
-   "id": "tax.us.2025.citation.f1099div.box7",
-   "version": "v1"
-  },
-  {
-   "id": "tax.us.2025.citation.form1116.direct-election",
-   "version": "v1"
-  },
-  {
-   "id": "tax.us.2025.citation.publication-514.ftc",
-   "version": "v1"
-  }
- ],
- "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
- "notes": "Schedule 3, line 1, without Form 1116: the smaller of the foreign tax on Forms 1099-DIV and the regular tax. Zero with no foreign tax, no tax to reduce, or a choice not to claim the credit; none of those asks anything more. Foreign tax above $300 ($600 on a joint return) needs Form 1116, so the line waits on that choice. Carryovers can't be used in a year this way of claiming applies to, so none is asked about.",
- "pins": [],
- "publishes": "tax.us.2025.schedule3.line1-direct-ftc",
- "requires": [
-  "tax.us.2025.foreign-tax.box7-subtotal",
-  "tax.us.2025.tax.total-tax",
-  "filing_status",
-  "rounding.convention",
-  "tax.us.2025.f1099div.7.closure-check"
- ],
- "role": "computation",
- "schema": "rule-artifact.v1",
- "scope": {
-  "family": "individual-income-tax",
-  "jurisdiction": "US-federal",
-  "tax_year": 2025
- },
- "value": {
-  "op": "choose",
-  "when": {
-   "op": "any",
-   "args": [
+  "citations": [
     {
-     "op": "compare",
-     "cmp": "eq",
-     "left": {
-      "op": "ref",
-      "name": "tax.us.2025.foreign-tax.box7-subtotal"
-     },
-     "right": 0
+      "id": "tax.us.2025.citation.schedule3.line1",
+      "version": "v1"
     },
     {
-     "op": "compare",
-     "cmp": "eq",
-     "left": {
-      "op": "ref",
-      "name": "tax.us.2025.tax.total-tax"
-     },
-     "right": 0
+      "id": "tax.us.2025.citation.f1099div.box7",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.form1116.direct-election",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.publication-514.ftc",
+      "version": "v1"
     }
-   ]
+  ],
+  "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
+  "notes": "Schedule 3, line 1, without Form 1116: the smaller of the foreign tax on Forms 1099-DIV and the regular tax. Zero with no foreign tax, no tax to reduce, or a choice not to claim the credit; none of those asks anything more, except that tax on Form 1040, line 17, could leave something for the credit when line 16 is $0, so the line waits then. Foreign tax above $300 ($600 on a joint return) needs Form 1116, so the line waits on that choice. Carryovers can't be used in a year this way of claiming applies to, so none is asked about.",
+  "pins": [],
+  "publishes": "tax.us.2025.schedule3.line1-direct-ftc",
+  "requires": [
+    "tax.us.2025.foreign-tax.box7-subtotal",
+    "tax.us.2025.tax.total-tax",
+    "filing_status",
+    "rounding.convention",
+    "tax.us.2025.f1099div.7.closure-check"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
   },
-  "then": 0,
-  "else": {
-   "op": "choose",
-   "when": {
-    "op": "all",
-    "args": [
-     {
-      "op": "conditional_dependency_set",
-      "condition": {
-       "op": "all",
-       "args": [
-        {
-         "op": "compare",
-         "cmp": "gt",
-         "left": {
-          "op": "ref",
-          "name": "tax.us.2025.foreign-tax.box7-subtotal"
-         },
-         "right": 0
-        },
-        {
-         "op": "compare",
-         "cmp": "gt",
-         "left": {
-          "op": "ref",
-          "name": "tax.us.2025.tax.total-tax"
-         },
-         "right": 0
-        }
-       ]
-      },
-      "members": [
-       {
-        "op": "ref",
-        "name": "tax.us.2025.direct-ftc.election-resolved"
-       }
-      ]
-     },
-     {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-       "op": "ref",
-       "name": "tax.us.2025.direct-ftc.election-resolved"
-      },
-      "right": {
-       "op": "category_literal",
-       "fact_type": {
-        "id": "tax.us.2025.direct-ftc.election",
-        "version": "v1"
-       },
-       "value": "no"
-      }
-     }
-    ]
-   },
-   "then": 0,
-   "else": {
+  "value": {
     "op": "choose",
     "when": {
-     "op": "compare",
-     "cmp": "gt",
-     "left": {
-      "op": "ref",
-      "name": "tax.us.2025.foreign-tax.box7-subtotal"
-     },
-     "right": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.foreign-tax.box7-subtotal"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
       "op": "choose",
       "when": {
-       "op": "categorical_compare",
-       "cmp": "eq",
-       "left": {
-        "op": "ref",
-        "name": "filing_status"
-       },
-       "right": {
-        "op": "category_literal",
-        "fact_type": {
-         "id": "tax.us.2025.filing-status",
-         "version": "v1"
-        },
-        "value": "married_filing_jointly"
-       }
-      },
-      "then": 600,
-      "else": 300
-     }
-    },
-    "then": {
-     "op": "block",
-     "code": "DEPENDENCY_INVALID",
-     "missing": [
-      "tax.us.2025.direct-ftc.election"
-     ]
-    },
-    "else": {
-     "op": "choose",
-     "when": {
-      "op": "all",
-      "args": [
-       {
-        "op": "conditional_dependency_set",
-        "condition": {
-         "op": "all",
-         "args": [
-          {
-           "op": "compare",
-           "cmp": "gt",
-           "left": {
-            "op": "ref",
-            "name": "tax.us.2025.foreign-tax.box7-subtotal"
-           },
-           "right": 0
-          },
-          {
-           "op": "compare",
-           "cmp": "gt",
-           "left": {
-            "op": "ref",
-            "name": "tax.us.2025.tax.total-tax"
-           },
-           "right": 0
-          }
-         ]
-        },
-        "members": [
-         {
-          "op": "ref",
-          "name": "tax.us.2025.foreign-tax.credit-conditions-met"
-         }
-        ]
-       },
-       {
         "op": "compare",
         "cmp": "eq",
         "left": {
-         "op": "ref",
-         "name": "tax.us.2025.foreign-tax.credit-conditions-met"
+          "op": "ref",
+          "name": "tax.us.2025.tax.total-tax"
         },
-        "right": 1
-       }
-      ]
-     },
-     "then": {
-      "op": "round",
-      "mode": {
-       "op": "ref",
-       "name": "rounding.convention"
+        "right": 0
       },
-      "value": {
-       "op": "choose",
-       "when": {
-        "op": "compare",
-        "cmp": "lte",
-        "left": {
-         "op": "ref",
-         "name": "tax.us.2025.foreign-tax.box7-subtotal"
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
         },
-        "right": {
-         "op": "ref",
-         "name": "tax.us.2025.tax.total-tax"
+        "then": 0,
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+          ]
         }
-       },
-       "then": {
-        "op": "ref",
-        "name": "tax.us.2025.foreign-tax.box7-subtotal"
-       },
-       "else": {
-        "op": "ref",
-        "name": "tax.us.2025.tax.total-tax"
-       }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.foreign-tax.box7-subtotal"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.tax.total-tax"
+                    },
+                    "right": 0
+                  }
+                ]
+              },
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.direct-ftc.election-resolved"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.direct-ftc.election-resolved"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.direct-ftc.election",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
+            }
+          ]
+        },
+        "then": 0,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.foreign-tax.box7-subtotal"
+            },
+            "right": {
+              "op": "choose",
+              "when": {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "filing_status"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.filing-status",
+                    "version": "v1"
+                  },
+                  "value": "married_filing_jointly"
+                }
+              },
+              "then": 600,
+              "else": 300
+            }
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_INVALID",
+            "missing": [
+              "tax.us.2025.direct-ftc.election"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.foreign-tax.box7-subtotal"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.tax.total-tax"
+                        },
+                        "right": 0
+                      }
+                    ]
+                  },
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.foreign-tax.credit-conditions-met"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.foreign-tax.credit-conditions-met"
+                  },
+                  "right": 1
+                }
+              ]
+            },
+            "then": {
+              "op": "round",
+              "mode": {
+                "op": "ref",
+                "name": "rounding.convention"
+              },
+              "value": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lte",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.foreign-tax.box7-subtotal"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.tax.total-tax"
+                  }
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.foreign-tax.box7-subtotal"
+                },
+                "else": {
+                  "op": "ref",
+                  "name": "tax.us.2025.tax.total-tax"
+                }
+              }
+            },
+            "else": 0
+          }
+        }
       }
-     },
-     "else": 0
     }
-   }
+  },
+  "version": "v6",
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.f1099div.7"
   }
- },
- "version": "v6",
- "when": {
-  "op": "require_closed",
-  "source_set": "tax.us.2025.f1099div.7"
- }
 }
