@@ -2940,6 +2940,18 @@
     {
       "id": "tax.us.2025.input-question.f1099div-box1b",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099int-box6",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.foreign-tax-none-besides-forms",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.foreign-tax-none-besides-forms-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4482,6 +4494,15 @@
       "mode": "optional_default",
       "posture_scope": "tax-exempt-interest",
       "symbol": "tax.us.2025.f1099div.box13-private-activity-bond-interest"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099int.box6-foreign-tax",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "direct-ftc",
+      "symbol": "tax.us.2025.f1099int.box6-foreign-tax"
     }
   ],
   "members": [
@@ -15680,9 +15701,69 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.closure-mapping.f1099int-b6",
+      "role": "source-closure-mapping",
+      "schema": "source-closure-mapping.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099int.b6",
+      "role": "source-family",
+      "schema": "source-family.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099int.box6.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int-b6-subtotal",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099int-box6",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.box6-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.foreign-tax.on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.foreign-tax-none-besides-forms",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.foreign-tax-none-besides-forms-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.foreign-tax.none-besides-forms-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "51d39b520afcb4e83d3a0573222d6dda05d2d14424ffce0c5440bcd058bd9510",
+  "package_checksum": "5e582e1160e3359944499ad57ef663bf46ff6ce49f8644b5d4acf14612a6ec1e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

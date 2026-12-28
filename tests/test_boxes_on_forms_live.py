@@ -49,6 +49,7 @@ BOXES = [
     (BENEFITS, "ssa1099.b6", "ssa1099.box6-voluntary-withholding"),
     (DIV, "f1099div.1b", "f1099div.box1b-qualified"), (DIV, "f1099div.5", "f1099div.box5-section-199a-dividends"),
     (DIV, "f1099div.13", "f1099div.box13-private-activity-bond-interest"),
+    (INT, "f1099int.b6", "f1099int.box6-foreign-tax"),
     (INT, "f1099int.b9", "f1099int.box9-private-activity-bond-interest"),
 ]
 

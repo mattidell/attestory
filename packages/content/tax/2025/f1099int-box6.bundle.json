@@ -1,0 +1,75 @@
+{
+  "fact_types": [
+    {
+      "id": "tax.us.2025.f1099int.box6-foreign-tax",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.interest-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099int-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Foreign tax paid on interest, in box 6 of one Form 1099-INT for 2025, on the same statement as box 1. It counts toward the foreign tax credit (Schedule 3, line 1).",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No Form 1099-INT with box 6 left blank has foreign tax there. Check box 6 if you own foreign bonds or a foreign account."
+      }
+    },
+    {
+      "id": "tax.us.2025.f1099int.b6.source-closure",
+      "identity_keys": [
+        {
+          "entity_kind": "kernel.family-horizon",
+          "kind": "entity",
+          "name": "family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every box 6 amount on a Form 1099-INT is recorded, as of the keyed horizon.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.f1099int.box6.vocabulary",
+  "label": "Form 1099-INT box 6 foreign tax paid for tax year 2025",
+  "schema": "bundle.v1",
+  "version": "v1"
+}

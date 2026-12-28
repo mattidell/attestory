@@ -1,0 +1,38 @@
+{
+  "blocked": {
+    "code": "SOURCE_SET_UNCLOSED",
+    "missing": [
+      "tax.us.2025.f1099int.b6"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.f1099div.box7",
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.rule.f1099int-b6-subtotal",
+  "notes": "Foreign tax paid in box 6 of the Forms 1099-INT, added up with cents for Schedule 3, line 1.",
+  "pins": [],
+  "publishes": "tax.us.2025.foreign-tax.box6-subtotal",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "args": [
+      {
+        "name": "tax.us.2025.f1099int.box6-foreign-tax",
+        "op": "collect",
+        "source_set": "tax.us.2025.f1099int.b6"
+      }
+    ],
+    "op": "add"
+  },
+  "version": "v1",
+  "when": true
+}

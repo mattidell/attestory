@@ -30,15 +30,15 @@ CORE = miq.CORE
 # the recorded "yes" asserts the thing is absent, so the question's yes records "no" and its no records "yes";
 # "pos": question and record agree; "choice": filing status records the chosen value.
 GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
-    ('FTC1', "Do you want to claim the foreign tax on your Forms 1099-DIV as a credit? The credit usually lowers your tax more than deducting the foreign tax on Schedule A, and you can't do both. It can be claimed here only when your foreign tax for the year is $300 or less ($600 on a joint return). More than that needs Form 1116, which isn't supported here. Answer no to go without the credit.",
+    ('FTC1', "Do you want to claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit? The credit usually lowers your tax more than deducting the foreign tax on Schedule A, and you can't do both. It can be claimed here only when your foreign tax for the year is $300 or less ($600 on a joint return). More than that needs Form 1116, which isn't supported here. Answer no to go without the credit.",
      [('direct-ftc.election', 'pos', 'div-b7')]),
-    ('FTC2', 'Besides the foreign tax shown on your Form 1099-DIV statements, did you have foreign income, or pay foreign tax, that was reported anywhere else (for example on a Form 1099-INT, a Schedule K-1 or K-3, or from any other source)?',
+    ('FTC2', "Did you have any foreign income in 2025 besides the interest and dividends on your Forms 1099-INT and 1099-DIV, such as pay, rent or business income from another country, or interest or dividends that no such form shows?",
      [('direct-ftc-scope.all-foreign-income-on-1099div', 'abs', 'div-b7')]),
-    ('FTC3', "Was any of the foreign tax on your Forms 1099-DIV paid to Iran, North Korea, Sudan, or Syria? The credit isn't allowed for tax paid to those countries.",
+    ('FTC3', "Was any of the foreign tax on your Forms 1099-DIV and 1099-INT paid to Iran, North Korea, Sudan, or Syria? The credit isn't allowed for tax paid to those countries.",
      [('direct-ftc-scope.country-recognized-non-terrorism', 'abs', 'div-b7')]),
-    ('FTC5', 'Did you hold each stock or fund that paid foreign tax for at least 16 days of the 31-day period that starts 15 days before its ex-dividend date, without having to pay its dividends to someone else (for example because of a short sale)?',
+    ('FTC5', "Did you hold each stock, bond or fund that paid foreign tax for at least 16 days of the 31-day period that starts 15 days before its ex-dividend date, without having to pay its dividends or interest to someone else (for example because of a short sale)?",
      [('direct-ftc-scope.holding-period-16-day-met', 'pos', 'div-b7')]),
-    ('FTC6', 'Was any of the foreign tax on your Forms 1099-DIV refunded or reimbursed to you, or could you get some of it back, for example because a tax treaty gives you a lower rate?',
+    ('FTC6', "Was any of the foreign tax on your Forms 1099-DIV and 1099-INT refunded or reimbursed to you, or could you get some of it back, for example because a tax treaty gives you a lower rate?",
      [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
     ('FTC9', 'Do you claim any other credit on Schedule 3, lines 5a or 6, such as for a home fuel cell, adoption, an electric or hybrid car, or the general business credit?',
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),

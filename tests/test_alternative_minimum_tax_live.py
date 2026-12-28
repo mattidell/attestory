@@ -176,9 +176,9 @@ def test_a_foreign_tax_credit_that_could_not_matter_is_not_waited_for() -> None:
     (295000, 95000, 100),
 ])
 def test_foreign_tax_that_no_form_shows_is_waited_for(wages: int, taxes: int, foreign: int) -> None:
-    elsewhere = {"direct-ftc-scope.all-foreign-income-on-1099div": "no"}
+    elsewhere = {"foreign-tax.none-besides-forms": "no"}
     line = _run(wages, taxes, elsewhere, ordinary=5000, foreign=foreign)["amt"]
-    assert line["disposition"] == "blocked" and "did you have foreign income" in str(line)
+    assert line["disposition"] == "blocked" and "Did you pay income tax to another country" in str(line)
     assert "Answer no to go without the credit." in str(line)
     assert "value" in _run(wages, taxes, {**elsewhere, "direct-ftc.election": "no"}, ordinary=5000, foreign=foreign)["amt"]
 

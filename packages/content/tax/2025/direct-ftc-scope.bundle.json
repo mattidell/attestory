@@ -16,7 +16,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "All foreign income and foreign tax for 2025 is reported on the taxpayer's Forms 1099-DIV. yes means nothing was reported anywhere else.",
+      "title": "All of the person's foreign income for 2025 is interest and dividends on their Forms 1099-INT and 1099-DIV. yes means those forms show all of it. Read only with foreign tax on those forms, for whether the credit needs Form 1116.",
       "value_schema": {
         "enum": [
           "yes",
@@ -567,6 +567,31 @@
         "policy": "free"
       },
       "title": "Form 6251, lines 2c to 2t and 3, are $0: there is nothing that counts differently for the alternative minimum tax besides taxes, the standard deduction and tax refunds, which are worked out; and Schedule A, line 6, holds no generation-skipping transfer tax. yes means none.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.foreign-tax.none-besides-forms",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The person paid no foreign income tax for 2025 besides what box 6 of a Form 1099-INT and box 7 of a Form 1099-DIV show. yes means none.",
       "value_schema": {
         "enum": [
           "yes",

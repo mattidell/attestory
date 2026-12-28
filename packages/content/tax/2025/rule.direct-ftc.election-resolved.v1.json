@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You claim the foreign tax on your Forms 1099-DIV as a credit, without Form 1116."
+      "description": "You claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit, without Form 1116."
     },
     "combine": "all",
     "children": [],

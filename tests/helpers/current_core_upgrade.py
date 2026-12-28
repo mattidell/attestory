@@ -181,6 +181,7 @@ _BLANK_BOXES = tuple((f"tax.us.2025.{shown}", f"tax.us.2025.{blank}", f"tax.us.2
                      for shown, blank, family, name in (
     ("f1099div.box1a-ordinary", "f1099div.box5-section-199a-dividends", "f1099div.5", "box5"),
     ("f1099int.box1-interest", "f1099int.box2-early-withdrawal-penalty", "f1099int.b2", "int-box2"),
+    ("f1099int.box1-interest", "f1099int.box6-foreign-tax", "f1099int.b6", "int-box6"),
     ("f1099oid.box1-interest-oid", "f1099oid.box3-early-withdrawal-penalty", "f1099oid.b3", "oid-box3"),
     ("w2.box1-wages", "w2.box10-dependent-care-benefits", "w2-box10", "w2-box10"),
     ("w2.box1-wages", "w2.box12-retirement-plan-pay", "w2-box12", "w2-box12"),
