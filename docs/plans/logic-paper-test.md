@@ -1139,7 +1139,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Answers that contradict each other, such as no number at all and a valid Social Security
        number, stop some lines with no reason on the page. *Fixed* next.
      - Other questions repeat. A state tax refund was asked about by two facts in the same
-       words (*fixed* below). *Planned:* whether a head of household was unmarried is asked in two opposite ways.
+       words (*fixed* below). Whether a head of household was
+       unmarried was asked in two opposite ways (*fixed* below).
        Seven answers about tax-exempt interest shared two questions between them (*fixed* below).
    - *Answers that disagree. Built.* A contradiction is usually caught when an answer is
      recorded: the app shows which earlier answers the new one would replace, and records it
@@ -1200,7 +1201,8 @@ Each item is its own reviewed change, and each gets a logic review.
        The person makes it by attaching the form, so with no form the law treats it as not made.
        It is on record and can be changed. Asking every parent would cost more than it finds.
      - Schedule D waits as a whole for the child's income. The foreign tax credit used to be $0
-       whenever line 16 was $0. A tax on line 17 can leave something for it, so it waits then.
+       whenever line 16 was $0. A tax on line 17 can leave something for it, so it waits then,
+       unless the person declined the credit.
      Left open:
      - Some credits wait for these answers when they would be $0 either way, such as the foreign
        tax credit with no foreign tax while line 16 is waiting.
@@ -1208,6 +1210,18 @@ Each item is its own reviewed change, and each gets a logic review.
        needs is on record, so it could be worked out instead.
      - A test now fails if two facts are asked about in the same words. The lists of stock sales
        are the exception: one amount, asked the same way for each kind of sale.
+   - *Whether a head of household was married. Built.* The earned income credit asked this in two
+     facts with opposite meanings: "are you a married taxpayer" when a child counted, and "were
+     you unmarried" when none did. Listing or removing a child changed which one was read, so an
+     answer could stop counting. One is left: was the person still married at the end of 2025.
+     It is assumed they weren't, on record, as before. When a person said they were married and
+     shared a home with their spouse, a return with a child used to ask again. Now it says $0.
+     Decided provisionally:
+     - Whether the person lived apart from their spouse is still its own question, because the
+       law asks it only with a child.
+     - "We shared a home", with nothing about being married, asks whether they were married. It
+       isn't taken as proof, though that answer only fits a married person.
+     - A fact nobody could answer, left from an old rule format, is gone.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1728,6 +1742,10 @@ Each item is its own reviewed change, and each gets a logic review.
   put the child's income where income is totalled, after the schedules had shown it as missing.
   Read a fact where what it changes enters the return, not where it adds up. The other three asked whether something existed when the
   line needed how much. Zero answers both.
+- **Step 6, whether a head of household was married.** Two facts that are each other's opposite
+  are one fact. They were kept apart because the form asks at two steps, in two forms of words.
+  The assumption showed it: each had its own default and the same sentence for it. Where two
+  assumptions read alike, look for one fact.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

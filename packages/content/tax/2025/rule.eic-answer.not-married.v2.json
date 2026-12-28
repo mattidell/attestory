@@ -6,7 +6,7 @@
       "tax.us.2025.eic.column-count",
       "filing_status",
       "tax.us.2025.eic.qualifying-child-present",
-      "tax.us.2025.eic.not-married"
+      "tax.us.2025.eic.married-taxpayer"
     ]
   },
   "citations": [
@@ -16,7 +16,7 @@
     }
   ],
   "id": "tax.us.2025.rule.eic-answer.not-married",
-  "notes": "Step 4 question 1 for a head of household with no counted qualifying child: publishes 1 when the answer is not required (the remaining credit questions are not required, a qualifying child is counted, or the status is not head of household) or the filer answers yes (not married at the end of 2025); a no publishes 0 ($0 credit). A missing required answer blocks with this fact named. v2: also 1 (not asked) when a qualifying child is present, so Step 4 question 1 is not asked of a head of household who has a qualifying child with no valid SSN.",
+  "notes": "Step 4 question 1 for a head of household with no counted qualifying child: 1 when the answer is not required (the remaining credit questions are not required, a qualifying child is counted or present, or the status is not head of household) or the filer was not married at the end of 2025. 0 when they were, which makes the credit $0. It reads the same answer as Step 3 question 3.",
   "pins": [
     {
       "id": "tax.us.2025.eic.questions-required",
@@ -119,7 +119,7 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.eic.not-married"
+                "name": "tax.us.2025.eic.married-taxpayer"
               }
             ]
           },
@@ -128,15 +128,15 @@
             "cmp": "eq",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.eic.not-married"
+              "name": "tax.us.2025.eic.married-taxpayer"
             },
             "right": {
               "op": "category_literal",
               "fact_type": {
-                "id": "tax.us.2025.eic.not-married",
+                "id": "tax.us.2025.eic.married-taxpayer",
                 "version": "v1"
               },
-              "value": "no"
+              "value": "yes"
             }
           }
         ]

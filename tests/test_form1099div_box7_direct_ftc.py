@@ -796,6 +796,9 @@ class LiveEvidenceCases(unittest.TestCase):
                             f"demo.b7.zero-tax-{answer}")
             self.assertEqual(_val(model, "line-16"), 0)
             self.assertEqual(_disp(model, "line-Sch3-1"), disposition)
+        _, model = _run(_b7_acts(box7_values=[50], wages=14000, election="no", scope={"no-line17-schedule2-additional": "no"}),
+                        "demo.b7.zero-tax-declined")
+        self.assertEqual(_val(model, "line-Sch3-1"), 0)
 
     def test_n3_to_n8_scope_no_blocks_and_names_the_answer(self) -> None:
         # N3–N8 via scope component flip to no.

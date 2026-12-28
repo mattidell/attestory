@@ -79,7 +79,7 @@ SSN_CHILD = "demo-esm-child-ssn"
 NOSSN_CHILD = "demo-esm-child-nossn"
 EIC_RES = P + "eic.child.residency"
 SEP = P + "eic.separated-spouse"
-NOT_MARRIED = P + "eic.not-married"
+NOT_MARRIED = P + "eic.married-taxpayer"
 HOH_TESTS = P + "hoh.tests-met"
 CORE_BUNDLE = json.loads((h.CONTENT / "core_calculations.bundle.v4.json").read_text())["id"]
 STEP4 = (
@@ -190,10 +190,10 @@ def build(key: str, content: Path = h.CONTENT) -> h.Acts:
         acts = h.say(acts, P + "mfs-lived-apart-all-year", "yes", "esm-mfs-apart", content)
     if status_key == "hoh-married":
         acts = h.say(acts, HOH_TESTS, "yes", "esm-hoh-tests", content)
-        acts = h.say(acts, NOT_MARRIED, "no", "esm-not-married", content)
+        acts = h.say(acts, NOT_MARRIED, "yes", "esm-not-married", content)
     if status_key == "hoh-unmarried":
         acts = h.say(acts, HOH_TESTS, "yes", "esm-hoh-tests", content)
-        acts = h.say(acts, NOT_MARRIED, "yes", "esm-not-married", content)
+        acts = h.say(acts, NOT_MARRIED, "no", "esm-not-married", content)
     acts = h.say(acts, SEP, "yes" if sep in ("apart", "writing") else "no", "esm-separated", content)
     return h.renumber(acts)
 

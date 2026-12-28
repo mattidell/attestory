@@ -1571,12 +1571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0b9af4b7286e1fe0744a69acb521c48520bd61eac70b44184afe0a0e447d83e4",
-      "id": "tax.us.2025.eic-marital-status.vocabulary",
-      "version": "v1"
-    },
-    {
-      "checksum": "ce78572a87963e1077d9dccc54e888147f557bec24f520a9d399164918d0f032",
+      "checksum": "a2624e3e2f911c8185cec9a652c6e8eac75e7d8aecfa4dc63e1ba87964fb9374",
       "id": "tax.us.2025.eic-married-taxpayer.vocabulary",
       "version": "v1"
     },
@@ -2706,7 +2701,7 @@
       "version": "v1"
     },
     {
-      "checksum": "41e0fc20dee13a6db5eaeb1fea6503200809bb559e9b9d0431231e460f3e2326",
+      "checksum": "5fba5851abee3cba33e14025ce1d7fb2017fca2a502fa73daeab616d21949454",
       "id": "tax.us.2025.input-question.eic-married-taxpayer",
       "version": "v1"
     },
@@ -2718,11 +2713,6 @@
     {
       "checksum": "7722ad8cbb66721d7cf8a5e3f10c48fc8fd08a173dc4805bdb2b91b82628cce7",
       "id": "tax.us.2025.input-question.eic-not-claimable-as-dependent",
-      "version": "v1"
-    },
-    {
-      "checksum": "9e6c3182cade984d9302b0660e9acf2dc0d378863080fc524916ff01bc1c7516",
-      "id": "tax.us.2025.input-question.eic-not-married",
       "version": "v1"
     },
     {
@@ -4701,7 +4691,7 @@
       "version": "v5"
     },
     {
-      "checksum": "012f0e5524f2350175d68bef7a1d9eb6bee75d8ce1f23403d18bfb654fd947d3",
+      "checksum": "617b8ebb5ff15772d1abcca4601a0c4b41b7e069adde5168d9f61c9842c7f21c",
       "id": "tax.us.2025.rule.eic-answer.not-married",
       "version": "v2"
     },
@@ -7796,7 +7786,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7ef63921c42ecfdfafaec55e743bb6e1d888a8534e3ce960cc1cfa18a936d170",
+      "checksum": "f16492ee58f300cab16d55d3ec80d7b52a8402705568729147f500c7850f16fa",
       "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
       "version": "v6"
     },
@@ -8973,7 +8963,7 @@
   ],
   "packages": [
     {
-      "checksum": "1bc99dfca04d528f609413c0e435547a2b7b107b4f627e8ffebc394ea6dcc4a2",
+      "checksum": "25d3b7758d3edb2e54a9d7f134414f7e51588d401ecc0f0af3c10ef26922e3fa",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -90,8 +90,9 @@ KEYS = ("hoh/parent/7000", "hoh/parent/16000", "hoh/parent/50000",
         "mfs/none/7000", "mfs/child/30000")
 HOH_TESTS = P + "hoh.tests-met"
 QSS_TESTS = P + "qss.tests-met"
-# The question a scratch successor adds (design.py); absent from v98.
-QUESTION = P + "eic.not-married"
+# The probe's answers say "not married". The fact now says "married".
+QUESTION = P + "eic.married-taxpayer"
+OPPOSITE = {"yes": "no", "no": "yes"}
 EIC_AGE = "tax.us.2025.eic.child.age"
 CORE_BUNDLE = json.loads((h.CONTENT / "core_calculations.bundle.v4.json").read_text())["id"]
 WATCH = ("form1040.line-11", "form1040.line-12e", "form1040.line-15", "form1040.line-16", "form1040.line-19",
@@ -163,10 +164,10 @@ def build(key: str, content: Path = h.CONTENT, answer: str = "none", unanswered:
         acts = h.say(acts, HOH_TESTS, "yes", "hoheic-hoh-tests", content)
         if answer != "none":
             first, *later = answer.split(">")  # "yes>no": the filer answers yes, then changes the answer to no
-            acts = h.say(acts, QUESTION, first, "hoheic-not-married", content)
+            acts = h.say(acts, QUESTION, OPPOSITE[first], "hoheic-not-married", content)
             for n, value in enumerate(later, 2):
                 fact = h.fact_id_for(QUESTION, (("tax-year", h.YEAR),))
-                h._add(acts, "assertion", {"finding": h._attested(f"demo.sfa.answer.hoheic-not-married-{n}", fact, value)})
+                h._add(acts, "assertion", {"finding": h._attested(f"demo.sfa.answer.hoheic-not-married-{n}", fact, OPPOSITE[value])})
                 acts = h.renumber(acts)
     return h.renumber(acts)
 

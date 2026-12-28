@@ -149,14 +149,14 @@ def expect(key: str) -> dict:
     path = source["path"]
     if status.startswith("hoh-") and qualifying and sep == "no":
         return {
-            "credit": None,
+            "credit": source["credit"],
             "instruction": source["credit"],
-            "path": "a recorded separated-spouse no asks the new question, and it is unanswered",
+            "path": "a recorded separated-spouse no reads the one answer about being married",
             "wages": WAGES,
-            "ask_separated": False,
-            "ask_married": False,
+            "ask_separated": source["married_for_step3_question3"],
+            "ask_married": True,
             "ask_not_married": source["ask_not_married"],
-            "blocked": True,
+            "blocked": False,
         }
     return {
         "credit": credit,
