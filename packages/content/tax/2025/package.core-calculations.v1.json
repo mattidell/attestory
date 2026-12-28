@@ -15674,9 +15674,15 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2555.nothing-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "f69e82d9497473ccb6d6b05fa7f98cb04fed0e7d4aa36de1e982245dc547aa59",
+  "package_checksum": "51d39b520afcb4e83d3a0573222d6dda05d2d14424ffce0c5440bcd058bd9510",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

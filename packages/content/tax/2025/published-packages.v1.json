@@ -91,7 +91,7 @@
       "version": "v1"
     },
     {
-      "checksum": "42667ccc50c092e839df55d8c7dd982672ef1c6f6097e93de11dbb8e2decec63",
+      "checksum": "028db9ae139f9177ad076f758dc1a871af147f5ba1264226d07d29b7c9d4577b",
       "id": "tax.us.2025.answer-explanation.sch8812-line2b-form-2555-amount-present",
       "version": "v1"
     },
@@ -6571,6 +6571,11 @@
       "version": "v1"
     },
     {
+      "checksum": "e22588729950560ceb7bc6d022ab48857b5635eb5f8a905484dc051f487eb63a",
+      "id": "tax.us.2025.rule.form2555.nothing-left-out",
+      "version": "v1"
+    },
+    {
       "checksum": "202529a9593a96fb243775af0d6c30a5fbfe2a717a719993b36e3cf30eb8125c",
       "id": "tax.us.2025.rule.form5695.central-air-conditioner",
       "version": "v1"
@@ -6766,7 +6771,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5d933e5d569ce5dda0b110fb8ee0591fbc7e0ed19dd8ab8aaf6da92f38a04f18",
+      "checksum": "c34fadd148c54e3e3d36298cdfa1989ac9ab2eb5e1b10aeb5ef0ffa5ba59f299",
       "id": "tax.us.2025.rule.form6251.line11-tax",
       "version": "v1"
     },
@@ -8056,7 +8061,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c0f7ae39f2fe820c99581dae8cb28c16ce856d8da05727470988ec76cb71deaa",
+      "checksum": "5e7cddf9964f66bb52496aaffe42c1fb8d3a128db495da2090f320f979eaa36b",
       "id": "tax.us.2025.rule.schedule1.line9-other-income",
       "version": "v1"
     },
@@ -9328,7 +9333,7 @@
   ],
   "packages": [
     {
-      "checksum": "f69e82d9497473ccb6d6b05fa7f98cb04fed0e7d4aa36de1e982245dc547aa59",
+      "checksum": "51d39b520afcb4e83d3a0573222d6dda05d2d14424ffce0c5440bcd058bd9510",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

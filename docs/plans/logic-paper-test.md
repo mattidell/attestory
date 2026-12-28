@@ -1257,8 +1257,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - Interest from private activity bonds (box 9 of Form 1099-INT and box 13 of Form 1099-DIV)
        counts for this tax. The app refused a form that showed any. *Fixed* below.
-     - *Planned:* someone who files Form 2555 needs a different worksheet for line 16 as well as for
-       this tax. This tax waits. Line 16 still shows an amount, as it did before.
+     - Someone who files Form 2555 needs a different worksheet for line 16 as well as for this tax.
+       This tax waited, and line 16 still showed an amount. *Fixed* below.
      - A foreign tax credit for tax that no Form 1099-DIV shows, or carried over from another year,
        isn't worked out anywhere. With no foreign tax on those forms, Schedule 3, line 1, is $0, and
        this tax follows it. *Planned:* the question asks about foreign income and foreign tax
@@ -1295,6 +1295,19 @@ Each item is its own reviewed change, and each gets a logic review.
      - The amounts are kept as entered, and the lines wait. They are not refused, because either
        box can be the wrong one.
      - Two boxes that disagree by cents wait too. A payer's own form can't differ there.
+   - *Income earned abroad. Built.* Someone who leaves out foreign income on Form 2555 takes it off
+     on Schedule 1, line 8d, and works out the tax on the rest with another worksheet. The app does
+     neither. It showed their full income, and a tax worked out on it, with no warning. Now, when
+     Form 2555 is on record, the page asks whether it has an amount. With one, Schedule 1, line 9,
+     waits, and so does everything after it. With none, nothing waits.
+     Ten saved returns with an amount now wait. Three that file the form with none no longer do.
+     Decided provisionally:
+     - The question is the one the child tax credit already asked. It is read where the income
+       comes off, and the special case in the alternative minimum tax is gone.
+     - The app doesn't work out the amount.
+     Left open:
+     - *Planned:* Form 4563 and Puerto Rico income are left out of income the same way. Their
+       answers are read only by a few credits and deductions.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1833,6 +1846,9 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, parts of ordinary dividends.** The rule for line 3a said the check happened
   earlier, and it did not. A rule that leaves something to another place should be tested through
   the app, not beside that place. Look for other notes that say "checked at admission".
+- **Step 6, income earned abroad.** Five credits and deductions each read the answer about
+  Form 2555 and handled it, and the income it changes did not. When several places guard against
+  the same answer, look for the one place upstream that should.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
