@@ -1,0 +1,48 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.eic.separated-spouse-effective",
+  "version": "v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.eic.separated-spouse-effective",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.eic.separated-spouse",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "You and your spouse lived apart in a way that lets you take the earned income credit."
+    },
+    "combine": "any_proves",
+    "children": [
+      {
+        "symbol": "tax.us.2025.mfs-lived-apart-all-year-answered-yes",
+        "qualifies": [
+          1
+        ],
+        "fails": [],
+        "description": "You said you lived apart from your spouse for all of 2025."
+      }
+    ],
+    "left_with_person": []
+  },
+  "citations": [],
+  "notes": "Whether a married person with a qualifying child lived apart from their spouse in a way the earned income credit allows: the recorded answer, or yes when they say they lived apart all year. A recorded no then disagrees with that. Otherwise it is asked."
+}

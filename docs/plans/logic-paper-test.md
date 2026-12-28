@@ -1228,8 +1228,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - A fact nobody could answer, left from an old rule format, is gone.
      The question about living apart no longer also asks whether the person was married. Someone
      who was not married can answer it either way, and nothing changes.
-     - *Planned:* someone married filing separately who says they lived apart all year has already
-       answered it. The app asks again, and doesn't notice if the second answer disagrees.
+     - *Fixed* below: someone married filing separately who says they lived apart all year has
+       already answered it. The app asked again, and didn't notice if the second answer disagreed.
    - *Alternative minimum tax. Built.* The app assumed nobody owed it. It is now worked out on
      Form 6251 from what is already on record: income, the standard deduction or the taxes on
      Schedule A, taxable refunds of tax, dividends and gains. It asks nothing new.
@@ -1337,6 +1337,16 @@ Each item is its own reviewed change, and each gets a logic review.
        back (Schedule 2, line 1a), which the app doesn't work out.
      - *Planned:* the same foreign tax can be listed on Schedule A and claimed as a credit. The
        question says it can't be both, and nothing checks it.
+   - *Lived apart all year. Built.* Someone married filing separately with a child is asked whether
+     they lived apart for the last six months of 2025, for the earned income credit. If they already
+     said they lived apart all year, that is a yes, so the app no longer asks. If they say yes to the
+     first and no to the second, the credit waits and says the answers can't both be right.
+     Decided provisionally:
+     - "No, not all year" settles nothing. The last six months, or a legal separation, is enough
+       for the credit, so it still asks.
+     - The other direction isn't used: "not the last six months either" means "not all year". That
+       would save a question only for someone with Social Security benefits as well.
+     Also, foreign tax on the forms that rounds to $0 no longer holds up the alternative minimum tax.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1882,6 +1892,11 @@ Each item is its own reviewed change, and each gets a logic review.
   and this one didn't say so. For each $0, ask what would have to be true, and whether the record
   says it. The question that held two facts was found the same way: each half changed a different
   thing.
+- **Step 6, lived apart all year.** Two questions about the same thing, one stricter than the other,
+  are still two facts, but a yes to the stricter one answers both. Look for pairs like this: all
+  year and part of it, everyone and one person, none at all and none of one kind. Test data was
+  wrong the same way: 11 older test returns said "apart all year" and "not apart", and nothing
+  objected.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

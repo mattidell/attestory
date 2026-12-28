@@ -1,0 +1,109 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.mfs-lived-apart-all-year-answered-yes",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.mfs-lived-apart-all-year-answered-yes",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "1 when someone married filing separately says they lived apart from their spouse for all of 2025.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "on-record",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.mfs-lived-apart-all-year",
+              "version": "v1"
+            }
+          ],
+          "assumes_nothing_when_empty": true
+        },
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.mfs-lived-apart-all-year"
+        ],
+        "pins": [
+          {
+            "id": "tax.us.2025.mfs-lived-apart-all-year",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          }
+        ],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.mfs-lived-apart-all-year"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.mfs-lived-apart-all-year",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          "then": 1,
+          "else": 0
+        }
+      },
+      {
+        "id": "inert",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.f1098.inert-path-unwritten",
+              "version": "v2"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT"
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "mfs-lived-apart-all-year-answered-yes-inert-path-conflict"
+      ],
+      "pins": []
+    }
+  }
+}

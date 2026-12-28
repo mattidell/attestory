@@ -10,8 +10,8 @@ name) and runs each once through live_coordinate_run. Wages are 7000.
 ``hoh-married`` answers the head-of-household tests yes and the earned-income
 credit not-married question no. ``hoh-unmarried`` answers that question yes.
 Married filing separately adopts the separate-return spouse answers the
-published builder needs. The standard-deduction apart fact stays yes and is
-not the credit's separated-spouse test.
+published builder needs. The standard-deduction apart fact matches the
+separated-spouse answer, because living apart all year settles it.
 
 ``apart`` and ``writing`` both record separated-spouse yes. The published
 question collapses the two statutory prongs, and "not married", into that one
@@ -187,7 +187,7 @@ def build(key: str, content: Path = h.CONTENT) -> h.Acts:
             h._add(acts, "bundle-adoption", {"bundle": json.loads((content / "core_calculations.bundle.v4.json").read_text())})
         for fact in ("spouse-over-65", "spouse-blind", "standard-deduction.spouse-separate-condition"):
             acts = h.say(acts, P + fact, False, "esm-" + fact, content)
-        acts = h.say(acts, P + "mfs-lived-apart-all-year", "yes", "esm-mfs-apart", content)
+        acts = h.say(acts, P + "mfs-lived-apart-all-year", "yes" if sep in ("apart", "writing") else "no", "esm-mfs-apart", content)
     if status_key == "hoh-married":
         acts = h.say(acts, HOH_TESTS, "yes", "esm-hoh-tests", content)
         acts = h.say(acts, NOT_MARRIED, "yes", "esm-not-married", content)
@@ -262,13 +262,19 @@ def observe(core: Any, key: str) -> dict[str, Any]:
     for name in SYMBOLS:
         rows = rows_for(name)
         symbols[name] = base.num(rows[0].get("value")) if len(rows) == 1 else ([base.num(row.get("value")) for row in rows] or None)
+    effective_pins = {
+        str(row.get("id")): row.get("pins") or []
+        for symbol, rows in by_symbol.items() if symbol.split("|", 1)[0].endswith("-effective")
+        for row in rows
+    }
     asked = {}
     for label in ASK:
         rows = rows_for(ANSWER_SYMBOL[label])
         ids = asserted[label]
-        asked[label] = bool(rows) and any(
-            str(pin.get("id") or "") in ids for row in rows for pin in row.get("pins") or []
-        )
+        # An answer read through an "-effective" finding is one step further back.
+        pins = [pin for row in rows for pin in row.get("pins") or []]
+        pins += [inner for pin in pins for inner in effective_pins.get(str(pin.get("id") or ""), [])]
+        asked[label] = bool(rows) and any(str(pin.get("id") or "") in ids for pin in pins)
     children: dict[str, dict[str, Any]] = {}
     for name in ("eic.child.counts", "eic.child.qualifies"):
         for row in rows_for(name):
@@ -344,7 +350,7 @@ def main() -> None:
         "credit_equals_source": sum(1 for row in found.values() if row.get("credit_equals_source")),
         "asked_matches_source": sum(1 for row in found.values() if row.get("asked_matches_source")),
         "errors": sum(1 for row in found.values() if "error" in row or "refusal" in row),
-        "mfs_standard_deduction_lived_apart": "yes on every married-filing-separately return; not the credit's separated-spouse test",
+        "mfs_standard_deduction_lived_apart": "the same answer as the credit's separated-spouse test, because living apart all year settles it",
         "runs": {key: found[key] for key in todo},
     }
     text = json.dumps(body, indent=1, sort_keys=True) + "\n"

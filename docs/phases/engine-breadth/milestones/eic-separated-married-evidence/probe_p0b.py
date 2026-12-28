@@ -130,16 +130,24 @@ def run(core: Any, acts: h.Acts, key: str) -> dict[str, Any]:
     for name in SYMBOLS:
         rows = rows_for(name)
         symbols[name] = base.num(rows[0].get("value")) if len(rows) == 1 else ([base.num(row.get("value")) for row in rows] or None)
+    effective_pins = {
+        str(row.get("id")): row.get("pins") or []
+        for symbol, rows in by_symbol.items() if symbol.split("|", 1)[0].endswith("-effective")
+        for row in rows
+    }
     asked = {}
     for label in ASK:
         rows = rows_for(ANSWER_SYMBOL[label])
         ids = asserted[label]
-        asked[label] = bool(rows) and any(
-            str(pin.get("id") or "") in ids for row in rows for pin in row.get("pins") or []
-        )
+        # An answer read through an "-effective" finding is one step further back.
+        pins = [pin for row in rows for pin in row.get("pins") or []]
+        pins += [inner for pin in pins for inner in effective_pins.get(str(pin.get("id") or ""), [])]
+        asked[label] = bool(rows) and any(str(pin.get("id") or "") in ids for pin in pins)
+    # An "-effective" finding nobody needs stays unanswered. A rule that needs one is listed itself.
     blocked = sorted({
         str(row.get("artifact_id")).removeprefix(P + "rule.") + ":" + str(row.get("code"))
         for row in report.get("dispositions") or [] if row.get("disposition") == "blocked"
+        and not str(row.get("artifact_id")).endswith("-effective")
     })
     missing = sorted({
         str(item)

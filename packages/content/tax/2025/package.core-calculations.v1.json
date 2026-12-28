@@ -15773,9 +15773,21 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.mfs-lived-apart-all-year-answered-yes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.separated-spouse-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "141e8cff46e01c151d7d43fdb0b93049b2893bfddb5d0cc39bfbfb388ba48d6e",
+  "package_checksum": "8aa024a63d95cb669a961fa2829902e49e5f62f9006657340b4cdc0385ae579c",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
