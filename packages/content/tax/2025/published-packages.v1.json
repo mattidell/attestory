@@ -3421,7 +3421,7 @@
       "version": "v1"
     },
     {
-      "checksum": "df29fe1258b8ca429eb1aaaa33876071ed0e9452473421a80e0421495b552580",
+      "checksum": "49287e1837d9c22f7053a366e865ce5ba6ebdbeedb98d573320a4ae5b456d443",
       "id": "tax.us.2025.input-question.schedule-a-item-kind",
       "version": "v1"
     },
@@ -6276,6 +6276,16 @@
       "version": "v1"
     },
     {
+      "checksum": "20be86a3ecb59e4a682da29008a8015307b757f761f1b2d9886d42a486f5e9a2",
+      "id": "tax.us.2025.rule.foreign-tax.more-listed-than-on-forms",
+      "version": "v1"
+    },
+    {
+      "checksum": "e9c69e09be374e81beb3d7235fad970505a5842fd4ab80df2532aa7b3d903ce3",
+      "id": "tax.us.2025.rule.foreign-tax.none-besides-forms-answered",
+      "version": "v1"
+    },
+    {
       "checksum": "2305fd22511206751600780e1f0d622dc4a4148d13a985d725c18deb39b86f27",
       "id": "tax.us.2025.rule.foreign-tax.none-besides-forms-resolved",
       "version": "v1"
@@ -6831,7 +6841,7 @@
       "version": "v1"
     },
     {
-      "checksum": "13bc773d21f157f4e4a7c448df00dda29d049ed4d65f8e3f910f8cfab64a4e32",
+      "checksum": "eb672e12ebbb0b30d8338e4335b64292d584d22bf27461c2b5628cb932c00d78",
       "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
       "version": "v1"
     },
@@ -7263,6 +7273,11 @@
     {
       "checksum": "38ee767becaf730eaf03d476b73cbf25e37c4a4cfe913e9f3b59fc4d13fb5156",
       "id": "tax.us.2025.rule.form8959.slip-within-limit",
+      "version": "v1"
+    },
+    {
+      "checksum": "3746bccb5b8d3fb65fde9a8c0a8e8de9032aba4383fc63cd31ac307de7aafdfa",
+      "id": "tax.us.2025.rule.form8960.deductions-allowed",
       "version": "v1"
     },
     {
@@ -7786,6 +7801,11 @@
       "version": "v1"
     },
     {
+      "checksum": "8f834d9744f6ff6106851ca412a2f3fea6f715f765abff0bd899e98968618ccb",
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-listed",
+      "version": "v1"
+    },
+    {
       "checksum": "6220886000053ec1fe0583d92b53bdeee6a3cafae866872a20755c1ac2560d59",
       "id": "tax.us.2025.rule.schedule-a.gifts",
       "version": "v1"
@@ -7793,6 +7813,16 @@
     {
       "checksum": "98d4d959116491a8ec2c6ad1c568a85427644a2908b93c7d3bbb69f3b7818b98",
       "id": "tax.us.2025.rule.schedule-a.income-tax",
+      "version": "v1"
+    },
+    {
+      "checksum": "3c97e8f7c387d807d7d6b77ffd7aa2477d4124794d61ad2ea92b33310d65924a",
+      "id": "tax.us.2025.rule.schedule-a.investment-deductions",
+      "version": "v1"
+    },
+    {
+      "checksum": "c24b4eccf1631625e41ef04303095c0f3af84f8f0cc3c10884f2f3e60ad3ef69",
+      "id": "tax.us.2025.rule.schedule-a.item.foreign-tax-listed",
       "version": "v1"
     },
     {
@@ -7806,12 +7836,17 @@
       "version": "v1"
     },
     {
+      "checksum": "669120a3ef80e1b3da02b6946b6acb7a7c4ce7358ab807a4c751fc4371e08be1",
+      "id": "tax.us.2025.rule.schedule-a.item.investment-deduction",
+      "version": "v1"
+    },
+    {
       "checksum": "4d0f3ad92f3ce2ad09c96bb1b8b5a4c03b909f4d5c3b2a824d4296e7b5aaba53",
       "id": "tax.us.2025.rule.schedule-a.item.medical",
       "version": "v1"
     },
     {
-      "checksum": "6e3704cfceeeab9ee40972b022791479e72c276ba5fe1a757f0282fa0c6f828c",
+      "checksum": "e14fac28f894c829ea9e8f79a547b0115db59e5ccfa393d718069f1ac0ae4439",
       "id": "tax.us.2025.rule.schedule-a.item.other-tax",
       "version": "v1"
     },
@@ -8251,7 +8286,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8c0c02f905d82651285b8f2cd5e684acc7a6b81bb2fb0a07b814e0176015a1ba",
+      "checksum": "b445d728f7ff7fe06595e7677d367ba430ce8a646b5aced84d5d8d81f4622075",
       "id": "tax.us.2025.rule.schedule2-line12",
       "version": "v1"
     },
@@ -8266,7 +8301,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d2e7244aea3f892d263c8fbdf41969e7f1665082c2d28f818d07cc29fddf54f7",
+      "checksum": "2cab8957f54080fa43f3adb6c25c63d492673154414d9d042e33b67d9e08426f",
       "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
       "version": "v6"
     },
@@ -9458,7 +9493,7 @@
   ],
   "packages": [
     {
-      "checksum": "942d425575d13a1422dfde8f5ac833f585c52996e59245a9956ec7ad3946fbfe",
+      "checksum": "564fb5656ca82e341643224497f1e0ab8930b4020a1b3b4508e44485e7332fb9",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

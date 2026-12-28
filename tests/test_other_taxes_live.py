@@ -139,12 +139,18 @@ def test_net_investment_income_tax_on_the_smaller_amount(wages: int, interest: i
 
 
 def test_investment_deductions_lower_the_tax_only_when_entered() -> None:
-    def tax(**answers: Any) -> Any:
-        return _run(_return(200000, interest=10000), **answers)[0]["12"]
+    def tax(itemized: int = 30000, **answers: Any) -> Any:
+        r = _return(200000, interest=10000)
+        what = {"deduction": r.entity("deduction", "itemized-deduction", "Demo deduction")}
+        r.member("schedule-a.items", "schedule-a.item.amount", what, itemized)
+        r.answer("schedule-a.item.kind", "investment-interest", what)
+        return _run(r, **answers)[0]["12"]
 
     assert tax() == 380
     assert tax(deductions=4000) == 228
     assert tax(deductions=20000) == 0
+    # With the standard deduction there is nothing to deduct here either.
+    assert tax(itemized=4000, deductions=4000) == 380
 
 
 def test_another_tax_still_stops_the_total_and_says_so() -> None:

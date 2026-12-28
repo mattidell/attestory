@@ -1411,15 +1411,26 @@ Each item is its own reviewed change, and each gets a logic review.
      and taxes that have nothing to do with the credit. Foreign income tax is now a kind of its own.
      It is deducted only when no foreign tax is claimed as a credit.
      Decided provisionally:
-     - The rule covers all foreign income tax for the year, not just the tax on the forms.
+     - The rule covers all foreign income tax for the year that could be credited, not just the tax on
+       the forms. Tax that can't be, such as tax withheld on shares held too short a time, could still
+       be deducted beside the credit. The app doesn't work that out, and doesn't ask.
      - The person has already chosen the credit, so the deduction is $0 without a further question.
        Choosing not to claim it brings the deduction back.
-     - A listed foreign tax waits for that choice only when a form shows foreign tax and itemizing
-       could matter.
+     - A listed foreign tax waits for that choice only when a form shows foreign tax and the
+       deductions, before any limit, come to more than the standard deduction. After limits the choice
+       can still turn out not to matter.
+     - A listed foreign tax larger than the forms show means tax that no form shows. With the credit
+       claimed, the app no longer assumes there is none, and asks.
+     - The person gives one amount for the deductions on Form 8960. It counted even when Schedule A
+       no longer deducted that much, or wasn't used. Now it is limited to the investment interest and
+       the state, local and foreign income tax Schedule A deducts, and is $0 with the standard
+       deduction. The page doesn't say when less than the amount given counts.
+     - "Real estate tax" says state and local. Foreign real estate tax can't be deducted.
      - *Planned:* someone who goes without the credit and itemizes lists the foreign tax on their
        forms again. The app already has it.
-     - *Planned:* a listed foreign tax larger than the forms show means tax that no form shows, and
-       the app still assumes there is none when the credit is claimed.
+     - *Planned:* the page should say that a listed foreign tax was left out because of the credit.
+     - *Planned:* the deductions for tips and overtime can be more than the person's pay. The questions
+       say what counts, and nothing checks.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1985,7 +1996,10 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, foreign tax once.** A question can state a rule that nothing applies. This one said "you
   can't do both", and both were counted. Look for other questions that say what isn't allowed, and
   check that a rule says it too. The kind called "another tax" is why it could not: a catch-all
-  that holds something with its own rule hides it.
+  that holds something with its own rule hides it. The review found the same on Form 8960, whose
+  question says to enter $0 with the standard deduction. A test of the first draft also took a
+  contradiction between two answers as the expected result. Read a test's inputs as a person's
+  record, and ask whether they could all be true.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

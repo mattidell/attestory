@@ -71,6 +71,15 @@
             }
           },
           {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.item.amount"
+            },
+            "right": 0
+          },
+          {
             "op": "conditional_dependency_set",
             "condition": true,
             "members": [
@@ -108,5 +117,5 @@
     ]
   },
   "citations": [],
-  "notes": "One listed deduction's amount if it is another tax, or foreign income tax and no foreign tax is claimed as a credit. Someone who claims the credit can't deduct any foreign income tax for the year (26 USC 275(a)(4))."
+  "notes": "One listed deduction's amount if it is another tax, or foreign income tax and no foreign tax is claimed as a credit. Someone who claims the credit can't deduct foreign income tax that could be credited (26 USC 275(a)(4)). Foreign tax that can't be, such as tax withheld on shares held for too short a time, could still be deducted; that is not worked out here."
 }

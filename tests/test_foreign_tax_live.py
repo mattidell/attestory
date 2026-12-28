@@ -148,11 +148,12 @@ def test_going_without_the_credit_settles_the_whole_return(family: str) -> None:
 
 
 DEDUCTION = "form1040.line-12e"
-LISTED = (("real-estate-tax", 9000), ("gift-of-money", 9000), ("foreign-income-tax", 700))
+OTHERS = (("real-estate-tax", 9000), ("gift-of-money", 9000))
+LISTED = (*OTHERS, ("foreign-income-tax", 120))
 
 
 @pytest.mark.parametrize(("interest", "claim", "deduction", "credit"), [
-    (120, "yes", 18000, 120), (120, "no", 18700, 0), (None, None, 18700, 0), (0, None, 18700, 0),
+    (120, "yes", 18000, 120), (120, "no", 18120, 0), (None, None, 18120, 0), (0, None, 18120, 0),
 ])
 def test_foreign_income_tax_is_deducted_or_credited_and_not_both(
     interest: float | None, claim: str | None, deduction: int, credit: int,
@@ -165,18 +166,41 @@ def test_a_listed_foreign_tax_waits_for_the_choice() -> None:
     line = _line(_model(interest=120, deductions=LISTED), DEDUCTION)
     assert line["disposition"] == "blocked" and "Do you want to claim the foreign tax" in line["reasons"][0]["sentence"]
     # Without a foreign tax among the deductions, or with the standard deduction, the choice changes nothing there.
-    assert _line(_model(interest=120, deductions=LISTED[:2]), DEDUCTION)["value"] == 18000
+    assert _line(_model(interest=120, deductions=OTHERS), DEDUCTION)["value"] == 18000
+    assert _line(_model(interest=120, deductions=(*OTHERS, ("foreign-income-tax", 0))), DEDUCTION)["value"] == 18000
     assert _line(_model(interest=120, deductions=LISTED[2:]), DEDUCTION)["value"] == 15750
 
 
 def test_another_tax_is_deducted_beside_the_credit() -> None:
-    model = _model(interest=120, answers={CLAIM: "yes"}, deductions=(*LISTED[:2], ("other-tax", 700)))
+    model = _model(interest=120, answers={CLAIM: "yes"}, deductions=(*OTHERS, ("other-tax", 700)))
     assert _line(model, DEDUCTION)["value"] == 18700 and _line(model, CREDIT)["value"] == 120
 
 
 def test_foreign_tax_that_is_not_deducted_is_not_added_back_for_the_alternative_minimum_tax() -> None:
     def tax(claim: str, *foreign: tuple[str, int]) -> Any:
-        return _line(_model(interest=120, answers={CLAIM: claim}, wages=300000, deductions=(*LISTED[:2], *foreign)), "schedule2.line-2")["value"]
+        return _line(_model(interest=120, answers={CLAIM: claim, ELSEWHERE: "yes"}, wages=300000,
+                            deductions=(*OTHERS, *foreign)), "schedule2.line-2")["value"]
 
     much = ("foreign-income-tax", 100000)
     assert tax("yes", much) == tax("yes") == 0 < tax("no", much)
+
+
+def test_more_foreign_tax_listed_than_the_forms_show_asks_where_it_was_paid() -> None:
+    more = (*OTHERS, ("foreign-income-tax", 700))
+    line = _line(_model(interest=120, answers={CLAIM: "yes"}, deductions=more), CREDIT)
+    assert line["disposition"] == "blocked"
+    assert line["reasons"][0]["sentence"].startswith("Did you pay income tax to another country for 2025 that isn't in box 6")
+    assert _line(_model(interest=120, answers={CLAIM: "yes", ELSEWHERE: "yes"}, deductions=more), CREDIT)["value"] == 120
+    # Going without the credit settles it, and all of it is deducted.
+    model = _model(interest=120, answers={CLAIM: "no"}, deductions=more)
+    assert (_line(model, CREDIT)["value"], _line(model, DEDUCTION)["value"]) == (0, 18700)
+
+
+@pytest.mark.parametrize(("claim", "deductions", "tax"), [
+    ("no", LISTED, 185), ("yes", LISTED, 190),
+    ("yes", (*OTHERS, ("investment-interest", 50)), 188), ("yes", (*OTHERS, ("state-income-tax", 100)), 186),
+    ("no", (), 190),  # The standard deduction leaves nothing to deduct here.
+])
+def test_the_investment_income_tax_deducts_no_more_than_schedule_a(claim: str, deductions: tuple[tuple[str, int], ...], tax: int) -> None:
+    model = _model(interest=120, answers={CLAIM: claim, "form8960.deductions": 120}, wages=200000, deductions=deductions)
+    assert _line(model, "schedule2.line-12")["value"] == tax
