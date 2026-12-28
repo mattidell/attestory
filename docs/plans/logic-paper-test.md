@@ -1335,8 +1335,8 @@ Each item is its own reviewed change, and each gets a logic review.
        of it could be claimed without Form 1116. The app doesn't do that.
      - *Planned:* the most the credit can be is the tax on line 16 plus premium tax credit to pay
        back (Schedule 2, line 1a), which the app doesn't work out.
-     - *Planned:* the same foreign tax can be listed on Schedule A and claimed as a credit. The
-       question says it can't be both, and nothing checks it.
+     - *Fixed* below: the same foreign tax could be listed on Schedule A and claimed as a credit. The
+       question said it can't be both, and nothing checked it.
    - *Lived apart all year. Built.* Someone married filing separately with a child is asked whether
      they lived apart for the last six months of 2025, for the earned income credit. If they already
      said they lived apart all year, that is a yes, so the app no longer asks. If they say yes to the
@@ -1406,6 +1406,20 @@ Each item is its own reviewed change, and each gets a logic review.
        Knowing that takes answers about support and living parents, which are asked only once a
        student is listed. One question about the list is fewer.
      - A scholarship can leave no costs to claim. The app can't tell until the student is listed.
+   - *Foreign tax once. Built.* Someone who claims the foreign tax credit can't deduct foreign income
+     tax on Schedule A as well. The app allowed both, because "another tax" covered foreign income tax
+     and taxes that have nothing to do with the credit. Foreign income tax is now a kind of its own.
+     It is deducted only when no foreign tax is claimed as a credit.
+     Decided provisionally:
+     - The rule covers all foreign income tax for the year, not just the tax on the forms.
+     - The person has already chosen the credit, so the deduction is $0 without a further question.
+       Choosing not to claim it brings the deduction back.
+     - A listed foreign tax waits for that choice only when a form shows foreign tax and itemizing
+       could matter.
+     - *Planned:* someone who goes without the credit and itemizes lists the foreign tax on their
+       forms again. The app already has it.
+     - *Planned:* a listed foreign tax larger than the forms show means tax that no form shows, and
+       the app still assumes there is none when the credit is claimed.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1968,6 +1982,10 @@ Each item is its own reviewed change, and each gets a logic review.
   students against an assumption about the person who files. This one uses the answers about the
   person against an assumption about the list. When one fact makes an assumption unlikely, check
   the pair the other way round too.
+- **Step 6, foreign tax once.** A question can state a rule that nothing applies. This one said "you
+  can't do both", and both were counted. Look for other questions that say what isn't allowed, and
+  check that a rule says it too. The kind called "another tax" is why it could not: a catch-all
+  that holds something with its own rule hides it.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

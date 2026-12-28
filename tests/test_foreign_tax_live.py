@@ -21,7 +21,7 @@ TOLD = "You said you paid foreign tax that isn't on a Form 1099-INT or 1099-DIV.
 
 def _model(*, interest: float | None = None, dividends: float | None = None, answers: dict[str, Any] | None = None,
            status: str = "single", wages: int = 60000, taxable: int | None = 5000,
-           exempt: int | None = None) -> dict[str, Any]:
+           exempt: int | None = None, deductions: tuple[tuple[str, int], ...] = ()) -> dict[str, Any]:
     """``interest`` is box 6 of a Form 1099-INT and ``dividends`` box 7 of a Form 1099-DIV."""
     r = Return()
     _wages(r, wages, 500)
@@ -43,6 +43,10 @@ def _model(*, interest: float | None = None, dividends: float | None = None, ans
         r.member("f1099div.1a", "f1099div.box1a-ordinary", fund, 5000)
         r.answer("f1099div.box8-country-companion", "FR", fund)
         r.member("f1099div.7", "f1099div.box7-foreign-tax-paid", fund, dividends)
+    for index, (kind, amount) in enumerate(deductions):
+        what = {"deduction": r.entity(f"deduction-{index}", "itemized-deduction", f"Demo deduction {index}")}
+        r.member("schedule-a.items", "schedule-a.item.amount", what, amount)
+        r.answer("schedule-a.item.kind", kind, what)
     for fact, value in (answers or {}).items():
         r.answer(fact, value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
@@ -141,3 +145,38 @@ def test_going_without_the_credit_settles_the_whole_return(family: str) -> None:
     off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + family, "value": "off"}]}}
     declined = _model(interest=15, dividends=20, answers={**off, CLAIM: "no"})
     assert _line(declined, TOTAL)["value"] == _line(_model(interest=0, dividends=0), TOTAL)["value"]
+
+
+DEDUCTION = "form1040.line-12e"
+LISTED = (("real-estate-tax", 9000), ("gift-of-money", 9000), ("foreign-income-tax", 700))
+
+
+@pytest.mark.parametrize(("interest", "claim", "deduction", "credit"), [
+    (120, "yes", 18000, 120), (120, "no", 18700, 0), (None, None, 18700, 0), (0, None, 18700, 0),
+])
+def test_foreign_income_tax_is_deducted_or_credited_and_not_both(
+    interest: float | None, claim: str | None, deduction: int, credit: int,
+) -> None:
+    model = _model(interest=interest, answers={CLAIM: claim} if claim else None, deductions=LISTED)
+    assert _line(model, DEDUCTION)["value"] == deduction and _line(model, CREDIT)["value"] == credit
+
+
+def test_a_listed_foreign_tax_waits_for_the_choice() -> None:
+    line = _line(_model(interest=120, deductions=LISTED), DEDUCTION)
+    assert line["disposition"] == "blocked" and "Do you want to claim the foreign tax" in line["reasons"][0]["sentence"]
+    # Without a foreign tax among the deductions, or with the standard deduction, the choice changes nothing there.
+    assert _line(_model(interest=120, deductions=LISTED[:2]), DEDUCTION)["value"] == 18000
+    assert _line(_model(interest=120, deductions=LISTED[2:]), DEDUCTION)["value"] == 15750
+
+
+def test_another_tax_is_deducted_beside_the_credit() -> None:
+    model = _model(interest=120, answers={CLAIM: "yes"}, deductions=(*LISTED[:2], ("other-tax", 700)))
+    assert _line(model, DEDUCTION)["value"] == 18700 and _line(model, CREDIT)["value"] == 120
+
+
+def test_foreign_tax_that_is_not_deducted_is_not_added_back_for_the_alternative_minimum_tax() -> None:
+    def tax(claim: str, *foreign: tuple[str, int]) -> Any:
+        return _line(_model(interest=120, answers={CLAIM: claim}, wages=300000, deductions=(*LISTED[:2], *foreign)), "schedule2.line-2")["value"]
+
+    much = ("foreign-income-tax", 100000)
+    assert tax("yes", much) == tax("yes") == 0 < tax("no", much)

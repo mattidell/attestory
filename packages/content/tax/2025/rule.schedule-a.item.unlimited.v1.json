@@ -61,80 +61,122 @@
               "id": "tax.us.2025.schedule-a.item.kind",
               "version": "v1"
             },
-            "value": "mortgage-interest-without-form-1098"
-          }
-        },
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.item.kind"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.schedule-a.item.kind",
-              "version": "v1"
-            },
-            "value": "points"
-          }
-        },
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.item.kind"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.schedule-a.item.kind",
-              "version": "v1"
-            },
-            "value": "investment-interest"
-          }
-        },
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.item.kind"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.schedule-a.item.kind",
-              "version": "v1"
-            },
-            "value": "casualty-or-theft-loss"
-          }
-        },
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.item.kind"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.schedule-a.item.kind",
-              "version": "v1"
-            },
-            "value": "other"
+            "value": "foreign-income-tax"
           }
         }
       ]
     },
     "then": {
-      "op": "ref",
-      "name": "tax.us.2025.schedule-a.item.amount"
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.item.other-tax"
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.item.other-tax"
+      },
+      "else": 0
     },
-    "else": 0
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.item.kind"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule-a.item.kind",
+                "version": "v1"
+              },
+              "value": "mortgage-interest-without-form-1098"
+            }
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.item.kind"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule-a.item.kind",
+                "version": "v1"
+              },
+              "value": "points"
+            }
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.item.kind"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule-a.item.kind",
+                "version": "v1"
+              },
+              "value": "investment-interest"
+            }
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.item.kind"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule-a.item.kind",
+                "version": "v1"
+              },
+              "value": "casualty-or-theft-loss"
+            }
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.item.kind"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule-a.item.kind",
+                "version": "v1"
+              },
+              "value": "other"
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.item.amount"
+      },
+      "else": 0
+    }
   },
   "publishes": "tax.us.2025.schedule-a.item.unlimited",
   "blocked": {
@@ -146,5 +188,5 @@
     ]
   },
   "citations": [],
-  "notes": "One listed deduction's amount if it is one of other tax, mortgage interest without form 1098, points, investment interest, casualty or theft loss, other."
+  "notes": "One listed deduction's amount if it is one of other tax, mortgage interest without form 1098, points, investment interest, casualty or theft loss, other. Foreign income tax counts only when no foreign tax is claimed as a credit."
 }
