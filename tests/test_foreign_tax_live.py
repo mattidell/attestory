@@ -197,9 +197,16 @@ def test_more_foreign_tax_listed_than_the_forms_show_asks_where_it_was_paid() ->
     assert (_line(model, CREDIT)["value"], _line(model, DEDUCTION)["value"]) == (0, 18700)
 
 
+GIFT = ("gift-of-money", 18000)
+
+
 @pytest.mark.parametrize(("claim", "deductions", "tax"), [
-    ("no", LISTED, 185), ("yes", LISTED, 190),
-    ("yes", (*OTHERS, ("investment-interest", 50)), 188), ("yes", (*OTHERS, ("state-income-tax", 100)), 186),
+    ("no", (GIFT, LISTED[2]), 185), ("yes", (GIFT, LISTED[2]), 190),
+    ("yes", (GIFT, ("investment-interest", 50)), 188), ("yes", (GIFT, ("state-income-tax", 100)), 186),
+    ("yes", (GIFT, ("real-estate-tax", 9000)), 185), ("yes", (GIFT, ("personal-property-tax", 100)), 186),
+    # Sales tax doesn't count here, and leaves room only for the other taxes beside it.
+    ("yes", (GIFT, ("sales-tax", 9000)), 190), ("yes", (GIFT, ("sales-tax", 9000), ("real-estate-tax", 100)), 186),
+    ("yes", (GIFT, ("sales-tax", 100), ("state-income-tax", 9000)), 185),
     ("no", (), 190),  # The standard deduction leaves nothing to deduct here.
 ])
 def test_the_investment_income_tax_deducts_no_more_than_schedule_a(claim: str, deductions: tuple[tuple[str, int], ...], tax: int) -> None:

@@ -1425,9 +1425,10 @@ Each item is its own reviewed change, and each gets a logic review.
        and not credited. If the person says there is some that no form shows, they still choose.
      - An explicit "no other foreign tax" is taken as it is, even beside a larger listed amount.
      - The person gives one amount for the deductions on Form 8960. It counted even when Schedule A
-       no longer deducted that much, or wasn't used. Now it is limited to the investment interest and
-       the state, local and foreign income tax Schedule A deducts, and is $0 with the standard
-       deduction. The page doesn't say when less than the amount given counts.
+       no longer deducted that much, or wasn't used. Now it is limited to the investment interest, the
+       state and local taxes other than sales tax, and the foreign income tax Schedule A deducts, and
+       is $0 with the standard deduction. The question left out property tax, which counts too. The
+       page doesn't say when less than the amount given counts.
      - "Real estate tax" says state and local. Foreign real estate tax can't be deducted.
      - *Planned:* someone who goes without the credit and itemizes lists the foreign tax on their
        forms again. The app already has it.
@@ -1629,8 +1630,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - Income left out on Form 2555 is added back for the net investment income tax. The app
     doesn't know that amount, so the tax can be too low. *Provisional.*
   - What Form 8960 subtracts was asked for by its line number. *Fixed:* the question asks
-    about amounts deducted on Schedule A. With the standard deduction it is always $0,
-    which the app could work out. *Planned.*
+    about amounts deducted on Schedule A. With the standard deduction it is always $0.
+    *Fixed:* the app works that out.
 - **Step 6, tips, overtime and car loan interest.** Each amount was entered below and
   above its limit, and with income on both sides of its threshold, across the five filing
   statuses.

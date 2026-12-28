@@ -151,6 +151,10 @@
             },
             {
               "op": "ref",
+              "name": "tax.us.2025.schedule-a.taxes"
+            },
+            {
+              "op": "ref",
               "name": "tax.us.2025.schedule-a.withheld-state-tax"
             },
             {
@@ -199,22 +203,17 @@
                     }
                   },
                   "then": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-a.line5e-taxes"
+                  },
+                  "else": {
                     "op": "choose",
                     "when": {
                       "op": "compare",
                       "cmp": "lt",
                       "left": {
-                        "op": "add",
-                        "args": [
-                          {
-                            "op": "ref",
-                            "name": "tax.us.2025.schedule-a.income-tax"
-                          },
-                          {
-                            "op": "ref",
-                            "name": "tax.us.2025.schedule-a.withheld-state-tax"
-                          }
-                        ]
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-a.taxes"
                       },
                       "right": {
                         "op": "ref",
@@ -222,24 +221,14 @@
                       }
                     },
                     "then": {
-                      "op": "add",
-                      "args": [
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.schedule-a.income-tax"
-                        },
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.schedule-a.withheld-state-tax"
-                        }
-                      ]
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-a.taxes"
                     },
                     "else": {
                       "op": "ref",
                       "name": "tax.us.2025.schedule-a.line5e-taxes"
                     }
-                  },
-                  "else": 0
+                  }
                 },
                 {
                   "op": "ref",
@@ -279,22 +268,17 @@
                   }
                 },
                 "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-a.line5e-taxes"
+                },
+                "else": {
                   "op": "choose",
                   "when": {
                     "op": "compare",
                     "cmp": "lt",
                     "left": {
-                      "op": "add",
-                      "args": [
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.schedule-a.income-tax"
-                        },
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.schedule-a.withheld-state-tax"
-                        }
-                      ]
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-a.taxes"
                     },
                     "right": {
                       "op": "ref",
@@ -302,24 +286,14 @@
                     }
                   },
                   "then": {
-                    "op": "add",
-                    "args": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.schedule-a.income-tax"
-                      },
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.schedule-a.withheld-state-tax"
-                      }
-                    ]
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-a.taxes"
                   },
                   "else": {
                     "op": "ref",
                     "name": "tax.us.2025.schedule-a.line5e-taxes"
                   }
-                },
-                "else": 0
+                }
               },
               {
                 "op": "ref",
@@ -343,5 +317,5 @@
     ]
   },
   "citations": [],
-  "notes": "What Form 8960 deducts of the amount the person gives: $0 with the standard deduction, and no more than the investment interest and the state, local and foreign income tax that Schedule A deducts. It is worked out only when that tax applies."
+  "notes": "What Form 8960 deducts of the amount the person gives: $0 with the standard deduction, and no more than the investment interest, the state and local taxes other than sales tax, and the foreign income tax that Schedule A deducts. It is worked out only when that tax applies."
 }
