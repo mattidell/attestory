@@ -201,6 +201,12 @@ def test_a_no_stops_the_status_and_says_so(status: str) -> None:
     assert asked.startswith(ASKS[status]) and told.startswith("You said the")
 
 
+def test_an_unmarried_persons_answer_about_living_apart_does_not_matter() -> None:
+    lines, says = _run(HOH, {MARRIED: "no", SEPARATED: "no"}, child={})
+    assert lines["form1040.line-12e"].get("value") == DEDUCTION[HOH] and says == set()
+    assert lines["form1040.line-27a"]["value"] == _run(HOH, child={})[0]["form1040.line-27a"]["value"] > 0
+
+
 def test_sharing_a_home_with_a_spouse_brings_the_head_of_household_question_back() -> None:
     lines, says = _run(HOH, {SEPARATED: "no"}, child={})
     assert "value" not in lines["form1040.line-12e"] and ASKS[HOH] in says

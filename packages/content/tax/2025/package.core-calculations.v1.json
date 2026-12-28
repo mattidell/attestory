@@ -15190,9 +15190,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.married-taxpayer-answered-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "25d3b7758d3edb2e54a9d7f134414f7e51588d401ecc0f0af3c10ef26922e3fa",
+  "package_checksum": "0574f5bbf3e2d491799555434fff5747f7b660951cc9f3f13f633303b8c28282",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

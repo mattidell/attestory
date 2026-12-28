@@ -5,7 +5,8 @@
       "filing_status",
       "tax.us.2025.filing-status.someone-qualifies-head-of-household",
       "tax.us.2025.eic.separated-spouse-answered-no",
-      "tax.us.2025.hoh.tests-met-answered"
+      "tax.us.2025.hoh.tests-met-answered",
+      "tax.us.2025.eic.married-taxpayer-answered-no"
     ]
   },
   "citations": [],
@@ -16,7 +17,8 @@
     "filing_status",
     "tax.us.2025.filing-status.someone-qualifies-head-of-household",
     "tax.us.2025.eic.separated-spouse-answered-no",
-    "tax.us.2025.hoh.tests-met-answered"
+    "tax.us.2025.hoh.tests-met-answered",
+    "tax.us.2025.eic.married-taxpayer-answered-no"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -61,13 +63,27 @@
                 "right": 1
               },
               {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.eic.separated-spouse-answered-no"
-                },
-                "right": 0
+                "op": "any",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.eic.separated-spouse-answered-no"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.eic.married-taxpayer-answered-no"
+                    },
+                    "right": 1
+                  }
+                ]
               }
             ]
           },
@@ -194,5 +210,5 @@
       "value": "yes"
     }
   },
-  "notes": "The answer about the tests for this filing status, or yes when someone on record could qualify the person and nothing says otherwise. With nobody on record, or nobody who qualifies, the question is asked. While a listed relative could still qualify, the questions about them come first."
+  "notes": "The answer about the tests for this filing status, or yes when someone on record could qualify the person and nothing says otherwise. With nobody on record, or nobody who qualifies, the question is asked. While a listed relative could still qualify, the questions about them come first. An answer about living apart from a spouse counts only for someone who may have been married."
 }

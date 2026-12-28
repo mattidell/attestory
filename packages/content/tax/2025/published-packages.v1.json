@@ -4876,6 +4876,11 @@
       "version": "v1"
     },
     {
+      "checksum": "aa2e0485e91bf24147249301e2cd5835d08c345b4d21f7ceab2d49922962eae9",
+      "id": "tax.us.2025.rule.eic.married-taxpayer-answered-no",
+      "version": "v1"
+    },
+    {
       "checksum": "06f61fa9ab45cd93f0ca21ed57e90095396cfb1bd4b770de1060d64e817fcea2",
       "id": "tax.us.2025.rule.eic.no-unsupported-situations-current-yes",
       "version": "v1"
@@ -6836,7 +6841,7 @@
       "version": "v1"
     },
     {
-      "checksum": "da2e8f705d43201276d5090884e425dc5281c3ddf0b281cc581b7cf8288ce84f",
+      "checksum": "f0b51f12a494053900f48c7a496f8852beb7a9a4bca2c005b3c837104612798c",
       "id": "tax.us.2025.rule.hoh.tests-met-effective",
       "version": "v1"
     },
@@ -8963,7 +8968,7 @@
   ],
   "packages": [
     {
-      "checksum": "25d3b7758d3edb2e54a9d7f134414f7e51588d401ecc0f0af3c10ef26922e3fa",
+      "checksum": "0574f5bbf3e2d491799555434fff5747f7b660951cc9f3f13f633303b8c28282",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

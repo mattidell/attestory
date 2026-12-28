@@ -1202,7 +1202,8 @@ Each item is its own reviewed change, and each gets a logic review.
        It is on record and can be changed. Asking every parent would cost more than it finds.
      - Schedule D waits as a whole for the child's income. The foreign tax credit used to be $0
        whenever line 16 was $0. A tax on line 17 can leave something for it, so it waits then,
-       unless the person declined the credit.
+       unless the person declined the credit. With assumptions off, it asks about line 17 first,
+       because the total tax needs that answer anyway.
      Left open:
      - Some credits wait for these answers when they would be $0 either way, such as the foreign
        tax credit with no foreign tax while line 16 is waiting.
@@ -1225,7 +1226,10 @@ Each item is its own reviewed change, and each gets a logic review.
        married" there becomes an assumed "not married", on record, and the credit with it. There
        is no released version to upgrade from; one would need the answer moved.
      - A fact nobody could answer, left from an old rule format, is gone.
-     The question about living apart no longer also asks whether the person was married.
+     The question about living apart no longer also asks whether the person was married. Someone
+     who was not married can answer it either way, and nothing changes.
+     - *Planned:* someone married filing separately who says they lived apart all year has already
+       answered it. The app asks again, and doesn't notice if the second answer disagrees.
    - The rest, most-asked first.
 
 ### Logic reviews
