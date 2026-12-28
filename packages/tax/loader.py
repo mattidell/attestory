@@ -116,8 +116,9 @@ STATEMENT_QUESTION_NEEDS: dict[str, frozenset[str]] = {
 }
 
 # ADR 0089 amendment. The line 25b withholding answers, box 5 of Form 1099-DIV,
-# the early withdrawal penalties and private activity bond interest use these exact entity keys and a literal
-# tax-year. SSA-1099 has no payer in its identity.
+# the early withdrawal penalties, private activity bond interest and foreign tax
+# on interest use these exact entity keys and a literal tax-year. SSA-1099 has no
+# payer in its identity.
 _WITHHOLDING_STATEMENT_QUESTION_ENTITIES: dict[str, dict[str, str]] = {
     "tax.us.2025.f1099int.box4-withholding": {
         "payer": "tax.us.interest-payer", "statement": "tax.us.1099int-statement",
@@ -140,6 +141,9 @@ _WITHHOLDING_STATEMENT_QUESTION_ENTITIES: dict[str, dict[str, str]] = {
     "tax.us.2025.f1099div.box13-private-activity-bond-interest": {
         "payer": "tax.us.dividend-payer", "statement": "tax.us.1099div-statement",
     },
+    "tax.us.2025.f1099int.box6-foreign-tax": {
+        "payer": "tax.us.interest-payer", "statement": "tax.us.1099int-statement",
+    },
     "tax.us.2025.f1099r.ira-box4-withholding": {
         "payer": "tax.us.ira-payer", "statement": "tax.us.1099r-statement",
     },
@@ -154,11 +158,12 @@ _WITHHOLDING_STATEMENT_QUESTION_ENTITIES: dict[str, dict[str, str]] = {
 # The rule whose block names the statements still waiting for an answer: Form
 # 1040 line 25b for withholding, Form 8995 line 15 for section 199A
 # dividends, Schedule 1 line 18 for early withdrawal penalties,
-# and the check that box 9 or 13 is known for private activity bond interest.
+# and the check that box 6, 9 or 13 is known for foreign tax and private activity bond interest.
 _LINE_25B = "tax.us.2025.rule.form1040-line25b"
 STATEMENT_QUESTION_RULE: Mapping[str, str] = {
     **dict.fromkeys(_WITHHOLDING_STATEMENT_QUESTION_ENTITIES, _LINE_25B),
     "tax.us.2025.f1099div.box5-section-199a-dividends": "tax.us.2025.rule.form8995-line15",
+    "tax.us.2025.f1099int.box6-foreign-tax": "tax.us.2025.rule.f1099int.box6-known",
     "tax.us.2025.f1099int.box9-private-activity-bond-interest": "tax.us.2025.rule.f1099int.box9-known",
     "tax.us.2025.f1099div.box13-private-activity-bond-interest": "tax.us.2025.rule.f1099div.box13-known",
     "tax.us.2025.f1099int.box2-early-withdrawal-penalty": "tax.us.2025.rule.schedule1-line18",
@@ -202,6 +207,7 @@ STATEMENT_PAYER_INCOME: Mapping[str, frozenset[str]] = {
     "tax.us.2025.f1099oid.box3-early-withdrawal-penalty": frozenset({"tax.us.2025.f1099oid.box1-interest-oid"}),
     "tax.us.2025.f1099int.box9-private-activity-bond-interest": frozenset({"tax.us.2025.f1099int.box8-tax-exempt-interest"}),
     "tax.us.2025.f1099div.box13-private-activity-bond-interest": frozenset({"tax.us.2025.f1099div.box12-exempt-interest-dividends"}),
+    "tax.us.2025.f1099int.box6-foreign-tax": frozenset({"tax.us.2025.f1099int.box1-interest"}),
     "tax.us.2025.f1099r.ira-box4-withholding": frozenset({"tax.us.2025.f1099r.ira-box1-taxable-distribution"}),
     "tax.us.2025.f1099g.box4-withholding": frozenset({"tax.us.2025.f1099g.box1-unemployment"}),
 }

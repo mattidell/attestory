@@ -1,0 +1,16 @@
+{
+  "schema": "source-family.v1",
+  "id": "tax.us.2025.f1099int.b6",
+  "version": "v1",
+  "title": "Form 1099-INT box 6 statement items, tax year 2025",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "member_predicate": {
+    "fact_type": "tax.us.2025.f1099int.box6-foreign-tax"
+  },
+  "authorizes_subtotal": "tax.us.2025.foreign-tax.box6-subtotal",
+  "closure_claim": "All foreign tax paid in box 6 of a Form 1099-INT furnished to the taxpayer for tax year 2025 is recorded as a statement item as of the keyed horizon. This claim covers box 6 only. Closed with members authorizes the sum of current members; closed-empty authorizes subtotal 0."
+}

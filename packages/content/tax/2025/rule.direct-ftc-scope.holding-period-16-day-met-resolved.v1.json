@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You held each stock or fund long enough and didn't have to pay its dividends to someone else."
+      "description": "You held each stock, bond or fund long enough and didn't have to pay its dividends or interest to someone else."
     },
     "combine": "all",
     "children": [],

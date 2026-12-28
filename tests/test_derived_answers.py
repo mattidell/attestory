@@ -40,7 +40,7 @@ EXC = (
     P + "exception1.no-boxes-2b-2c-2d",
 )
 M1 = "Did you receive a Form 1098"
-FTC = "Do you want to claim the foreign tax on your Forms 1099-DIV as a credit"
+FTC = "Do you want to claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit"
 EXC_Q = "box 2b, 2c or 2d"
 LINE12E = P + "deductions.line-12e"
 LINE8A = P + "schedule-a.line8a"

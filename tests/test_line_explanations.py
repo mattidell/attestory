@@ -178,7 +178,7 @@ BLOCKED_D7 = (
     "Schedule D line 7 has no value yet. It is waiting for whichever of lines 1a, 1b, 2, 3, and 6 is still open."
 )
 OVER_LIMIT = (
-    "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, "
+    "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV and 1099-INT, "
     "your tax, or an answer that decides whether you can claim it. Foreign tax above $300 ($600 on a joint return) "
     "needs Form 1116, which isn't supported here."
 )
@@ -288,4 +288,4 @@ def test_foreign_tax_over_the_limit_says_so_and_asks_about_the_credit() -> None:
     row = _one(model, SCH3_1)
     assert row["disposition"] == "blocked"
     assert row["explain"] == OVER_LIMIT
-    assert _said(model, SCH3_1) == {"Do you want to claim the foreign tax on your Forms 1099-DIV as a credit"}
+    assert _said(model, SCH3_1) == {"Do you want to claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit"}

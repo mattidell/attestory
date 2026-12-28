@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.schedule3.line1",
     "version": "v1"
   },
-  "description": "Schedule 3 (Form 1040) Part I line 1: foreign tax credit under the direct election without Form 1116 for the bounded 2025 Form 1099-DIV box-7 class. Equals min(creditable box-7 subtotal, Form 1040 line 16) when election, creditability, associated-income, and threshold authorities hold. Does not complete Form 1116.",
+  "description": "Schedule 3 (Form 1040) 2025, line 1: foreign tax credit without Form 1116, for foreign tax on Forms 1099-INT and 1099-DIV.",
   "dispositions": {
     "blocked": {
       "codes": [
@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, your tax, or an answer that decides whether you can claim it. Foreign tax above $300 ($600 on a joint return) needs Form 1116, which isn't supported here.",
+      "explain": "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV and 1099-INT, your tax, or an answer that decides whether you can claim it. Foreign tax above $300 ($600 on a joint return) needs Form 1116, which isn't supported here.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Your foreign tax credit is zero because you confirmed that your Forms 1099-DIV show no foreign tax, you have no tax for it to reduce, or you chose not to claim it.",
+      "explain": "Your foreign tax credit is zero because your Forms 1099-INT and 1099-DIV show no foreign tax or less than 50 cents, you have no tax for it to reduce, or you go without it.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your foreign tax credit is zero because your Forms 1099-DIV show no foreign tax, you have no tax for it to reduce, or you chose not to claim it.",
+      "explain": "Your foreign tax credit is zero because your Forms 1099-INT and 1099-DIV show no foreign tax or less than 50 cents, you have no tax for it to reduce, or you go without it.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Your foreign tax credit is the smaller of the foreign tax on your Forms 1099-DIV and your tax on line 16. You claim it without Form 1116.",
+      "explain": "Your foreign tax credit is the smaller of the foreign tax on your Forms 1099-DIV and 1099-INT and your tax on line 16. You claim it without Form 1116.",
       "render": "{value}"
     }
   },

@@ -43,7 +43,7 @@ ENTRIES: dict[str, tuple[Builder, str, str, str, str]] = {
     "f1099int.b8": (lambda: c.add_tax_exempt_interest_1099int(c.base_return(), [100.40]),
                     "f1099int.b8", c.LINE2A, "100", "rule.form1040-line2a"),
     "f1099div.7": (lambda: c.add_foreign_tax_1099div(c.base_return(), [50.0]),
-                   "f1099div.7", c.SCH3_LINE1, "50", "rule.closure-check.f1099div-7"),
+                   "f1099div.7", c.SCH3_LINE1, "50", "rule.foreign-tax.on-forms"),
     "f1098e.1": (lambda: c.add_student_loan_interest_1098e(c.base_return(), [100.40]),
                  "f1098e.1", c.SCH1_LINE21, "100", "rule.sli-worksheet"),
 }

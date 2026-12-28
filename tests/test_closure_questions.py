@@ -49,6 +49,7 @@ ADDED_AFTER_V69 = {
     "tax.us.2025.closure-mapping.w2-box5",
     "tax.us.2025.closure-mapping.f1099int-b2",
     "tax.us.2025.closure-mapping.f1099int-b9",
+    "tax.us.2025.closure-mapping.f1099int-b6",
     "tax.us.2025.closure-mapping.f1099div-13",
     "tax.us.2025.closure-mapping.f1099oid-b3",
     "tax.us.2025.closure-mapping.w2-box10",
@@ -138,7 +139,7 @@ def _mappings() -> list[dict[str, Any]]:
 class EveryMappingInTheCurrentCoreAsksItsQuestion(unittest.TestCase):
     def test_every_closure_mapping_has_a_question(self) -> None:
         mappings = _mappings()
-        self.assertEqual(len(mappings), 56)
+        self.assertEqual(len(mappings), 57)
         for mapping in mappings:
             with self.subTest(mapping["id"]):
                 self.assertEqual(mapping["schema"], "source-closure-mapping.v1")

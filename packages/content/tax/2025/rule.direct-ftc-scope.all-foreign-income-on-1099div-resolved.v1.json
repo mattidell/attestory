@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "Your Form 1099-DIV statements report all your foreign income and foreign tax."
+      "description": "You had no foreign income besides the interest and dividends on your Forms 1099-INT and 1099-DIV."
     },
     "combine": "all",
     "children": [],

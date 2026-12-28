@@ -29,6 +29,7 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.f1099int.box4-withholding",
     "tax.us.2025.f1099div.box4-withholding",
     "tax.us.2025.f1099div.box5-section-199a-dividends",
+    "tax.us.2025.f1099int.box6-foreign-tax",
     "tax.us.2025.f1099int.box9-private-activity-bond-interest",
     "tax.us.2025.f1099div.box13-private-activity-bond-interest",
     "tax.us.2025.form8995.loss-carryforward",

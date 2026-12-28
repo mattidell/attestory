@@ -1259,10 +1259,7 @@ Each item is its own reviewed change, and each gets a logic review.
        counts for this tax. The app refused a form that showed any. *Fixed* below.
      - Someone who files Form 2555 needs a different worksheet for line 16 as well as for this tax.
        This tax waited, and line 16 still showed an amount. *Fixed* below.
-     - A foreign tax credit for tax that no Form 1099-DIV shows, or carried over from another year,
-       isn't worked out anywhere. With no foreign tax on those forms, Schedule 3, line 1, is $0, and
-       this tax follows it. *Planned:* the question asks about foreign income and foreign tax
-       together, and only the tax can bring a credit.
+     - A foreign tax credit carried over from another year isn't worked out anywhere.
      - Form 6251 can have to be attached when no tax is due, for example with a foreign tax
        credit. The app asks for it only when there is tax.
    - *Private activity bond interest. Built.* Every Form 1099-INT with tax-exempt interest needed
@@ -1315,6 +1312,31 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* some income from American Samoa (Form 4563) and Puerto Rico isn't taxed either.
        Those answers are read only by a few credits and deductions, and nothing asks whether the
        wages entered already leave that income out.
+   - *Foreign tax. Built.* The credit without Form 1116 covers foreign tax on interest too, in box 6
+     of Form 1099-INT. The app never asked about it. One question also covered two facts: foreign
+     income, and foreign tax, that no Form 1099-DIV shows. And with no foreign tax on a form, the
+     credit was $0 with nothing on record to say why. Now:
+     - Box 6 is an amount, $0 unless entered, and is added to box 7. The $300 limit ($600 on a joint
+       return) is on both, to the cent.
+     - Paying no other foreign tax is an assumption on record, for everyone. A yes to having paid
+       some waits, and going without the credit settles it.
+     - Other foreign income is asked about only with foreign tax on the forms, because it decides
+       only whether Form 1116 is needed.
+     Decided provisionally:
+     - Going without the credit, or having no tax for it to reduce, settles it before anything else
+       is asked. That settled the line on 836 saved returns that waited.
+     - Foreign tax in box 6 needs taxable interest in box 1 of the same form.
+     - The questions about the country, the 16 days and refunds cover both kinds of form. The 16 days
+       are counted from different dates for a dividend and for interest, and the question says so.
+     - The country in box 7 of Form 1099-INT isn't recorded. The page asks about the countries that
+       don't count.
+     - Cents are added before rounding. Box 7 used to be rounded alone.
+     - Schedules K-1 and K-3 aren't recorded, so their foreign tax counts as tax no form shows. Some
+       of it could be claimed without Form 1116. The app doesn't do that.
+     - *Planned:* the most the credit can be is the tax on line 16 plus premium tax credit to pay
+       back (Schedule 2, line 1a), which the app doesn't work out.
+     - *Planned:* the same foreign tax can be listed on Schedule A and claimed as a credit. The
+       question says it can't be both, and nothing checks it.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1856,6 +1878,10 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, income earned abroad.** Five credits and deductions each read the answer about
   Form 2555 and handled it, and the income it changes did not. When several places guard against
   the same answer, look for the one place upstream that should.
+- **Step 6, foreign tax.** A line that shows $0 because nothing was entered rests on an assumption,
+  and this one didn't say so. For each $0, ask what would have to be true, and whether the record
+  says it. The question that held two facts was found the same way: each half changed a different
+  thing.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
