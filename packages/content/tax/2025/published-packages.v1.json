@@ -7276,7 +7276,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c6ca8767961aa839487525d3f4601f9f4206c76ca0952903394f795119a3bb8c",
+      "checksum": "52ad7466a97558885b9d3362027e9cc82f6b4a7e28b138a86bc23ed2e5329c79",
       "id": "tax.us.2025.rule.form8960.deductions-allowed",
       "version": "v1"
     },
@@ -7816,7 +7816,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3c97e8f7c387d807d7d6b77ffd7aa2477d4124794d61ad2ea92b33310d65924a",
+      "checksum": "f665c55f2d402b7f51096c79421b7397eba09fbb810821ac8f2fc755090b245d",
       "id": "tax.us.2025.rule.schedule-a.investment-deductions",
       "version": "v1"
     },
@@ -7841,7 +7841,7 @@
       "version": "v1"
     },
     {
-      "checksum": "669120a3ef80e1b3da02b6946b6acb7a7c4ce7358ab807a4c751fc4371e08be1",
+      "checksum": "36c9dcee5a4a4575d1f42a0cb498a77cdf754783955d190b664fb5e65af0209c",
       "id": "tax.us.2025.rule.schedule-a.item.investment-deduction",
       "version": "v1"
     },

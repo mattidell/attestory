@@ -30,20 +30,57 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.schedule-a.item.kind"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-a.item.kind",
-          "version": "v1"
+      "op": "any",
+      "args": [
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.schedule-a.item.kind",
+              "version": "v1"
+            },
+            "value": "investment-interest"
+          }
         },
-        "value": "investment-interest"
-      }
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.schedule-a.item.kind",
+              "version": "v1"
+            },
+            "value": "other-tax"
+          }
+        },
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.item.kind"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.schedule-a.item.kind",
+              "version": "v1"
+            },
+            "value": "other"
+          }
+        }
+      ]
     },
     "then": {
       "op": "ref",
@@ -99,5 +136,5 @@
     ]
   },
   "citations": [],
-  "notes": "One listed deduction's amount if Form 8960 can deduct some of it: investment interest, or foreign income tax that Schedule A deducts."
+  "notes": "One listed deduction's amount if some of it could go with investment income: investment interest, another tax, something else for line 16, or foreign income tax that Schedule A deducts. State and local taxes are counted from line 5e."
 }

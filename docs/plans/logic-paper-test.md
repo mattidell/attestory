@@ -1425,11 +1425,15 @@ Each item is its own reviewed change, and each gets a logic review.
        and not credited. If the person says there is some that no form shows, they still choose.
      - An explicit "no other foreign tax" is taken as it is, even beside a larger listed amount.
      - The person gives one amount for the deductions on Form 8960. It counted even when Schedule A
-       no longer deducted that much, or wasn't used. Now it is limited to the investment interest, the
-       state and local taxes other than sales tax, and the foreign income tax Schedule A deducts, and
-       is $0 with the standard deduction. The question left out property tax, which counts too. The
-       page doesn't say when less than the amount given counts.
-     - "Real estate tax" says state and local. Foreign real estate tax can't be deducted.
+       no longer deducted that much, or wasn't used. Now it is limited to what Schedule A deducts that could
+       go with investment income, and is $0 with the standard deduction. That is every kind but
+       medical costs, sales tax, mortgage interest and points, gifts and casualty losses. The question
+       left out property tax, which counts too. The page doesn't say when less than the amount given
+       counts.
+     - "Real estate tax" says state and local. Foreign real estate tax can't be deducted, unless the
+       property is held to make income. Then it goes under another tax.
+     - *Planned:* the limit on state and local taxes doesn't apply to tax on property held to make
+       income (26 USC 164(b)(6)). The app limits it with the rest, here and on Schedule A.
      - *Planned:* someone who goes without the credit and itemizes lists the foreign tax on their
        forms again. The app already has it.
      - *Planned:* the page should say that a listed foreign tax was left out because of the credit.
