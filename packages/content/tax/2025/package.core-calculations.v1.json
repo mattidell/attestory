@@ -15270,6 +15270,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.parameter.amt-separate-addition-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.citation.form6251",
       "role": "citation",
       "schema": "citation.v1",
@@ -15414,7 +15420,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "546d96cde604484cc9ccd858ecdf4b76fdbfc0990ad2bfa8fb29716eae4888ec",
+  "package_checksum": "5df5f157ff4c5add1f552939a222e36b9f49c7239d15f2aa921c642876538413",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

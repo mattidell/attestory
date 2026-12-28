@@ -46,11 +46,25 @@
         "right": 1
       },
       "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
-        ]
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.no-form-2555-amounts-effective"
+            }
+          ]
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
+          ]
+        },
+        "else": 0
       },
       "else": {
         "op": "choose",

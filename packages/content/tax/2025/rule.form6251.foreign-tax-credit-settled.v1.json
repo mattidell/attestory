@@ -315,6 +315,7 @@
             "op": "block",
             "code": "DEPENDENCY_ABSENT",
             "missing": [
+              "tax.us.2025.direct-ftc.election",
               "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div"
             ]
           }

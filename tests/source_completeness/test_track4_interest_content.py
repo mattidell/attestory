@@ -323,6 +323,13 @@ class DataSafety(unittest.TestCase):
         # The income limit for the education credits (Form 8863 lines 2 and 13;
         # $180,000 on a joint return).
         "tax.us.2025.parameter.form8863-income-limit-2025",
+        # The alternative minimum tax on Form 6251: the exemption ($137,000 on a
+        # joint return), the income it falls above, the end of the 26% rate, and
+        # the income a separate return adds to.
+        "tax.us.2025.parameter.amt-exemption-2025",
+        "tax.us.2025.parameter.amt-exemption-reduced-above-2025",
+        "tax.us.2025.parameter.amt-26-percent-up-to-2025",
+        "tax.us.2025.parameter.amt-separate-addition-2025",
     })
 
     def test_no_private_markers_or_account_identifiers(self) -> None:

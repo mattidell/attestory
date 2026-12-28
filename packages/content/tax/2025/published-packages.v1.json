@@ -3816,6 +3816,11 @@
       "version": "v1"
     },
     {
+      "checksum": "9628fdefbb3112091568032898c8ff087616bdce4c6559a6e9e1be4145b2f56b",
+      "id": "tax.us.2025.parameter.amt-separate-addition-2025",
+      "version": "v1"
+    },
+    {
       "checksum": "be3f57443d9d4fd75bbb713592cdb9c38f2e75d46e5f24edccd76186504cf486",
       "id": "tax.us.2025.parameter.capital-gains-default-no",
       "version": "v1"
@@ -6571,7 +6576,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0c85033395e31f6e16b8cd4b55fd4f41d4c29378670abe41b737f4d104fac403",
+      "checksum": "4b1cb06fc1fb1f6f374c799213db5314b092f8ea826f9ce195b1fa3994d02054",
       "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
       "version": "v1"
     },
@@ -6581,7 +6586,7 @@
       "version": "v1"
     },
     {
-      "checksum": "38a6515c1b688a7b1d3b26306e3bba425ee67c9af81bafcb2f76eccfdc98a3f4",
+      "checksum": "5d933e5d569ce5dda0b110fb8ee0591fbc7e0ed19dd8ab8aaf6da92f38a04f18",
       "id": "tax.us.2025.rule.form6251.line11-tax",
       "version": "v1"
     },
@@ -6621,7 +6626,7 @@
       "version": "v1"
     },
     {
-      "checksum": "20a45367d70fdca448b70d0ddb3e3c53a044731fbcd908e34ae7dc5d88d9224f",
+      "checksum": "11c56d486d0a3d180adb7cee641d1a5dbf59df8c3451831297ecd4f43ec89579",
       "id": "tax.us.2025.rule.form6251.line4-income",
       "version": "v1"
     },
@@ -9138,7 +9143,7 @@
   ],
   "packages": [
     {
-      "checksum": "546d96cde604484cc9ccd858ecdf4b76fdbfc0990ad2bfa8fb29716eae4888ec",
+      "checksum": "5df5f157ff4c5add1f552939a222e36b9f49c7239d15f2aa921c642876538413",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -231,6 +231,14 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Form 1040 line 32 waits for one of lines 27a through 31, or for whether you claim another refundable credit.
 
+> Schedule 2 line 2 waits for your income and deductions, the regular tax, or an answer about something that counts differently for this tax.
+
+> Line 17 waits for your income and deductions, the regular tax, or an answer about something that counts differently for this tax.
+
+> Line 18 waits for line 16 or line 17.
+
+> Tax after credits is waiting for the tax on line 18 or the credits on lines 19 and 20.
+
 > Schedule 2 line 12 waits for your income.
 
 > Schedule 3 line 4 waits for your income, your tax, or an answer about money put into or taken out of retirement plans.

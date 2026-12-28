@@ -169,6 +169,7 @@ def test_foreign_tax_that_no_form_shows_is_waited_for(wages: int, taxes: int, fo
     elsewhere = {"direct-ftc-scope.all-foreign-income-on-1099div": "no"}
     line = _run(wages, taxes, elsewhere, ordinary=5000, foreign=foreign)["amt"]
     assert line["disposition"] == "blocked" and "did you have foreign income" in str(line)
+    assert "Answer no to go without the credit." in str(line)
     assert "value" in _run(wages, taxes, {**elsewhere, "direct-ftc.election": "no"}, ordinary=5000, foreign=foreign)["amt"]
 
 

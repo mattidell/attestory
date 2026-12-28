@@ -27,7 +27,11 @@
             "op": "ref",
             "name": "tax.us.2025.form6251.line4-before-separate-addition"
           },
-          "right": 900350
+          "right": {
+            "op": "parameter",
+            "key": "above",
+            "parameter_id": "tax.us.2025.parameter.amt-separate-addition-2025"
+          }
         },
         {
           "op": "categorical_compare",
@@ -73,12 +77,20 @@
                     "op": "ref",
                     "name": "tax.us.2025.form6251.line4-before-separate-addition"
                   },
-                  "right": 900350
+                  "right": {
+                    "op": "parameter",
+                    "key": "above",
+                    "parameter_id": "tax.us.2025.parameter.amt-separate-addition-2025"
+                  }
                 },
                 "right": "0.25"
               }
             },
-            "right": 68500
+            "right": {
+              "op": "parameter",
+              "key": "most",
+              "parameter_id": "tax.us.2025.parameter.amt-separate-addition-2025"
+            }
           },
           "then": {
             "op": "round",
@@ -94,12 +106,20 @@
                   "op": "ref",
                   "name": "tax.us.2025.form6251.line4-before-separate-addition"
                 },
-                "right": 900350
+                "right": {
+                  "op": "parameter",
+                  "key": "above",
+                  "parameter_id": "tax.us.2025.parameter.amt-separate-addition-2025"
+                }
               },
               "right": "0.25"
             }
           },
-          "else": 68500
+          "else": {
+            "op": "parameter",
+            "key": "most",
+            "parameter_id": "tax.us.2025.parameter.amt-separate-addition-2025"
+          }
         }
       ]
     },
