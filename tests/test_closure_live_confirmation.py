@@ -86,16 +86,14 @@ def test_box_8_reaches_no_attachment_so_the_return_without_schedule_1_publishes_
         assert not [s for s in run.pubs if "attachment" in s and "100.4" in json.dumps(run.pubs[s]["value"])]
 
 
-def test_unanswered_box_8_withholds_the_schedule_1_attachment_rather_than_changing_it() -> None:
-    # Schedule 1 is required by the Form 1098-E; box 8 does not itemize on it, but the
-    # unanswered box 8 reaches it through the line 2a / deduction chain and holds it whole.
+def test_unanswered_box_8_leaves_the_schedule_1_attachment_unchanged() -> None:
+    # Schedule 1 is required by the Form 1098-E. Tax-exempt interest reaches it only through
+    # taxable Social Security benefits, and with none of those it isn't read.
     acts = c.add_tax_exempt_interest_1099int(
         c.add_student_loan_interest_1098e(c.base_return(), [100.40]), [100.40])
     answered, unanswered = _pair(acts, "f1099int.b8", "b8-sch1")
-    assert ATTACHMENT in answered.pubs
     assert "f1099int.b8" not in json.dumps(answered.pubs[ATTACHMENT]["value"])
-    assert ATTACHMENT not in unanswered.pubs
-    assert ("rule.attachment.schedule-1", "DEPENDENCY_ABSENT") in unanswered.blocked_names()
+    assert unanswered.pubs[ATTACHMENT]["value"] == answered.pubs[ATTACHMENT]["value"]
 
 
 def test_unanswered_1098e_withholds_the_schedule_1_attachment() -> None:
