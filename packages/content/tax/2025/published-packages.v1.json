@@ -6921,13 +6921,18 @@
       "version": "v1"
     },
     {
-      "checksum": "110311944f651710d64a0ea056c3f8fd42f096a036b2ef826c9ef3d54a30442a",
+      "checksum": "aa13886faad9a4e4a9a9f7b1c420b7bfc90fcaf91c7e34dcfe58a2a120897935",
       "id": "tax.us.2025.rule.form8863.credit-possible",
       "version": "v1"
     },
     {
       "checksum": "c4a0c65ebd29aaf92eb9cfd24965a3b3f3353ee8726c513375a4fbcfbdf20c6a",
       "id": "tax.us.2025.rule.form8863.filer-claimed",
+      "version": "v1"
+    },
+    {
+      "checksum": "d0d70fd960ed0a5ef3a8b1f5587e03c0005e9e50b728e5b9ec4ecc75b4c5bd54",
+      "id": "tax.us.2025.rule.form8863.filer-likely-student",
       "version": "v1"
     },
     {
@@ -7131,7 +7136,7 @@
       "version": "v1"
     },
     {
-      "checksum": "725274d326d23cc6ad2369ee3504f0c636285c8517b8f547f27133c26304c090",
+      "checksum": "183cf493276f4eed7cbc51c86d8a33a650c6a2ed9f2367f667e8a4b0bbc7dd9c",
       "id": "tax.us.2025.rule.form8880.spouse-line6",
       "version": "v1"
     },
@@ -7176,7 +7181,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0be912fd6d945f32996c18359f0848be32902245b15eba62672a80a9ed100eb7",
+      "checksum": "e5f8531735d3c6208ddc4eeaee3b20110bfe5cb526385c19a60ef421b0543200",
       "id": "tax.us.2025.rule.form8880.taxpayer-line6",
       "version": "v1"
     },
@@ -8178,6 +8183,11 @@
     {
       "checksum": "ec1ced4088a0b0b55b359e75d35fd625ce0d7b971d989afd0d9e5b9485dd8cef",
       "id": "tax.us.2025.rule.schedule1.taxable-scholarships-on-record",
+      "version": "v1"
+    },
+    {
+      "checksum": "6321694deb22b88a58af080729d2d069228822b2dc9b6cff303966789d9721b4",
+      "id": "tax.us.2025.rule.schedule1.taxable-scholarships-positive",
       "version": "v1"
     },
     {
@@ -9443,7 +9453,7 @@
   ],
   "packages": [
     {
-      "checksum": "4ce80ba609fc7bbccc2d0c14e8af6e42bb54b5e110c5e6f0ae8f48f028ff122a",
+      "checksum": "c5bdfbe3a508f60115c007f57473509f147ebf4c3d02f6da6ffdb0fb7a7b9111",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -349,3 +349,25 @@ def test_no_taxable_scholarship_is_assumed_on_record() -> None:
 def test_a_taxable_scholarship_is_earned_for_a_dependents_standard_deduction(wages: int, scholarship: int, deduction: int) -> None:
     model = _model(wages, (), {CLAIMABLE: "yes", TAXABLE: scholarship}, born="2004-06-15")
     assert _line(model, "form1040.line-12e")["value"] == deduction
+
+
+@pytest.mark.parametrize("said", [
+    {TAXABLE: 1500}, {STUDENT: "yes"}, {"form8880.taxpayer-not-student": "no"},
+])
+def test_an_answer_that_says_the_person_was_in_college_asks_who_was(said: dict[str, Any]) -> None:
+    line = _line(_model(60000, (), said), "form1040.line-29")
+    assert line["value"] is None and line["says"][0].startswith(EVERYONE)
+    assert _both(_model(60000, (), said, everyone=True)) == (0, 0)
+    # A listed student answers it, and there is no credit over the income limit.
+    assert _both(_model(60000, (_student(0, None, None),), said)) == (0, 0)
+    assert _both(_model(95000, (), said)) == (0, 0)
+
+
+def test_a_spouses_answer_counts_only_on_a_joint_return() -> None:
+    said = {"form8880.spouse-not-student": "no"}
+    assert _both(_model(60000, (), said)) == (0, 0)
+    assert _line(_model(60000, (), said, status="married_filing_jointly"), "form1040.line-29")["says"][0].startswith(EVERYONE)
+
+
+def test_answers_that_say_nobody_was_in_college_ask_nothing() -> None:
+    assert _both(_model(60000, (), {TAXABLE: 0, STUDENT: "no", "form8880.taxpayer-not-student": "yes"})) == (0, 0)
