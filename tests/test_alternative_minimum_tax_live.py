@@ -21,7 +21,7 @@ LINES = {"amt": "schedule2.line-2", "16": "form1040.line-16", "17": "form1040.li
 
 
 def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, status: str = "single", estate_tax: int = 0,
-         qualified: int = 0, gains: int = 0, foreign: int = 0, child: bool = False,
+         qualified: int = 0, ordinary: int = 0, gains: int = 0, foreign: int = 0, child: bool = False,
          other_income: tuple[str, int] | None = None) -> dict[str, dict[str, Any]]:
     """``taxes`` is Schedule A, line 6, which has no limit."""
     r = Return()
@@ -38,16 +38,16 @@ def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, s
         item = {"income": r.entity("income", "other-income", "Demo other income")}
         r.member("other-income.items", "other-income.item.amount", item, other_income[1])
         r.answer("other-income.item.kind", other_income[0], item)
-    if qualified or gains or foreign:
+    if qualified or ordinary or gains or foreign:
         fund = {"payer": r.entity("fund", "dividend-payer", "Demo fund"),
                 "statement": r.entity("1099div", "1099div-statement", "Demo 1099-DIV")}
-        r.member("f1099div.1a", "f1099div.box1a-ordinary", fund, qualified)
+        r.member("f1099div.1a", "f1099div.box1a-ordinary", fund, qualified + ordinary)
         r.member("f1099div.1b", "f1099div.box1b-qualified", fund, qualified)
         r.member("f1099div.2a", "f1099div.box2a-capital-gain-distribution", fund, gains)
         if foreign:
             r.answer("f1099div.box8-country-companion", "FR", fund)
             r.member("f1099div.7", "f1099div.box7-foreign-tax-paid", fund, foreign)
-            r.answer("direct-ftc.election", "yes")
+            r.answer("direct-ftc.election", (answers or {}).get("direct-ftc.election", "yes"))
     if child:
         who = {"child": r.entity("child", "eic-child", "Demo Child")}
         r.member("eic.child-roster", "eic.child.relationship", who, "yes")
@@ -61,7 +61,8 @@ def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, s
         r.answer("standard-deduction.spouse-itemizes", "no")
     r.answer("form8960.deductions", 0)
     for fact, answer in (answers or {}).items():
-        r.answer(fact, answer)
+        if fact != "direct-ftc.election":
+            r.answer(fact, answer)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
     lines = {s["field"]["id"].removeprefix(P): s["resolved"] for s in saved["model"]["sections"]}
@@ -142,9 +143,25 @@ def test_it_waits_for_what_could_change_it_only_when_there_is_tax(answer: dict[s
     assert line["disposition"] == "blocked" and told in str(line)
 
 
-def test_it_waits_for_a_foreign_tax_credit_that_needs_form_1116() -> None:
-    line = _run(300000, 100000, qualified=5000, foreign=450)["amt"]
+@pytest.mark.parametrize(("wages", "taxes"), [
+    (295000, 95000),  # tax is due before the credit
+    (295000, 56100),  # line 7 is 55,094 and regular tax 55,111: the credit on line 10 could make some due
+    (95000, 100000),  # regular tax is $0, so Schedule 3 takes no credit, and one could count here
+])
+def test_it_waits_for_a_foreign_tax_credit_that_needs_form_1116(wages: int, taxes: int) -> None:
+    line = _run(wages, taxes, ordinary=5000, foreign=450)["amt"]
     assert line["disposition"] == "blocked" and "Form 1116" in str(line)
+    declined = _run(wages, taxes, {"direct-ftc.election": "no"}, ordinary=5000, foreign=450)
+    assert declined["amt"]["value"] == _run(wages, taxes, ordinary=5000)["amt"]["value"]
+
+
+def test_a_foreign_tax_credit_that_could_not_matter_is_not_waited_for() -> None:
+    assert _run(60000, ordinary=5000, foreign=450)["amt"]["value"] == 0
+
+
+def test_an_amount_on_form_2555_is_named_when_it_is_what_is_recorded() -> None:
+    line = _run(300000, 100000, {"ctc.sch8812.no-form-2555-line45-or-line50-amount": "no"})["amt"]
+    assert line["disposition"] == "blocked" and "filing Form 2555" not in str(line) and "line 45" in str(line)
 
 
 def test_a_refund_of_property_tax_comes_off_like_a_state_refund() -> None:

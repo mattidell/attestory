@@ -6566,12 +6566,17 @@
       "version": "v1"
     },
     {
+      "checksum": "4881389d0ba5c9cf4ea0e1ccfa42a0829dff02f6a6dcc0bfbfc5c4c3f8b73b71",
+      "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
+      "version": "v1"
+    },
+    {
       "checksum": "c78209daeb5f3f15e08c83ca8790db49d1bf8df7e2ecc6a5bd2ea95f89fc5bec",
       "id": "tax.us.2025.rule.form6251.gains-tax",
       "version": "v1"
     },
     {
-      "checksum": "79f62d37292046a8f002db9314d4d4fc9b17173e57e40b99446079681dbfd682",
+      "checksum": "38a6515c1b688a7b1d3b26306e3bba425ee67c9af81bafcb2f76eccfdc98a3f4",
       "id": "tax.us.2025.rule.form6251.line11-tax",
       "version": "v1"
     },
@@ -9128,7 +9133,7 @@
   ],
   "packages": [
     {
-      "checksum": "d46d7a79a80d57616a4e9032fd622b861efb05bb87658871b35b3380a3c79673",
+      "checksum": "4d7cbca0495207ea8a328739e75927ca5d26ce7ed4a4355e3ab9b73b948374bd",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

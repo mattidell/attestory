@@ -1244,7 +1244,8 @@ Each item is its own reviewed change, and each gets a logic review.
        doesn't look for that.
      - The foreign tax credit, taken without Form 1116, comes off both sides of the form and
        changes nothing, because it is never more than the regular tax here. When the credit needs
-       Form 1116, this tax waits with it.
+       Form 1116, the two sides can differ. Then this tax waits whenever the foreign tax could
+       make a difference, even if the regular tax is a little higher or is $0.
      - When there would be tax to pay, it waits for the amounts on Schedule 2, lines 1a to 1y,
        which lower it. When there would be none, it doesn't ask.
      - A refund of property, sales or foreign tax is now a kind of its own in the list of other

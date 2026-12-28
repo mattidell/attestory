@@ -10,6 +10,7 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.form6251.line7-tentative-tax",
+    "tax.us.2025.form6251.foreign-tax-credit-settled",
     "tax.us.2025.income-exclusions.no-form-2555-current-no",
     "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no"
   ],
@@ -18,27 +19,13 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "any",
-      "args": [
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.income-exclusions.no-form-2555-current-no"
-          },
-          "right": 1
-        },
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no"
-          },
-          "right": 1
-        }
-      ]
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.income-exclusions.no-form-2555-current-no"
+      },
+      "right": 1
     },
     "then": {
       "op": "block",
@@ -54,80 +41,100 @@
         "cmp": "eq",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.form6251.line7-tentative-tax"
+          "name": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no"
         },
-        "right": 0
+        "right": 1
       },
-      "then": 0,
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
+        ]
+      },
       "else": {
         "op": "choose",
         "when": {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
-            {
-              "op": "ref",
-              "name": "tax.us.2025.tax.total-tax"
-            }
-          ]
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line7-tentative-tax"
+          },
+          "right": 0
         },
-        "then": {
+        "then": 0,
+        "else": {
           "op": "choose",
           "when": {
-            "op": "compare",
-            "cmp": "lte",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.form6251.line7-tentative-tax"
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.tax.total-tax"
-            }
-          },
-          "then": 0,
-          "else": {
-            "op": "choose",
-            "when": {
-              "op": "all",
-              "args": [
-                {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
-                    }
-                  ]
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form6251.foreign-tax-credit-settled"
                 },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
-                      "version": "v1"
-                    },
-                    "value": "yes"
-                  }
-                }
-              ]
-            },
-            "then": {
-              "op": "choose",
-              "when": {
+                "right": 1
+              },
+              {
                 "op": "conditional_dependency_set",
                 "condition": true,
                 "members": [
                   {
                     "op": "ref",
-                    "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                    "name": "tax.us.2025.tax.total-tax"
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lte",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form6251.line7-tentative-tax"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.tax.total-tax"
+              }
+            },
+            "then": 0,
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
                   }
                 ]
               },
@@ -142,18 +149,17 @@
                   "name": "tax.us.2025.tax.total-tax"
                 }
               },
-              "else": 0
-            },
-            "else": {
-              "op": "block",
-              "code": "DEPENDENCY_ABSENT",
-              "missing": [
-                "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
-              ]
+              "else": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+                ]
+              }
             }
-          }
-        },
-        "else": 0
+          },
+          "else": 0
+        }
       }
     }
   },
@@ -162,6 +168,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.form6251.line7-tentative-tax",
+      "tax.us.2025.form6251.foreign-tax-credit-settled",
       "tax.us.2025.income-exclusions.no-form-2555-current-no",
       "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no"
     ]
@@ -176,5 +183,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 6251, line 11: what line 7 comes to above line 10, the regular tax. When there is tax to pay it waits for the amounts on Schedule 2, lines 1a to 1y, which raise line 10. It waits for the foreign tax credit too. Without Form 1116 that credit comes off both sides (lines 8 and 10) and changes nothing, because it is never more than the regular tax. Form 2555 needs a worksheet that is not worked out."
+  "notes": "Form 6251, line 11: what line 7 comes to above line 10, the regular tax. When there is tax to pay it waits for the amounts on Schedule 2, lines 1a to 1y, which raise line 10. Form 2555 needs a worksheet that is not worked out."
 }
