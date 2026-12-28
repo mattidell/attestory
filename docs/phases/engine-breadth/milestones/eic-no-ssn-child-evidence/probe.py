@@ -9,8 +9,8 @@ name) and runs each once through live_coordinate_run. Wages are 7000.
 A head of household return answers the head-of-household tests yes and answers
 the earned-income-credit not-married question no (the filer is married).
 Married filing separately adopts the separate-return spouse answers the
-published builder needs; the standard-deduction apart fact stays yes and is
-not the credit's separated-spouse test.
+published builder needs; the standard-deduction apart fact is yes only for
+``apart``, which it settles.
 
 ``apart`` and ``writing`` both record separated-spouse yes. The published
 question collapses the two statutory prongs into that one yes. ``no`` records
@@ -188,7 +188,7 @@ def build(key: str, content: Path = h.CONTENT) -> h.Acts:
             h._add(acts, "bundle-adoption", {"bundle": json.loads((content / "core_calculations.bundle.v4.json").read_text())})
         for fact in ("spouse-over-65", "spouse-blind", "standard-deduction.spouse-separate-condition"):
             acts = h.say(acts, P + fact, False, "ens-" + fact, content)
-        acts = h.say(acts, P + "mfs-lived-apart-all-year", "yes", "ens-mfs-apart", content)
+        acts = h.say(acts, P + "mfs-lived-apart-all-year", "yes" if sep == "apart" else "no", "ens-mfs-apart", content)
     if status_key == "mfj":
         for fact in ("spouse-over-65", "spouse-blind"):
             acts = h.say(acts, P + fact, False, "ens-" + fact, content)
@@ -365,7 +365,7 @@ def main() -> None:
         "wall_time_s": round(time.monotonic() - started, 1),
         "credit_equals_source": sum(1 for row in found.values() if row.get("credit_equals_source")),
         "errors": sum(1 for row in found.values() if "error" in row or "refusal" in row),
-        "mfs_standard_deduction_lived_apart": "yes on every married-filing-separately return; not the credit's separated-spouse test",
+        "mfs_standard_deduction_lived_apart": "yes only for apart, which it settles; a written separation is recorded on its own",
         "runs": {key: found[key] for key in todo},
     }
     text = json.dumps(body, indent=1, sort_keys=True) + "\n"

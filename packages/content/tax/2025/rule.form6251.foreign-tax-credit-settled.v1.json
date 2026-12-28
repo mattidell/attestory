@@ -94,12 +94,12 @@
           "op": "choose",
           "when": {
             "op": "compare",
-            "cmp": "eq",
+            "cmp": "lt",
             "left": {
               "op": "ref",
               "name": "tax.us.2025.foreign-tax.on-forms"
             },
-            "right": 0
+            "right": 0.5
           },
           "then": 1,
           "else": {

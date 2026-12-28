@@ -230,3 +230,29 @@ def test_a_separate_return_counts_the_spouses_boxes_only_when_the_person_says_so
     assert _run(MFS, born)[0]["form1040.line-12e"].get("value") == DEDUCTION[MFS]
     said = {**born, "standard-deduction.spouse-separate-condition": True}
     assert _run(MFS, said)[0]["form1040.line-12e"].get("value") == DEDUCTION[MFS] + 1600
+
+
+APART_ALL_YEAR = "mfs-lived-apart-all-year"
+
+
+def test_living_apart_all_year_answers_the_credits_question_too() -> None:
+    line = _run(MFS, {APART_ALL_YEAR: "yes"}, child={})[0]["form1040.line-27a"]
+    assert line["value"] == _run(MFS, {SEPARATED: "yes"}, child={})[0]["form1040.line-27a"]["value"] > 0
+
+
+def test_a_no_to_living_apart_all_year_still_asks_about_the_last_six_months() -> None:
+    line = _run(MFS, {APART_ALL_YEAR: "no"}, child={})[0]["form1040.line-27a"]
+    assert line["disposition"] == "blocked" and "Did you live apart from your spouse in one of these two ways?" in str(line)
+    assert _run(MFS, {APART_ALL_YEAR: "no", SEPARATED: "yes"}, child={})[0]["form1040.line-27a"]["value"] > 0
+
+
+def test_living_apart_all_year_and_not_the_last_six_months_disagree() -> None:
+    line = _run(MFS, {APART_ALL_YEAR: "yes", SEPARATED: "no"}, child={})[0]["form1040.line-27a"]
+    assert line["disposition"] == "blocked" and "can't all be right" in str(line)
+
+
+def test_an_all_year_answer_left_from_a_separate_return_does_not_count_for_another_status() -> None:
+    said = {MARRIED: "yes", FACT[HOH]: "yes"}
+    before = _run(HOH, said, child={})[0]["form1040.line-27a"]
+    assert before["disposition"] == "blocked"
+    assert _run(HOH, {**said, APART_ALL_YEAR: "yes"}, child={})[0]["form1040.line-27a"] == before

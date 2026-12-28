@@ -4851,7 +4851,7 @@
       "version": "v3"
     },
     {
-      "checksum": "253b48f25cca642f396a9da0a9fea9895ca7218b7f043a0f06e5688f7e5e645a",
+      "checksum": "6fabc40436a454665f849509246b3b2b3fd28e49c946ab350c240e926ee006d4",
       "id": "tax.us.2025.rule.eic-answer.separated-spouse",
       "version": "v3"
     },
@@ -5043,6 +5043,11 @@
     {
       "checksum": "bb77ca5560047e8c95e3b0d9d47dd3bf24205b1bd6c6391f0e829ca9584a8156",
       "id": "tax.us.2025.rule.eic.separated-spouse-answered-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "6e224020438911c2c8054e12cd16b5ab95f9e748e523302bf25a286c0816c3e1",
+      "id": "tax.us.2025.rule.eic.separated-spouse-effective",
       "version": "v1"
     },
     {
@@ -6821,7 +6826,7 @@
       "version": "v1"
     },
     {
-      "checksum": "531e11b5dd11773a9a9b7cbcc4ccf6796f410fcc27fbe17b0d1283018ee816c4",
+      "checksum": "13bc773d21f157f4e4a7c448df00dda29d049ed4d65f8e3f910f8cfab64a4e32",
       "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
       "version": "v1"
     },
@@ -7343,6 +7348,11 @@
     {
       "checksum": "b3e80dc73a12a3de45e0c278011cda49f2bb7f3746e826cafcb205e0f32a6ed2",
       "id": "tax.us.2025.rule.local-proceeds-answer-count",
+      "version": "v1"
+    },
+    {
+      "checksum": "eba8ab742da255cad3a221d10a82d38c6758aa34cb5bda5d364fb00f0b86d6ad",
+      "id": "tax.us.2025.rule.mfs-lived-apart-all-year-answered-yes",
       "version": "v1"
     },
     {
@@ -9393,7 +9403,7 @@
   ],
   "packages": [
     {
-      "checksum": "141e8cff46e01c151d7d43fdb0b93049b2893bfddb5d0cc39bfbfb388ba48d6e",
+      "checksum": "8aa024a63d95cb669a961fa2829902e49e5f62f9006657340b4cdc0385ae579c",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

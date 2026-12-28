@@ -350,6 +350,8 @@ pins down to asserted findings (origin `assertion`), deduplicated:
 - A shortcut contradicting children supersedes only the deciding children.
 - A proposed answer contradicting a proof supersedes the asserted answers
   the proof was derived from.
+- The filing status is superseded only when nothing else lies on that side. It
+  says which questions apply, not what the answer is.
 - When the opposite side reaches no single retractable answer, the preview
   marks the conflict `not_retractable` and names the evidence: a statement
   amount, a roster member, an aggregate of several members, a derived

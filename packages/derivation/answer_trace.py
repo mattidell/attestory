@@ -19,6 +19,7 @@ from packages.derivation.source_authority import SOURCE_COMPLETENESS_POSTURE
 from packages.kernel.findings import FindingState
 
 _POSTURES = ("tax.us.2025.posture.ordinary-defaults", SOURCE_COMPLETENESS_POSTURE)
+_FILING_STATUS = "tax.us.2025.filing-status"
 
 
 @dataclass(frozen=True)
@@ -144,6 +145,11 @@ def trace(
 
     for finding_id in finding_ids:
         walk(finding_id)
+
+    # The filing status says which questions apply. It decides only when nothing else does.
+    status = {fid for fid in answers if str(state.findings[fid]["fact_id"]).partition("|")[0] == _FILING_STATUS}
+    if evidence or answers - status:
+        answers -= status
 
     amounts = [fid for fid, (kind, _) in evidence.items() if kind != "retraction_refused"]
     if len(amounts) > 1:
