@@ -1342,8 +1342,11 @@ Each item is its own reviewed change, and each gets a logic review.
      said they lived apart all year, that is a yes, so the app no longer asks. If they say yes to the
      first and no to the second, the credit waits and says the answers can't both be right.
      Decided provisionally:
-     - "No, not all year" settles nothing. The last six months, or a legal separation, is enough
-       for the credit, so it still asks.
+     - "No, not all year" settles nothing. The last six months, or a legal separation and living
+       apart at the end of the year, is enough for the credit, so it still asks.
+     - Recording an answer that disagrees offers to replace the other one. It offered to remove the
+       filing status too, here and when an age answer disagreed with a date of birth. The status
+       says which question applies, so now it stays.
      - The all-year answer counts only on a separate return, the only one its question is for. One
        left over from before the filing status changed says nothing.
      - The other direction isn't used: "not the last six months either" means "not all year". That

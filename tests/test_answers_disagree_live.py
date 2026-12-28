@@ -26,19 +26,21 @@ NO_NUMBER, FOR_WORK, FOR_EIC = "odc.taxpayer-tin", "senior-deduction.taxpayer-va
 SPOUSE_NONE, SPOUSE_EIC = "odc.spouse-tin", "eic.spouse-valid-ssn"
 
 
-def _return(answers: Answers, status: str = "single") -> Return:
+def _return(answers: Answers, status: str = "single", *, wages: int = 90000, child_listed: bool = True,
+            born: str = "1985-06-15") -> Return:
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
-    r.member("w2", "w2.box1-wages", keys, 90000)
+    r.member("w2", "w2.box1-wages", keys, wages)
     r.member("w2-box2", "w2.box2-withholding", keys, 0)
-    child = {"child": r.entity("child", "eic-child", "Demo child")}
-    r.member("eic.child-roster", "eic.child.relationship", child, "yes")
-    r.answer("birth-date.child", "2015-06-15", child)
+    if child_listed:
+        child = {"child": r.entity("child", "eic-child", "Demo child")}
+        r.member("eic.child-roster", "eic.child.relationship", child, "yes")
+        r.answer("birth-date.child", "2015-06-15", child)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
-    r.answer("birth-date.taxpayer", "1985-06-15")
+    r.answer("birth-date.taxpayer", born)
     if status == "married_filing_jointly":
-        r.answer("birth-date.spouse", "1985-06-15")
+        r.answer("birth-date.spouse", born)
     for fact, value in answers:
         r.answer(fact, value)
     return r
@@ -51,8 +53,8 @@ def _core() -> AdoptedPackage:
     return AdoptedPackage(package, validate_package(package, corpus, schemas).resolved_members, schemas)
 
 
-def _preview(recorded: Answers, submitted: Answers) -> dict[str, Any]:
-    acts = [dict(act) for act in ro.materialize(_return(recorded + submitted).person(), record_settings=False)]
+def _preview(recorded: Answers, submitted: Answers, status: str = "single", **more: Any) -> dict[str, Any]:
+    acts = [dict(act) for act in ro.materialize(_return(recorded + submitted, status, **more).person(), record_settings=False)]
     first = P + submitted[0][0] + "|"
     [cut] = [i for i, act in enumerate(acts) if str((act["payload"].get("finding") or {}).get("fact_id")).startswith(first)]
     return preview_supersession(acts[:cut], _core(), acts[cut:])
@@ -73,6 +75,26 @@ def test_an_answer_that_contradicts_the_record_replaces_it_once_confirmed(
 def test_answers_that_contradict_each_other_are_not_recorded_together() -> None:
     preview = _preview((), ((NO_NUMBER, "no"), (FOR_WORK, "yes")))
     assert preview["supersede"] == [] and preview["not_retractable"]
+
+
+ALL_YEAR, SEPARATED, AGE = "mfs-lived-apart-all-year", "eic.separated-spouse", "eic.age-25-under-65"
+
+
+@pytest.mark.parametrize(("status", "recorded", "submitted", "replaced"), [
+    ("married_filing_separately", ((ALL_YEAR, "yes"),), ((SEPARATED, "no"),), {ALL_YEAR}),
+    ("married_filing_separately", ((SEPARATED, "no"),), ((ALL_YEAR, "yes"),), {SEPARATED}),
+    ("head_of_household", ((ALL_YEAR, "yes"),), ((SEPARATED, "no"),), set()),
+    ("single", (), ((AGE, "yes"),), {"birth-date.taxpayer"}),
+    ("married_filing_jointly", (), ((AGE, "yes"),), {"birth-date.taxpayer", "birth-date.spouse"}),
+])
+def test_the_filing_status_is_not_replaced_when_it_only_says_which_question_applies(
+    status: str, recorded: Answers, submitted: Answers, replaced: set[str],
+) -> None:
+    # Only someone with no child is asked their age for the credit, and these two are too old for it.
+    more = {"wages": 7000, "child_listed": False, "born": "1950-06-15"} if submitted[0][0] == AGE else {}
+    preview = _preview(recorded, submitted, status, **more)
+    assert {row["fact_type"]["id"].removeprefix(P) for row in preview["supersede"]} == replaced
+    assert preview["not_retractable"] == []
 
 
 TERRITORY = "ctc.no-puerto-rico-or-4563-exclusion"

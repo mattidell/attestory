@@ -144,10 +144,11 @@ def run(core: Any, acts: h.Acts, key: str) -> dict[str, Any]:
         pins += [inner for pin in pins for inner in effective_pins.get(str(pin.get("id") or ""), [])]
         asked[label] = bool(rows) and any(str(pin.get("id") or "") in ids for pin in pins)
     # An "-effective" finding nobody needs stays unanswered. A rule that needs one is listed itself.
+    # Answers that disagree are always listed.
     blocked = sorted({
         str(row.get("artifact_id")).removeprefix(P + "rule.") + ":" + str(row.get("code"))
         for row in report.get("dispositions") or [] if row.get("disposition") == "blocked"
-        and not str(row.get("artifact_id")).endswith("-effective")
+        and not (str(row.get("artifact_id")).endswith("-effective") and row.get("code") == "DEPENDENCY_ABSENT")
     })
     missing = sorted({
         str(item)
