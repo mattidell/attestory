@@ -349,3 +349,47 @@ def test_no_taxable_scholarship_is_assumed_on_record() -> None:
 def test_a_taxable_scholarship_is_earned_for_a_dependents_standard_deduction(wages: int, scholarship: int, deduction: int) -> None:
     model = _model(wages, (), {CLAIMABLE: "yes", TAXABLE: scholarship}, born="2004-06-15")
     assert _line(model, "form1040.line-12e")["value"] == deduction
+
+
+@pytest.mark.parametrize("said", [
+    {TAXABLE: 1500}, {STUDENT: "yes"}, {"form8880.taxpayer-not-student": "no"},
+])
+def test_an_answer_that_says_the_person_was_in_college_asks_who_was(said: dict[str, Any]) -> None:
+    line = _line(_model(60000, (), said), "form1040.line-29")
+    assert line["value"] is None and line["says"][0].startswith(EVERYONE)
+    assert _both(_model(60000, (), said, everyone=True)) == (0, 0)
+    # A listed student answers it, and there is no credit over the income limit.
+    assert _both(_model(60000, (_student(0, None, None),), said)) == (0, 0)
+    assert _both(_model(95000, (), said)) == (0, 0)
+
+
+def test_a_spouses_answer_counts_only_on_a_joint_return() -> None:
+    said = {"form8880.spouse-not-student": "no"}
+    assert _both(_model(60000, (), said)) == (0, 0)
+    assert _line(_model(60000, (), said, status="married_filing_jointly"), "form1040.line-29")["says"][0].startswith(EVERYONE)
+
+
+def test_answers_that_say_nobody_was_in_college_ask_nothing() -> None:
+    assert _both(_model(60000, (), {TAXABLE: 0, STUDENT: "no", "form8880.taxpayer-not-student": "yes"})) == (0, 0)
+
+
+def test_the_part_that_only_reduces_tax_does_not_wait_when_no_tax_is_left() -> None:
+    care = {"form2441.expenses": 3000, "form2441.others-unable-to-care": 1}
+    model = _model(17000, (), {STUDENT: "yes", **care})
+    assert _line(model, "schedule3.line-2")["value"] == 126
+    for line, amount in (("schedule3.line-3", 0), ("schedule3.line-8", 126), ("form1040.line-24", 0)):
+        assert _line(model, line) == {"value": amount, "says": []}
+    # The part that is paid back does not need any tax.
+    assert _line(model, "form1040.line-29")["says"][0].startswith(EVERYONE)
+
+
+def test_with_no_tax_at_all_the_credits_above_are_not_waited_for_either() -> None:
+    model = _model(10000, (), {STUDENT: "yes", "form2441.expenses": 3000})
+    assert _line(model, "schedule3.line-3") == {"value": 0, "says": []}
+
+
+def test_with_nothing_assumed_about_the_list_it_is_asked_about_first() -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "form8863.student-roster", "value": "off"}]}}
+    model = _model(60000, (), {STUDENT: "yes", CLAIMABLE: "yes", **off})
+    for line in ("form1040.line-29", "schedule3.line-3"):
+        assert _line(model, line)["says"][0].startswith(EVERYONE)

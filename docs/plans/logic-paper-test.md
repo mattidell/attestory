@@ -1377,8 +1377,35 @@ Each item is its own reviewed change, and each gets a logic review.
      - On a joint return, one spouse's credit can use up the tax that is left. The other is still
        asked, though the answer changes nothing. Few returns are that close to the limit.
      - *Planned:* what else was put into a retirement plan is still asked when no tax is left.
-     - *Planned:* a taxable scholarship entered with nobody on the list of students suggests that
-       someone was in college. The app assumes nobody was.
+     - *Fixed* below: a taxable scholarship entered with nobody on the list of students suggests
+       that someone was in college. The app assumed nobody was.
+   - *Nobody listed in college. Built.* With an empty list of students the app assumed nobody was
+     in college, unless a grown child was claimed. An answer about the person who files can say
+     otherwise: a taxable scholarship, or a yes to being a full-time student for the education
+     credit or the retirement savings credit. With one of those and nobody listed, both education
+     credits now wait and ask "Have you listed everyone on your 2025 return who was in college?"
+     Decided provisionally:
+     - It is the question a claimed grown child already raises, under the same conditions: not over
+       the income limit, on a separate return, or for someone a parent claims.
+     - A spouse's answer counts only on a joint return.
+     - Once one student is listed, nothing more is asked, even if it is someone else, while lists
+       are assumed complete.
+     - The full-time student questions also count farm training, which has no college costs.
+     - With such an answer, the education credit that only reduces tax is $0 without the list when
+       no tax is left for it. The one that can be paid back still waits. *Planned:* the same when a
+       claimed grown child raises the question.
+     - The retirement savings credit takes the tax the education credits leave, so it waits for the
+       list too, unless there is none.
+     - On a joint return the taxable scholarship is one amount for both. It stays when the return
+       becomes one person's, and still counts as evidence, since nothing says whose it was.
+     - A taxable scholarship also stops that credit's assumption that nobody was a student. Only the
+       person's own or their spouse's goes on this return.
+       On a joint return, once one of the two says they were a student, the scholarship is taken to
+       be theirs, and the other is assumed not to have been one, on record.
+     - The list is asked about even when no education credit could be paid back and there is no tax.
+       Knowing that takes answers about support and living parents, which are asked only once a
+       student is listed. One question about the list is fewer.
+     - A scholarship can leave no costs to claim. The app can't tell until the student is listed.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1937,6 +1964,10 @@ Each item is its own reviewed change, and each gets a logic review.
   The review found that the first draft let a former spouse's answer explain the student on a
   return for one person, and asked when no tax was left. Stopping an assumption adds a question, so
   it needs the same care as any question: is it about someone on this return, and can it matter?
+- **Step 6, nobody listed in college.** Evidence runs both ways. The topic before used the list of
+  students against an assumption about the person who files. This one uses the answers about the
+  person against an assumption about the list. When one fact makes an assumption unlikely, check
+  the pair the other way round too.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -30,7 +30,7 @@ Model = dict[str, Any]
 def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born: str | None = "1985-06-15",
            ira: int | None = None, plans: tuple[tuple[int | None, str | None], ...] = ((0, None),),
            spouse_born: str = "1985-06-15", students: int = 0, grown_child: bool = False,
-           relative: str | None = None) -> Model:
+           relative: str | None = None, roster_confirmed: bool = True) -> Model:
     """``plans``: for each Form W-2, its plan pay in box 12 and whether it is the spouse's. The first has the wages."""
     r = Return()
     for index, (plan, spouses) in enumerate(plans):
@@ -61,6 +61,8 @@ def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born:
         r.member("form8863.student-roster", "form8863.student.tuition", keys, 4000)
         for fact, value in (("scholarships", 0), ("in-first-four-years", "yes")):
             r.answer("form8863.student." + fact, value, keys)
+    if not students and roster_confirmed:
+        r.none("form8863.student-roster")
     if grown_child:
         keys = {"child": r.entity("child", "eic-child", "Demo child")}
         r.member("eic.child-roster", "eic.child.relationship", keys, "yes")
@@ -302,6 +304,7 @@ def test_a_relative_who_is_not_claimed_is_not_the_student() -> None:
 @pytest.mark.parametrize(("wages", "more"), [(10000, {}), (35000, {TAKEN: 1000}), (35000, {TAKEN: 1500})])
 def test_being_a_student_is_not_asked_when_there_is_no_credit_either_way(wages: int, more: dict[str, Any]) -> None:
     """No tax for the credit to reduce, or as much taken out as was put in. The same with nothing assumed."""
+    assert _line(_model(wages, {MINE: 1000, COLLEGE: "yes", **more}, roster_confirmed=False)) == {"value": 0, "says": []}
     for answers in ({COLLEGE: "yes"}, OFF, {**OFF, COLLEGE: "yes"}):
         assert _line(_model(wages, {MINE: 1000, **answers, **more})) == {"value": 0, "says": []}
     assert _asks(_model(35000, {MINE: 1000, COLLEGE: "yes", TAKEN: 900})) == [ASKS_ME]
@@ -313,3 +316,25 @@ def test_with_nothing_assumed_the_tax_is_settled_before_being_a_student_is_asked
     [asked] = _asks(_model(35000, {**unanswered, MINE: 1000}))
     assert asked.startswith("Does anything else you have count differently for the alternative minimum tax")
     assert _line(_model(35000, {**unanswered, MINE: 1000, STUDENT: "no"})) == {"value": 0, "says": []}
+
+
+def test_someone_who_was_in_college_is_asked_about_the_list_first() -> None:
+    """The education credit comes first, and this one takes the tax that is left."""
+    [asked] = _asks(_model(35000, {MINE: 1000, COLLEGE: "yes"}, roster_confirmed=False))
+    assert asked.startswith("Have you listed everyone on your 2025 return who was in college")
+
+
+def test_the_list_is_not_waited_for_when_the_credits_before_it_leave_no_tax() -> None:
+    care = {"form2441.expenses": 3000, "form2441.others-unable-to-care": 1}
+    assert _line(_model(17000, {MINE: 1000, COLLEGE: "yes", **care}, roster_confirmed=False)) == {"value": 0, "says": []}
+
+
+def test_a_taxable_scholarship_says_that_the_person_or_their_spouse_was_a_student() -> None:
+    said = {"schedule1.taxable-scholarships": 1000}
+    assert _asks(_model(35000, {MINE: 1000, **said})) == [ASKS_ME]
+    # A listed child is no reason to doubt it: a dependent's scholarship goes on their own return.
+    assert _asks(_model(35000, {MINE: 1000, **said}, students=1, grown_child=True)) == [ASKS_ME]
+    assert _line(_model(35000, {MINE: 1000, "schedule1.taxable-scholarships": 0}))["value"] == 100
+    both = {MINE: 1000, THEIRS: 1000, **said}
+    assert set(_asks(_model(60000, both, status="married_filing_jointly"))) == {ASKS_ME, ASKS_SPOUSE}
+    assert _line(_model(60000, {**both, SPOUSE_STUDENT: "no"}, status="married_filing_jointly"))["value"] == 100

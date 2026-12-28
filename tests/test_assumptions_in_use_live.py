@@ -25,6 +25,8 @@ SAID_BY = {
     "ctc.no-puerto-rico-or-4563-exclusion": "ctc.puerto-rico-income-excluded",
     "eic.not-claimable-as-dependent": "standard-deduction.can-be-claimed-as-dependent",
     "sli-scope.not-claimed-as-dependent": "standard-deduction.can-be-claimed-as-dependent",
+    # Someone who was a student is asked whether the list of students is complete.
+    "form8880.taxpayer-not-student": "form8863.student-roster",
 }
 
 
@@ -40,9 +42,11 @@ def _run(r: Return | None = None, **answers: Any) -> tuple[dict[str, tuple[Any, 
     assert saved["outcome"] == "success", saved
     model = saved["model"]
     lines = {s["field"]["id"]: (s["resolved"]["disposition"], s["resolved"].get("value")) for s in model["sections"]}
-    nodes = [node for node in model["assumptionTree"]["nodes"].values() if node["assumed"]]
-    assumed = {name.removeprefix(P) for node in nodes
+    nodes = model["assumptionTree"]["nodes"].values()
+    assumed = {name.removeprefix(P) for node in nodes if node["assumed"]
                for name in (node["node"], *(item["source"] for item in node["assumed"]))}
+    # A list taken to be complete is an assumption too.
+    assumed |= {closed["family"].removeprefix(P) for node in nodes for closed in node.get("postureClosedFamilies", ())}
     return lines, assumed
 
 

@@ -6921,13 +6921,18 @@
       "version": "v1"
     },
     {
-      "checksum": "110311944f651710d64a0ea056c3f8fd42f096a036b2ef826c9ef3d54a30442a",
+      "checksum": "bb4ed78cdca062346cc1cea00a5aa824300561d8cec71ea4e2dbc76a6c269ecf",
       "id": "tax.us.2025.rule.form8863.credit-possible",
       "version": "v1"
     },
     {
       "checksum": "c4a0c65ebd29aaf92eb9cfd24965a3b3f3353ee8726c513375a4fbcfbdf20c6a",
       "id": "tax.us.2025.rule.form8863.filer-claimed",
+      "version": "v1"
+    },
+    {
+      "checksum": "2c27844ddf63d3b89fb84c0c96fce62d97ebc0840e6a9588e492d74e6852910d",
+      "id": "tax.us.2025.rule.form8863.filer-likely-student",
       "version": "v1"
     },
     {
@@ -7131,7 +7136,7 @@
       "version": "v1"
     },
     {
-      "checksum": "725274d326d23cc6ad2369ee3504f0c636285c8517b8f547f27133c26304c090",
+      "checksum": "83445cd2efbdd7a161e696864ccaab970bced36bc4867396389720e88a0f257d",
       "id": "tax.us.2025.rule.form8880.spouse-line6",
       "version": "v1"
     },
@@ -7161,7 +7166,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0f92693b62e35d7e9706753930e39400cf369921cbd2fb9b96216a67ec0cf994",
+      "checksum": "3d8be8bf33dc7bd80a6280a3ab7cad99ec41f27d942fd098581948a516980638",
       "id": "tax.us.2025.rule.form8880.spouse-student-in-doubt",
       "version": "v1"
     },
@@ -7176,7 +7181,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0be912fd6d945f32996c18359f0848be32902245b15eba62672a80a9ed100eb7",
+      "checksum": "ac7002933956c268279142660e64e9ebc8943cd53d366d794371b9e9dd69b39b",
       "id": "tax.us.2025.rule.form8880.taxpayer-line6",
       "version": "v1"
     },
@@ -7206,7 +7211,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f4085f802bc26a49778c00b151bbd850fd5199b89e21b2508bc51b3e13717ba3",
+      "checksum": "c5e33c4f7ec6460221d6d7cf05b2118e40a6b8706c6cc6b5d94d38bc2b1c5251",
       "id": "tax.us.2025.rule.form8880.taxpayer-student-in-doubt",
       "version": "v1"
     },
@@ -8181,6 +8186,11 @@
       "version": "v1"
     },
     {
+      "checksum": "6321694deb22b88a58af080729d2d069228822b2dc9b6cff303966789d9721b4",
+      "id": "tax.us.2025.rule.schedule1.taxable-scholarships-positive",
+      "version": "v1"
+    },
+    {
       "checksum": "5025ae7d83997aee405a8fdd05581f5eea5949f6a8590447c83cfb637386950d",
       "id": "tax.us.2025.rule.schedule1a-line13",
       "version": "v1"
@@ -8276,7 +8286,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2164e262b106290e3517c55309e409281b6f263d0fa988c995f839a23ff93a18",
+      "checksum": "d0d7cadcbcad8f0bce33b01ab9386059eceab41cf031846b75f7fa39ead621b6",
       "id": "tax.us.2025.rule.schedule3-line3",
       "version": "v1"
     },
@@ -9443,7 +9453,7 @@
   ],
   "packages": [
     {
-      "checksum": "4ce80ba609fc7bbccc2d0c14e8af6e42bb54b5e110c5e6f0ae8f48f028ff122a",
+      "checksum": "c5bdfbe3a508f60115c007f57473509f147ebf4c3d02f6da6ffdb0fb7a7b9111",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

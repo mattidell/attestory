@@ -55,26 +55,55 @@
           "op": "all",
           "args": [
             {
-              "op": "all",
+              "op": "any",
               "args": [
                 {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
+                  "op": "all",
+                  "args": [
                     {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.filer-is-a-student"
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule1.taxable-scholarships-positive"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule1.taxable-scholarships-positive"
+                      },
+                      "right": 1
                     }
                   ]
                 },
                 {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.filer-is-a-student"
-                  },
-                  "right": 1
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.filer-is-a-student"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.filer-is-a-student"
+                      },
+                      "right": 1
+                    }
+                  ]
                 }
               ]
             },
@@ -132,7 +161,7 @@
                   },
                   {
                     "op": "compare",
-                    "cmp": "eq",
+                    "cmp": "lte",
                     "left": {
                       "op": "ref",
                       "name": "tax.us.2025.form8863.students-on-list"
@@ -158,5 +187,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when the record suggests this person was a student and they have not answered for Form 8880, so it can not be assumed that they were not. So does a listed student who can only be the person who files or their spouse. On a joint return, one listed student says nothing more once the other one has said it was them."
+  "notes": "1 when the record suggests this person was a student and they have not answered for Form 8880, so it can not be assumed that they were not. So does a listed student who can only be the person who files or their spouse. A taxable scholarship does too, because only their own goes on this return. On a joint return, one student says nothing more once the other one has said it was them."
 }
