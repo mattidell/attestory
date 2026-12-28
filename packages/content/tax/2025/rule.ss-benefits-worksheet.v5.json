@@ -2166,14 +2166,28 @@
       },
       {
         "condition": {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.ssa1099.box5-net-benefits",
-            "op": "count",
-            "source_set": "tax.us.2025.ssa1099.benefits"
-          },
-          "op": "compare",
-          "right": 0
+          "op": "all",
+          "args": [
+            {
+              "cmp": "gt",
+              "left": {
+                "name": "tax.us.2025.ssa1099.box5-net-benefits",
+                "op": "count",
+                "source_set": "tax.us.2025.ssa1099.benefits"
+              },
+              "op": "compare",
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.social-security.line6a"
+              },
+              "right": 0
+            }
+          ]
         },
         "members": [
           {
@@ -2241,6 +2255,15 @@
               "source_set": "tax.us.2025.ssa1099.benefits"
             },
             "op": "compare",
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.social-security.line6a"
+            },
             "right": 0
           },
           {

@@ -1308,7 +1308,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The question covers both a left-out amount (line 45) and a housing deduction (line 50), which
        goes on Schedule 1, line 24j. The totals for both places wait on it.
      - Someone who files the form can't take the earned income credit, so that is $0 at once.
-     Fixed on the way: taxable Social Security, line 6b, waited for income even with no benefits.
+     Fixed on the way: taxable Social Security, line 6b, waited for income even with no benefits, or
+     with all of them paid back.
      It is $0 at once now. That settled the line on 474 saved returns.
      Left open:
      - *Planned:* some income from American Samoa (Form 4563) and Puerto Rico isn't taxed either.
