@@ -246,7 +246,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Answered on a married filing separately or head of household return with a qualifying child. Yes if you were not married at the end of 2025; or, if married, you did not share a principal residence with your spouse for the last 6 months of 2025, or you were legally separated under state law under a written separation agreement or decree of separate maintenance and lived apart from your spouse at the end of 2025. No means you were married and neither applies, so the credit is $0 (2025 Form 1040 instructions, line 27a Step 3 questions 3-5). Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "A married person with a qualifying child lived apart from their spouse: no shared principal residence for the last 6 months of 2025, or legally separated under state law by a written separation agreement or decree of separate maintenance and living apart at the end of 2025. No means neither, so the earned income credit is $0 (2025 Form 1040 instructions, line 27a, Step 3 questions 4 and 5). Whether the person was married is a separate answer.",
       "value_schema": {
         "enum": [
           "yes",

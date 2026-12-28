@@ -168,7 +168,7 @@ def test_a_dependent_relative_is_enough_beside_a_child_who_lived_elsewhere() -> 
 def test_a_married_head_of_household_still_answers_the_credits_own_question() -> None:
     """Head of household can treat a married person as unmarried; the earned income credit doesn't."""
     lines, says = _run(HOH, {MARRIED: "yes"}, child={})
-    assert "value" not in lines["form1040.line-27a"] and any("separated-spouse rule" in s for s in _sentences(lines))
+    assert "value" not in lines["form1040.line-27a"] and any("Did you live apart from your spouse" in s for s in _sentences(lines))
     assert _run(HOH, {MARRIED: "yes", SEPARATED: "yes"}, child={})[0]["form1040.line-27a"]["value"] > 0
 
 

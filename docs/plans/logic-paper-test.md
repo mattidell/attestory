@@ -337,8 +337,8 @@ Each item is its own reviewed change, and each gets a logic review.
        lived somewhere else, or when the person says they shared a home with their spouse
        in the last 6 months of 2025. "No" stops the status and says so.
      - A head of household is assumed to be unmarried, so the earned income credit
-       doesn't ask. "I am married" brings back its questions: about a separated spouse
-       with a counted child, and about being unmarried without one. Being treated as
+       doesn't ask. "I am married" asks whether they lived apart, with a counted child, and makes
+       the credit $0 without one. Being treated as
        unmarried for the status doesn't carry over to the credit.
      - A listed relative who fails a dependent test is named with the answer that fails.
      - Married filing separately is no longer asked whether the spouse had no income and
@@ -1221,7 +1221,11 @@ Each item is its own reviewed change, and each gets a logic review.
        law asks it only with a child.
      - "We shared a home", with nothing about being married, asks whether they were married. It
        isn't taken as proof, though that answer only fits a married person.
+     - An answer recorded only under the retired question is not carried over. A "no, I was
+       married" there becomes an assumed "not married", on record, and the credit with it. There
+       is no released version to upgrade from; one would need the answer moved.
      - A fact nobody could answer, left from an old rule format, is gone.
+     The question about living apart no longer also asks whether the person was married.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1743,7 +1747,11 @@ Each item is its own reviewed change, and each gets a logic review.
   Read a fact where what it changes enters the return, not where it adds up. The other three asked whether something existed when the
   line needed how much. Zero answers both.
 - **Step 6, whether a head of household was married.** Two facts that are each other's opposite
-  are one fact. They were kept apart because the form asks at two steps, in two forms of words.
+  are one fact. The form asks the same thing at two steps, in the same words. The app had turned
+  one of them around. The question about living apart had the same trouble inside it: its yes
+  included "not married", so "I was not married" and "no" to living apart could both be on
+  record and disagree. It now asks only about living apart, which means nothing for someone
+  who was not married.
   The assumption showed it: each had its own default and the same sentence for it. Where two
   assumptions read alike, look for one fact.
 

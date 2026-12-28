@@ -1566,7 +1566,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c02d5e2015602bd7507ff897f331be9a1b18c3dacc56a7a92fbfbd9c887e717d",
+      "checksum": "c3c470e027d2971d933a41be0286d248cd414a43ea0cc35ae2b0cd046cb6acde",
       "id": "tax.us.2025.eic-child-roster.vocabulary",
       "version": "v1"
     },
@@ -2726,7 +2726,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ad82f138b3815b0c394248d2d598cbcdf733ca9d6d25aaa0ebb4253d06f0878c",
+      "checksum": "e2023687e82cfac931af6e8fbb6a508a8593a7795f4d786f47388dfff065e72c",
       "id": "tax.us.2025.input-question.eic-separated-spouse",
       "version": "v1"
     },
@@ -4891,7 +4891,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a95bb4b4d873ed7d711e21da639f736f7659e9504bbdb2feac366c89fc8cd6bf",
+      "checksum": "bb77ca5560047e8c95e3b0d9d47dd3bf24205b1bd6c6391f0e829ca9584a8156",
       "id": "tax.us.2025.rule.eic.separated-spouse-answered-no",
       "version": "v1"
     },
