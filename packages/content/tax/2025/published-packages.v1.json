@@ -91,7 +91,7 @@
       "version": "v1"
     },
     {
-      "checksum": "028db9ae139f9177ad076f758dc1a871af147f5ba1264226d07d29b7c9d4577b",
+      "checksum": "652b5332876304dc32f603ca99649d95bfa3f0e155aef9cc44fad56176f3c356",
       "id": "tax.us.2025.answer-explanation.sch8812-line2b-form-2555-amount-present",
       "version": "v1"
     },
@@ -6356,7 +6356,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1fef437c529609e76e14b95cac1b4d16feb2f1fbb44327bb8f0ec02053b52f41",
+      "checksum": "0fdca43a200fbe38fe0584ffc011569fc348ff6a1b3514a134cf9d4cfbc2913a",
       "id": "tax.us.2025.rule.form1040-line27a",
       "version": "v1"
     },
@@ -7961,7 +7961,7 @@
       "version": "v1"
     },
     {
-      "checksum": "50f8c13f0f84f5dcbbc6a88e16b5368ca5ebedc9f9855f489af1eeb5473b61a8",
+      "checksum": "010a45737e550d50ce3783befcc93b3e8e22202722d658bec1a58e6531fe3d44",
       "id": "tax.us.2025.rule.schedule1-line25",
       "version": "v1"
     },
@@ -8556,7 +8556,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2b72423ed9aa9d1f1f71d694ba4b83206a5366fb7d1ae4f35c9b3f34b1e7914f",
+      "checksum": "c19b655aa91a2b95b596c6ef642ed60ce8e4a3834a36447fc55b7f07fab5e011",
       "id": "tax.us.2025.rule.ss-benefits-worksheet",
       "version": "v5"
     },

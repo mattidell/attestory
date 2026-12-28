@@ -41,8 +41,9 @@ QUESTION_2B = ("Were both Form 2555 amounts absent for you and, if filing jointl
                "Check line 45 (net foreign earned income and housing exclusions) and line 50 (housing deduction).")
 QUESTION_TERRITORY = ("Were excluded Puerto Rico income and amounts on Form 4563 line 15 both absent "
                       "for you and, if filing jointly, your spouse in 2025?")
-AMOUNT_REVIEW = ("You said Form 2555 leaves out income you or your spouse earned abroad. This return doesn't "
-                 "work out that amount or the tax on the rest. If that is wrong, change the answer.")
+AMOUNT_REVIEW = ("You said Form 2555 has an amount: income you or your spouse earned abroad that is left out, or a "
+                 "housing deduction. This return doesn't work those out, or the tax on the rest. If that is wrong, "
+                 "change the answer.")
 AMOUNT_REVIEW_PROMPT = "Review your recorded answer about Form 2555 amounts."
 AMOUNT_REVIEW_ID = P + "answer-explanation.sch8812-line2b-form-2555-amount-present"
 QUESTION_ROUTES = {

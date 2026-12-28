@@ -1300,14 +1300,20 @@ Each item is its own reviewed change, and each gets a logic review.
      neither. It showed their full income, and a tax worked out on it, with no warning. Now, when
      Form 2555 is on record, the page asks whether it has an amount. With one, Schedule 1, line 9,
      waits, and so does everything after it. With none, nothing waits.
-     Ten saved returns with an amount now wait. Three that file the form with none no longer do.
+     Saved returns with an amount on the form now wait. Those that file it with none no longer do.
      Decided provisionally:
      - The question is the one the child tax credit already asked. It is read where the income
        comes off, and the special case in the alternative minimum tax is gone.
      - The app doesn't work out the amount.
+     - The question covers both a left-out amount (line 45) and a housing deduction (line 50), which
+       goes on Schedule 1, line 24j. The totals for both places wait on it.
+     - Someone who files the form can't take the earned income credit, so that is $0 at once.
+     Fixed on the way: taxable Social Security, line 6b, waited for income even with no benefits.
+     It is $0 at once now. That settled the line on 474 saved returns.
      Left open:
-     - *Planned:* Form 4563 and Puerto Rico income are left out of income the same way. Their
-       answers are read only by a few credits and deductions.
+     - *Planned:* some income from American Samoa (Form 4563) and Puerto Rico isn't taxed either.
+       Those answers are read only by a few credits and deductions, and nothing asks whether the
+       wages entered already leave that income out.
    - The rest, most-asked first.
 
 ### Logic reviews

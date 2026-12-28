@@ -1,5 +1,5 @@
 {
-  "explanation": "You said Form 2555 leaves out income you or your spouse earned abroad. This return doesn't work out that amount or the tax on the rest. If that is wrong, change the answer.",
+  "explanation": "You said Form 2555 has an amount: income you or your spouse earned abroad that is left out, or a housing deduction. This return doesn't work those out, or the tax on the rest. If that is wrong, change the answer.",
   "fact_type": {
     "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
     "version": "v1"

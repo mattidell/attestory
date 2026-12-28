@@ -9,7 +9,8 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.eic.eligibility-result"
+    "tax.us.2025.income-exclusions.no-form-2555-current-no",
+    "tax.us.2025.eic.no-unsupported-situations-current-yes"
   ],
   "pins": [
     {
@@ -21,14 +22,56 @@
   ],
   "when": true,
   "value": {
-    "op": "ref",
-    "name": "tax.us.2025.eic.eligibility-result"
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.income-exclusions.no-form-2555-current-no"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.eic.no-unsupported-situations-current-yes"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.eic.eligibility-result"
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.eic.eligibility-result"
+      },
+      "else": 0
+    }
   },
   "publishes": "tax.us.2025.payments.line27a",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.eic.eligibility-result"
+      "tax.us.2025.income-exclusions.no-form-2555-current-no",
+      "tax.us.2025.eic.no-unsupported-situations-current-yes"
     ]
   },
   "citations": [
@@ -37,5 +80,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040 line 27a: the earned income credit."
+  "notes": "Form 1040, line 27a: the earned income credit. $0 for someone who files Form 2555, before income is known."
 }

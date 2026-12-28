@@ -26,7 +26,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ss-benefits-worksheet",
-  "notes": "2025 Form 1040 Social Security Benefits Worksheet (keep for your records), lines W1–W18. Component-level pins for lines 1z, 2b, 3b, 4b, 5b (absent), 7a, 8, 2a, and the Schedule 1 adjustments on lines 11 through 20, 23 and 25. Never reads line 9, AGI, taxable income, or a result containing line 6b. MFS living arrangement is required only for married filing separately and is never inferred from filing status. Half and 85% rates use bracket_fold over rate parameters; min uses choose. Rounding uses the project convention. One rule, one producer, two declared routes. Form 1040 line 6b must not publish until the current SSA-1099 source family has been confirmed complete: the worksheet computes the taxable portion of the benefits actually recorded, so a return whose benefit set is not yet closed has no line 6b answer to give, empty or otherwise. That is why require_closed is unconditional here. Once the family is closed the two routes are decided by count over the family's own member fact type. On the count == 0 route the authority for the published zero is the closure attestation taken together with zero current members - never mere emptiness - plus no-rrb-or-foreign-social-benefit-resolved, the return's only committed statement that Form 1040 line 6's universe and this narrow statement family coincide; without it a zero here would substitute a narrow family's closure for a broader line's authority. The zero-member component has no finding of its own and is carried by the absence of any member pin together with the pinned version of this rule, whose value branch demands count == 0. The other 22 scope declarations are worksheet-internal: at line 6a = 0 the worksheet's own value reduces to zero for every filing status and every income vector, so they cannot change the answer and must not gate it. Those 22 symbols, and only those 22, are therefore an ADR-0037 conditional dependency set conditioned on count > 0, which both activates them and reports all of them at once when the nonempty route is short of several. The seven numeric worksheet inputs are NOT in that set and stay unconditional, which is a sequencing requirement rather than a claim that the empty route reads them: on the count == 0 route choose never evaluates the worksheet expression, so wages, taxable interest, ordinary dividends, IRA distributions, capital gains, additional income and tax-exempt interest are indeed neither read nor pinned. But requires is the engine's only sequencing gate - eligibility consults it alone, conditional-set membership is invisible to it, and a blocked rule resolves permanently - so moving them behind the condition would make this rule eligible before the rules publishing those symbols have run, permanently blocking the nonempty route on DEPENDENCY_ABSENT. Requiring them unconditionally costs a wageless return almost nothing: each of the seven is itself an unconditional total rule that publishes zero over an empty closed family, and six of the seven are already required unconditionally by rule.form1040-line9 to reach total income. The seventh, tax-exempt-interest.line2a-total, is not: line 2a is informational, not part of total income, and line9 does not require it. Requiring it here does pull in rule.form1040-line2a's eight line2a-scope.* declarations for a return that would otherwise skip them - measured: dropping those eight facts from a closed-empty run blocks this rule on DEPENDENCY_ABSENT naming tax-exempt-interest.line2a-total. That cost is pre-existing, not introduced by this rule: v1 of this worksheet already required tax-exempt-interest.line2a-total among its 33 requires, so no return that could previously reach a published line 6b answer is newly burdened here. filing_status stays unconditional: ADR-0038 production condition 1 forbids a conditional member whose fact type this same rule names in a category_literal unless that fact type declares the {yes, no} domain, and tax.us.2025.filing-status declares the five filing statuses. On the count > 0 route the value expression, the pin table, the citations and the 22 conjuncts plus the MFS living-arrangement set are exactly v1's, so the published worksheet value is unchanged; its provenance additionally pins the closure mapping, the family declaration and the current closure finding. This is a decision about what this worksheet means, scoped to this route; it is not a change to collect semantics and not a statement that any other nonempty family requires closure. The schema moves rule-artifact.v3 -> v4 because count is not in the v3 grammar; v4 is v3's grammar plus count/block and retains conditional_dependency_set. Worksheet line 6 is the total of the Schedule 1 adjustments. Empty-route contract is the Milestone 1 contract: eleven requires including no-rrb-or-foreign-social-benefit-resolved, require_closed, count, the no-rrb conjunct, and choose(count==0 → 0). Core v68 reads the rounded line 2b (tax.us.2025.interest.line-2b), not the Schedule B Part I total, so a total that carries cents is rounded once before this rule adds it; the arithmetic is otherwise unchanged and a whole-dollar value is identical. v5 (broad-answers-prove): the predecessor's expression; it reads the effective answers where it read the recorded ones. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked. 2B-4d: the Social Security scope answers are read through -resolved symbols. The Form 2555, Form 4563 and Puerto Rico answers are shared with the student loan interest worksheet, recorded once, and read through their one -effective result. A recorded no against a still-present proving yes is a LAYER_CONFLICT.",
+  "notes": "2025 Form 1040 Social Security Benefits Worksheet (keep for your records), lines W1–W18. Component-level pins for lines 1z, 2b, 3b, 4b, 5b (absent), 7a, 8, 2a, and the Schedule 1 adjustments on lines 11 through 20, 23 and 25. Never reads line 9, AGI, taxable income, or a result containing line 6b. MFS living arrangement is required only for married filing separately and is never inferred from filing status. Half and 85% rates use bracket_fold over rate parameters; min uses choose. Rounding uses the project convention. One rule, one producer, two declared routes. Form 1040 line 6b must not publish until the current SSA-1099 source family has been confirmed complete: the worksheet computes the taxable portion of the benefits actually recorded, so a return whose benefit set is not yet closed has no line 6b answer to give, empty or otherwise. That is why require_closed is unconditional here. Once the family is closed the two routes are decided by count over the family's own member fact type. On the count == 0 route the authority for the published zero is the closure attestation taken together with zero current members - never mere emptiness - plus no-rrb-or-foreign-social-benefit-resolved, the return's only committed statement that Form 1040 line 6's universe and this narrow statement family coincide; without it a zero here would substitute a narrow family's closure for a broader line's authority. The zero-member component has no finding of its own and is carried by the absence of any member pin together with the pinned version of this rule, whose value branch demands count == 0. The other 22 scope declarations are worksheet-internal: at line 6a = 0 the worksheet's own value reduces to zero for every filing status and every income vector, so they cannot change the answer and must not gate it. Those 22 symbols, and only those 22, are therefore an ADR-0037 conditional dependency set conditioned on count > 0, which both activates them and reports all of them at once when the nonempty route is short of several. The seven numeric worksheet inputs are NOT in that set and stay unconditional, which is a sequencing requirement rather than a claim that the empty route reads them: on the count == 0 route choose never evaluates the worksheet expression, so wages, taxable interest, ordinary dividends, IRA distributions, capital gains, additional income and tax-exempt interest are indeed neither read nor pinned. But requires is the engine's only sequencing gate - eligibility consults it alone, conditional-set membership is invisible to it, and a blocked rule resolves permanently - so moving them behind the condition would make this rule eligible before the rules publishing those symbols have run, permanently blocking the nonempty route on DEPENDENCY_ABSENT. Requiring them unconditionally costs a wageless return almost nothing: each of the seven is itself an unconditional total rule that publishes zero over an empty closed family, and six of the seven are already required unconditionally by rule.form1040-line9 to reach total income. The seventh, tax-exempt-interest.line2a-total, is not: line 2a is informational, not part of total income, and line9 does not require it. Requiring it here does pull in rule.form1040-line2a's eight line2a-scope.* declarations for a return that would otherwise skip them - measured: dropping those eight facts from a closed-empty run blocks this rule on DEPENDENCY_ABSENT naming tax-exempt-interest.line2a-total. That cost is pre-existing, not introduced by this rule: v1 of this worksheet already required tax-exempt-interest.line2a-total among its 33 requires, so no return that could previously reach a published line 6b answer is newly burdened here. filing_status stays unconditional: ADR-0038 production condition 1 forbids a conditional member whose fact type this same rule names in a category_literal unless that fact type declares the {yes, no} domain, and tax.us.2025.filing-status declares the five filing statuses. On the count > 0 route the value expression, the pin table, the citations and the 22 conjuncts plus the MFS living-arrangement set are exactly v1's, so the published worksheet value is unchanged; its provenance additionally pins the closure mapping, the family declaration and the current closure finding. This is a decision about what this worksheet means, scoped to this route; it is not a change to collect semantics and not a statement that any other nonempty family requires closure. The schema moves rule-artifact.v3 -> v4 because count is not in the v3 grammar; v4 is v3's grammar plus count/block and retains conditional_dependency_set. Worksheet line 6 is the total of the Schedule 1 adjustments. Empty-route contract is the Milestone 1 contract: eleven requires including no-rrb-or-foreign-social-benefit-resolved, require_closed, count, the no-rrb conjunct, and choose(count==0 → 0). Core v68 reads the rounded line 2b (tax.us.2025.interest.line-2b), not the Schedule B Part I total, so a total that carries cents is rounded once before this rule adds it; the arithmetic is otherwise unchanged and a whole-dollar value is identical. v5 (broad-answers-prove): the predecessor's expression; it reads the effective answers where it read the recorded ones. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked. 2B-4d: the Social Security scope answers are read through -resolved symbols. The Form 2555, Form 4563 and Puerto Rico answers are shared with the student loan interest worksheet, recorded once, and read through their one -effective result. A recorded no against a still-present proving yes is a LAYER_CONFLICT. With no benefits it is $0, and income is not read.",
   "pins": [
     {
       "id": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
@@ -172,13 +172,6 @@
   "publishes": "tax.us.2025.social-security.line6b",
   "requires": [
     "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
-    "tax.us.2025.income.line1z-total-wages",
-    "tax.us.2025.interest.line-2b",
-    "tax.us.2025.dividends.ordinary-total",
-    "tax.us.2025.ira.distributions.line4b",
-    "tax.us.2025.capital-gains.line7a-total",
-    "tax.us.2025.income.additional-income",
-    "tax.us.2025.tax-exempt-interest.line2a-total",
     "tax.us.2025.social-security.line6a",
     "filing_status",
     "rounding.convention"
@@ -191,766 +184,77 @@
     "tax_year": 2025
   },
   "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "cmp": "eq",
+          "left": {
+            "name": "tax.us.2025.ssa1099.box5-net-benefits",
+            "op": "count",
+            "source_set": "tax.us.2025.ssa1099.benefits"
+          },
+          "op": "compare",
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.social-security.line6a"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": 0,
     "else": {
-      "mode": {
-        "name": "rounding.convention",
-        "op": "ref"
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.income.line1z-total-wages"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.interest.line-2b"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.dividends.ordinary-total"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.ira.distributions.line4b"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.capital-gains.line7a-total"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.income.additional-income"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.tax-exempt-interest.line2a-total"
+          }
+        ]
       },
-      "op": "round",
-      "value": {
+      "then": {
         "else": {
-          "key": {
-            "name": "filing_status",
+          "mode": {
+            "name": "rounding.convention",
             "op": "ref"
           },
-          "op": "bracket_fold",
-          "table_id": "demo.parameter.ss-benefits-85-rate.2025",
+          "op": "round",
           "value": {
-            "name": "tax.us.2025.social-security.line6a",
-            "op": "ref"
-          }
-        },
-        "op": "choose",
-        "then": {
-          "args": [
-            {
-              "else": {
-                "key": {
-                  "name": "filing_status",
-                  "op": "ref"
-                },
-                "op": "bracket_fold",
-                "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                "value": {
-                  "else": {
-                    "else": {
-                      "key": {
-                        "name": "filing_status",
-                        "op": "ref"
-                      },
-                      "op": "parameter",
-                      "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
-                    },
-                    "op": "choose",
-                    "then": {
-                      "else": 0,
-                      "op": "choose",
-                      "then": 9000,
-                      "when": {
-                        "cmp": "eq",
-                        "left": {
-                          "name": "tax.us.2025.mfs-lived-apart-all-year",
-                          "op": "ref"
-                        },
-                        "op": "categorical_compare",
-                        "right": {
-                          "fact_type": {
-                            "id": "tax.us.2025.mfs-lived-apart-all-year",
-                            "version": "v1"
-                          },
-                          "op": "category_literal",
-                          "value": "yes"
-                        }
-                      }
-                    },
-                    "when": {
-                      "cmp": "eq",
-                      "left": {
-                        "name": "filing_status",
-                        "op": "ref"
-                      },
-                      "op": "categorical_compare",
-                      "right": {
-                        "fact_type": {
-                          "id": "tax.us.2025.filing-status",
-                          "version": "v1"
-                        },
-                        "op": "category_literal",
-                        "value": "married_filing_separately"
-                      }
-                    }
-                  },
-                  "op": "choose",
-                  "then": {
-                    "args": [
-                      {
-                        "left": {
-                          "args": [
-                            {
-                              "left": {
-                                "args": [
-                                  {
-                                    "key": {
-                                      "name": "filing_status",
-                                      "op": "ref"
-                                    },
-                                    "op": "bracket_fold",
-                                    "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                                    "value": {
-                                      "name": "tax.us.2025.social-security.line6a",
-                                      "op": "ref"
-                                    }
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "name": "tax.us.2025.income.line1z-total-wages",
-                                        "op": "ref"
-                                      },
-                                      {
-                                        "name": "tax.us.2025.interest.line-2b",
-                                        "op": "ref"
-                                      },
-                                      {
-                                        "name": "tax.us.2025.dividends.ordinary-total",
-                                        "op": "ref"
-                                      },
-                                      {
-                                        "name": "tax.us.2025.ira.distributions.line4b",
-                                        "op": "ref"
-                                      },
-                                      0,
-                                      {
-                                        "name": "tax.us.2025.capital-gains.line7a-total",
-                                        "op": "ref"
-                                      },
-                                      {
-                                        "name": "tax.us.2025.income.additional-income",
-                                        "op": "ref"
-                                      }
-                                    ],
-                                    "op": "add"
-                                  },
-                                  {
-                                    "name": "tax.us.2025.tax-exempt-interest.line2a-total",
-                                    "op": "ref"
-                                  }
-                                ],
-                                "op": "add"
-                              },
-                              "op": "subtract",
-                              "right": {
-                                "op": "ref",
-                                "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
-                              }
-                            },
-                            0
-                          ],
-                          "op": "max"
-                        },
-                        "op": "subtract",
-                        "right": {
-                          "else": {
-                            "key": {
-                              "name": "filing_status",
-                              "op": "ref"
-                            },
-                            "op": "parameter",
-                            "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
-                          },
-                          "op": "choose",
-                          "then": {
-                            "else": 0,
-                            "op": "choose",
-                            "then": 25000,
-                            "when": {
-                              "cmp": "eq",
-                              "left": {
-                                "name": "tax.us.2025.mfs-lived-apart-all-year",
-                                "op": "ref"
-                              },
-                              "op": "categorical_compare",
-                              "right": {
-                                "fact_type": {
-                                  "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                  "version": "v1"
-                                },
-                                "op": "category_literal",
-                                "value": "yes"
-                              }
-                            }
-                          },
-                          "when": {
-                            "cmp": "eq",
-                            "left": {
-                              "name": "filing_status",
-                              "op": "ref"
-                            },
-                            "op": "categorical_compare",
-                            "right": {
-                              "fact_type": {
-                                "id": "tax.us.2025.filing-status",
-                                "version": "v1"
-                              },
-                              "op": "category_literal",
-                              "value": "married_filing_separately"
-                            }
-                          }
-                        }
-                      },
-                      0
-                    ],
-                    "op": "max"
-                  },
-                  "when": {
-                    "cmp": "lte",
-                    "left": {
-                      "args": [
-                        {
-                          "left": {
-                            "args": [
-                              {
-                                "left": {
-                                  "args": [
-                                    {
-                                      "key": {
-                                        "name": "filing_status",
-                                        "op": "ref"
-                                      },
-                                      "op": "bracket_fold",
-                                      "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                                      "value": {
-                                        "name": "tax.us.2025.social-security.line6a",
-                                        "op": "ref"
-                                      }
-                                    },
-                                    {
-                                      "args": [
-                                        {
-                                          "name": "tax.us.2025.income.line1z-total-wages",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.interest.line-2b",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.dividends.ordinary-total",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.ira.distributions.line4b",
-                                          "op": "ref"
-                                        },
-                                        0,
-                                        {
-                                          "name": "tax.us.2025.capital-gains.line7a-total",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.income.additional-income",
-                                          "op": "ref"
-                                        }
-                                      ],
-                                      "op": "add"
-                                    },
-                                    {
-                                      "name": "tax.us.2025.tax-exempt-interest.line2a-total",
-                                      "op": "ref"
-                                    }
-                                  ],
-                                  "op": "add"
-                                },
-                                "op": "subtract",
-                                "right": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
-                                }
-                              },
-                              0
-                            ],
-                            "op": "max"
-                          },
-                          "op": "subtract",
-                          "right": {
-                            "else": {
-                              "key": {
-                                "name": "filing_status",
-                                "op": "ref"
-                              },
-                              "op": "parameter",
-                              "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
-                            },
-                            "op": "choose",
-                            "then": {
-                              "else": 0,
-                              "op": "choose",
-                              "then": 25000,
-                              "when": {
-                                "cmp": "eq",
-                                "left": {
-                                  "name": "tax.us.2025.mfs-lived-apart-all-year",
-                                  "op": "ref"
-                                },
-                                "op": "categorical_compare",
-                                "right": {
-                                  "fact_type": {
-                                    "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                    "version": "v1"
-                                  },
-                                  "op": "category_literal",
-                                  "value": "yes"
-                                }
-                              }
-                            },
-                            "when": {
-                              "cmp": "eq",
-                              "left": {
-                                "name": "filing_status",
-                                "op": "ref"
-                              },
-                              "op": "categorical_compare",
-                              "right": {
-                                "fact_type": {
-                                  "id": "tax.us.2025.filing-status",
-                                  "version": "v1"
-                                },
-                                "op": "category_literal",
-                                "value": "married_filing_separately"
-                              }
-                            }
-                          }
-                        },
-                        0
-                      ],
-                      "op": "max"
-                    },
-                    "op": "compare",
-                    "right": {
-                      "else": {
-                        "key": {
-                          "name": "filing_status",
-                          "op": "ref"
-                        },
-                        "op": "parameter",
-                        "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
-                      },
-                      "op": "choose",
-                      "then": {
-                        "else": 0,
-                        "op": "choose",
-                        "then": 9000,
-                        "when": {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.mfs-lived-apart-all-year",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.mfs-lived-apart-all-year",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        }
-                      },
-                      "when": {
-                        "cmp": "eq",
-                        "left": {
-                          "name": "filing_status",
-                          "op": "ref"
-                        },
-                        "op": "categorical_compare",
-                        "right": {
-                          "fact_type": {
-                            "id": "tax.us.2025.filing-status",
-                            "version": "v1"
-                          },
-                          "op": "category_literal",
-                          "value": "married_filing_separately"
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "op": "choose",
-              "then": {
-                "key": {
-                  "name": "filing_status",
-                  "op": "ref"
-                },
-                "op": "bracket_fold",
-                "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                "value": {
-                  "name": "tax.us.2025.social-security.line6a",
-                  "op": "ref"
-                }
-              },
-              "when": {
-                "cmp": "lte",
-                "left": {
-                  "key": {
-                    "name": "filing_status",
-                    "op": "ref"
-                  },
-                  "op": "bracket_fold",
-                  "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                  "value": {
-                    "name": "tax.us.2025.social-security.line6a",
-                    "op": "ref"
-                  }
-                },
-                "op": "compare",
-                "right": {
-                  "key": {
-                    "name": "filing_status",
-                    "op": "ref"
-                  },
-                  "op": "bracket_fold",
-                  "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                  "value": {
-                    "else": {
-                      "else": {
-                        "key": {
-                          "name": "filing_status",
-                          "op": "ref"
-                        },
-                        "op": "parameter",
-                        "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
-                      },
-                      "op": "choose",
-                      "then": {
-                        "else": 0,
-                        "op": "choose",
-                        "then": 9000,
-                        "when": {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.mfs-lived-apart-all-year",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.mfs-lived-apart-all-year",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        }
-                      },
-                      "when": {
-                        "cmp": "eq",
-                        "left": {
-                          "name": "filing_status",
-                          "op": "ref"
-                        },
-                        "op": "categorical_compare",
-                        "right": {
-                          "fact_type": {
-                            "id": "tax.us.2025.filing-status",
-                            "version": "v1"
-                          },
-                          "op": "category_literal",
-                          "value": "married_filing_separately"
-                        }
-                      }
-                    },
-                    "op": "choose",
-                    "then": {
-                      "args": [
-                        {
-                          "left": {
-                            "args": [
-                              {
-                                "left": {
-                                  "args": [
-                                    {
-                                      "key": {
-                                        "name": "filing_status",
-                                        "op": "ref"
-                                      },
-                                      "op": "bracket_fold",
-                                      "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                                      "value": {
-                                        "name": "tax.us.2025.social-security.line6a",
-                                        "op": "ref"
-                                      }
-                                    },
-                                    {
-                                      "args": [
-                                        {
-                                          "name": "tax.us.2025.income.line1z-total-wages",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.interest.line-2b",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.dividends.ordinary-total",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.ira.distributions.line4b",
-                                          "op": "ref"
-                                        },
-                                        0,
-                                        {
-                                          "name": "tax.us.2025.capital-gains.line7a-total",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.income.additional-income",
-                                          "op": "ref"
-                                        }
-                                      ],
-                                      "op": "add"
-                                    },
-                                    {
-                                      "name": "tax.us.2025.tax-exempt-interest.line2a-total",
-                                      "op": "ref"
-                                    }
-                                  ],
-                                  "op": "add"
-                                },
-                                "op": "subtract",
-                                "right": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
-                                }
-                              },
-                              0
-                            ],
-                            "op": "max"
-                          },
-                          "op": "subtract",
-                          "right": {
-                            "else": {
-                              "key": {
-                                "name": "filing_status",
-                                "op": "ref"
-                              },
-                              "op": "parameter",
-                              "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
-                            },
-                            "op": "choose",
-                            "then": {
-                              "else": 0,
-                              "op": "choose",
-                              "then": 25000,
-                              "when": {
-                                "cmp": "eq",
-                                "left": {
-                                  "name": "tax.us.2025.mfs-lived-apart-all-year",
-                                  "op": "ref"
-                                },
-                                "op": "categorical_compare",
-                                "right": {
-                                  "fact_type": {
-                                    "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                    "version": "v1"
-                                  },
-                                  "op": "category_literal",
-                                  "value": "yes"
-                                }
-                              }
-                            },
-                            "when": {
-                              "cmp": "eq",
-                              "left": {
-                                "name": "filing_status",
-                                "op": "ref"
-                              },
-                              "op": "categorical_compare",
-                              "right": {
-                                "fact_type": {
-                                  "id": "tax.us.2025.filing-status",
-                                  "version": "v1"
-                                },
-                                "op": "category_literal",
-                                "value": "married_filing_separately"
-                              }
-                            }
-                          }
-                        },
-                        0
-                      ],
-                      "op": "max"
-                    },
-                    "when": {
-                      "cmp": "lte",
-                      "left": {
-                        "args": [
-                          {
-                            "left": {
-                              "args": [
-                                {
-                                  "left": {
-                                    "args": [
-                                      {
-                                        "key": {
-                                          "name": "filing_status",
-                                          "op": "ref"
-                                        },
-                                        "op": "bracket_fold",
-                                        "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                                        "value": {
-                                          "name": "tax.us.2025.social-security.line6a",
-                                          "op": "ref"
-                                        }
-                                      },
-                                      {
-                                        "args": [
-                                          {
-                                            "name": "tax.us.2025.income.line1z-total-wages",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.interest.line-2b",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.dividends.ordinary-total",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.ira.distributions.line4b",
-                                            "op": "ref"
-                                          },
-                                          0,
-                                          {
-                                            "name": "tax.us.2025.capital-gains.line7a-total",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.income.additional-income",
-                                            "op": "ref"
-                                          }
-                                        ],
-                                        "op": "add"
-                                      },
-                                      {
-                                        "name": "tax.us.2025.tax-exempt-interest.line2a-total",
-                                        "op": "ref"
-                                      }
-                                    ],
-                                    "op": "add"
-                                  },
-                                  "op": "subtract",
-                                  "right": {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
-                                  }
-                                },
-                                0
-                              ],
-                              "op": "max"
-                            },
-                            "op": "subtract",
-                            "right": {
-                              "else": {
-                                "key": {
-                                  "name": "filing_status",
-                                  "op": "ref"
-                                },
-                                "op": "parameter",
-                                "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
-                              },
-                              "op": "choose",
-                              "then": {
-                                "else": 0,
-                                "op": "choose",
-                                "then": 25000,
-                                "when": {
-                                  "cmp": "eq",
-                                  "left": {
-                                    "name": "tax.us.2025.mfs-lived-apart-all-year",
-                                    "op": "ref"
-                                  },
-                                  "op": "categorical_compare",
-                                  "right": {
-                                    "fact_type": {
-                                      "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                      "version": "v1"
-                                    },
-                                    "op": "category_literal",
-                                    "value": "yes"
-                                  }
-                                }
-                              },
-                              "when": {
-                                "cmp": "eq",
-                                "left": {
-                                  "name": "filing_status",
-                                  "op": "ref"
-                                },
-                                "op": "categorical_compare",
-                                "right": {
-                                  "fact_type": {
-                                    "id": "tax.us.2025.filing-status",
-                                    "version": "v1"
-                                  },
-                                  "op": "category_literal",
-                                  "value": "married_filing_separately"
-                                }
-                              }
-                            }
-                          },
-                          0
-                        ],
-                        "op": "max"
-                      },
-                      "op": "compare",
-                      "right": {
-                        "else": {
-                          "key": {
-                            "name": "filing_status",
-                            "op": "ref"
-                          },
-                          "op": "parameter",
-                          "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
-                        },
-                        "op": "choose",
-                        "then": {
-                          "else": 0,
-                          "op": "choose",
-                          "then": 9000,
-                          "when": {
-                            "cmp": "eq",
-                            "left": {
-                              "name": "tax.us.2025.mfs-lived-apart-all-year",
-                              "op": "ref"
-                            },
-                            "op": "categorical_compare",
-                            "right": {
-                              "fact_type": {
-                                "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                "version": "v1"
-                              },
-                              "op": "category_literal",
-                              "value": "yes"
-                            }
-                          }
-                        },
-                        "when": {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "filing_status",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.filing-status",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "married_filing_separately"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
+            "else": {
               "key": {
                 "name": "filing_status",
                 "op": "ref"
@@ -958,574 +262,15 @@
               "op": "bracket_fold",
               "table_id": "demo.parameter.ss-benefits-85-rate.2025",
               "value": {
-                "args": [
-                  {
-                    "left": {
-                      "args": [
-                        {
-                          "left": {
-                            "args": [
-                              {
-                                "left": {
-                                  "args": [
-                                    {
-                                      "key": {
-                                        "name": "filing_status",
-                                        "op": "ref"
-                                      },
-                                      "op": "bracket_fold",
-                                      "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                                      "value": {
-                                        "name": "tax.us.2025.social-security.line6a",
-                                        "op": "ref"
-                                      }
-                                    },
-                                    {
-                                      "args": [
-                                        {
-                                          "name": "tax.us.2025.income.line1z-total-wages",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.interest.line-2b",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.dividends.ordinary-total",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.ira.distributions.line4b",
-                                          "op": "ref"
-                                        },
-                                        0,
-                                        {
-                                          "name": "tax.us.2025.capital-gains.line7a-total",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.income.additional-income",
-                                          "op": "ref"
-                                        }
-                                      ],
-                                      "op": "add"
-                                    },
-                                    {
-                                      "name": "tax.us.2025.tax-exempt-interest.line2a-total",
-                                      "op": "ref"
-                                    }
-                                  ],
-                                  "op": "add"
-                                },
-                                "op": "subtract",
-                                "right": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
-                                }
-                              },
-                              0
-                            ],
-                            "op": "max"
-                          },
-                          "op": "subtract",
-                          "right": {
-                            "else": {
-                              "key": {
-                                "name": "filing_status",
-                                "op": "ref"
-                              },
-                              "op": "parameter",
-                              "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
-                            },
-                            "op": "choose",
-                            "then": {
-                              "else": 0,
-                              "op": "choose",
-                              "then": 25000,
-                              "when": {
-                                "cmp": "eq",
-                                "left": {
-                                  "name": "tax.us.2025.mfs-lived-apart-all-year",
-                                  "op": "ref"
-                                },
-                                "op": "categorical_compare",
-                                "right": {
-                                  "fact_type": {
-                                    "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                    "version": "v1"
-                                  },
-                                  "op": "category_literal",
-                                  "value": "yes"
-                                }
-                              }
-                            },
-                            "when": {
-                              "cmp": "eq",
-                              "left": {
-                                "name": "filing_status",
-                                "op": "ref"
-                              },
-                              "op": "categorical_compare",
-                              "right": {
-                                "fact_type": {
-                                  "id": "tax.us.2025.filing-status",
-                                  "version": "v1"
-                                },
-                                "op": "category_literal",
-                                "value": "married_filing_separately"
-                              }
-                            }
-                          }
-                        },
-                        0
-                      ],
-                      "op": "max"
-                    },
-                    "op": "subtract",
-                    "right": {
-                      "else": {
-                        "key": {
-                          "name": "filing_status",
-                          "op": "ref"
-                        },
-                        "op": "parameter",
-                        "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
-                      },
-                      "op": "choose",
-                      "then": {
-                        "else": 0,
-                        "op": "choose",
-                        "then": 9000,
-                        "when": {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.mfs-lived-apart-all-year",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.mfs-lived-apart-all-year",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        }
-                      },
-                      "when": {
-                        "cmp": "eq",
-                        "left": {
-                          "name": "filing_status",
-                          "op": "ref"
-                        },
-                        "op": "categorical_compare",
-                        "right": {
-                          "fact_type": {
-                            "id": "tax.us.2025.filing-status",
-                            "version": "v1"
-                          },
-                          "op": "category_literal",
-                          "value": "married_filing_separately"
-                        }
-                      }
-                    }
-                  },
-                  0
-                ],
-                "op": "max"
+                "name": "tax.us.2025.social-security.line6a",
+                "op": "ref"
               }
-            }
-          ],
-          "op": "add"
-        },
-        "when": {
-          "cmp": "lte",
-          "left": {
-            "args": [
-              {
-                "else": {
-                  "key": {
-                    "name": "filing_status",
-                    "op": "ref"
-                  },
-                  "op": "bracket_fold",
-                  "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                  "value": {
-                    "else": {
-                      "else": {
-                        "key": {
-                          "name": "filing_status",
-                          "op": "ref"
-                        },
-                        "op": "parameter",
-                        "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
-                      },
-                      "op": "choose",
-                      "then": {
-                        "else": 0,
-                        "op": "choose",
-                        "then": 9000,
-                        "when": {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "tax.us.2025.mfs-lived-apart-all-year",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.mfs-lived-apart-all-year",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "yes"
-                          }
-                        }
-                      },
-                      "when": {
-                        "cmp": "eq",
-                        "left": {
-                          "name": "filing_status",
-                          "op": "ref"
-                        },
-                        "op": "categorical_compare",
-                        "right": {
-                          "fact_type": {
-                            "id": "tax.us.2025.filing-status",
-                            "version": "v1"
-                          },
-                          "op": "category_literal",
-                          "value": "married_filing_separately"
-                        }
-                      }
-                    },
-                    "op": "choose",
-                    "then": {
-                      "args": [
-                        {
-                          "left": {
-                            "args": [
-                              {
-                                "left": {
-                                  "args": [
-                                    {
-                                      "key": {
-                                        "name": "filing_status",
-                                        "op": "ref"
-                                      },
-                                      "op": "bracket_fold",
-                                      "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                                      "value": {
-                                        "name": "tax.us.2025.social-security.line6a",
-                                        "op": "ref"
-                                      }
-                                    },
-                                    {
-                                      "args": [
-                                        {
-                                          "name": "tax.us.2025.income.line1z-total-wages",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.interest.line-2b",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.dividends.ordinary-total",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.ira.distributions.line4b",
-                                          "op": "ref"
-                                        },
-                                        0,
-                                        {
-                                          "name": "tax.us.2025.capital-gains.line7a-total",
-                                          "op": "ref"
-                                        },
-                                        {
-                                          "name": "tax.us.2025.income.additional-income",
-                                          "op": "ref"
-                                        }
-                                      ],
-                                      "op": "add"
-                                    },
-                                    {
-                                      "name": "tax.us.2025.tax-exempt-interest.line2a-total",
-                                      "op": "ref"
-                                    }
-                                  ],
-                                  "op": "add"
-                                },
-                                "op": "subtract",
-                                "right": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
-                                }
-                              },
-                              0
-                            ],
-                            "op": "max"
-                          },
-                          "op": "subtract",
-                          "right": {
-                            "else": {
-                              "key": {
-                                "name": "filing_status",
-                                "op": "ref"
-                              },
-                              "op": "parameter",
-                              "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
-                            },
-                            "op": "choose",
-                            "then": {
-                              "else": 0,
-                              "op": "choose",
-                              "then": 25000,
-                              "when": {
-                                "cmp": "eq",
-                                "left": {
-                                  "name": "tax.us.2025.mfs-lived-apart-all-year",
-                                  "op": "ref"
-                                },
-                                "op": "categorical_compare",
-                                "right": {
-                                  "fact_type": {
-                                    "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                    "version": "v1"
-                                  },
-                                  "op": "category_literal",
-                                  "value": "yes"
-                                }
-                              }
-                            },
-                            "when": {
-                              "cmp": "eq",
-                              "left": {
-                                "name": "filing_status",
-                                "op": "ref"
-                              },
-                              "op": "categorical_compare",
-                              "right": {
-                                "fact_type": {
-                                  "id": "tax.us.2025.filing-status",
-                                  "version": "v1"
-                                },
-                                "op": "category_literal",
-                                "value": "married_filing_separately"
-                              }
-                            }
-                          }
-                        },
-                        0
-                      ],
-                      "op": "max"
-                    },
-                    "when": {
-                      "cmp": "lte",
-                      "left": {
-                        "args": [
-                          {
-                            "left": {
-                              "args": [
-                                {
-                                  "left": {
-                                    "args": [
-                                      {
-                                        "key": {
-                                          "name": "filing_status",
-                                          "op": "ref"
-                                        },
-                                        "op": "bracket_fold",
-                                        "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                                        "value": {
-                                          "name": "tax.us.2025.social-security.line6a",
-                                          "op": "ref"
-                                        }
-                                      },
-                                      {
-                                        "args": [
-                                          {
-                                            "name": "tax.us.2025.income.line1z-total-wages",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.interest.line-2b",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.dividends.ordinary-total",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.ira.distributions.line4b",
-                                            "op": "ref"
-                                          },
-                                          0,
-                                          {
-                                            "name": "tax.us.2025.capital-gains.line7a-total",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.income.additional-income",
-                                            "op": "ref"
-                                          }
-                                        ],
-                                        "op": "add"
-                                      },
-                                      {
-                                        "name": "tax.us.2025.tax-exempt-interest.line2a-total",
-                                        "op": "ref"
-                                      }
-                                    ],
-                                    "op": "add"
-                                  },
-                                  "op": "subtract",
-                                  "right": {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
-                                  }
-                                },
-                                0
-                              ],
-                              "op": "max"
-                            },
-                            "op": "subtract",
-                            "right": {
-                              "else": {
-                                "key": {
-                                  "name": "filing_status",
-                                  "op": "ref"
-                                },
-                                "op": "parameter",
-                                "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
-                              },
-                              "op": "choose",
-                              "then": {
-                                "else": 0,
-                                "op": "choose",
-                                "then": 25000,
-                                "when": {
-                                  "cmp": "eq",
-                                  "left": {
-                                    "name": "tax.us.2025.mfs-lived-apart-all-year",
-                                    "op": "ref"
-                                  },
-                                  "op": "categorical_compare",
-                                  "right": {
-                                    "fact_type": {
-                                      "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                      "version": "v1"
-                                    },
-                                    "op": "category_literal",
-                                    "value": "yes"
-                                  }
-                                }
-                              },
-                              "when": {
-                                "cmp": "eq",
-                                "left": {
-                                  "name": "filing_status",
-                                  "op": "ref"
-                                },
-                                "op": "categorical_compare",
-                                "right": {
-                                  "fact_type": {
-                                    "id": "tax.us.2025.filing-status",
-                                    "version": "v1"
-                                  },
-                                  "op": "category_literal",
-                                  "value": "married_filing_separately"
-                                }
-                              }
-                            }
-                          },
-                          0
-                        ],
-                        "op": "max"
-                      },
-                      "op": "compare",
-                      "right": {
-                        "else": {
-                          "key": {
-                            "name": "filing_status",
-                            "op": "ref"
-                          },
-                          "op": "parameter",
-                          "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
-                        },
-                        "op": "choose",
-                        "then": {
-                          "else": 0,
-                          "op": "choose",
-                          "then": 9000,
-                          "when": {
-                            "cmp": "eq",
-                            "left": {
-                              "name": "tax.us.2025.mfs-lived-apart-all-year",
-                              "op": "ref"
-                            },
-                            "op": "categorical_compare",
-                            "right": {
-                              "fact_type": {
-                                "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                "version": "v1"
-                              },
-                              "op": "category_literal",
-                              "value": "yes"
-                            }
-                          }
-                        },
-                        "when": {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "filing_status",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.filing-status",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "married_filing_separately"
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "op": "choose",
-                "then": {
-                  "key": {
-                    "name": "filing_status",
-                    "op": "ref"
-                  },
-                  "op": "bracket_fold",
-                  "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                  "value": {
-                    "name": "tax.us.2025.social-security.line6a",
-                    "op": "ref"
-                  }
-                },
-                "when": {
-                  "cmp": "lte",
-                  "left": {
-                    "key": {
-                      "name": "filing_status",
-                      "op": "ref"
-                    },
-                    "op": "bracket_fold",
-                    "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                    "value": {
-                      "name": "tax.us.2025.social-security.line6a",
-                      "op": "ref"
-                    }
-                  },
-                  "op": "compare",
-                  "right": {
+            },
+            "op": "choose",
+            "then": {
+              "args": [
+                {
+                  "else": {
                     "key": {
                       "name": "filing_status",
                       "op": "ref"
@@ -1877,87 +622,1267 @@
                         }
                       }
                     }
+                  },
+                  "op": "choose",
+                  "then": {
+                    "key": {
+                      "name": "filing_status",
+                      "op": "ref"
+                    },
+                    "op": "bracket_fold",
+                    "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                    "value": {
+                      "name": "tax.us.2025.social-security.line6a",
+                      "op": "ref"
+                    }
+                  },
+                  "when": {
+                    "cmp": "lte",
+                    "left": {
+                      "key": {
+                        "name": "filing_status",
+                        "op": "ref"
+                      },
+                      "op": "bracket_fold",
+                      "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                      "value": {
+                        "name": "tax.us.2025.social-security.line6a",
+                        "op": "ref"
+                      }
+                    },
+                    "op": "compare",
+                    "right": {
+                      "key": {
+                        "name": "filing_status",
+                        "op": "ref"
+                      },
+                      "op": "bracket_fold",
+                      "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                      "value": {
+                        "else": {
+                          "else": {
+                            "key": {
+                              "name": "filing_status",
+                              "op": "ref"
+                            },
+                            "op": "parameter",
+                            "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
+                          },
+                          "op": "choose",
+                          "then": {
+                            "else": 0,
+                            "op": "choose",
+                            "then": 9000,
+                            "when": {
+                              "cmp": "eq",
+                              "left": {
+                                "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                "op": "ref"
+                              },
+                              "op": "categorical_compare",
+                              "right": {
+                                "fact_type": {
+                                  "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                  "version": "v1"
+                                },
+                                "op": "category_literal",
+                                "value": "yes"
+                              }
+                            }
+                          },
+                          "when": {
+                            "cmp": "eq",
+                            "left": {
+                              "name": "filing_status",
+                              "op": "ref"
+                            },
+                            "op": "categorical_compare",
+                            "right": {
+                              "fact_type": {
+                                "id": "tax.us.2025.filing-status",
+                                "version": "v1"
+                              },
+                              "op": "category_literal",
+                              "value": "married_filing_separately"
+                            }
+                          }
+                        },
+                        "op": "choose",
+                        "then": {
+                          "args": [
+                            {
+                              "left": {
+                                "args": [
+                                  {
+                                    "left": {
+                                      "args": [
+                                        {
+                                          "key": {
+                                            "name": "filing_status",
+                                            "op": "ref"
+                                          },
+                                          "op": "bracket_fold",
+                                          "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                                          "value": {
+                                            "name": "tax.us.2025.social-security.line6a",
+                                            "op": "ref"
+                                          }
+                                        },
+                                        {
+                                          "args": [
+                                            {
+                                              "name": "tax.us.2025.income.line1z-total-wages",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.interest.line-2b",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.dividends.ordinary-total",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.ira.distributions.line4b",
+                                              "op": "ref"
+                                            },
+                                            0,
+                                            {
+                                              "name": "tax.us.2025.capital-gains.line7a-total",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.income.additional-income",
+                                              "op": "ref"
+                                            }
+                                          ],
+                                          "op": "add"
+                                        },
+                                        {
+                                          "name": "tax.us.2025.tax-exempt-interest.line2a-total",
+                                          "op": "ref"
+                                        }
+                                      ],
+                                      "op": "add"
+                                    },
+                                    "op": "subtract",
+                                    "right": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                    }
+                                  },
+                                  0
+                                ],
+                                "op": "max"
+                              },
+                              "op": "subtract",
+                              "right": {
+                                "else": {
+                                  "key": {
+                                    "name": "filing_status",
+                                    "op": "ref"
+                                  },
+                                  "op": "parameter",
+                                  "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                },
+                                "op": "choose",
+                                "then": {
+                                  "else": 0,
+                                  "op": "choose",
+                                  "then": 25000,
+                                  "when": {
+                                    "cmp": "eq",
+                                    "left": {
+                                      "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                      "op": "ref"
+                                    },
+                                    "op": "categorical_compare",
+                                    "right": {
+                                      "fact_type": {
+                                        "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                        "version": "v1"
+                                      },
+                                      "op": "category_literal",
+                                      "value": "yes"
+                                    }
+                                  }
+                                },
+                                "when": {
+                                  "cmp": "eq",
+                                  "left": {
+                                    "name": "filing_status",
+                                    "op": "ref"
+                                  },
+                                  "op": "categorical_compare",
+                                  "right": {
+                                    "fact_type": {
+                                      "id": "tax.us.2025.filing-status",
+                                      "version": "v1"
+                                    },
+                                    "op": "category_literal",
+                                    "value": "married_filing_separately"
+                                  }
+                                }
+                              }
+                            },
+                            0
+                          ],
+                          "op": "max"
+                        },
+                        "when": {
+                          "cmp": "lte",
+                          "left": {
+                            "args": [
+                              {
+                                "left": {
+                                  "args": [
+                                    {
+                                      "left": {
+                                        "args": [
+                                          {
+                                            "key": {
+                                              "name": "filing_status",
+                                              "op": "ref"
+                                            },
+                                            "op": "bracket_fold",
+                                            "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                                            "value": {
+                                              "name": "tax.us.2025.social-security.line6a",
+                                              "op": "ref"
+                                            }
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "name": "tax.us.2025.income.line1z-total-wages",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.interest.line-2b",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.dividends.ordinary-total",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.ira.distributions.line4b",
+                                                "op": "ref"
+                                              },
+                                              0,
+                                              {
+                                                "name": "tax.us.2025.capital-gains.line7a-total",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.income.additional-income",
+                                                "op": "ref"
+                                              }
+                                            ],
+                                            "op": "add"
+                                          },
+                                          {
+                                            "name": "tax.us.2025.tax-exempt-interest.line2a-total",
+                                            "op": "ref"
+                                          }
+                                        ],
+                                        "op": "add"
+                                      },
+                                      "op": "subtract",
+                                      "right": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                      }
+                                    },
+                                    0
+                                  ],
+                                  "op": "max"
+                                },
+                                "op": "subtract",
+                                "right": {
+                                  "else": {
+                                    "key": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "parameter",
+                                    "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                  },
+                                  "op": "choose",
+                                  "then": {
+                                    "else": 0,
+                                    "op": "choose",
+                                    "then": 25000,
+                                    "when": {
+                                      "cmp": "eq",
+                                      "left": {
+                                        "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                        "op": "ref"
+                                      },
+                                      "op": "categorical_compare",
+                                      "right": {
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                          "version": "v1"
+                                        },
+                                        "op": "category_literal",
+                                        "value": "yes"
+                                      }
+                                    }
+                                  },
+                                  "when": {
+                                    "cmp": "eq",
+                                    "left": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "categorical_compare",
+                                    "right": {
+                                      "fact_type": {
+                                        "id": "tax.us.2025.filing-status",
+                                        "version": "v1"
+                                      },
+                                      "op": "category_literal",
+                                      "value": "married_filing_separately"
+                                    }
+                                  }
+                                }
+                              },
+                              0
+                            ],
+                            "op": "max"
+                          },
+                          "op": "compare",
+                          "right": {
+                            "else": {
+                              "key": {
+                                "name": "filing_status",
+                                "op": "ref"
+                              },
+                              "op": "parameter",
+                              "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
+                            },
+                            "op": "choose",
+                            "then": {
+                              "else": 0,
+                              "op": "choose",
+                              "then": 9000,
+                              "when": {
+                                "cmp": "eq",
+                                "left": {
+                                  "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                  "op": "ref"
+                                },
+                                "op": "categorical_compare",
+                                "right": {
+                                  "fact_type": {
+                                    "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                    "version": "v1"
+                                  },
+                                  "op": "category_literal",
+                                  "value": "yes"
+                                }
+                              }
+                            },
+                            "when": {
+                              "cmp": "eq",
+                              "left": {
+                                "name": "filing_status",
+                                "op": "ref"
+                              },
+                              "op": "categorical_compare",
+                              "right": {
+                                "fact_type": {
+                                  "id": "tax.us.2025.filing-status",
+                                  "version": "v1"
+                                },
+                                "op": "category_literal",
+                                "value": "married_filing_separately"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "key": {
+                    "name": "filing_status",
+                    "op": "ref"
+                  },
+                  "op": "bracket_fold",
+                  "table_id": "demo.parameter.ss-benefits-85-rate.2025",
+                  "value": {
+                    "args": [
+                      {
+                        "left": {
+                          "args": [
+                            {
+                              "left": {
+                                "args": [
+                                  {
+                                    "left": {
+                                      "args": [
+                                        {
+                                          "key": {
+                                            "name": "filing_status",
+                                            "op": "ref"
+                                          },
+                                          "op": "bracket_fold",
+                                          "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                                          "value": {
+                                            "name": "tax.us.2025.social-security.line6a",
+                                            "op": "ref"
+                                          }
+                                        },
+                                        {
+                                          "args": [
+                                            {
+                                              "name": "tax.us.2025.income.line1z-total-wages",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.interest.line-2b",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.dividends.ordinary-total",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.ira.distributions.line4b",
+                                              "op": "ref"
+                                            },
+                                            0,
+                                            {
+                                              "name": "tax.us.2025.capital-gains.line7a-total",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.income.additional-income",
+                                              "op": "ref"
+                                            }
+                                          ],
+                                          "op": "add"
+                                        },
+                                        {
+                                          "name": "tax.us.2025.tax-exempt-interest.line2a-total",
+                                          "op": "ref"
+                                        }
+                                      ],
+                                      "op": "add"
+                                    },
+                                    "op": "subtract",
+                                    "right": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                    }
+                                  },
+                                  0
+                                ],
+                                "op": "max"
+                              },
+                              "op": "subtract",
+                              "right": {
+                                "else": {
+                                  "key": {
+                                    "name": "filing_status",
+                                    "op": "ref"
+                                  },
+                                  "op": "parameter",
+                                  "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                },
+                                "op": "choose",
+                                "then": {
+                                  "else": 0,
+                                  "op": "choose",
+                                  "then": 25000,
+                                  "when": {
+                                    "cmp": "eq",
+                                    "left": {
+                                      "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                      "op": "ref"
+                                    },
+                                    "op": "categorical_compare",
+                                    "right": {
+                                      "fact_type": {
+                                        "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                        "version": "v1"
+                                      },
+                                      "op": "category_literal",
+                                      "value": "yes"
+                                    }
+                                  }
+                                },
+                                "when": {
+                                  "cmp": "eq",
+                                  "left": {
+                                    "name": "filing_status",
+                                    "op": "ref"
+                                  },
+                                  "op": "categorical_compare",
+                                  "right": {
+                                    "fact_type": {
+                                      "id": "tax.us.2025.filing-status",
+                                      "version": "v1"
+                                    },
+                                    "op": "category_literal",
+                                    "value": "married_filing_separately"
+                                  }
+                                }
+                              }
+                            },
+                            0
+                          ],
+                          "op": "max"
+                        },
+                        "op": "subtract",
+                        "right": {
+                          "else": {
+                            "key": {
+                              "name": "filing_status",
+                              "op": "ref"
+                            },
+                            "op": "parameter",
+                            "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
+                          },
+                          "op": "choose",
+                          "then": {
+                            "else": 0,
+                            "op": "choose",
+                            "then": 9000,
+                            "when": {
+                              "cmp": "eq",
+                              "left": {
+                                "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                "op": "ref"
+                              },
+                              "op": "categorical_compare",
+                              "right": {
+                                "fact_type": {
+                                  "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                  "version": "v1"
+                                },
+                                "op": "category_literal",
+                                "value": "yes"
+                              }
+                            }
+                          },
+                          "when": {
+                            "cmp": "eq",
+                            "left": {
+                              "name": "filing_status",
+                              "op": "ref"
+                            },
+                            "op": "categorical_compare",
+                            "right": {
+                              "fact_type": {
+                                "id": "tax.us.2025.filing-status",
+                                "version": "v1"
+                              },
+                              "op": "category_literal",
+                              "value": "married_filing_separately"
+                            }
+                          }
+                        }
+                      },
+                      0
+                    ],
+                    "op": "max"
                   }
                 }
-              },
-              {
-                "key": {
-                  "name": "filing_status",
-                  "op": "ref"
-                },
-                "op": "bracket_fold",
-                "table_id": "demo.parameter.ss-benefits-85-rate.2025",
-                "value": {
-                  "args": [
-                    {
+              ],
+              "op": "add"
+            },
+            "when": {
+              "cmp": "lte",
+              "left": {
+                "args": [
+                  {
+                    "else": {
+                      "key": {
+                        "name": "filing_status",
+                        "op": "ref"
+                      },
+                      "op": "bracket_fold",
+                      "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                      "value": {
+                        "else": {
+                          "else": {
+                            "key": {
+                              "name": "filing_status",
+                              "op": "ref"
+                            },
+                            "op": "parameter",
+                            "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
+                          },
+                          "op": "choose",
+                          "then": {
+                            "else": 0,
+                            "op": "choose",
+                            "then": 9000,
+                            "when": {
+                              "cmp": "eq",
+                              "left": {
+                                "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                "op": "ref"
+                              },
+                              "op": "categorical_compare",
+                              "right": {
+                                "fact_type": {
+                                  "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                  "version": "v1"
+                                },
+                                "op": "category_literal",
+                                "value": "yes"
+                              }
+                            }
+                          },
+                          "when": {
+                            "cmp": "eq",
+                            "left": {
+                              "name": "filing_status",
+                              "op": "ref"
+                            },
+                            "op": "categorical_compare",
+                            "right": {
+                              "fact_type": {
+                                "id": "tax.us.2025.filing-status",
+                                "version": "v1"
+                              },
+                              "op": "category_literal",
+                              "value": "married_filing_separately"
+                            }
+                          }
+                        },
+                        "op": "choose",
+                        "then": {
+                          "args": [
+                            {
+                              "left": {
+                                "args": [
+                                  {
+                                    "left": {
+                                      "args": [
+                                        {
+                                          "key": {
+                                            "name": "filing_status",
+                                            "op": "ref"
+                                          },
+                                          "op": "bracket_fold",
+                                          "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                                          "value": {
+                                            "name": "tax.us.2025.social-security.line6a",
+                                            "op": "ref"
+                                          }
+                                        },
+                                        {
+                                          "args": [
+                                            {
+                                              "name": "tax.us.2025.income.line1z-total-wages",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.interest.line-2b",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.dividends.ordinary-total",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.ira.distributions.line4b",
+                                              "op": "ref"
+                                            },
+                                            0,
+                                            {
+                                              "name": "tax.us.2025.capital-gains.line7a-total",
+                                              "op": "ref"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.income.additional-income",
+                                              "op": "ref"
+                                            }
+                                          ],
+                                          "op": "add"
+                                        },
+                                        {
+                                          "name": "tax.us.2025.tax-exempt-interest.line2a-total",
+                                          "op": "ref"
+                                        }
+                                      ],
+                                      "op": "add"
+                                    },
+                                    "op": "subtract",
+                                    "right": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                    }
+                                  },
+                                  0
+                                ],
+                                "op": "max"
+                              },
+                              "op": "subtract",
+                              "right": {
+                                "else": {
+                                  "key": {
+                                    "name": "filing_status",
+                                    "op": "ref"
+                                  },
+                                  "op": "parameter",
+                                  "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                },
+                                "op": "choose",
+                                "then": {
+                                  "else": 0,
+                                  "op": "choose",
+                                  "then": 25000,
+                                  "when": {
+                                    "cmp": "eq",
+                                    "left": {
+                                      "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                      "op": "ref"
+                                    },
+                                    "op": "categorical_compare",
+                                    "right": {
+                                      "fact_type": {
+                                        "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                        "version": "v1"
+                                      },
+                                      "op": "category_literal",
+                                      "value": "yes"
+                                    }
+                                  }
+                                },
+                                "when": {
+                                  "cmp": "eq",
+                                  "left": {
+                                    "name": "filing_status",
+                                    "op": "ref"
+                                  },
+                                  "op": "categorical_compare",
+                                  "right": {
+                                    "fact_type": {
+                                      "id": "tax.us.2025.filing-status",
+                                      "version": "v1"
+                                    },
+                                    "op": "category_literal",
+                                    "value": "married_filing_separately"
+                                  }
+                                }
+                              }
+                            },
+                            0
+                          ],
+                          "op": "max"
+                        },
+                        "when": {
+                          "cmp": "lte",
+                          "left": {
+                            "args": [
+                              {
+                                "left": {
+                                  "args": [
+                                    {
+                                      "left": {
+                                        "args": [
+                                          {
+                                            "key": {
+                                              "name": "filing_status",
+                                              "op": "ref"
+                                            },
+                                            "op": "bracket_fold",
+                                            "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                                            "value": {
+                                              "name": "tax.us.2025.social-security.line6a",
+                                              "op": "ref"
+                                            }
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "name": "tax.us.2025.income.line1z-total-wages",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.interest.line-2b",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.dividends.ordinary-total",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.ira.distributions.line4b",
+                                                "op": "ref"
+                                              },
+                                              0,
+                                              {
+                                                "name": "tax.us.2025.capital-gains.line7a-total",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.income.additional-income",
+                                                "op": "ref"
+                                              }
+                                            ],
+                                            "op": "add"
+                                          },
+                                          {
+                                            "name": "tax.us.2025.tax-exempt-interest.line2a-total",
+                                            "op": "ref"
+                                          }
+                                        ],
+                                        "op": "add"
+                                      },
+                                      "op": "subtract",
+                                      "right": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                      }
+                                    },
+                                    0
+                                  ],
+                                  "op": "max"
+                                },
+                                "op": "subtract",
+                                "right": {
+                                  "else": {
+                                    "key": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "parameter",
+                                    "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                  },
+                                  "op": "choose",
+                                  "then": {
+                                    "else": 0,
+                                    "op": "choose",
+                                    "then": 25000,
+                                    "when": {
+                                      "cmp": "eq",
+                                      "left": {
+                                        "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                        "op": "ref"
+                                      },
+                                      "op": "categorical_compare",
+                                      "right": {
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                          "version": "v1"
+                                        },
+                                        "op": "category_literal",
+                                        "value": "yes"
+                                      }
+                                    }
+                                  },
+                                  "when": {
+                                    "cmp": "eq",
+                                    "left": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "categorical_compare",
+                                    "right": {
+                                      "fact_type": {
+                                        "id": "tax.us.2025.filing-status",
+                                        "version": "v1"
+                                      },
+                                      "op": "category_literal",
+                                      "value": "married_filing_separately"
+                                    }
+                                  }
+                                }
+                              },
+                              0
+                            ],
+                            "op": "max"
+                          },
+                          "op": "compare",
+                          "right": {
+                            "else": {
+                              "key": {
+                                "name": "filing_status",
+                                "op": "ref"
+                              },
+                              "op": "parameter",
+                              "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
+                            },
+                            "op": "choose",
+                            "then": {
+                              "else": 0,
+                              "op": "choose",
+                              "then": 9000,
+                              "when": {
+                                "cmp": "eq",
+                                "left": {
+                                  "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                  "op": "ref"
+                                },
+                                "op": "categorical_compare",
+                                "right": {
+                                  "fact_type": {
+                                    "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                    "version": "v1"
+                                  },
+                                  "op": "category_literal",
+                                  "value": "yes"
+                                }
+                              }
+                            },
+                            "when": {
+                              "cmp": "eq",
+                              "left": {
+                                "name": "filing_status",
+                                "op": "ref"
+                              },
+                              "op": "categorical_compare",
+                              "right": {
+                                "fact_type": {
+                                  "id": "tax.us.2025.filing-status",
+                                  "version": "v1"
+                                },
+                                "op": "category_literal",
+                                "value": "married_filing_separately"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "op": "choose",
+                    "then": {
+                      "key": {
+                        "name": "filing_status",
+                        "op": "ref"
+                      },
+                      "op": "bracket_fold",
+                      "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                      "value": {
+                        "name": "tax.us.2025.social-security.line6a",
+                        "op": "ref"
+                      }
+                    },
+                    "when": {
+                      "cmp": "lte",
                       "left": {
-                        "args": [
-                          {
+                        "key": {
+                          "name": "filing_status",
+                          "op": "ref"
+                        },
+                        "op": "bracket_fold",
+                        "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                        "value": {
+                          "name": "tax.us.2025.social-security.line6a",
+                          "op": "ref"
+                        }
+                      },
+                      "op": "compare",
+                      "right": {
+                        "key": {
+                          "name": "filing_status",
+                          "op": "ref"
+                        },
+                        "op": "bracket_fold",
+                        "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                        "value": {
+                          "else": {
+                            "else": {
+                              "key": {
+                                "name": "filing_status",
+                                "op": "ref"
+                              },
+                              "op": "parameter",
+                              "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
+                            },
+                            "op": "choose",
+                            "then": {
+                              "else": 0,
+                              "op": "choose",
+                              "then": 9000,
+                              "when": {
+                                "cmp": "eq",
+                                "left": {
+                                  "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                  "op": "ref"
+                                },
+                                "op": "categorical_compare",
+                                "right": {
+                                  "fact_type": {
+                                    "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                    "version": "v1"
+                                  },
+                                  "op": "category_literal",
+                                  "value": "yes"
+                                }
+                              }
+                            },
+                            "when": {
+                              "cmp": "eq",
+                              "left": {
+                                "name": "filing_status",
+                                "op": "ref"
+                              },
+                              "op": "categorical_compare",
+                              "right": {
+                                "fact_type": {
+                                  "id": "tax.us.2025.filing-status",
+                                  "version": "v1"
+                                },
+                                "op": "category_literal",
+                                "value": "married_filing_separately"
+                              }
+                            }
+                          },
+                          "op": "choose",
+                          "then": {
+                            "args": [
+                              {
+                                "left": {
+                                  "args": [
+                                    {
+                                      "left": {
+                                        "args": [
+                                          {
+                                            "key": {
+                                              "name": "filing_status",
+                                              "op": "ref"
+                                            },
+                                            "op": "bracket_fold",
+                                            "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                                            "value": {
+                                              "name": "tax.us.2025.social-security.line6a",
+                                              "op": "ref"
+                                            }
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "name": "tax.us.2025.income.line1z-total-wages",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.interest.line-2b",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.dividends.ordinary-total",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.ira.distributions.line4b",
+                                                "op": "ref"
+                                              },
+                                              0,
+                                              {
+                                                "name": "tax.us.2025.capital-gains.line7a-total",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.income.additional-income",
+                                                "op": "ref"
+                                              }
+                                            ],
+                                            "op": "add"
+                                          },
+                                          {
+                                            "name": "tax.us.2025.tax-exempt-interest.line2a-total",
+                                            "op": "ref"
+                                          }
+                                        ],
+                                        "op": "add"
+                                      },
+                                      "op": "subtract",
+                                      "right": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                      }
+                                    },
+                                    0
+                                  ],
+                                  "op": "max"
+                                },
+                                "op": "subtract",
+                                "right": {
+                                  "else": {
+                                    "key": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "parameter",
+                                    "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                  },
+                                  "op": "choose",
+                                  "then": {
+                                    "else": 0,
+                                    "op": "choose",
+                                    "then": 25000,
+                                    "when": {
+                                      "cmp": "eq",
+                                      "left": {
+                                        "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                        "op": "ref"
+                                      },
+                                      "op": "categorical_compare",
+                                      "right": {
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                          "version": "v1"
+                                        },
+                                        "op": "category_literal",
+                                        "value": "yes"
+                                      }
+                                    }
+                                  },
+                                  "when": {
+                                    "cmp": "eq",
+                                    "left": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "categorical_compare",
+                                    "right": {
+                                      "fact_type": {
+                                        "id": "tax.us.2025.filing-status",
+                                        "version": "v1"
+                                      },
+                                      "op": "category_literal",
+                                      "value": "married_filing_separately"
+                                    }
+                                  }
+                                }
+                              },
+                              0
+                            ],
+                            "op": "max"
+                          },
+                          "when": {
+                            "cmp": "lte",
                             "left": {
                               "args": [
                                 {
                                   "left": {
                                     "args": [
                                       {
-                                        "key": {
-                                          "name": "filing_status",
-                                          "op": "ref"
+                                        "left": {
+                                          "args": [
+                                            {
+                                              "key": {
+                                                "name": "filing_status",
+                                                "op": "ref"
+                                              },
+                                              "op": "bracket_fold",
+                                              "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                                              "value": {
+                                                "name": "tax.us.2025.social-security.line6a",
+                                                "op": "ref"
+                                              }
+                                            },
+                                            {
+                                              "args": [
+                                                {
+                                                  "name": "tax.us.2025.income.line1z-total-wages",
+                                                  "op": "ref"
+                                                },
+                                                {
+                                                  "name": "tax.us.2025.interest.line-2b",
+                                                  "op": "ref"
+                                                },
+                                                {
+                                                  "name": "tax.us.2025.dividends.ordinary-total",
+                                                  "op": "ref"
+                                                },
+                                                {
+                                                  "name": "tax.us.2025.ira.distributions.line4b",
+                                                  "op": "ref"
+                                                },
+                                                0,
+                                                {
+                                                  "name": "tax.us.2025.capital-gains.line7a-total",
+                                                  "op": "ref"
+                                                },
+                                                {
+                                                  "name": "tax.us.2025.income.additional-income",
+                                                  "op": "ref"
+                                                }
+                                              ],
+                                              "op": "add"
+                                            },
+                                            {
+                                              "name": "tax.us.2025.tax-exempt-interest.line2a-total",
+                                              "op": "ref"
+                                            }
+                                          ],
+                                          "op": "add"
                                         },
-                                        "op": "bracket_fold",
-                                        "table_id": "demo.parameter.ss-benefits-half-rate.2025",
-                                        "value": {
-                                          "name": "tax.us.2025.social-security.line6a",
-                                          "op": "ref"
+                                        "op": "subtract",
+                                        "right": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
                                         }
                                       },
-                                      {
-                                        "args": [
-                                          {
-                                            "name": "tax.us.2025.income.line1z-total-wages",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.interest.line-2b",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.dividends.ordinary-total",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.ira.distributions.line4b",
-                                            "op": "ref"
-                                          },
-                                          0,
-                                          {
-                                            "name": "tax.us.2025.capital-gains.line7a-total",
-                                            "op": "ref"
-                                          },
-                                          {
-                                            "name": "tax.us.2025.income.additional-income",
-                                            "op": "ref"
-                                          }
-                                        ],
-                                        "op": "add"
-                                      },
-                                      {
-                                        "name": "tax.us.2025.tax-exempt-interest.line2a-total",
-                                        "op": "ref"
-                                      }
+                                      0
                                     ],
-                                    "op": "add"
+                                    "op": "max"
                                   },
                                   "op": "subtract",
                                   "right": {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                    "else": {
+                                      "key": {
+                                        "name": "filing_status",
+                                        "op": "ref"
+                                      },
+                                      "op": "parameter",
+                                      "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                    },
+                                    "op": "choose",
+                                    "then": {
+                                      "else": 0,
+                                      "op": "choose",
+                                      "then": 25000,
+                                      "when": {
+                                        "cmp": "eq",
+                                        "left": {
+                                          "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                          "op": "ref"
+                                        },
+                                        "op": "categorical_compare",
+                                        "right": {
+                                          "fact_type": {
+                                            "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                            "version": "v1"
+                                          },
+                                          "op": "category_literal",
+                                          "value": "yes"
+                                        }
+                                      }
+                                    },
+                                    "when": {
+                                      "cmp": "eq",
+                                      "left": {
+                                        "name": "filing_status",
+                                        "op": "ref"
+                                      },
+                                      "op": "categorical_compare",
+                                      "right": {
+                                        "fact_type": {
+                                          "id": "tax.us.2025.filing-status",
+                                          "version": "v1"
+                                        },
+                                        "op": "category_literal",
+                                        "value": "married_filing_separately"
+                                      }
+                                    }
                                   }
                                 },
                                 0
                               ],
                               "op": "max"
                             },
-                            "op": "subtract",
+                            "op": "compare",
                             "right": {
                               "else": {
                                 "key": {
@@ -1965,13 +1890,13 @@
                                   "op": "ref"
                                 },
                                 "op": "parameter",
-                                "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
                               },
                               "op": "choose",
                               "then": {
                                 "else": 0,
                                 "op": "choose",
-                                "then": 25000,
+                                "then": 9000,
                                 "when": {
                                   "cmp": "eq",
                                   "left": {
@@ -2006,96 +1931,230 @@
                                 }
                               }
                             }
-                          },
-                          0
-                        ],
-                        "op": "max"
-                      },
-                      "op": "subtract",
-                      "right": {
-                        "else": {
-                          "key": {
-                            "name": "filing_status",
-                            "op": "ref"
-                          },
-                          "op": "parameter",
-                          "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
-                        },
-                        "op": "choose",
-                        "then": {
-                          "else": 0,
-                          "op": "choose",
-                          "then": 9000,
-                          "when": {
-                            "cmp": "eq",
-                            "left": {
-                              "name": "tax.us.2025.mfs-lived-apart-all-year",
-                              "op": "ref"
-                            },
-                            "op": "categorical_compare",
-                            "right": {
-                              "fact_type": {
-                                "id": "tax.us.2025.mfs-lived-apart-all-year",
-                                "version": "v1"
-                              },
-                              "op": "category_literal",
-                              "value": "yes"
-                            }
-                          }
-                        },
-                        "when": {
-                          "cmp": "eq",
-                          "left": {
-                            "name": "filing_status",
-                            "op": "ref"
-                          },
-                          "op": "categorical_compare",
-                          "right": {
-                            "fact_type": {
-                              "id": "tax.us.2025.filing-status",
-                              "version": "v1"
-                            },
-                            "op": "category_literal",
-                            "value": "married_filing_separately"
                           }
                         }
                       }
+                    }
+                  },
+                  {
+                    "key": {
+                      "name": "filing_status",
+                      "op": "ref"
                     },
-                    0
-                  ],
-                  "op": "max"
+                    "op": "bracket_fold",
+                    "table_id": "demo.parameter.ss-benefits-85-rate.2025",
+                    "value": {
+                      "args": [
+                        {
+                          "left": {
+                            "args": [
+                              {
+                                "left": {
+                                  "args": [
+                                    {
+                                      "left": {
+                                        "args": [
+                                          {
+                                            "key": {
+                                              "name": "filing_status",
+                                              "op": "ref"
+                                            },
+                                            "op": "bracket_fold",
+                                            "table_id": "demo.parameter.ss-benefits-half-rate.2025",
+                                            "value": {
+                                              "name": "tax.us.2025.social-security.line6a",
+                                              "op": "ref"
+                                            }
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "name": "tax.us.2025.income.line1z-total-wages",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.interest.line-2b",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.dividends.ordinary-total",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.ira.distributions.line4b",
+                                                "op": "ref"
+                                              },
+                                              0,
+                                              {
+                                                "name": "tax.us.2025.capital-gains.line7a-total",
+                                                "op": "ref"
+                                              },
+                                              {
+                                                "name": "tax.us.2025.income.additional-income",
+                                                "op": "ref"
+                                              }
+                                            ],
+                                            "op": "add"
+                                          },
+                                          {
+                                            "name": "tax.us.2025.tax-exempt-interest.line2a-total",
+                                            "op": "ref"
+                                          }
+                                        ],
+                                        "op": "add"
+                                      },
+                                      "op": "subtract",
+                                      "right": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                      }
+                                    },
+                                    0
+                                  ],
+                                  "op": "max"
+                                },
+                                "op": "subtract",
+                                "right": {
+                                  "else": {
+                                    "key": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "parameter",
+                                    "parameter_id": "demo.parameter.ss-benefits-base-amount.2025"
+                                  },
+                                  "op": "choose",
+                                  "then": {
+                                    "else": 0,
+                                    "op": "choose",
+                                    "then": 25000,
+                                    "when": {
+                                      "cmp": "eq",
+                                      "left": {
+                                        "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                        "op": "ref"
+                                      },
+                                      "op": "categorical_compare",
+                                      "right": {
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                          "version": "v1"
+                                        },
+                                        "op": "category_literal",
+                                        "value": "yes"
+                                      }
+                                    }
+                                  },
+                                  "when": {
+                                    "cmp": "eq",
+                                    "left": {
+                                      "name": "filing_status",
+                                      "op": "ref"
+                                    },
+                                    "op": "categorical_compare",
+                                    "right": {
+                                      "fact_type": {
+                                        "id": "tax.us.2025.filing-status",
+                                        "version": "v1"
+                                      },
+                                      "op": "category_literal",
+                                      "value": "married_filing_separately"
+                                    }
+                                  }
+                                }
+                              },
+                              0
+                            ],
+                            "op": "max"
+                          },
+                          "op": "subtract",
+                          "right": {
+                            "else": {
+                              "key": {
+                                "name": "filing_status",
+                                "op": "ref"
+                              },
+                              "op": "parameter",
+                              "parameter_id": "demo.parameter.ss-benefits-second-tier.2025"
+                            },
+                            "op": "choose",
+                            "then": {
+                              "else": 0,
+                              "op": "choose",
+                              "then": 9000,
+                              "when": {
+                                "cmp": "eq",
+                                "left": {
+                                  "name": "tax.us.2025.mfs-lived-apart-all-year",
+                                  "op": "ref"
+                                },
+                                "op": "categorical_compare",
+                                "right": {
+                                  "fact_type": {
+                                    "id": "tax.us.2025.mfs-lived-apart-all-year",
+                                    "version": "v1"
+                                  },
+                                  "op": "category_literal",
+                                  "value": "yes"
+                                }
+                              }
+                            },
+                            "when": {
+                              "cmp": "eq",
+                              "left": {
+                                "name": "filing_status",
+                                "op": "ref"
+                              },
+                              "op": "categorical_compare",
+                              "right": {
+                                "fact_type": {
+                                  "id": "tax.us.2025.filing-status",
+                                  "version": "v1"
+                                },
+                                "op": "category_literal",
+                                "value": "married_filing_separately"
+                              }
+                            }
+                          }
+                        },
+                        0
+                      ],
+                      "op": "max"
+                    }
+                  }
+                ],
+                "op": "add"
+              },
+              "op": "compare",
+              "right": {
+                "key": {
+                  "name": "filing_status",
+                  "op": "ref"
+                },
+                "op": "bracket_fold",
+                "table_id": "demo.parameter.ss-benefits-85-rate.2025",
+                "value": {
+                  "name": "tax.us.2025.social-security.line6a",
+                  "op": "ref"
                 }
               }
-            ],
-            "op": "add"
-          },
-          "op": "compare",
-          "right": {
-            "key": {
-              "name": "filing_status",
-              "op": "ref"
-            },
-            "op": "bracket_fold",
-            "table_id": "demo.parameter.ss-benefits-85-rate.2025",
-            "value": {
-              "name": "tax.us.2025.social-security.line6a",
-              "op": "ref"
             }
           }
+        },
+        "op": "choose",
+        "then": 0,
+        "when": {
+          "cmp": "eq",
+          "left": {
+            "name": "tax.us.2025.ssa1099.box5-net-benefits",
+            "op": "count",
+            "source_set": "tax.us.2025.ssa1099.benefits"
+          },
+          "op": "compare",
+          "right": 0
         }
-      }
-    },
-    "op": "choose",
-    "then": 0,
-    "when": {
-      "cmp": "eq",
-      "left": {
-        "name": "tax.us.2025.ssa1099.box5-net-benefits",
-        "op": "count",
-        "source_set": "tax.us.2025.ssa1099.benefits"
       },
-      "op": "compare",
-      "right": 0
+      "else": 0
     }
   },
   "version": "v5",
