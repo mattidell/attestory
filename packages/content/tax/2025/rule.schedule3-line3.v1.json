@@ -9,7 +9,6 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form8863.list-in-doubt",
     "rounding.convention"
   ],
   "pins": [],
@@ -20,13 +19,119 @@
       "op": "all",
       "args": [
         {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.filer-likely-student"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.filer-likely-student"
+              },
+              "right": 1
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student-listed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student-listed"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.students-confirmed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.students-confirmed"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.income-share"
+            }
+          ]
+        },
+        {
           "op": "compare",
-          "cmp": "eq",
+          "cmp": "gt",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.form8863.list-in-doubt"
+            "name": "tax.us.2025.form8863.income-share"
           },
-          "right": 1
+          "right": 0
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.filer-claimed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.filer-claimed"
+              },
+              "right": 0
+            }
+          ]
         },
         {
           "op": "conditional_dependency_set",
@@ -35,39 +140,96 @@
             {
               "op": "ref",
               "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line1-direct-ftc"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line2-child-care-credit"
             }
           ]
         },
         {
-          "op": "compare",
-          "cmp": "lte",
-          "left": {
-            "op": "subtract",
-            "left": {
-              "op": "subtract",
+          "op": "any",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "lte",
               "left": {
                 "op": "ref",
                 "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
               },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.schedule3.line1-direct-ftc"
-              }
+              "right": 0
             },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line2-child-care-credit"
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                    }
+                  ]
+                },
+                {
+                  "op": "any",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "lte",
+                      "left": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                        }
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "conditional_dependency_set",
+                          "condition": true,
+                          "members": [
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "compare",
+                          "cmp": "lte",
+                          "left": {
+                            "op": "subtract",
+                            "left": {
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                              },
+                              "right": {
+                                "op": "ref",
+                                "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                              }
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                            }
+                          },
+                          "right": 0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
-          },
-          "right": 0
+          ]
         }
       ]
     },
@@ -200,7 +362,6 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.list-in-doubt",
       "rounding.convention"
     ]
   },
@@ -210,5 +371,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 3, line 3: the credit from Form 8863, lines 9 and 18, up to the tax on Form 1040, line 18, left after the credits on the lines above it. When a student may be missing from the list, it is $0 without waiting for the list if the credits above leave no tax."
+  "notes": "Schedule 3, line 3: the credit from Form 8863, lines 9 and 18, up to the tax on Form 1040, line 18, left after the credits on the lines above it. With nobody on the list of students and an answer that suggests the person who files or their spouse was in college, it is $0 without waiting for the list when no tax is left."
 }

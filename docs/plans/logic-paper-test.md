@@ -1388,9 +1388,12 @@ Each item is its own reviewed change, and each gets a logic review.
      - It is the question a claimed grown child already raises, under the same conditions: not over
        the income limit, on a separate return, or for someone a parent claims.
      - A spouse's answer counts only on a joint return.
-     - Once one student is listed, nothing more is asked, even if it is someone else.
-     - The education credit that only reduces tax is $0 without the list when the credits before it
-       leave no tax. The one that can be paid back still waits.
+     - Once one student is listed, nothing more is asked, even if it is someone else, while lists
+       are assumed complete.
+     - The full-time student questions also count farm training, which has no college costs.
+     - With such an answer, the education credit that only reduces tax is $0 without the list when
+       no tax is left for it. The one that can be paid back still waits. *Planned:* the same when a
+       claimed grown child raises the question.
      - The retirement savings credit takes the tax the education credits leave, so it waits for the
        list too, unless there is none.
      - On a joint return the taxable scholarship is one amount for both. It stays when the return

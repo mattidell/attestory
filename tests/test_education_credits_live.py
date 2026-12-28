@@ -381,3 +381,15 @@ def test_the_part_that_only_reduces_tax_does_not_wait_when_no_tax_is_left() -> N
         assert _line(model, line) == {"value": amount, "says": []}
     # The part that is paid back does not need any tax.
     assert _line(model, "form1040.line-29")["says"][0].startswith(EVERYONE)
+
+
+def test_with_no_tax_at_all_the_credits_above_are_not_waited_for_either() -> None:
+    model = _model(10000, (), {STUDENT: "yes", "form2441.expenses": 3000})
+    assert _line(model, "schedule3.line-3") == {"value": 0, "says": []}
+
+
+def test_with_nothing_assumed_about_the_list_it_is_asked_about_first() -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "form8863.student-roster", "value": "off"}]}}
+    model = _model(60000, (), {STUDENT: "yes", CLAIMABLE: "yes", **off})
+    for line in ("form1040.line-29", "schedule3.line-3"):
+        assert _line(model, line)["says"][0].startswith(EVERYONE)
