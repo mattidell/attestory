@@ -2932,6 +2932,10 @@
     {
       "id": "tax.us.2025.input-question.f1099div-box13",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form6251-premium-on-private-activity-bonds",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -15476,6 +15480,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099int.box9-form-has-box8",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.f1099int.box9-over-box8",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15483,6 +15493,18 @@
     },
     {
       "id": "tax.us.2025.rule.f1099int.box9-over-box8-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.b9-recorded-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form6251.f1099int-box9-amount",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15518,6 +15540,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099div.box13-form-has-box12",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.f1099div.box13-over-box12",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15530,13 +15558,25 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.form6251.f1099div-box13-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form6251-premium-on-private-activity-bonds",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
     }
   ],
-  "package_checksum": "6f1188a707569499554a050237bc118190e9bdf72f1a6171d4729310de13baf1",
+  "package_checksum": "07683516714089f4b4db48d8b37db86a00dd8e2dc01357d7320e75b5dd2969bb",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

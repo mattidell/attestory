@@ -2931,7 +2931,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c0e91eb04d98f59b43415e57dd2fef3956e8b48b7c600567866df6abf84a0f61",
+      "checksum": "0a25943a6d463c0793c5becd57b37395e8be9aea52058b3d52e442bde0ad754b",
       "id": "tax.us.2025.input-question.f1099div-box13",
       "version": "v1"
     },
@@ -2976,7 +2976,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7f86b81c624d7b77b52d41deadc11331c54e42cf2d89162bfb6ef47a89e7915c",
+      "checksum": "b538cdf3c6ced37c0d2b72fcc114ede3fc367de49b1a70d06e2159e85b5db8a9",
       "id": "tax.us.2025.input-question.f1099int-box9",
       "version": "v1"
     },
@@ -3098,6 +3098,11 @@
     {
       "checksum": "4685b991988a87b9a3e28ba31c5630b9ac185da17aa2b2a116959c3a43f4bde4",
       "id": "tax.us.2025.input-question.form6251-no-other-adjustments",
+      "version": "v1"
+    },
+    {
+      "checksum": "fcf20ddca5246aea64dd0e46006eab76fe86addd3a40b6d6fdf78b2e1358d330",
+      "id": "tax.us.2025.input-question.form6251-premium-on-private-activity-bonds",
       "version": "v1"
     },
     {
@@ -3776,7 +3781,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d9327ca5b66983d1d70b062ae02d827389c2e7bad2a2df7d95c7138761ed3b45",
+      "checksum": "1613651bdf351396a61cd960c93f8a18c5d667338a0398b9739cf5c3ace056bf",
       "id": "tax.us.2025.line2a-scope.vocabulary",
       "version": "v1"
     },
@@ -5791,7 +5796,12 @@
       "version": "v2"
     },
     {
-      "checksum": "fec20ee1d43131ccca43ea8c005b0c70a5f32c9bb7c9b05df09aeb5d701e7598",
+      "checksum": "a18d8baa6b9fd7fd65dbfedf0ad054e78f536ed1bddf10db68025bffde9ba0d1",
+      "id": "tax.us.2025.rule.f1099div.box13-form-has-box12",
+      "version": "v1"
+    },
+    {
+      "checksum": "cc37a1d2040094be1ad5fb2dfc15cd814abfc68ad20a8506f0504c1b590673f1",
       "id": "tax.us.2025.rule.f1099div.box13-over-box12",
       "version": "v1"
     },
@@ -5861,7 +5871,17 @@
       "version": "v1"
     },
     {
-      "checksum": "27917460b4cd4c49f5aec4f3f7e9ba0b48b53be91b783d95d682fcb714cb7f8d",
+      "checksum": "2a5dbf40544989d8a0725d43ec8d52acb94df6140e0a83e33a5583fa5465d546",
+      "id": "tax.us.2025.rule.f1099int.b9-recorded-amount",
+      "version": "v1"
+    },
+    {
+      "checksum": "695419995964adb2a6886318d2dbdc52f4272da282503872eb27b9cc074126d1",
+      "id": "tax.us.2025.rule.f1099int.box9-form-has-box8",
+      "version": "v1"
+    },
+    {
+      "checksum": "40c3feb0e7c68dffe504cb9eb4959890112378e2d604dbc7349b98b7048649e2",
       "id": "tax.us.2025.rule.f1099int.box9-over-box8",
       "version": "v1"
     },
@@ -6646,6 +6666,16 @@
       "version": "v1"
     },
     {
+      "checksum": "4f79d2a608c0110c0858dd9fc01cd81c0bec196162aa5bf68eb7f4b4d10904f6",
+      "id": "tax.us.2025.rule.form6251.f1099div-box13-amount",
+      "version": "v1"
+    },
+    {
+      "checksum": "75cdf36445838ddbe01bf121853f04f358087e93b779bd5dfdedcf8ec8edd7a6",
+      "id": "tax.us.2025.rule.form6251.f1099int-box9-amount",
+      "version": "v1"
+    },
+    {
       "checksum": "4b1cb06fc1fb1f6f374c799213db5314b092f8ea826f9ce195b1fa3994d02054",
       "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
       "version": "v1"
@@ -6681,7 +6711,7 @@
       "version": "v1"
     },
     {
-      "checksum": "24ca4f254f6b35171aa85db04deb8cd163bba03eb02515a6c557980404ec5452",
+      "checksum": "a650c7151a9366dd845e94dd03f2f6f18446fc4074f33616e669de7cda45e64f",
       "id": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
       "version": "v1"
     },
@@ -9218,7 +9248,7 @@
   ],
   "packages": [
     {
-      "checksum": "6f1188a707569499554a050237bc118190e9bdf72f1a6171d4729310de13baf1",
+      "checksum": "07683516714089f4b4db48d8b37db86a00dd8e2dc01357d7320e75b5dd2969bb",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

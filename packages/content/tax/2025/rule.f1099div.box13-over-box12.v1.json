@@ -14,7 +14,7 @@
   },
   "requires": [
     "tax.us.2025.f1099div.box13-private-activity-bond-interest",
-    "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+    "tax.us.2025.f1099div.box13-form-has-box12"
   ],
   "pins": [],
   "when": true,
@@ -22,27 +22,67 @@
     "op": "choose",
     "when": {
       "op": "compare",
-      "cmp": "lte",
+      "cmp": "eq",
       "left": {
         "op": "ref",
         "name": "tax.us.2025.f1099div.box13-private-activity-bond-interest"
       },
-      "right": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099div.box12-exempt-interest-dividends"
-      }
+      "right": 0
     },
     "then": 0,
-    "else": 1
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099div.box13-form-has-box12"
+        },
+        "right": 0
+      },
+      "then": 1,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099div.box13-private-activity-bond-interest"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+            }
+          },
+          "then": 0,
+          "else": 1
+        },
+        "else": 0
+      }
+    }
   },
   "publishes": "tax.us.2025.f1099div.box13-over-box12",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f1099div.box13-private-activity-bond-interest",
-      "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+      "tax.us.2025.f1099div.box13-form-has-box12"
     ]
   },
   "citations": [],
-  "notes": "1 when box 13 of one Form 1099-DIV is more than box 12, which it is part of."
+  "notes": "1 when box 13 of one Form 1099-DIV is more than box 12, which it is part of, or has an amount when box 12 is not recorded."
 }

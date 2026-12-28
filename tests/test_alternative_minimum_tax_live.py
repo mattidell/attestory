@@ -23,7 +23,7 @@ LINES = {"amt": "schedule2.line-2", "16": "form1040.line-16", "17": "form1040.li
 def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, status: str = "single", estate_tax: int = 0,
          qualified: int = 0, ordinary: int = 0, gains: int = 0, foreign: int = 0, child: bool = False, elect: bool = True,
          other_income: tuple[str, int] | None = None,
-         bonds: tuple[int, int | None, int, int | None] | None = None) -> dict[str, dict[str, Any]]:
+         bonds: tuple[int | None, int | None, int, int | None] | None = None) -> dict[str, dict[str, Any]]:
     """``taxes`` is Schedule A, line 6, which has no limit."""
     r = Return()
     keys = {"employer": r.entity("employer", "employer", "Demo employer"), "w2-slip": r.entity("w2", "w2-slip", "Demo W-2")}
@@ -234,6 +234,32 @@ def test_the_part_cannot_be_more_than_the_tax_exempt_interest_beside_it(bonds: t
     line = _run(300000, 100000, bonds=bonds)["amt"]
     assert line["disposition"] == "blocked"
     assert ("in box 9 of each Form 1099-INT" if bonds[1] else "in box 13 of each Form 1099-DIV") in str(line)
+
+
+def test_an_amount_with_no_tax_exempt_interest_beside_it_waits_and_zero_does_not() -> None:
+    line = _run(300000, 100000, bonds=(None, 5, 0, None))["amt"]
+    assert line["disposition"] == "blocked" and "box 9 of each Form 1099-INT" in str(line)
+    denied = {"line2a-scope.no-f1099int-tax-exempt": "yes"}
+    line = _run(300000, 100000, denied, bonds=(None, 5, 0, None))["amt"]
+    assert line["disposition"] == "blocked" and "box 9 of each Form 1099-INT" in str(line)
+
+
+def test_saying_there_is_no_tax_exempt_interest_answers_box_9() -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "f1099int.b9", "value": "off"}]}}
+    assert _run(300000, 100000, off, bonds=(9000, None, 0, None))["amt"]["disposition"] == "blocked"
+    assert "value" in _run(300000, 100000, {**off, "line2a-scope.no-f1099int-tax-exempt": "yes"})["amt"]
+
+
+def test_premium_on_these_bonds_comes_off() -> None:
+    premium, share = "tax-exempt-interest.bond-premium", "form6251.premium-on-private-activity-bonds"
+    plain = _run(300000, 100000)["amt"]["value"]
+    line = _run(300000, 100000, {premium: 5000}, bonds=(9000, 9000, 0, None))["amt"]
+    assert line["disposition"] == "blocked" and "belongs to private activity bonds" in str(line)
+    for part, counted in ((5000, 4000), (0, 9000), (2000, 7000)):
+        line = _run(300000, 100000, {premium: 5000, share: part}, bonds=(9000, 9000, 0, None))["amt"]
+        assert line["value"] - plain == counted * 26 // 100, part
+    assert _run(300000, 100000, {premium: 5000}, bonds=(9000, None, 0, None))["amt"]["value"] == plain
+    assert _run(300000, 100000, {premium: 5000, share: 5001}, bonds=(9000, 9000, 0, None))["amt"]["disposition"] == "blocked"
 
 
 def test_a_blank_box_is_asked_about_when_it_may_not_be_assumed() -> None:

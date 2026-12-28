@@ -14,7 +14,7 @@
   },
   "requires": [
     "tax.us.2025.f1099int.box9-private-activity-bond-interest",
-    "tax.us.2025.f1099int.box8-tax-exempt-interest"
+    "tax.us.2025.f1099int.box9-form-has-box8"
   ],
   "pins": [],
   "when": true,
@@ -22,27 +22,67 @@
     "op": "choose",
     "when": {
       "op": "compare",
-      "cmp": "lte",
+      "cmp": "eq",
       "left": {
         "op": "ref",
         "name": "tax.us.2025.f1099int.box9-private-activity-bond-interest"
       },
-      "right": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099int.box8-tax-exempt-interest"
-      }
+      "right": 0
     },
     "then": 0,
-    "else": 1
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099int.box9-form-has-box8"
+        },
+        "right": 0
+      },
+      "then": 1,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099int.box8-tax-exempt-interest"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099int.box9-private-activity-bond-interest"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099int.box8-tax-exempt-interest"
+            }
+          },
+          "then": 0,
+          "else": 1
+        },
+        "else": 0
+      }
+    }
   },
   "publishes": "tax.us.2025.f1099int.box9-over-box8",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f1099int.box9-private-activity-bond-interest",
-      "tax.us.2025.f1099int.box8-tax-exempt-interest"
+      "tax.us.2025.f1099int.box9-form-has-box8"
     ]
   },
   "citations": [],
-  "notes": "1 when box 9 of one Form 1099-INT is more than box 8, which it is part of."
+  "notes": "1 when box 9 of one Form 1099-INT is more than box 8, which it is part of, or has an amount when box 8 is not recorded."
 }

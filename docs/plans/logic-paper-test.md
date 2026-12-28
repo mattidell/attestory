@@ -1273,8 +1273,10 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - The amount is part of the tax-exempt interest on the same form. When it is more, the tax
        waits and names the box.
-     - Bond premium on these bonds isn't taken off for this tax. The app has one total for all
-       tax-exempt bonds, so it can't tell. The tax comes out a little high, never low.
+     - Bond premium that belongs to these bonds comes off here too. The app holds one premium total
+       for all tax-exempt bonds. With both on record it asks how much belongs to these, and doesn't
+       guess: something on record points to it, and a wrong guess would change the tax.
+     - Saying there is no tax-exempt interest on a Form 1099-INT settles box 9.
      - Interest on these bonds that no form shows is part of the "anything else" answer.
      - *Planned:* the same check for the other boxes that are part of another: qualified dividends
        (box 1b) and section 199A dividends (box 5) within ordinary dividends (box 1a). It is written
