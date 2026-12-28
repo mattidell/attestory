@@ -3101,7 +3101,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fcf20ddca5246aea64dd0e46006eab76fe86addd3a40b6d6fdf78b2e1358d330",
+      "checksum": "b329048c0d5dfd2d897e685f8856eaee5ea08c9685ce789feb3d8c5c58c5531d",
       "id": "tax.us.2025.input-question.form6251-premium-on-private-activity-bonds",
       "version": "v1"
     },
@@ -3781,7 +3781,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1613651bdf351396a61cd960c93f8a18c5d667338a0398b9739cf5c3ace056bf",
+      "checksum": "d0320c27fdbcbf15158675406c318abb723bdeff9a36572f19b0cb843e8e295b",
       "id": "tax.us.2025.line2a-scope.vocabulary",
       "version": "v1"
     },
@@ -6711,7 +6711,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a650c7151a9366dd845e94dd03f2f6f18446fc4074f33616e669de7cda45e64f",
+      "checksum": "da1e3325f39cdbc9133272bebdcde1f4ec053da5c3f0a58e868ccaed52e14811",
       "id": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
       "version": "v1"
     },

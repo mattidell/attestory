@@ -101,7 +101,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "How much of the bond premium that comes off tax-exempt interest for 2025 belongs to private activity bonds (Form 6251, line 2g). No ordinary answer.",
+      "title": "How much of the bond premium that comes off tax-exempt interest for 2025 belongs to private activity bonds the person owns directly, in box 9 of a Form 1099-INT (Form 6251, line 2g). No ordinary answer.",
       "value_schema": {
         "type": "number",
         "minimum": 0

@@ -262,6 +262,16 @@ def test_premium_on_these_bonds_comes_off() -> None:
     assert _run(300000, 100000, {premium: 5000, share: 5001}, bonds=(9000, 9000, 0, None))["amt"]["disposition"] == "blocked"
 
 
+def test_premium_does_not_come_off_what_a_fund_reports() -> None:
+    premium, share = "tax-exempt-interest.bond-premium", "form6251.premium-on-private-activity-bonds"
+    plain = _run(300000, 100000)["amt"]["value"]
+    assert _run(300000, 100000, {premium: 50}, bonds=(1000, 0, 300, 100))["amt"]["value"] - plain == 26
+    both = _run(300000, 100000, {premium: 700, share: 600}, bonds=(1000, 600, 300, 100))["amt"]
+    assert both["value"] - plain == 26
+    over = _run(300000, 100000, {premium: 700, share: 601}, bonds=(1000, 600, 300, 100))["amt"]
+    assert over["disposition"] == "blocked"
+
+
 def test_a_blank_box_is_asked_about_when_it_may_not_be_assumed() -> None:
     off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "tax-exempt-interest", "value": "off"}]},
            "tax-exempt-interest.other-amount": 0, "tax-exempt-interest.bond-premium": 0}

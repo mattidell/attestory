@@ -159,8 +159,8 @@ _LINE_25B = "tax.us.2025.rule.form1040-line25b"
 STATEMENT_QUESTION_RULE: Mapping[str, str] = {
     **dict.fromkeys(_WITHHOLDING_STATEMENT_QUESTION_ENTITIES, _LINE_25B),
     "tax.us.2025.f1099div.box5-section-199a-dividends": "tax.us.2025.rule.form8995-line15",
-    "tax.us.2025.f1099int.box9-private-activity-bond-interest": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
-    "tax.us.2025.f1099div.box13-private-activity-bond-interest": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
+    "tax.us.2025.f1099int.box9-private-activity-bond-interest": "tax.us.2025.rule.form6251.f1099int-box9-amount",
+    "tax.us.2025.f1099div.box13-private-activity-bond-interest": "tax.us.2025.rule.form6251.f1099div-box13-amount",
     "tax.us.2025.f1099int.box2-early-withdrawal-penalty": "tax.us.2025.rule.schedule1-line18",
     "tax.us.2025.f1099oid.box3-early-withdrawal-penalty": "tax.us.2025.rule.schedule1-line18",
 }
