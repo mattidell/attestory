@@ -91,10 +91,15 @@ def test_the_filing_status_is_not_replaced_when_it_only_says_which_question_appl
     status: str, recorded: Answers, submitted: Answers, replaced: set[str],
 ) -> None:
     # Only someone with no child is asked their age for the credit, and these two are too old for it.
-    more = {"wages": 7000, "child_listed": False, "born": "1950-06-15"} if submitted[0][0] == AGE else {}
+    more = {"wages": 7000, "child_listed": False, "born": "1950-06-15"} if submitted[0][0] == AGE else {"wages": 20000}
     preview = _preview(recorded, submitted, status, **more)
     assert {row["fact_type"]["id"].removeprefix(P) for row in preview["supersede"]} == replaced
     assert preview["not_retractable"] == []
+
+
+def test_answers_about_living_apart_are_not_compared_when_the_credit_can_not_apply() -> None:
+    preview = _preview(((ALL_YEAR, "yes"),), ((SEPARATED, "no"),), "married_filing_separately", wages=90000)
+    assert preview["supersede"] == [] and preview["not_retractable"] == []
 
 
 TERRITORY = "ctc.no-puerto-rico-or-4563-exclusion"

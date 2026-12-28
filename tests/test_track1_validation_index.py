@@ -32,7 +32,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
         "issue_count": 0,
         "codes": {},
         "issues_sha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "members_sha": "7e02daac1baf916d8169132ccff92a41a646cbc25da19c2885d21f0ee385f7e3",
+        "members_sha": "e009403039494403d0b4d7aee8521638c6bb10b670de915bdf631acec3683817",
         "owners_sha": "927a4e60d30c66d22727d35c92cb3637851fb942e38f35d7286565c5a7f54d1a",
     },
     "mutation_remove_source_families": {
@@ -54,7 +54,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "RULE_SELECTION_DEPENDENCIES_INVALID": 10,
         },
         "issues_sha": "e31d514eef67dc50740e2334071fd0ca26375879d74a7dcb692abd7d44ef102b",
-        "members_sha": "f553e8728011ce3bdec83b9c69aa04fb098e8959d0eadfd2c9d0715001065aaa",
+        "members_sha": "66336f6a49a6294372a4960042c6058717a54beadad068bbec9b48cd21f42abb",
         "owners_sha": "927a4e60d30c66d22727d35c92cb3637851fb942e38f35d7286565c5a7f54d1a",
     },
     "mutation_drop_every_seventh": {
@@ -117,7 +117,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 1,
         },
         "issues_sha": "0fe41d854e57953692d4b6679f506869ea975dbf1dd6041fcc6c2b4c1167cfc9",
-        "members_sha": "83b7ba6863108dc1e872a2e72c4a40111b038f67b5f401fa46c04c9cbe3595d0",
+        "members_sha": "f69d4332f096d2ae1a040be420aa21e29962d3cc93e86935f93c347c54b40e24",
         "owners_sha": "927a4e60d30c66d22727d35c92cb3637851fb942e38f35d7286565c5a7f54d1a",
     },
     "mutation_tampered_citizens": {
@@ -129,7 +129,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_UNREACHABLE": 2,
         },
         "issues_sha": "58158e6a7f036ab469e24a0304f82db1f59f0646836fe8d0dc7d2f962cbc12ae",
-        "members_sha": "2a36dcff1381aeb2b2d8550ab559e47389ebdcf34b484c170383d4acab9307b9",
+        "members_sha": "79fee904352ea684271d47614ac95b386bd51af6ce2db8703dd7ac20702fe4ab",
         "owners_sha": "927a4e60d30c66d22727d35c92cb3637851fb942e38f35d7286565c5a7f54d1a",
     },
 }

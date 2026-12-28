@@ -8,13 +8,82 @@
     "tax_year": 2025
   },
   "role": "computation",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.eic.questions-required",
+    "tax.us.2025.eic.status-class",
+    "tax.us.2025.eic.column-count",
+    "tax.us.2025.eic.qualifying-child-present",
+    "tax.us.2025.eic.answer.married-taxpayer"
+  ],
   "pins": [],
-  "when": true,
+  "when": {
+    "op": "not",
+    "value": {
+      "args": [
+        {
+          "cmp": "ne",
+          "left": {
+            "name": "tax.us.2025.eic.questions-required",
+            "op": "ref"
+          },
+          "op": "compare",
+          "right": 1
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "tax.us.2025.eic.column-count",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.eic.qualifying-child-present"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "cmp": "ne",
+          "left": {
+            "name": "tax.us.2025.eic.status-class",
+            "op": "ref"
+          },
+          "op": "compare",
+          "right": 0
+        },
+        {
+          "cmp": "eq",
+          "left": {
+            "name": "tax.us.2025.eic.answer.married-taxpayer",
+            "op": "ref"
+          },
+          "op": "compare",
+          "right": 1
+        }
+      ],
+      "op": "any"
+    }
+  },
   "publishes": "tax.us.2025.eic.separated-spouse-effective",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.eic.questions-required",
+      "tax.us.2025.eic.status-class",
+      "tax.us.2025.eic.column-count",
+      "tax.us.2025.eic.qualifying-child-present",
+      "tax.us.2025.eic.answer.married-taxpayer"
+    ]
   },
   "layered": {
     "node": {
@@ -44,5 +113,5 @@
     "left_with_person": []
   },
   "citations": [],
-  "notes": "Whether a married person with a qualifying child lived apart from their spouse in a way the earned income credit allows: the recorded answer, or yes when they say they lived apart all year. A recorded no then disagrees with that. Otherwise it is asked."
+  "notes": "Whether a married person with a qualifying child lived apart from their spouse in a way the earned income credit allows: the recorded answer, or yes when they say they lived apart all year. A recorded no then disagrees with that. Otherwise it is asked. It is worked out only when the credit asks about it."
 }

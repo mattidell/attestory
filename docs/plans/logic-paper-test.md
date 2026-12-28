@@ -1349,6 +1349,8 @@ Each item is its own reviewed change, and each gets a logic review.
        says which question applies, so now it stays.
      - The all-year answer counts only on a separate return, the only one its question is for. One
        left over from before the filing status changed says nothing.
+     - Whether the two answers agree is checked only while the credit asks about living apart. Over
+       the income limit, or without a child, they are both kept and nothing is said.
      - The other direction isn't used: "not the last six months either" means "not all year". That
        would save a question only for someone with Social Security benefits as well.
      Also, foreign tax on the forms that rounds to $0 no longer holds up the alternative minimum tax.
