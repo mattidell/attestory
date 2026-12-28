@@ -207,42 +207,81 @@
                               {
                                 "op": "ref",
                                 "name": "tax.us.2025.schedule3.line2-child-care-credit"
-                              },
-                              {
-                                "op": "ref",
-                                "name": "tax.us.2025.schedule3.line3-education-credit"
                               }
                             ]
                           },
                           {
-                            "op": "compare",
-                            "cmp": "lte",
-                            "left": {
-                              "op": "subtract",
-                              "left": {
-                                "op": "subtract",
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "lte",
                                 "left": {
                                   "op": "subtract",
                                   "left": {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                                    "op": "subtract",
+                                    "left": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                                    },
+                                    "right": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                                    }
                                   },
                                   "right": {
                                     "op": "ref",
-                                    "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                                    "name": "tax.us.2025.schedule3.line2-child-care-credit"
                                   }
                                 },
-                                "right": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.schedule3.line2-child-care-credit"
-                                }
+                                "right": 0
                               },
-                              "right": {
-                                "op": "ref",
-                                "name": "tax.us.2025.schedule3.line3-education-credit"
+                              {
+                                "op": "all",
+                                "args": [
+                                  {
+                                    "op": "conditional_dependency_set",
+                                    "condition": true,
+                                    "members": [
+                                      {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.schedule3.line3-education-credit"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "op": "compare",
+                                    "cmp": "lte",
+                                    "left": {
+                                      "op": "subtract",
+                                      "left": {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                                          },
+                                          "right": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.schedule3.line3-education-credit"
+                                      }
+                                    },
+                                    "right": 0
+                                  }
+                                ]
                               }
-                            },
-                            "right": 0
+                            ]
                           }
                         ]
                       }

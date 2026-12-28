@@ -322,3 +322,19 @@ def test_someone_who_was_in_college_is_asked_about_the_list_first() -> None:
     """The education credit comes first, and this one takes the tax that is left."""
     [asked] = _asks(_model(35000, {MINE: 1000, COLLEGE: "yes"}, roster_confirmed=False))
     assert asked.startswith("Have you listed everyone on your 2025 return who was in college")
+
+
+def test_the_list_is_not_waited_for_when_the_credits_before_it_leave_no_tax() -> None:
+    care = {"form2441.expenses": 3000, "form2441.others-unable-to-care": 1}
+    assert _line(_model(17000, {MINE: 1000, COLLEGE: "yes", **care}, roster_confirmed=False)) == {"value": 0, "says": []}
+
+
+def test_a_taxable_scholarship_says_that_the_person_or_their_spouse_was_a_student() -> None:
+    said = {"schedule1.taxable-scholarships": 1000}
+    assert _asks(_model(35000, {MINE: 1000, **said})) == [ASKS_ME]
+    # A listed child is no reason to doubt it: a dependent's scholarship goes on their own return.
+    assert _asks(_model(35000, {MINE: 1000, **said}, students=1, grown_child=True)) == [ASKS_ME]
+    assert _line(_model(35000, {MINE: 1000, "schedule1.taxable-scholarships": 0}))["value"] == 100
+    both = {MINE: 1000, THEIRS: 1000, **said}
+    assert set(_asks(_model(60000, both, status="married_filing_jointly"))) == {ASKS_ME, ASKS_SPOUSE}
+    assert _line(_model(60000, {**both, SPOUSE_STUDENT: "no"}, status="married_filing_jointly"))["value"] == 100

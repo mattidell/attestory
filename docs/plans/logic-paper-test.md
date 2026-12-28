@@ -1390,7 +1390,12 @@ Each item is its own reviewed change, and each gets a logic review.
      - A spouse's answer counts only on a joint return.
      - Once one student is listed, nothing more is asked, even if it is someone else.
      - The retirement savings credit takes the tax the education credits leave, so it waits for the
-       list too, unless there is no tax at all.
+       list too, unless the credits before them already leave no tax.
+     - A taxable scholarship also stops that credit's assumption that nobody was a student. Only the
+       person's own or their spouse's goes on this return.
+     - The list is asked about even when no education credit could be paid back and there is no tax.
+       Knowing that takes answers about support and living parents, which are asked only once a
+       student is listed. One question about the list is fewer.
      - A scholarship can leave no costs to claim. The app can't tell until the student is listed.
    - The rest, most-asked first.
 
