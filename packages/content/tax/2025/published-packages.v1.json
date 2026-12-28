@@ -6921,7 +6921,7 @@
       "version": "v1"
     },
     {
-      "checksum": "aa13886faad9a4e4a9a9f7b1c420b7bfc90fcaf91c7e34dcfe58a2a120897935",
+      "checksum": "4f6c541227e86e2f4d1f9ec58ea05fd663de76ec33990fe098c249a50d912888",
       "id": "tax.us.2025.rule.form8863.credit-possible",
       "version": "v1"
     },
@@ -6973,6 +6973,11 @@
     {
       "checksum": "19e9ff338a9ebc754d7a197471a73914b24377cef9c1eaa1b4c52273f31d3927",
       "id": "tax.us.2025.rule.form8863.line8-refundable",
+      "version": "v1"
+    },
+    {
+      "checksum": "29366e81096b337a01d6d4c20657b83f423fc225a44bc158d04e9347829a1f18",
+      "id": "tax.us.2025.rule.form8863.list-in-doubt",
       "version": "v1"
     },
     {
@@ -8286,7 +8291,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2164e262b106290e3517c55309e409281b6f263d0fa988c995f839a23ff93a18",
+      "checksum": "e9ba3b1a2f129e90400694f987506fe34be9acc2bfe8722ba105f758da804607",
       "id": "tax.us.2025.rule.schedule3-line3",
       "version": "v1"
     },
@@ -9453,7 +9458,7 @@
   ],
   "packages": [
     {
-      "checksum": "c5bdfbe3a508f60115c007f57473509f147ebf4c3d02f6da6ffdb0fb7a7b9111",
+      "checksum": "2e865fa7b6f30f39b78f46a5cdac018519e6982cc725b450574a835f8c6608d9",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

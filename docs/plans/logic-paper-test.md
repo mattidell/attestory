@@ -1389,8 +1389,12 @@ Each item is its own reviewed change, and each gets a logic review.
        the income limit, on a separate return, or for someone a parent claims.
      - A spouse's answer counts only on a joint return.
      - Once one student is listed, nothing more is asked, even if it is someone else.
+     - The education credit that only reduces tax is $0 without the list when the credits before it
+       leave no tax. The one that can be paid back still waits.
      - The retirement savings credit takes the tax the education credits leave, so it waits for the
-       list too, unless the credits before them already leave no tax.
+       list too, unless there is none.
+     - On a joint return the taxable scholarship is one amount for both. It stays when the return
+       becomes one person's, and still counts as evidence, since nothing says whose it was.
      - A taxable scholarship also stops that credit's assumption that nobody was a student. Only the
        person's own or their spouse's goes on this return.
      - The list is asked about even when no education credit could be paid back and there is no tax.

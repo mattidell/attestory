@@ -1,0 +1,198 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8863.list-in-doubt",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form8863.income-share",
+    "tax.us.2025.form8863.filer-claimed",
+    "tax.us.2025.form8863.students-confirmed"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.income-share"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "ne",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.filer-claimed"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "ne",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.students-confirmed"
+          },
+          "right": 1
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.student-listed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.student-listed"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "any",
+          "args": [
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.filer-likely-student"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.filer-likely-student"
+                  },
+                  "right": 1
+                }
+              ]
+            },
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8863.child-listed"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8863.child-listed"
+                      },
+                      "right": 1
+                    }
+                  ]
+                },
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8863.grown-children-claimed"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.grown-children-claimed"
+                  },
+                  "right": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.sli-scope.not-claimed-as-dependent-effective"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.sli-scope.not-claimed-as-dependent-effective"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8863.list-in-doubt",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form8863.income-share",
+      "tax.us.2025.form8863.filer-claimed",
+      "tax.us.2025.form8863.students-confirmed"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when nobody is on the list of students, the list is not confirmed, and the record suggests someone was in college: a claimed child of 18 to 23, or an answer that says the person who files or their spouse was. 0 over the income limit, on a separate return and for someone claimed as a dependent, who get no credit."
+}

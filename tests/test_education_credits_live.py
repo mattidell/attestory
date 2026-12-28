@@ -371,3 +371,13 @@ def test_a_spouses_answer_counts_only_on_a_joint_return() -> None:
 
 def test_answers_that_say_nobody_was_in_college_ask_nothing() -> None:
     assert _both(_model(60000, (), {TAXABLE: 0, STUDENT: "no", "form8880.taxpayer-not-student": "yes"})) == (0, 0)
+
+
+def test_the_part_that_only_reduces_tax_does_not_wait_when_no_tax_is_left() -> None:
+    care = {"form2441.expenses": 3000, "form2441.others-unable-to-care": 1}
+    model = _model(17000, (), {STUDENT: "yes", **care})
+    assert _line(model, "schedule3.line-2")["value"] == 126
+    for line, amount in (("schedule3.line-3", 0), ("schedule3.line-8", 126), ("form1040.line-24", 0)):
+        assert _line(model, line) == {"value": amount, "says": []}
+    # The part that is paid back does not need any tax.
+    assert _line(model, "form1040.line-29")["says"][0].startswith(EVERYONE)
