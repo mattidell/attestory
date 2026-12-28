@@ -9,18 +9,11 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.tax.total-tax",
-    "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+    "tax.us.2025.tax.line18-tax-before-credits"
   ],
   "pins": [
     {
-      "id": "tax.us.2025.tax.total-tax",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved",
+      "id": "tax.us.2025.tax.line18-tax-before-credits",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -28,41 +21,14 @@
   ],
   "when": true,
   "value": {
-    "op": "choose",
-    "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
-          "version": "v1"
-        },
-        "value": "yes"
-      }
-    },
-    "then": {
-      "op": "ref",
-      "name": "tax.us.2025.tax.total-tax"
-    },
-    "else": {
-      "op": "block",
-      "code": "DEPENDENCY_INVALID",
-      "missing": [
-        "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
-      ]
-    }
+    "op": "ref",
+    "name": "tax.us.2025.tax.line18-tax-before-credits"
   },
   "publishes": "tax.us.2025.ctc.sch8812.worksheet-a.line-1",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.tax.total-tax",
-      "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+      "tax.us.2025.tax.line18-tax-before-credits"
     ]
   },
   "citations": [
@@ -71,5 +37,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Worksheet A line 1: Form 1040 line 18 (tax). Line 17 must be absent (yes), so line 18 is line 16."
+  "notes": "Worksheet A line 1: Form 1040, line 18."
 }

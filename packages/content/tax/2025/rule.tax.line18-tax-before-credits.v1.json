@@ -1,0 +1,45 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.tax.line18-tax-before-credits",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.tax.total-tax",
+    "tax.us.2025.tax.line17-additional-tax"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.tax.total-tax"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.tax.line17-additional-tax"
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.tax.line18-tax-before-credits",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.tax.total-tax",
+      "tax.us.2025.tax.line17-additional-tax"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form1040.line-18",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 1040, line 18: lines 16 and 17 added up."
+}

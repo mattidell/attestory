@@ -817,8 +817,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - State tax on Form W-2, box 17, is on a form the person has, and was typed in again.
        *Fixed* next.
-     - *Planned:* taxes deducted here can bring on the alternative minimum tax, which is
-       assumed not to apply.
+     - Taxes deducted here can bring on the alternative minimum tax, which was assumed not to
+       apply. *Fixed* below.
      - Foreign tax can be deducted or credited but not both. The question says so, and nothing
        checks it.
      - *Planned:* Form 1040 has a box to check when a spouse who files separately itemizes
@@ -1207,8 +1207,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Left open:
      - Some credits wait for these answers when they would be $0 either way, such as the foreign
        tax credit with no foreign tax while line 16 is waiting.
-     - *Planned:* the alternative minimum tax is assumed not to apply. Most of what Form 6251
-       needs is on record, so it could be worked out instead.
+     - The alternative minimum tax was assumed not to apply, though most of what Form 6251 needs
+       is on record. *Fixed* below.
      - A test now fails if two facts are asked about in the same words. The lists of stock sales
        are the exception: one amount, asked the same way for each kind of sale.
    - *Whether a head of household was married. Built.* The earned income credit asked this in two
@@ -1230,6 +1230,41 @@ Each item is its own reviewed change, and each gets a logic review.
      who was not married can answer it either way, and nothing changes.
      - *Planned:* someone married filing separately who says they lived apart all year has already
        answered it. The app asks again, and doesn't notice if the second answer disagrees.
+   - *Alternative minimum tax. Built.* The app assumed nobody owed it. It is now worked out on
+     Form 6251 from what is already on record: income, the standard deduction or the taxes on
+     Schedule A, taxable refunds of tax, dividends and gains. It asks nothing new.
+     Schedule 2, line 2, and Form 1040, lines 17 and 18, are shown, and the credits that are
+     limited by line 18 use it.
+     Decided provisionally:
+     - Anything else that counts differently for this tax, such as an incentive stock option, is
+       one answer, assumed to be none, on record. A no stops this tax and says why.
+     - Credits to pay back in Part I of Schedule 2 are now a question of their own.
+     - The larger of the standard deduction and Schedule A is still taken for the regular tax.
+       Someone who owes this tax can sometimes pay less in all by itemizing for less. The app
+       doesn't look for that.
+     - The foreign tax credit, taken without Form 1116, comes off both sides of the form and
+       changes nothing, because it is never more than the regular tax here. With Form 1116
+       the two sides can differ. So with foreign tax on a Form 1099-DIV, this tax waits when
+       there is more foreign income or tax that no such form shows, and when the tax on those
+       forms needs Form 1116 and could make a difference. Going without the credit settles it. A small credit doesn't have to be decided
+       first, because claiming it or not gives the same tax here.
+     - When there would be tax to pay, it waits for the amounts on Schedule 2, lines 1a to 1y,
+       which lower it. When there would be none, it doesn't ask.
+     - A refund of property, sales or foreign tax is now a kind of its own in the list of other
+       income, because it comes off here. It still goes on Schedule 1, line 8z.
+     - Each printed line of the form is rounded to a dollar, not only the last. The worksheet for
+       the regular tax on gains still rounds once at the end.
+     Left open:
+     - *Planned:* interest from private activity bonds (box 9 of Form 1099-INT and box 13 of Form
+       1099-DIV) counts for this tax. The app still refuses a form that shows any.
+     - *Planned:* someone who files Form 2555 needs a different worksheet for line 16 as well as for
+       this tax. This tax waits. Line 16 still shows an amount, as it did before.
+     - A foreign tax credit for tax that no Form 1099-DIV shows, or carried over from another year,
+       isn't worked out anywhere. With no foreign tax on those forms, Schedule 3, line 1, is $0, and
+       this tax follows it. *Planned:* the question asks about foreign income and foreign tax
+       together, and only the tax can bring a credit.
+     - Form 6251 can have to be attached when no tax is due, for example with a foreign tax
+       credit. The app asks for it only when there is tax.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1758,6 +1793,10 @@ Each item is its own reviewed change, and each gets a logic review.
   who was not married.
   The assumption showed it: each had its own default and the same sentence for it. Where two
   assumptions read alike, look for one fact.
+- **Step 6, alternative minimum tax.** "You owe none" was held as an assumption about the person,
+  and it is a result. Everything that decides it for most people was already on record, so the
+  assumption could be false while the record showed it. Only what the record can't show is left to
+  assume. Ask of each assumption whether something already held could contradict it.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

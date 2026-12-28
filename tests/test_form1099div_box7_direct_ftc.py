@@ -817,7 +817,7 @@ class LiveEvidenceCases(unittest.TestCase):
                 )
                 self.assertEqual(_disp(model, "line-Sch3-1"), "blocked", label)
                 reasons = {r["sentence"] for r in _section(model, "line-Sch3-1")["resolved"]["reasons"]}
-                told = {said for said in reasons if said.startswith("You said you owe the alternative minimum tax")}
+                told = {said for said in reasons if said.startswith("You said you have an amount on lines 1a to 1y")}
                 self.assertEqual(len(told), token == "no-line17-schedule2-additional", label)
                 self.assertEqual(reasons - told, {_question(f"direct-ftc-scope-{token}"), _question("direct-ftc-election")}, label)
 

@@ -273,10 +273,10 @@ def _said(model: dict[str, Any], field: str) -> set[str]:
 def test_a_credit_or_tax_not_worked_out_here_names_the_answer() -> None:
     model = _present(_guard(LINE17), "guard-22")
     assert _one(model, LINE_22)["disposition"] == "blocked"
-    assert any("alternative minimum tax" in said for said in _said(model, LINE_22))
+    assert any("premium tax credit" in said for said in _said(model, LINE_22))
     foreign = _present(ccr.add_foreign_tax_1099div(_guard(LINE17), [100.0]), "guard-sch3-1-line17")
     assert _one(foreign, SCH3_1)["disposition"] == "blocked"
-    assert any("alternative minimum tax" in said for said in _said(foreign, SCH3_1))
+    assert any("premium tax credit" in said for said in _said(foreign, SCH3_1))
     model = _present(_guard(SCH3_OTHER), "guard-sch3-8")
     assert _one(model, SCH3_8)["disposition"] == "blocked"
     assert any("Schedule 3, lines 5a or 6" in said for said in _said(model, SCH3_8))

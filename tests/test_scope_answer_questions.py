@@ -42,7 +42,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
     ('FTC9', 'Do you claim any other credit on Schedule 3, lines 5a or 6, such as for a home fuel cell, adoption, an electric or hybrid car, or the general business credit?',
      [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
-    ('FTC10', "Do you owe the alternative minimum tax (Form 6251), or another tax in Part I of Schedule 2, such as paying back advance payments of the premium tax credit or a clean vehicle credit?",
+    ('FTC10', "Do you have any amount on lines 1a to 1y of Schedule 2, Part I, such as premium tax credit that was paid in advance and has to be paid back, a clean vehicle credit you got from a dealer and have to pay back, or another credit you have to pay back from an earlier year?",
      [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
     ('S1A19', 'Did you pay alimony in 2025 under a divorce or separation agreement made on or before December 31, 2018?',
      [('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base')]),
@@ -234,7 +234,7 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
         got = lines_with(loaded("withhold:base:filing-status"))
-        self.assertEqual(len(got), 50)
+        self.assertEqual(len(got), 53)
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_names_both(self) -> None:
@@ -325,6 +325,7 @@ BRANCHES_ON_NO = {
     "exception1.only-box2a-capital-gains", "exception1.no-capital-losses",
     "exception1.no-qof-deferral", "exception1.no-boxes-2b-2c-2d",
     "ss-benefits-scope.no-lump-sum-election",
+    "direct-ftc.election",                         # no -> no credit, which settles the alternative minimum tax
 }
 # A positive-looking fact title can still contain an absence word; these are the "pos" facts that do.
 POS_TITLE_HAS_ABSENCE_WORD = {"direct-ftc-scope.holding-period-16-day-met", "eic.taxpayer-valid-ssn",

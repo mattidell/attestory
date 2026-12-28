@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.tax.line17-additional-tax",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line-17",
+    "version": "v1"
+  },
+  "description": "Form 1040 (2025), line 17: amount from Schedule 2, line 3.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Line 17 waits for your income and deductions, the regular tax, or an answer about something that counts differently for this tax.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You owe no tax in Part I of Schedule 2.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You owe no tax in Part I of Schedule 2.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your alternative minimum tax, from Schedule 2, line 3.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form1040.line-17",
+  "label": "Tax from Schedule 2",
+  "line": "17",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

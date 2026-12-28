@@ -1,0 +1,343 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.form6251.line7-tentative-tax",
+    "tax.us.2025.direct-ftc.declined",
+    "filing_status"
+  ],
+  "pins": [],
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.f1099div.7"
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form6251.line7-tentative-tax"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.direct-ftc.declined"
+          },
+          "right": 1
+        }
+      ]
+    },
+    "then": 1,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.tax.total-tax"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.foreign-tax.box7-subtotal"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.foreign-tax.box7-subtotal"
+          },
+          "right": 0
+        },
+        "then": 1,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div-resolved"
+                  }
+                ]
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div-resolved"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lte",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form6251.line7-tentative-tax"
+              },
+              "right": {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.tax.total-tax"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.foreign-tax.box7-subtotal"
+                }
+              }
+            },
+            "then": 1,
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.foreign-tax.box7-subtotal"
+                },
+                "right": {
+                  "op": "choose",
+                  "when": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "filing_status"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.filing-status",
+                        "version": "v1"
+                      },
+                      "value": "married_filing_jointly"
+                    }
+                  },
+                  "then": 600,
+                  "else": 300
+                }
+              },
+              "then": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.direct-ftc.election"
+                ]
+              },
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism-resolved"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy-resolved"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.direct-ftc-scope.holding-period-16-day-met-resolved"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.income-exclusions.no-form-4563-effective"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism-resolved"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    },
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy-resolved"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    },
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.direct-ftc-scope.holding-period-16-day-met-resolved"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.direct-ftc-scope.holding-period-16-day-met",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    },
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.income-exclusions.no-form-4563-effective"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.income-exclusions.no-form-4563",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    },
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  ]
+                },
+                "then": 1,
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.direct-ftc.election-resolved"
+                      }
+                    ]
+                  },
+                  "then": {
+                    "op": "choose",
+                    "when": {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.foreign-tax.credit-conditions-met"
+                        }
+                      ]
+                    },
+                    "then": 1,
+                    "else": 0
+                  },
+                  "else": 0
+                }
+              }
+            }
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.direct-ftc.election",
+              "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div"
+            ]
+          }
+        }
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.form6251.foreign-tax-credit-settled",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.form6251.line7-tentative-tax",
+      "tax.us.2025.direct-ftc.declined",
+      "filing_status"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form6251",
+      "version": "v1"
+    }
+  ],
+  "notes": "1 when the foreign tax credit cannot change this tax, or is settled. A credit that needs no Form 1116 comes off both sides (lines 8 and 10) and changes nothing, claimed or not, because it is never more than the regular tax. With Form 1116 the two can differ. So with foreign tax on a Form 1099-DIV it waits when there is more foreign income or tax that no such form shows, when the tax on those forms is over the limit for going without Form 1116 and could make a difference, or when a condition for going without it is not met. A declined credit settles it. With no foreign tax on those forms there is no credit on Schedule 3, line 1, and none here."
+}

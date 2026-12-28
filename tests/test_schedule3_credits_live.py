@@ -88,7 +88,7 @@ def test_a_credit_waits_when_line_17_tax_is_not_worked_out() -> None:
     """The limit starts from line 18, which includes line 17."""
     lines = _run(30000, {"2": 2000}, no=LINE_17)
     assert lines["schedule3.line-2"]["disposition"] == "blocked"
-    assert "alternative minimum tax" in lines["schedule3.line-2"]["reasons"][0]["sentence"]
+    assert "premium tax credit" in lines["schedule3.line-2"]["reasons"][0]["sentence"]
     assert _run(30000, {}, no=LINE_17)["schedule3.line-2"]["value"] == 0
 
 

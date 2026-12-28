@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You owe no alternative minimum tax or other tax in Part I of Schedule 2 (Form 1040, line 17)."
+      "description": "You have nothing on lines 1a to 1y of Schedule 2, such as advance premium tax credit to pay back."
     },
     "combine": "all",
     "children": [],
