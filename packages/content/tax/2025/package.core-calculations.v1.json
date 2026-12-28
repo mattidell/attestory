@@ -8935,12 +8935,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.closure-check.f1099div-7",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation.schedule-d.line-2",
       "role": "citation",
       "schema": "citation.v1",
@@ -15739,6 +15733,24 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099int.box6-form-has-box1",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.box6-without-interest",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099int.box6-without-interest-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.foreign-tax.on-forms",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15763,7 +15775,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "5e582e1160e3359944499ad57ef663bf46ff6ce49f8644b5d4acf14612a6ec1e",
+  "package_checksum": "141e8cff46e01c151d7d43fdb0b93049b2893bfddb5d0cc39bfbfb388ba48d6e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

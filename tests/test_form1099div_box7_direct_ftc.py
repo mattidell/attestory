@@ -920,7 +920,6 @@ class LiveEvidenceCases(unittest.TestCase):
         answer = _disposition(out_after, ELECTION + "-resolved")
         self.assertIn(answer["finding_id"], sch3_1_pin_ids)
         self.assertIn("demo.b7.election", {pin["id"] for pin in answer["pins"]})
-        self.assertIn("demo.b7.closure.box7", sch3_1_pin_ids)  # associated income
         conditions = _disposition(out_after, CONDITIONS)
         self.assertIn(conditions["finding_id"], sch3_1_pin_ids)
         answer = _disposition(out_after, _scope_id("country-recognized-non-terrorism") + "-resolved")
@@ -929,6 +928,7 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertIn("tax.us.2025.citation.schedule3.line1", sch3_1_pin_ids)
         total_after = _disposition(out_after, "tax.us.2025.foreign-tax.on-forms")
         self.assertIn(total_after["finding_id"], sch3_1_pin_ids)  # source tax
+        self.assertIn("demo.b7.closure.box7", {pin["id"] for pin in total_after["pins"]})  # associated income
         subtotal_after = _disposition(out_after, BOX7_SUBTOTAL)
         self.assertIn(subtotal_after["finding_id"], {pin["id"] for pin in total_after["pins"]})
         # Schedule 3 line-1 -> line-8 -> Form 1040 line-20 consumer chain re-pins

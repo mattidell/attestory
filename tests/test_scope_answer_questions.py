@@ -36,7 +36,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('direct-ftc-scope.all-foreign-income-on-1099div', 'abs', 'div-b7')]),
     ('FTC3', "Was any of the foreign tax on your Forms 1099-DIV and 1099-INT paid to Iran, North Korea, Sudan, or Syria? The credit isn't allowed for tax paid to those countries.",
      [('direct-ftc-scope.country-recognized-non-terrorism', 'abs', 'div-b7')]),
-    ('FTC5', "Did you hold each stock, bond or fund that paid foreign tax for at least 16 days of the 31-day period that starts 15 days before its ex-dividend date, without having to pay its dividends or interest to someone else (for example because of a short sale)?",
+    ('FTC5', "Did you hold each stock, bond or fund that paid foreign tax for at least 16 days around the payment, without having to pay the dividend or interest to someone else (for example because of a short sale)? For a dividend, count the 31 days that start 15 days before its ex-dividend date. For interest, count the 31 days that start 15 days before you had a right to the payment.",
      [('direct-ftc-scope.holding-period-16-day-met', 'pos', 'div-b7')]),
     ('FTC6', "Was any of the foreign tax on your Forms 1099-DIV and 1099-INT refunded or reimbursed to you, or could you get some of it back, for example because a tax treaty gives you a lower rate?",
      [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
@@ -290,7 +290,7 @@ class Declaration(unittest.TestCase):
             with self.subTest(gid=gid):
                 self.assertIn("?", text)
                 # These end with a guidance sentence.
-                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B3", "S1B5", "FTC1", "FTC3", "M5"))
+                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B3", "S1B5", "FTC1", "FTC3", "FTC5", "M5"))
                 self.assertNotRegex(text, r"(?i)\b(none of|not present|absent)\b")
                 self.assertFalse(text.lower().startswith(("do you not", "did you not", "have you no")))
 

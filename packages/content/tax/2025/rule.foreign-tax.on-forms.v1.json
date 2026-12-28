@@ -10,9 +10,9 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.f1099int.box6-known",
+    "tax.us.2025.f1099int.box6-without-interest-count",
     "tax.us.2025.foreign-tax.box7-subtotal",
-    "tax.us.2025.foreign-tax.box6-subtotal",
-    "rounding.convention"
+    "tax.us.2025.foreign-tax.box6-subtotal"
   ],
   "pins": [],
   "when": {
@@ -38,12 +38,24 @@
     ]
   },
   "value": {
-    "op": "round",
-    "mode": {
-      "op": "ref",
-      "name": "rounding.convention"
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099int.box6-without-interest-count"
+      },
+      "right": 0
     },
-    "value": {
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.f1099int.box1-interest"
+      ]
+    },
+    "else": {
       "op": "add",
       "args": [
         {
@@ -62,11 +74,11 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f1099int.box6-known",
+      "tax.us.2025.f1099int.box6-without-interest-count",
       "tax.us.2025.foreign-tax.box7-subtotal",
-      "tax.us.2025.foreign-tax.box6-subtotal",
-      "rounding.convention"
+      "tax.us.2025.foreign-tax.box6-subtotal"
     ]
   },
   "citations": [],
-  "notes": "Foreign tax on the forms: box 7 of the Forms 1099-DIV and box 6 of the Forms 1099-INT, added up and rounded once."
+  "notes": "Foreign tax on the forms: box 7 of the Forms 1099-DIV and box 6 of the Forms 1099-INT, added up with cents. The limit for going without Form 1116 is on this amount; only the credit is rounded. It waits for box 1 of a Form 1099-INT that shows foreign tax and no taxable interest."
 }

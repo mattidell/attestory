@@ -1317,17 +1317,26 @@ Each item is its own reviewed change, and each gets a logic review.
      income, and foreign tax, that no Form 1099-DIV shows. And with no foreign tax on a form, the
      credit was $0 with nothing on record to say why. Now:
      - Box 6 is an amount, $0 unless entered, and is added to box 7. The $300 limit ($600 on a joint
-       return) is on both.
+       return) is on both, to the cent.
      - Paying no other foreign tax is an assumption on record, for everyone. A yes to having paid
        some waits, and going without the credit settles it.
      - Other foreign income is asked about only with foreign tax on the forms, because it decides
        only whether Form 1116 is needed.
      Decided provisionally:
-     - The questions about the country, the 16 days and refunds cover both kinds of form.
+     - Going without the credit, or having no tax for it to reduce, settles it before anything else
+       is asked. That settled the line on 836 saved returns that waited.
+     - Foreign tax in box 6 needs taxable interest in box 1 of the same form.
+     - The questions about the country, the 16 days and refunds cover both kinds of form. The 16 days
+       are counted from different dates for a dividend and for interest, and the question says so.
+     - The country in box 7 of Form 1099-INT isn't recorded. The page asks about the countries that
+       don't count.
      - Cents are added before rounding. Box 7 used to be rounded alone.
-     - Schedules K-1 and K-3 aren't recorded, so their foreign tax counts as tax no form shows.
-     - *Planned:* the limit is also raised by premium tax credit to pay back (Schedule 2, line 1a),
-       which the app doesn't work out.
+     - Schedules K-1 and K-3 aren't recorded, so their foreign tax counts as tax no form shows. Some
+       of it could be claimed without Form 1116. The app doesn't do that.
+     - *Planned:* the most the credit can be is the tax on line 16 plus premium tax credit to pay
+       back (Schedule 2, line 1a), which the app doesn't work out.
+     - *Planned:* the same foreign tax can be listed on Schedule A and claimed as a credit. The
+       question says it can't be both, and nothing checks it.
    - The rest, most-asked first.
 
 ### Logic reviews

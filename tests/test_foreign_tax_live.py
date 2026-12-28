@@ -20,10 +20,11 @@ TOLD = "You said you paid foreign tax that isn't on a Form 1099-INT or 1099-DIV.
 
 
 def _model(*, interest: float | None = None, dividends: float | None = None, answers: dict[str, Any] | None = None,
-           status: str = "single") -> dict[str, Any]:
+           status: str = "single", wages: int = 60000, taxable: int | None = 5000,
+           exempt: int | None = None) -> dict[str, Any]:
     """``interest`` is box 6 of a Form 1099-INT and ``dividends`` box 7 of a Form 1099-DIV."""
     r = Return()
-    _wages(r, 60000, 5000)
+    _wages(r, wages, 500)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
     r.answer("birth-date.taxpayer", "1985-06-15")
@@ -31,7 +32,9 @@ def _model(*, interest: float | None = None, dividends: float | None = None, ans
         r.answer("birth-date.spouse", "1985-06-15")
     bank = {"payer": r.entity("bank", "interest-payer", "Demo bank"),
             "statement": r.entity("1099int", "1099int-statement", "Demo 1099-INT")}
-    r.member("f1099int.b1", "f1099int.box1-interest", bank, 5000)
+    for family, fact, amount in (("b1", "box1-interest", taxable), ("b8", "box8-tax-exempt-interest", exempt)):
+        if amount is not None:
+            r.member(f"f1099int.{family}", f"f1099int.{fact}", bank, amount)
     if interest is not None:
         r.member("f1099int.b6", "f1099int.box6-foreign-tax", bank, interest)
     if dividends is not None:
@@ -66,6 +69,33 @@ def test_the_limit_is_on_both_forms_together(status: str, within: int, over: int
     for total, waits in ((within, False), (over, True)):
         line = _line(_model(interest=total - 100, dividends=100, answers={CLAIM: "yes"}, status=status), CREDIT)
         assert (line["disposition"] == "blocked") is waits, total
+
+
+def test_the_limit_is_on_the_exact_total() -> None:
+    line = _line(_model(interest=150.24, dividends=150.25, answers={CLAIM: "yes"}), CREDIT)
+    assert line["disposition"] == "blocked"  # 300.49 rounds to 300 and is over the limit
+
+
+@pytest.mark.parametrize("taxable", [None, 0])
+def test_foreign_tax_needs_taxable_interest_on_the_same_form(taxable: int | None) -> None:
+    line = _line(_model(interest=50, answers={CLAIM: "yes"}, taxable=taxable, exempt=1200), CREDIT)
+    assert line["disposition"] == "blocked" and "A Form 1099-INT has another box entered but no interest." in str(line)
+
+
+@pytest.mark.parametrize("off", [
+    {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "f1099int.b6", "value": "off"}]}},
+    {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "direct-ftc", "value": "off"}]},
+     "direct-ftc-scope.no-line17-schedule2-additional": "yes"},
+])
+def test_going_without_the_credit_settles_it_whatever_else_is_open(off: dict[str, Any]) -> None:
+    assert _line(_model(answers=off), CREDIT)["disposition"] == "blocked"
+    assert _line(_model(answers={**off, CLAIM: "no"}), CREDIT)["value"] == 0
+
+
+def test_with_no_tax_to_reduce_nothing_is_asked() -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "direct-ftc", "value": "off"}]},
+           "direct-ftc-scope.no-line17-schedule2-additional": "yes"}
+    assert _line(_model(answers=off, wages=5000), CREDIT)["value"] == 0
 
 
 def test_foreign_tax_on_interest_asks_whether_to_claim_it() -> None:

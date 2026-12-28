@@ -2,12 +2,9 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.foreign-tax.on-forms",
-      "tax.us.2025.tax.total-tax",
+      "tax.us.2025.direct-ftc.declined",
       "filing_status",
-      "rounding.convention",
-      "tax.us.2025.f1099div.7.closure-check",
-      "tax.us.2025.direct-ftc.declined"
+      "rounding.convention"
     ]
   },
   "citations": [
@@ -33,12 +30,9 @@
   "pins": [],
   "publishes": "tax.us.2025.schedule3.line1-direct-ftc",
   "requires": [
-    "tax.us.2025.foreign-tax.on-forms",
-    "tax.us.2025.tax.total-tax",
+    "tax.us.2025.direct-ftc.declined",
     "filing_status",
-    "rounding.convention",
-    "tax.us.2025.f1099div.7.closure-check",
-    "tax.us.2025.direct-ftc.declined"
+    "rounding.convention"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -62,315 +56,16 @@
     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
           {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.foreign-tax.none-besides-forms-resolved"
-              }
-            ]
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.foreign-tax.none-besides-forms-resolved"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.foreign-tax.none-besides-forms",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
+            "op": "ref",
+            "name": "tax.us.2025.tax.total-tax"
           }
         ]
       },
       "then": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.foreign-tax.on-forms"
-          },
-          "right": 0
-        },
-        "then": 0,
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.tax.total-tax"
-            },
-            "right": 0
-          },
-          "then": {
-            "op": "choose",
-            "when": {
-              "op": "all",
-              "args": [
-                {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
-                    }
-                  ]
-                },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
-                      "version": "v1"
-                    },
-                    "value": "yes"
-                  }
-                }
-              ]
-            },
-            "then": 0,
-            "else": {
-              "op": "choose",
-              "when": {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.direct-ftc.election-resolved"
-                      }
-                    ]
-                  },
-                  {
-                    "op": "categorical_compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.direct-ftc.election-resolved"
-                    },
-                    "right": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.direct-ftc.election",
-                        "version": "v1"
-                      },
-                      "value": "no"
-                    }
-                  }
-                ]
-              },
-              "then": 0,
-              "else": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
-                ]
-              }
-            }
-          },
-          "else": {
-            "op": "choose",
-            "when": {
-              "op": "all",
-              "args": [
-                {
-                  "op": "conditional_dependency_set",
-                  "condition": {
-                    "op": "all",
-                    "args": [
-                      {
-                        "op": "compare",
-                        "cmp": "gt",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.foreign-tax.on-forms"
-                        },
-                        "right": 0
-                      },
-                      {
-                        "op": "compare",
-                        "cmp": "gt",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.tax.total-tax"
-                        },
-                        "right": 0
-                      }
-                    ]
-                  },
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.direct-ftc.election-resolved"
-                    }
-                  ]
-                },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.direct-ftc.election-resolved"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.direct-ftc.election",
-                      "version": "v1"
-                    },
-                    "value": "no"
-                  }
-                }
-              ]
-            },
-            "then": 0,
-            "else": {
-              "op": "choose",
-              "when": {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.foreign-tax.on-forms"
-                },
-                "right": {
-                  "op": "choose",
-                  "when": {
-                    "op": "categorical_compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "filing_status"
-                    },
-                    "right": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.filing-status",
-                        "version": "v1"
-                      },
-                      "value": "married_filing_jointly"
-                    }
-                  },
-                  "then": 600,
-                  "else": 300
-                }
-              },
-              "then": {
-                "op": "block",
-                "code": "DEPENDENCY_INVALID",
-                "missing": [
-                  "tax.us.2025.direct-ftc.election"
-                ]
-              },
-              "else": {
-                "op": "choose",
-                "when": {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "conditional_dependency_set",
-                      "condition": {
-                        "op": "all",
-                        "args": [
-                          {
-                            "op": "compare",
-                            "cmp": "gt",
-                            "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.foreign-tax.on-forms"
-                            },
-                            "right": 0
-                          },
-                          {
-                            "op": "compare",
-                            "cmp": "gt",
-                            "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.tax.total-tax"
-                            },
-                            "right": 0
-                          }
-                        ]
-                      },
-                      "members": [
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.foreign-tax.credit-conditions-met"
-                        }
-                      ]
-                    },
-                    {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.foreign-tax.credit-conditions-met"
-                      },
-                      "right": 1
-                    }
-                  ]
-                },
-                "then": {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "lte",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.foreign-tax.on-forms"
-                      },
-                      "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.tax.total-tax"
-                      }
-                    },
-                    "then": {
-                      "op": "ref",
-                      "name": "tax.us.2025.foreign-tax.on-forms"
-                    },
-                    "else": {
-                      "op": "ref",
-                      "name": "tax.us.2025.tax.total-tax"
-                    }
-                  }
-                },
-                "else": 0
-              }
-            }
-          }
-        }
-      },
-      "else": {
         "op": "choose",
         "when": {
           "op": "all",
@@ -414,19 +109,343 @@
         },
         "then": 0,
         "else": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.direct-ftc.election",
-            "tax.us.2025.foreign-tax.none-besides-forms"
-          ]
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.foreign-tax.none-besides-forms-resolved"
+                  }
+                ]
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.foreign-tax.none-besides-forms-resolved"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.foreign-tax.none-besides-forms",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.foreign-tax.on-forms"
+                }
+              ]
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.foreign-tax.on-forms"
+                },
+                "right": 0
+              },
+              "then": 0,
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.tax.total-tax"
+                  },
+                  "right": 0
+                },
+                "then": {
+                  "op": "choose",
+                  "when": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
+                      }
+                    ]
+                  },
+                  "then": 0,
+                  "else": {
+                    "op": "choose",
+                    "when": {
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "conditional_dependency_set",
+                          "condition": true,
+                          "members": [
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.direct-ftc.election-resolved"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "categorical_compare",
+                          "cmp": "eq",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.direct-ftc.election-resolved"
+                          },
+                          "right": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.direct-ftc.election",
+                              "version": "v1"
+                            },
+                            "value": "no"
+                          }
+                        }
+                      ]
+                    },
+                    "then": 0,
+                    "else": {
+                      "op": "block",
+                      "code": "DEPENDENCY_ABSENT",
+                      "missing": [
+                        "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": {
+                          "op": "all",
+                          "args": [
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.foreign-tax.on-forms"
+                              },
+                              "right": 0
+                            },
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.tax.total-tax"
+                              },
+                              "right": 0
+                            }
+                          ]
+                        },
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.direct-ftc.election-resolved"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.direct-ftc.election-resolved"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.direct-ftc.election",
+                            "version": "v1"
+                          },
+                          "value": "no"
+                        }
+                      }
+                    ]
+                  },
+                  "then": 0,
+                  "else": {
+                    "op": "choose",
+                    "when": {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.foreign-tax.on-forms"
+                      },
+                      "right": {
+                        "op": "choose",
+                        "when": {
+                          "op": "categorical_compare",
+                          "cmp": "eq",
+                          "left": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          },
+                          "right": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.filing-status",
+                              "version": "v1"
+                            },
+                            "value": "married_filing_jointly"
+                          }
+                        },
+                        "then": 600,
+                        "else": 300
+                      }
+                    },
+                    "then": {
+                      "op": "block",
+                      "code": "DEPENDENCY_INVALID",
+                      "missing": [
+                        "tax.us.2025.direct-ftc.election"
+                      ]
+                    },
+                    "else": {
+                      "op": "choose",
+                      "when": {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "conditional_dependency_set",
+                            "condition": {
+                              "op": "all",
+                              "args": [
+                                {
+                                  "op": "compare",
+                                  "cmp": "gt",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.foreign-tax.on-forms"
+                                  },
+                                  "right": 0
+                                },
+                                {
+                                  "op": "compare",
+                                  "cmp": "gt",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.tax.total-tax"
+                                  },
+                                  "right": 0
+                                }
+                              ]
+                            },
+                            "members": [
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.foreign-tax.credit-conditions-met"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.foreign-tax.credit-conditions-met"
+                            },
+                            "right": 1
+                          }
+                        ]
+                      },
+                      "then": {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lte",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.foreign-tax.on-forms"
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.tax.total-tax"
+                            }
+                          },
+                          "then": {
+                            "op": "ref",
+                            "name": "tax.us.2025.foreign-tax.on-forms"
+                          },
+                          "else": {
+                            "op": "ref",
+                            "name": "tax.us.2025.tax.total-tax"
+                          }
+                        }
+                      },
+                      "else": 0
+                    }
+                  }
+                }
+              }
+            },
+            "else": 0
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.direct-ftc.election",
+              "tax.us.2025.foreign-tax.none-besides-forms"
+            ]
+          }
         }
-      }
+      },
+      "else": 0
     }
   },
   "version": "v6",
-  "when": {
-    "op": "require_closed",
-    "source_set": "tax.us.2025.f1099div.7"
-  }
+  "when": true
 }

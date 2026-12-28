@@ -7,5 +7,5 @@
     "version": "v1"
   },
   "value": "no",
-  "explanation": "You said you paid foreign tax that isn't on a Form 1099-INT or 1099-DIV. This return doesn't work out a credit for it, which needs Form 1116. Answer no to claiming the credit to go without it."
+  "explanation": "You said you paid foreign tax that isn't on a Form 1099-INT or 1099-DIV. This return works out the credit only for tax those forms show. To go without the credit, answer no to claiming it."
 }
