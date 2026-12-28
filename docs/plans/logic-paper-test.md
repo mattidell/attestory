@@ -1244,9 +1244,9 @@ Each item is its own reviewed change, and each gets a logic review.
        doesn't look for that.
      - The foreign tax credit, taken without Form 1116, comes off both sides of the form and
        changes nothing, because it is never more than the regular tax here. With Form 1116
-       the two sides can differ. So this tax waits when there is foreign income or tax that no
-       Form 1099-DIV shows, and when the tax on those forms needs Form 1116 and could make a
-       difference. Going without the credit settles it. A small credit doesn't have to be decided
+       the two sides can differ. So with foreign tax on a Form 1099-DIV, this tax waits when
+       there is more foreign income or tax that no such form shows, and when the tax on those
+       forms needs Form 1116 and could make a difference. Going without the credit settles it. A small credit doesn't have to be decided
        first, because claiming it or not gives the same tax here.
      - When there would be tax to pay, it waits for the amounts on Schedule 2, lines 1a to 1y,
        which lower it. When there would be none, it doesn't ask.
@@ -1259,6 +1259,10 @@ Each item is its own reviewed change, and each gets a logic review.
        1099-DIV) counts for this tax. The app still refuses a form that shows any.
      - *Planned:* someone who files Form 2555 needs a different worksheet for line 16 as well as for
        this tax. This tax waits. Line 16 still shows an amount, as it did before.
+     - A foreign tax credit for tax that no Form 1099-DIV shows, or carried over from another year,
+       isn't worked out anywhere. With no foreign tax on those forms, Schedule 3, line 1, is $0, and
+       this tax follows it. *Planned:* the question asks about foreign income and foreign tax
+       together, and only the tax can bring a credit.
      - Form 6251 can have to be attached when no tax is due, for example with a foreign tax
        credit. The app asks for it only when there is tax.
    - The rest, most-asked first.

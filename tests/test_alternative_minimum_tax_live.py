@@ -163,13 +163,26 @@ def test_a_foreign_tax_credit_that_could_not_matter_is_not_waited_for() -> None:
 @pytest.mark.parametrize(("wages", "taxes", "foreign"), [
     (145000, 150000, 300),  # regular tax is $0
     (295000, 55000, 250),   # regular tax is 369 above line 7, and the other foreign tax is unknown
-    (295000, 95000, 0),
+    (295000, 95000, 100),
 ])
 def test_foreign_tax_that_no_form_shows_is_waited_for(wages: int, taxes: int, foreign: int) -> None:
     elsewhere = {"direct-ftc-scope.all-foreign-income-on-1099div": "no"}
     line = _run(wages, taxes, elsewhere, ordinary=5000, foreign=foreign)["amt"]
-    assert line["disposition"] == "blocked" and "foreign" in str(line["reasons"])
-    assert "value" in _run(wages, taxes, {**elsewhere, "direct-ftc.election": "no"}, ordinary=5000, foreign=foreign or 1)["amt"]
+    assert line["disposition"] == "blocked" and "did you have foreign income" in str(line)
+    assert "value" in _run(wages, taxes, {**elsewhere, "direct-ftc.election": "no"}, ordinary=5000, foreign=foreign)["amt"]
+
+
+def test_foreign_income_with_no_foreign_tax_on_record_changes_nothing() -> None:
+    assert _run(110000, answers={"direct-ftc-scope.all-foreign-income-on-1099div": "no"})["24"]["value"] > 0
+
+
+@pytest.mark.parametrize("topic", ["income-exclusions", "direct-ftc"])
+@pytest.mark.parametrize(("wages", "taxes"), [(295000, 95000), (145000, 150000), (295000, 0)])
+def test_going_without_the_credit_settles_it_with_nothing_assumed(topic: str, wages: int, taxes: int) -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": topic, "value": "off"}]},
+           PAID_BACK: "yes", "direct-ftc.election": "no"}
+    line = _run(wages, taxes, off, ordinary=5000, foreign=250)["amt"]
+    assert line["value"] == _run(wages, taxes, ordinary=5000)["amt"]["value"]
 
 
 @pytest.mark.parametrize(("taxes", "due"), [(56100, 0), (95000, None)])

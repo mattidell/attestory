@@ -15348,6 +15348,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.direct-ftc.declined",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15408,7 +15414,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "4d7cbca0495207ea8a328739e75927ca5d26ce7ed4a4355e3ab9b73b948374bd",
+  "package_checksum": "546d96cde604484cc9ccd858ecdf4b76fdbfc0990ad2bfa8fb29716eae4888ec",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

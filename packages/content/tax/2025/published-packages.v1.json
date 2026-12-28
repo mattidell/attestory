@@ -4711,6 +4711,11 @@
       "version": "v1"
     },
     {
+      "checksum": "a35bcef05e7444da195ae1d6e1c89f8c458b7f0f868cc0491fbfb9455ac89db7",
+      "id": "tax.us.2025.rule.direct-ftc.declined",
+      "version": "v1"
+    },
+    {
       "checksum": "7cd992ea227d5019e0393337c8c8c85127c9e92ffe73544733b265e26f44559f",
       "id": "tax.us.2025.rule.direct-ftc.election-resolved",
       "version": "v1"
@@ -6566,7 +6571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "650b225a9d9a1d95442d4c4555ff59da001b239984dfda29ca476346e41e545d",
+      "checksum": "0c85033395e31f6e16b8cd4b55fd4f41d4c29378670abe41b737f4d104fac403",
       "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
       "version": "v1"
     },
@@ -9133,7 +9138,7 @@
   ],
   "packages": [
     {
-      "checksum": "4d7cbca0495207ea8a328739e75927ca5d26ce7ed4a4355e3ab9b73b948374bd",
+      "checksum": "546d96cde604484cc9ccd858ecdf4b76fdbfc0990ad2bfa8fb29716eae4888ec",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
