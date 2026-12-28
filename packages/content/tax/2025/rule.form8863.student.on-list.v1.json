@@ -12,18 +12,14 @@
     "id": "tax.us.2025.form8863.student.tuition",
     "version": "v1"
   },
-  "requires": [
-    "tax.us.2025.form8863.student.tuition"
-  ],
+  "requires": [],
   "pins": [],
   "when": true,
   "value": 1,
   "publishes": "tax.us.2025.form8863.student.on-list",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": [
-      "tax.us.2025.form8863.student.tuition"
-    ]
+    "missing": []
   },
   "citations": [],
   "notes": "1 for each listed student."
