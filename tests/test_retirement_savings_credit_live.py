@@ -17,12 +17,13 @@ pytestmark = pytest.mark.live
 
 F = "form8880."
 MINE, THEIRS, TAKEN = F + "taxpayer-contributions", F + "spouse-contributions", F + "distributions"
-# Nothing assumed about credits and other pay, and the other pay answered.
+# Nothing assumed about credits and other pay, and what the tax and the other pay rest on answered.
 OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]},
        "line1.household-wages": 0, "form2441.expenses": 0, "line1.other-earned-income": 0,
        "schedule1.taxable-scholarships": 0,
        "form8814.no-child-income-on-this-return": "yes", "line16-scope.no-added-tax": "yes",
-       "ss-benefits-scope.no-unsupported-line1-entries": "yes"}
+       "ss-benefits-scope.no-unsupported-line1-entries": "yes",
+       "form6251.no-other-adjustments": "yes", "foreign-tax.none-besides-forms": "yes"}
 Model = dict[str, Any]
 
 
@@ -300,6 +301,15 @@ def test_a_relative_who_is_not_claimed_is_not_the_student() -> None:
 
 @pytest.mark.parametrize(("wages", "more"), [(10000, {}), (35000, {TAKEN: 1000}), (35000, {TAKEN: 1500})])
 def test_being_a_student_is_not_asked_when_there_is_no_credit_either_way(wages: int, more: dict[str, Any]) -> None:
-    """No tax for the credit to reduce, or as much taken out as was put in."""
-    assert _line(_model(wages, {MINE: 1000, COLLEGE: "yes", **more})) == {"value": 0, "says": []}
-    assert _asks(_model(35000, {MINE: 1000, COLLEGE: "yes", TAKEN: 999})) == [ASKS_ME]
+    """No tax for the credit to reduce, or as much taken out as was put in. The same with nothing assumed."""
+    for answers in ({COLLEGE: "yes"}, OFF, {**OFF, COLLEGE: "yes"}):
+        assert _line(_model(wages, {MINE: 1000, **answers, **more})) == {"value": 0, "says": []}
+    assert _asks(_model(35000, {MINE: 1000, COLLEGE: "yes", TAKEN: 900})) == [ASKS_ME]
+
+
+def test_with_nothing_assumed_the_tax_is_settled_before_being_a_student_is_asked() -> None:
+    """Without tax there is no credit, whatever the answer. Someone who was a student needs neither."""
+    unanswered = {fact: value for fact, value in OFF.items() if fact != "form6251.no-other-adjustments"}
+    [asked] = _asks(_model(35000, {**unanswered, MINE: 1000}))
+    assert asked.startswith("Does anything else you have count differently for the alternative minimum tax")
+    assert _line(_model(35000, {**unanswered, MINE: 1000, STUDENT: "no"})) == {"value": 0, "says": []}

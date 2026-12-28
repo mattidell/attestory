@@ -143,116 +143,6 @@
               }
             }
           ]
-        },
-        {
-          "op": "not",
-          "value": {
-            "op": "all",
-            "args": [
-              {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.form8880.distributions-entered"
-                      }
-                    ]
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.distributions-entered"
-                    },
-                    "right": 1
-                  }
-                ]
-              },
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-put-in"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.distributions"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "lte",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8880.spouse-put-in"
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8880.distributions"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
-            {
-              "op": "ref",
-              "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line1-direct-ftc"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line2-child-care-credit"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line3-education-credit"
-            }
-          ]
-        },
-        {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "subtract",
-            "left": {
-              "op": "subtract",
-              "left": {
-                "op": "subtract",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule3.line1-direct-ftc"
-                }
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.schedule3.line2-child-care-credit"
-              }
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule3.line3-education-credit"
-            }
-          },
-          "right": 0
         }
       ]
     },
@@ -268,5 +158,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when the record suggests this person was a student and they have not answered for Form 8880, so it can not be assumed that they were not. So does a listed student who can only be the person who files or their spouse. On a joint return, one listed student says nothing more once the other one has said it was them. 0 when the answer can not matter: what was taken out covers what was put in, or no tax is left for the credit."
+  "notes": "1 when the record suggests this person was a student and they have not answered for Form 8880, so it can not be assumed that they were not. So does a listed student who can only be the person who files or their spouse. On a joint return, one listed student says nothing more once the other one has said it was them."
 }

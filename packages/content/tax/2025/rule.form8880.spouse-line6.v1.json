@@ -87,36 +87,147 @@
         "then": {
           "op": "choose",
           "when": {
-            "op": "all",
+            "op": "any",
             "args": [
               {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
+                "op": "all",
+                "args": [
                   {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-student-in-doubt"
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.spouse-student-answer"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.spouse-student-answer"
+                    },
+                    "right": 2
                   }
                 ]
               },
               {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8880.spouse-student-in-doubt"
-                },
-                "right": 1
+                "op": "all",
+                "args": [
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.distributions-entered"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.distributions-entered"
+                        },
+                        "right": 1
+                      }
+                    ]
+                  },
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.spouse-put-in"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.distributions"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "lte",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.spouse-put-in"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.distributions"
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule3.line3-education-credit"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "lte",
+                    "left": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                          }
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                        }
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule3.line3-education-credit"
+                      }
+                    },
+                    "right": 0
+                  }
+                ]
               }
             ]
           },
-          "then": {
-            "op": "block",
-            "code": "DEPENDENCY_ABSENT",
-            "missing": [
-              "tax.us.2025.form8880.spouse-not-student"
-            ]
-          },
+          "then": 0,
           "else": {
             "op": "choose",
             "when": {
@@ -128,29 +239,29 @@
                   "members": [
                     {
                       "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-not-student-resolved"
+                      "name": "tax.us.2025.form8880.spouse-student-in-doubt"
                     }
                   ]
                 },
                 {
-                  "op": "categorical_compare",
+                  "op": "compare",
                   "cmp": "eq",
                   "left": {
                     "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-not-student-resolved"
+                    "name": "tax.us.2025.form8880.spouse-student-in-doubt"
                   },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.form8880.spouse-not-student",
-                      "version": "v1"
-                    },
-                    "value": "yes"
-                  }
+                  "right": 1
                 }
               ]
             },
             "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.form8880.spouse-not-student"
+              ]
+            },
+            "else": {
               "op": "choose",
               "when": {
                 "op": "all",
@@ -161,69 +272,122 @@
                     "members": [
                       {
                         "op": "ref",
-                        "name": "tax.us.2025.form8880.distributions-entered"
+                        "name": "tax.us.2025.form8880.spouse-not-student-resolved"
                       }
                     ]
                   },
                   {
-                    "op": "compare",
+                    "op": "categorical_compare",
                     "cmp": "eq",
                     "left": {
                       "op": "ref",
-                      "name": "tax.us.2025.form8880.distributions-entered"
+                      "name": "tax.us.2025.form8880.spouse-not-student-resolved"
                     },
-                    "right": 0
-                  },
-                  {
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.form8880.spouse-not-student",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.distributions-entered"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.distributions-entered"
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.distributions.line4b"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.distributions.line4b"
+                      },
+                      "right": 0
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "block",
+                  "code": "DEPENDENCY_ABSENT",
+                  "missing": [
+                    "tax.us.2025.form8880.distributions"
+                  ]
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
                     "op": "conditional_dependency_set",
                     "condition": true,
                     "members": [
                       {
                         "op": "ref",
-                        "name": "tax.us.2025.ira.distributions.line4b"
+                        "name": "tax.us.2025.form8880.spouse-put-in"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.distributions"
                       }
                     ]
                   },
-                  {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.ira.distributions.line4b"
+                  "then": {
+                    "op": "choose",
+                    "when": {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "max",
+                        "args": [
+                          {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form8880.spouse-put-in"
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form8880.distributions"
+                            }
+                          },
+                          0
+                        ]
+                      },
+                      "right": 2000
                     },
-                    "right": 0
-                  }
-                ]
-              },
-              "then": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.form8880.distributions"
-                ]
-              },
-              "else": {
-                "op": "choose",
-                "when": {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-put-in"
-                    },
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.distributions"
-                    }
-                  ]
-                },
-                "then": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
+                    "then": 2000,
+                    "else": {
                       "op": "max",
                       "args": [
                         {
@@ -239,32 +403,13 @@
                         },
                         0
                       ]
-                    },
-                    "right": 2000
+                    }
                   },
-                  "then": 2000,
-                  "else": {
-                    "op": "max",
-                    "args": [
-                      {
-                        "op": "subtract",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form8880.spouse-put-in"
-                        },
-                        "right": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form8880.distributions"
-                        }
-                      },
-                      0
-                    ]
-                  }
-                },
-                "else": 0
-              }
-            },
-            "else": 0
+                  "else": 0
+                }
+              },
+              "else": 0
+            }
           }
         },
         "else": 0
@@ -279,5 +424,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8880, line 6: what was put in less what was taken out, up to $2,000. $0 for someone born after January 1, 2008, or who was a full-time student. A Form 1099-R on record with nothing entered as taken out asks for it. Being a student is asked, not assumed, when the record suggests it."
+  "notes": "Form 8880, line 6: what was put in less what was taken out, up to $2,000. $0 for someone born after January 1, 2008, or who was a full-time student. A Form 1099-R on record with nothing entered as taken out asks for it. It is settled at $0 before being a student is read for someone who said they were one, when what was taken out covers what was put in, or when the credits above leave no tax. Being a student is asked, not assumed, when the record suggests it."
 }
