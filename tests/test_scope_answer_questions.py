@@ -325,6 +325,7 @@ BRANCHES_ON_NO = {
     "exception1.only-box2a-capital-gains", "exception1.no-capital-losses",
     "exception1.no-qof-deferral", "exception1.no-boxes-2b-2c-2d",
     "ss-benefits-scope.no-lump-sum-election",
+    "direct-ftc.election",                         # no -> no credit, which settles the alternative minimum tax
 }
 # A positive-looking fact title can still contain an absence word; these are the "pos" facts that do.
 POS_TITLE_HAS_ABSENCE_WORD = {"direct-ftc-scope.holding-period-16-day-met", "eic.taxpayer-valid-ssn",
