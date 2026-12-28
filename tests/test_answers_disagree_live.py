@@ -1,4 +1,4 @@
-"""Two answers that can't both be right: caught when one is recorded, and named on the lines they stop.
+"""Answers that can't all be right: caught when one is recorded, and named on the lines they stop.
 
 Synthetic ``demo.*`` returns only.
 """
@@ -75,9 +75,16 @@ def test_answers_that_contradict_each_other_are_not_recorded_together() -> None:
     assert preview["supersede"] == [] and preview["not_retractable"]
 
 
-def test_a_line_two_answers_stop_says_that_they_disagree() -> None:
-    saved = ro.run_saved(ro.materialize(
-        _return(((SPOUSE_NONE, "no"), (SPOUSE_EIC, "yes")), "married_filing_jointly").person(), record_settings=False))
+TERRITORY = "ctc.no-puerto-rico-or-4563-exclusion"
+
+
+@pytest.mark.parametrize("answers", [
+    ((SPOUSE_NONE, "no"), (SPOUSE_EIC, "yes")),
+    # Any two of these agree.
+    ((TERRITORY, "no"), ("income-exclusions.no-excluded-puerto-rico-income", "yes"), ("income-exclusions.no-form-4563", "yes")),
+])
+def test_a_line_that_disagreeing_answers_stop_says_so(answers: Answers) -> None:
+    saved = ro.run_saved(ro.materialize(_return(answers, "married_filing_jointly").person(), record_settings=False))
     lines = {s["field"]["id"].removeprefix(P): s["resolved"] for s in saved["model"]["sections"]}
     for line in ("form1040.line-19", "form.sch8812.line-14", "form1040.line-24"):
         assert lines[line].get("value") is None

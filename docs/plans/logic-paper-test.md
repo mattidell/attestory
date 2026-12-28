@@ -1142,18 +1142,23 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* other questions that repeat. A state tax refund is asked about by two facts in
        the same words. Whether a head of household was unmarried is asked in two opposite ways.
        Seven answers about tax-exempt interest share two questions between them.
-   - *Answers that disagree. Built.* A contradiction is caught when an answer is recorded: the
-     app shows which earlier answers the new one would replace, and records it only once that is
-     confirmed. Answers sent together that contradict each other are refused. If two are on
-     record anyway, the page shows them together, but the lines they stopped gave no reason.
-     They now say that two answers can't both be right, and where to see them.
+   - *Answers that disagree. Built.* A contradiction is usually caught when an answer is
+     recorded: the app shows which earlier answers the new one would replace, and records it
+     only once that is confirmed. Answers sent together that contradict each other are refused.
+     If some are on record anyway, the page shows them together, but the lines they stopped gave
+     no reason. They now say that not everything on record can be right, and where to see it.
      Decided provisionally:
-     - A line that reads only one of the two still shows its amount. That takes a record made
-       without the check above. Questions answered on the page go through it. The recorder for a
-       Form 1099-K does not, and writes only what is on that form. The conflict is on the page
-       either way.
+     - A line that reads only some of the answers still shows its amount. The conflict is on the
+       page.
      - Where a date of birth disagrees with an answer about age, both questions are shown on the
-       line, as before.
+       line, as before. Where answers about a mortgage disagree, the line still asks how much
+       interest can be deducted, because that amount settles it.
+     - The check can be missed. Linking a loan to a form can bring two earlier answers into
+       conflict, and the check looks only at the answers being recorded. The recorders for
+       Forms 1098, home loans and student loans run it only when their caller asks them to.
+       *Planned:* checking for any new conflict, whatever brought it about.
+     - *Planned:* when answers about a student loan disagree or are missing, Schedule 1, line 21,
+       says so, and the lines below it give no reason.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1655,10 +1660,11 @@ Each item is its own reviewed change, and each gets a logic review.
   carried a yes across, which hid that they were one fact. A rule that keeps two answers alike is
   a sign that one of them should go. It carried only the harmless direction, and the direction
   it left out was the one that gave money away.
-- **Step 6, answers that disagree.** The review showed a refund resting on two answers that
-  can't both be right. It came from a record built by hand; recording either answer in the app
-  offers to replace the other. The check belongs there, because the person is present and knows
-  which is true. The lines need only say what they are waiting for.
+- **Step 6, answers that disagree.** The review showed a refund resting on answers that can't
+  all be right. It came from a record built by hand; recording either answer in the app offers
+  to replace the other. That check is the right place, because the person is present and knows
+  which is true. It has a gap: it asks whether the new answer conflicts, not whether the record
+  now does. The lines need only say what they are waiting for.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

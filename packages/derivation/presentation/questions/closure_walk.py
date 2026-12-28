@@ -16,10 +16,10 @@ ANSWER_STOPS_LINE_SENTENCE = (
     "An answer you gave stops this line, because this return does not work that situation out. "
     "If the answer is wrong, change it."
 )
-# The two answers themselves are shown together, with what changing each one would do.
+# What disagrees is shown together there. It can be more than two answers.
 ANSWERS_DISAGREE_SENTENCE = (
-    "Two of your answers can't both be right, so this line waits. "
-    "They are shown together under Assumptions and basis. Change the one that is wrong."
+    "Some of what is on record can't all be right, so this line waits. "
+    "What disagrees is shown together under Assumptions and basis. Change the answer that is wrong."
 )
 
 
@@ -341,7 +341,7 @@ class _ClosureWalk:
     def left_to_node(self, current: Mapping[str, Any], key: str) -> bool:
         """A layered child that is on record and settles nothing leaves the node's own question to ask.
 
-        Two answers that conflict are shown on the tree, and the line says so, so they ask nothing here.
+        Answers that conflict are shown on the tree, and the line says so, so they ask nothing here.
         """
         resolution = current.get("resolution")
         if not isinstance(resolution, Mapping) or "conflict" in resolution:
@@ -430,7 +430,7 @@ class _ClosureWalk:
         return bool(asked)
 
     def answers_disagree(self, current: Mapping[str, Any]) -> bool:
-        """Say that two answers conflict. A fact that settles one, such as a birth date, is asked with it instead."""
+        """Say that answers conflict. A fact that settles one, such as a birth date, is asked with it instead."""
         resolution = current.get("resolution")
         if not isinstance(resolution, Mapping) or "conflict" not in resolution or any(
             "asks_first" in child
