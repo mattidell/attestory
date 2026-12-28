@@ -249,3 +249,10 @@ def test_a_no_to_living_apart_all_year_still_asks_about_the_last_six_months() ->
 def test_living_apart_all_year_and_not_the_last_six_months_disagree() -> None:
     line = _run(MFS, {APART_ALL_YEAR: "yes", SEPARATED: "no"}, child={})[0]["form1040.line-27a"]
     assert line["disposition"] == "blocked" and "can't all be right" in str(line)
+
+
+def test_an_all_year_answer_left_from_a_separate_return_does_not_count_for_another_status() -> None:
+    said = {MARRIED: "yes", FACT[HOH]: "yes"}
+    before = _run(HOH, said, child={})[0]["form1040.line-27a"]
+    assert before["disposition"] == "blocked"
+    assert _run(HOH, {**said, APART_ALL_YEAR: "yes"}, child={})[0]["form1040.line-27a"] == before

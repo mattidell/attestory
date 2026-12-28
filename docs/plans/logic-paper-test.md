@@ -1344,6 +1344,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - "No, not all year" settles nothing. The last six months, or a legal separation, is enough
        for the credit, so it still asks.
+     - The all-year answer counts only on a separate return, the only one its question is for. One
+       left over from before the filing status changed says nothing.
      - The other direction isn't used: "not the last six months either" means "not all year". That
        would save a question only for someone with Social Security benefits as well.
      Also, foreign tax on the forms that rounds to $0 no longer holds up the alternative minimum tax.
@@ -1896,7 +1898,8 @@ Each item is its own reviewed change, and each gets a logic review.
   are still two facts, but a yes to the stricter one answers both. Look for pairs like this: all
   year and part of it, everyone and one person, none at all and none of one kind. Test data was
   wrong the same way: 11 older test returns said "apart all year" and "not apart", and nothing
-  objected.
+  objected. The first draft let the all-year answer settle the credit under any filing status. An
+  answer used in a second place still has to meet the conditions its question was asked under.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

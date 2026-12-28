@@ -222,8 +222,10 @@ def observe(core: Any, key: str, answer: str = "none", unanswered: tuple[str, ..
             if resolved.get("disposition") != "computed":
                 row["said"] = said[:4]
             lines[fid] = row
+    # An "-effective" finding nobody needs stays unanswered. A rule that needs one is listed itself.
     blocked = sorted({str(r.get("artifact_id")).removeprefix(P + "rule.") + ":" + str(r.get("code"))
-                      for r in report.get("dispositions") or [] if r.get("disposition") == "blocked"})
+                      for r in report.get("dispositions") or [] if r.get("disposition") == "blocked"
+                      and not str(r.get("artifact_id")).endswith("-effective")})
     pubs = {str(p.finding.get("symbol")): num(p.finding.get("value")) for p in outcome.publications or ()}
     return {"stop": report.get("stop_reason"), "lines": lines,
             "symbols": {s: pubs.get(P + s) for s in SYMBOLS}, "blocked_rules": blocked, "sentences": sentences[:16]}
