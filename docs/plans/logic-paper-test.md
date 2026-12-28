@@ -1420,7 +1420,10 @@ Each item is its own reviewed change, and each gets a logic review.
        deductions, before any limit, come to more than the standard deduction. After limits the choice
        can still turn out not to matter.
      - A listed foreign tax larger than the forms show means tax that no form shows. With the credit
-       claimed, the app no longer assumes there is none, and asks.
+       claimed, or with the standard deduction, the app no longer assumes there is none, and asks.
+     - When no form shows any and Schedule A is used, listing foreign tax settles that it is deducted
+       and not credited. If the person says there is some that no form shows, they still choose.
+     - An explicit "no other foreign tax" is taken as it is, even beside a larger listed amount.
      - The person gives one amount for the deductions on Form 8960. It counted even when Schedule A
        no longer deducted that much, or wasn't used. Now it is limited to the investment interest and
        the state, local and foreign income tax Schedule A deducts, and is $0 with the standard

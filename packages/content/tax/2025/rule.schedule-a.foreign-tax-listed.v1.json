@@ -36,7 +36,7 @@
         },
         "reads_subject_results": [
           {
-            "symbol": "tax.us.2025.schedule-a.item.foreign-tax-listed",
+            "symbol": "tax.us.2025.schedule-a.item.foreign-tax-known",
             "subject": {
               "id": "tax.us.2025.schedule-a.item.amount",
               "version": "v1"
@@ -51,7 +51,7 @@
           "args": [
             {
               "op": "collect",
-              "name": "tax.us.2025.schedule-a.item.foreign-tax-listed",
+              "name": "tax.us.2025.schedule-a.item.foreign-tax-known",
               "source_set": "tax.us.2025.schedule-a.items"
             }
           ]

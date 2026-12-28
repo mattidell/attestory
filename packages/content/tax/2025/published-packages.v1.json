@@ -6276,7 +6276,7 @@
       "version": "v1"
     },
     {
-      "checksum": "20be86a3ecb59e4a682da29008a8015307b757f761f1b2d9886d42a486f5e9a2",
+      "checksum": "9c25aa7222165d2f89ad9689679601ba2c61792d68b524ad65f92c1eace89b57",
       "id": "tax.us.2025.rule.foreign-tax.more-listed-than-on-forms",
       "version": "v1"
     },
@@ -6841,7 +6841,7 @@
       "version": "v1"
     },
     {
-      "checksum": "eb672e12ebbb0b30d8338e4335b64292d584d22bf27461c2b5628cb932c00d78",
+      "checksum": "40580eb58b37c994578df4938a1ada5a3e61755a9f49a426cdaeb3ced3e151dc",
       "id": "tax.us.2025.rule.form6251.foreign-tax-credit-settled",
       "version": "v1"
     },
@@ -7801,7 +7801,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8f834d9744f6ff6106851ca412a2f3fea6f715f765abff0bd899e98968618ccb",
+      "checksum": "71338df938b3a92437956bf574f57684253f931d213ae36df3d953528e466271",
       "id": "tax.us.2025.rule.schedule-a.foreign-tax-listed",
       "version": "v1"
     },
@@ -7818,6 +7818,11 @@
     {
       "checksum": "3c97e8f7c387d807d7d6b77ffd7aa2477d4124794d61ad2ea92b33310d65924a",
       "id": "tax.us.2025.rule.schedule-a.investment-deductions",
+      "version": "v1"
+    },
+    {
+      "checksum": "3a38931ac1d4b9c3d2884dc05dab0a1a25bfc896a5286f7afbc0cfc398585b6f",
+      "id": "tax.us.2025.rule.schedule-a.item.foreign-tax-known",
       "version": "v1"
     },
     {
@@ -8301,7 +8306,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2cab8957f54080fa43f3adb6c25c63d492673154414d9d042e33b67d9e08426f",
+      "checksum": "b2ee6e0565ea15ec9e346fd8a9e94dbebdeff8b0ca44178162c5f6eeba6f7d8e",
       "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
       "version": "v6"
     },
@@ -9493,7 +9498,7 @@
   ],
   "packages": [
     {
-      "checksum": "564fb5656ca82e341643224497f1e0ab8930b4020a1b3b4508e44485e7332fb9",
+      "checksum": "3e922f3484619cbcee45bb4f6fddf71e108445d0b999db0d14e2c5f686d0325a",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -21,7 +21,7 @@ TOLD = "You said you paid foreign tax that isn't on a Form 1099-INT or 1099-DIV.
 
 def _model(*, interest: float | None = None, dividends: float | None = None, answers: dict[str, Any] | None = None,
            status: str = "single", wages: int = 60000, taxable: int | None = 5000,
-           exempt: int | None = None, deductions: tuple[tuple[str, int], ...] = ()) -> dict[str, Any]:
+           exempt: int | None = None, deductions: tuple[tuple[str | None, int], ...] = ()) -> dict[str, Any]:
     """``interest`` is box 6 of a Form 1099-INT and ``dividends`` box 7 of a Form 1099-DIV."""
     r = Return()
     _wages(r, wages, 500)
@@ -46,7 +46,8 @@ def _model(*, interest: float | None = None, dividends: float | None = None, ans
     for index, (kind, amount) in enumerate(deductions):
         what = {"deduction": r.entity(f"deduction-{index}", "itemized-deduction", f"Demo deduction {index}")}
         r.member("schedule-a.items", "schedule-a.item.amount", what, amount)
-        r.answer("schedule-a.item.kind", kind, what)
+        if kind:
+            r.answer("schedule-a.item.kind", kind, what)
     for fact, value in (answers or {}).items():
         r.answer(fact, value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
@@ -204,3 +205,17 @@ def test_more_foreign_tax_listed_than_the_forms_show_asks_where_it_was_paid() ->
 def test_the_investment_income_tax_deducts_no_more_than_schedule_a(claim: str, deductions: tuple[tuple[str, int], ...], tax: int) -> None:
     model = _model(interest=120, answers={CLAIM: claim, "form8960.deductions": 120}, wages=200000, deductions=deductions)
     assert _line(model, "schedule2.line-12")["value"] == tax
+
+
+def test_foreign_tax_that_no_form_shows_is_deducted_without_assuming_there_is_none() -> None:
+    model = _model(deductions=LISTED)
+    assert (_line(model, CREDIT)["value"], _line(model, DEDUCTION)["value"]) == (0, 18120)
+    assert ASSUMED not in str(model["assumptionTree"]) and ASSUMED in str(_model(deductions=OTHERS)["assumptionTree"])
+    # With the standard deduction it isn't deducted, so the credit is still open.
+    line = _line(_model(deductions=LISTED[2:]), CREDIT)
+    assert line["disposition"] == "blocked" and line["reasons"][0]["sentence"].startswith("Did you pay income tax to another country")
+
+
+def test_a_deduction_of_no_known_kind_does_not_hold_up_the_credit() -> None:
+    model = _model(interest=120, answers={CLAIM: "yes"}, deductions=((None, 500),))
+    assert _line(model, CREDIT)["value"] == 120 and "value" in _line(model, TOTAL)

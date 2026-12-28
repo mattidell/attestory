@@ -25,6 +25,30 @@
               "members": [
                 {
                   "op": "ref",
+                  "name": "tax.us.2025.schedule-a.foreign-tax-listed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.foreign-tax-listed"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
                   "name": "tax.us.2025.foreign-tax.none-besides-forms-answered"
                 }
               ]
@@ -52,25 +76,6 @@
         },
         {
           "op": "compare",
-          "cmp": "gte",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.foreign-tax.on-forms"
-          },
-          "right": 0.5
-        },
-        {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
-            {
-              "op": "ref",
-              "name": "tax.us.2025.schedule-a.foreign-tax-listed"
-            }
-          ]
-        },
-        {
-          "op": "compare",
           "cmp": "gt",
           "left": {
             "op": "ref",
@@ -80,8 +85,52 @@
             "op": "ref",
             "name": "tax.us.2025.foreign-tax.on-forms"
           }
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.foreign-tax.on-forms"
         },
-        {
+        "right": 0.5
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-a.excess-over-standard"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.excess-over-standard"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": 2,
+        "else": 1
+      },
+      "else": {
+        "op": "choose",
+        "when": {
           "op": "all",
           "args": [
             {
@@ -104,10 +153,11 @@
               "right": 1
             }
           ]
-        }
-      ]
+        },
+        "then": 1,
+        "else": 0
+      }
     },
-    "then": 1,
     "else": 0
   },
   "publishes": "tax.us.2025.foreign-tax.more-listed-than-on-forms",
@@ -116,5 +166,5 @@
     "missing": []
   },
   "citations": [],
-  "notes": "1 when the credit is claimed and more foreign income tax is listed as a deduction than the forms show, and the person has not said whether they paid any that no form shows. Then it can not be assumed that they did not."
+  "notes": "About foreign income tax that is listed as a deduction and is more than the forms show, while the person has not said whether they paid any that no form shows. 1: that is asked, not assumed. 2: the forms show none and Schedule A is used, so listing it settles that it is deducted and not claimed as a credit. 0 otherwise."
 }
