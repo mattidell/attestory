@@ -1389,6 +1389,8 @@ Each item is its own reviewed change, and each gets a logic review.
        the income limit, on a separate return, or for someone a parent claims.
      - A spouse's answer counts only on a joint return.
      - Once one student is listed, nothing more is asked, even if it is someone else.
+     - The retirement savings credit takes the tax the education credits leave, so it waits for the
+       list too, unless there is no tax at all.
      - A scholarship can leave no costs to claim. The app can't tell until the student is listed.
    - The rest, most-asked first.
 
