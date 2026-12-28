@@ -108,10 +108,6 @@
                   {
                     "op": "ref",
                     "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective"
                   }
                 ]
               },
@@ -126,22 +122,6 @@
                   "op": "category_literal",
                   "fact_type": {
                     "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-                    "version": "v1"
-                  },
-                  "value": "yes"
-                }
-              },
-              {
-                "op": "categorical_compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective"
-                },
-                "right": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
                     "version": "v1"
                   },
                   "value": "yes"

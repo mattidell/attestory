@@ -1066,10 +1066,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line1-taxable-refunds",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line2a-alimony",
       "version": "v2"
     },
@@ -2223,10 +2219,6 @@
     },
     {
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-f1099g-other-payment-classes",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
       "version": "v1"
     },
     {
@@ -8861,12 +8853,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line1-taxable-refunds",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.schedule1-part1-scope-no-sch1-line2a-alimony",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -11207,12 +11193,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line2a-alimony",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -11574,12 +11554,6 @@
     },
     {
       "id": "tax.us.2025.rule.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15341,7 +15315,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "6fc844af12a6e74500f63e8004ac6eb6e0d402c69260b4e68e30b34b03842b05",
+  "package_checksum": "a5a56c6aab2049b038b7bc40c228cb29ba6114b0c8afb220fd750ec92035231b",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

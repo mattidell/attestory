@@ -41,7 +41,6 @@ LINE8 = "tax.us.2025.income.additional-income"
 LINE10 = "tax.us.2025.schedule1.line10-additional-income"
 
 SCOPE_TOKENS = (
-    "no-sch1-line1-taxable-refunds",
     "no-sch1-line2a-alimony",
     "no-sch1-line3-business",
     "no-sch1-line4-other-gains",
@@ -853,7 +852,7 @@ class LiveEvidenceCases(unittest.TestCase):
             for act in acts
             if not (
                 act["kind"] == "assertion"
-                and "schedule1-part1-scope.no-sch1-line1-taxable-refunds"
+                and "schedule1-part1-scope.no-f1099g-box2-state-refund"
                 in json.dumps(act["payload"])
             )
         ]
@@ -861,7 +860,7 @@ class LiveEvidenceCases(unittest.TestCase):
             act["committed_against"] = index
             act["act_id"] = f"demo.ug.n6.act.{index:03d}"
         _, model = _run(
-            acts, "demo.ug.n6", withhold=("tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",)
+            acts, "demo.ug.n6", withhold=("tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",)
         )
         self.assertEqual(_disposition(model, "line-8"), "blocked")
 

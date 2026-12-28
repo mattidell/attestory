@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-f1099g-box2-state-refund",
-  "name": "Whether you had no state or local income tax refund, credit, or offset in Form 1099-G box 2",
+  "name": "Whether you had no refund, credit or offset of state or local income tax",
   "schema": "citation-name.v1",
   "version": "v1"
 }

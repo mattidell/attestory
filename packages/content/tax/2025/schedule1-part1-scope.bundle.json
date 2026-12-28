@@ -1,31 +1,6 @@
 {
   "fact_types": [
     {
-      "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 1 taxable refunds, credits, or offsets of state and local income taxes are present. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Read only when neither the taxable part nor whether the tax was deducted is on record: Schedule 1 line 1 is zero when no-sch1-line1-taxable-refunds and no-f1099g-box2-state-refund are both yes, and a no to either asks whether the tax was deducted.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
-      },
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
       "identity_keys": [
         {
@@ -216,7 +191,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G box 2 state or local income tax refund, credit, or offset is present. Box-1 family closure never proves box 2 absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Read only when neither the taxable part nor whether the tax was deducted is on record: Schedule 1 line 1 is zero when no-sch1-line1-taxable-refunds and no-f1099g-box2-state-refund are both yes, and a no to either asks whether the tax was deducted.",
+      "title": "No refund, credit or offset of state or local income tax was received in 2025, on a Form 1099-G or not (Schedule 1, line 1). yes means none. Read only when neither the taxable part nor whether the tax was deducted is on record.",
       "value_schema": {
         "enum": [
           "yes",
