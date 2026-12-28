@@ -1279,10 +1279,17 @@ Each item is its own reviewed change, and each gets a logic review.
        come off box 13, because a fund has already taken its costs off.
      - Saying there is no tax-exempt interest on a Form 1099-INT settles box 9.
      - Interest on these bonds that no form shows is part of the "anything else" answer.
-     - *Planned:* the same check for the other boxes that are part of another: qualified dividends
-       (box 1b) and section 199A dividends (box 5) within ordinary dividends (box 1a). It is written
-       down for them, but only the tests apply it, so a return can show more qualified than ordinary
-       dividends from one form.
+     - The same check was missing for other boxes that are part of another. *Fixed* next.
+   - *Parts of ordinary dividends. Built.* Qualified dividends (box 1b) and section 199A dividends
+     (box 5) are part of ordinary dividends (box 1a) on each Form 1099-DIV. The check was written
+     down, but only the tests applied it. A form with more in box 1b than in box 1a moved income to
+     the lower rates that was never there. Now line 3a waits and says the two boxes disagree, and
+     line 13a waits for box 5. It is checked form by form, so another form's dividends don't hide
+     it. No saved return changed.
+     Decided provisionally:
+     - The amounts are kept as entered, and the lines wait. They are not refused, because either
+       box can be the wrong one.
+     - Two boxes that disagree by cents wait too. A payer's own form can't differ there.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1818,6 +1825,9 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, private activity bond interest.** The app asked people to say a box was blank, and a
   blank is not a fact about the person. The question existed because the app couldn't use the
   answer. Look for other places that ask only so that the app can refuse.
+- **Step 6, parts of ordinary dividends.** The rule for line 3a said the check happened
+  earlier, and it did not. A rule that leaves something to another place should be tested through
+  the app, not beside that place. Look for other notes that say "checked at admission".
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

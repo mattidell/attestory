@@ -2936,6 +2936,10 @@
     {
       "id": "tax.us.2025.input-question.form6251-premium-on-private-activity-bonds",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099div-box1b",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -15586,9 +15590,51 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box1b-form-has-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box1b-over-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box1b-over-box1a-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box5-form-has-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box5-over-box1a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099div.box5-over-box1a-count",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099div-box1b",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "fb8a74403e401e8f5551a9d5ee000a32d23cd6efe4ac758669d7e2ce91c3f81c",
+  "package_checksum": "4866d6be4aa0d339992352f912d9d48ce49a33fac0c89d412be054c04bfb0499",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
