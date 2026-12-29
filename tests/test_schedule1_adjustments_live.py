@@ -104,9 +104,9 @@ def test_an_adjustment_lowers_the_taxable_social_security() -> None:
     assert found == [9600, 7900]
 
 
-@pytest.mark.parametrize(("status", "most"), [("single", 9550), ("married_filing_jointly", 10550), ("married_filing_separately", 9550)])
+@pytest.mark.parametrize(("status", "most"), [("single", 9550), ("married_filing_jointly", 10600), ("married_filing_separately", 9550)])
 def test_more_than_any_health_savings_deduction_is_asked_about_again(status: str, most: int) -> None:
-    for amount in (most, most + 1):
+    for amount in (most, most + 0.01):
         r = _start(60000, status)
         r.answer(A + "hsa-deduction", amount)
         line = _run(r)[0]["schedule1.line-13"]

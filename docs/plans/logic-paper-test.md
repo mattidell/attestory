@@ -1195,7 +1195,8 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - Premium is one total for the year: bond premium, and acquisition premium on a Form
        1099-OID. That it can't be more than the interest on the same bond is in the question. The
-       line only checks that it doesn't go below $0.
+       line only checked that it doesn't go below $0. *Fixed* below: more than all the interest is
+       asked about again.
      - Answers recorded under the seven retired facts are not carried over.
      - Form 8814 is a choice, and choices are not assumed. What is assumed is that none was made.
        The person makes it by attaching the form, so with no form the law treats it as not made.
@@ -1494,15 +1495,19 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* the savings credit asks whose Form W-2 it is even when both spouses are already at the
        limit.
    - *Entered amounts with a hard limit. Built.* Every amount entered for the whole return was
-     compared with what the record or the law allows. Two had a limit that nothing checked:
-     - A health savings account deduction above $9,550, or $10,550 on a joint return. That is family
-       coverage and $1,000 for each spouse who is 55 or older, the most there is.
-     - Dependent care benefits that went unused above what box 10 of Form W-2 shows and what was
-       carried over. The app took the difference as $0, and with it a larger credit.
-     Both are asked about again, and the questions state the limit.
+     compared with what the record or the law allows. Four had a limit that nothing applied:
+     - A health savings account deduction above $9,550 for one person, or $10,600 on a joint return.
+       One person can have family coverage and $1,000 for being 55 or older. Two spouses can each have
+       self-only coverage and the $1,000.
+     - Dependent care benefits that went unused above what box 10 of Form W-2 shows, without what is
+       already in box 1. What was carried over from 2024 was used, so it can't go unused as well. The
+       app took the difference as $0, and that could make the credit too large.
+     - Bond premium above the tax-exempt interest it comes off, though the question says not to.
+     - Other tax-free help above the tuition and fees it paid, for one student.
+     All are asked about again, and the questions state the limit.
      Decided provisionally:
      - The health savings limit isn't split by kind of coverage or age. The question gives the parts.
-     - Bond premium above the tax-exempt interest is left alone. It can be, and the rest isn't deducted.
+     - The limits are exact to the cent.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2089,7 +2094,9 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, entered amounts with a hard limit.** A calculation that stops at $0 can hide an answer that
   can't be right. Look at each place a result is held at $0 or at a limit, and ask whether going past
   it is ordinary, unlikely or impossible. Ordinary needs nothing, unlikely asks for confirmation, and
-  impossible asks again.
+  impossible asks again. The review found the first draft had two of its limits wrong. A limit in a
+  form belongs to one line and one person, so read what that line may hold before adding lines or
+  people together.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

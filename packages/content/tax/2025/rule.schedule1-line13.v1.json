@@ -20,15 +20,8 @@
       "op": "compare",
       "cmp": "lte",
       "left": {
-        "op": "round",
-        "mode": {
-          "op": "ref",
-          "name": "rounding.convention"
-        },
-        "value": {
-          "op": "ref",
-          "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
-        }
+        "op": "ref",
+        "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
       },
       "right": {
         "op": "parameter",
@@ -53,6 +46,19 @@
         "op": "all",
         "args": [
           {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
+            },
+            "right": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.hsa-deduction-limit-2025",
+              "key": "married_filing_jointly"
+            }
+          },
+          {
             "op": "conditional_dependency_set",
             "condition": true,
             "members": [
@@ -66,15 +72,8 @@
             "op": "compare",
             "cmp": "lte",
             "left": {
-              "op": "round",
-              "mode": {
-                "op": "ref",
-                "name": "rounding.convention"
-              },
-              "value": {
-                "op": "ref",
-                "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
-              }
+              "op": "ref",
+              "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
             },
             "right": {
               "op": "parameter",
@@ -121,5 +120,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1 (Form 1040) 2025, line 13: health savings account deduction. The amount the person enters, or $0 while none is assumed. More than any return can deduct is asked about again: $8,550 for family coverage and $1,000 for each spouse who is 55 or older. The filing status is read only above the limit for one person."
+  "notes": "Schedule 1 (Form 1040) 2025, line 13: health savings account deduction. The amount the person enters, or $0 while none is assumed. More than any return can deduct is asked about again: $9,550 for one person (family coverage, and $1,000 for being 55 or older), or $10,600 for a couple who each have their own self-only coverage and are 55 or older. The filing status is read only between the two."
 }

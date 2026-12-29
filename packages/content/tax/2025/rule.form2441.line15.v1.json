@@ -85,17 +85,15 @@
             "name": "tax.us.2025.form2441.benefits-not-used"
           },
           "right": {
-            "op": "add",
-            "args": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.w2.box10-total"
-              },
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form2441.benefits-carried-in"
-              }
-            ]
+            "op": "subtract",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.w2.box10-total"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.w2.box10-in-wages-total"
+            }
           }
         },
         "then": {

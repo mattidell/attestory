@@ -3076,7 +3076,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8170c36ce78c6f8f98b11b3d114930b8672f2130baad53ba3ee868170219e860",
+      "checksum": "ce73c2a42804575188d55657eb1238499d71b1b45c34e5c9456374c900803932",
       "id": "tax.us.2025.input-question.form2441-benefits-not-used",
       "version": "v1"
     },
@@ -3181,7 +3181,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9c5bb5c04811b55d4c88e5a156c3e078901d4f0886d57b822e1fd99b739f99fa",
+      "checksum": "16194a402caff1069128b20fbe382a5166c1193fc08b027d1802847d52fac791",
       "id": "tax.us.2025.input-question.form8863-student-other-tax-free-help",
       "version": "v1"
     },
@@ -3506,7 +3506,7 @@
       "version": "v1"
     },
     {
-      "checksum": "cd4bb54dc841b8064f9fba1273ca8f0204a66f96be16a2186a980dd7cd4a7e38",
+      "checksum": "ad5f94d3829abf99520d5696ecc91274a3bece1b13464bc79c1abd19ed79ee86",
       "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
       "version": "v1"
     },
@@ -4056,7 +4056,7 @@
       "version": "v1"
     },
     {
-      "checksum": "603d52d5cbf24784544e5f67fd0116c7b9eefa228255a68e4244d3ce9c074636",
+      "checksum": "4186e4485a84bf17eca81210f4bb13b4a70b71b346a7c5732a2059e1d3b687ab",
       "id": "tax.us.2025.parameter.hsa-deduction-limit-2025",
       "version": "v1"
     },
@@ -6486,7 +6486,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d45e787c6d58a4ac03bf5a00db34f660aa1927494dae9ec4e46923560910b32f",
+      "checksum": "bcce9c47cdf76fbdf6219cf3c9842611ffc66d762722a5796045c812464b1d5b",
       "id": "tax.us.2025.rule.form1040-line2a",
       "version": "v5"
     },
@@ -6641,7 +6641,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e0c587a49372933e9c8224cfc648938cbcc4a50e318284a9aeb4720dc37aa8e8",
+      "checksum": "ea378ee899fe312a1547935b86953c3d213f5f7cf75aafe66cb6a7482eb8d39c",
       "id": "tax.us.2025.rule.form2441.line15",
       "version": "v1"
     },
@@ -7056,7 +7056,7 @@
       "version": "v1"
     },
     {
-      "checksum": "aea81b5f31eb059e57a8506584e9711f2fcffcf451153ef43c892e9951f172dc",
+      "checksum": "3e74c6535fc9e4eefa0d8e58e6e2dc9b33ef86d4fec8d90c0c65e2a96b2ec45c",
       "id": "tax.us.2025.rule.form8863.student.help-before-the-choice",
       "version": "v1"
     },
@@ -8171,7 +8171,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a70682a2b640185acbdecf62463c9d50c6b854092dd39b0c2a914ea509c0749c",
+      "checksum": "65393db908a60725292ff1b62abef2d2afa1482651cf7efefc725b399b968def",
       "id": "tax.us.2025.rule.schedule1-line13",
       "version": "v1"
     },

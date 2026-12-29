@@ -25,7 +25,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line2a",
-  "notes": "Form 1040, line 2a: tax-exempt interest from box 8 of the Forms 1099-INT, box 12 of the Forms 1099-DIV and anywhere else, less bond premium, rounded once. With no such interest it is $0 and premium is not read. Nothing is taxed from this line. The Social Security worksheet and the investment income limit for the earned income credit read it.",
+  "notes": "Form 1040, line 2a: tax-exempt interest from box 8 of the Forms 1099-INT, box 12 of the Forms 1099-DIV and anywhere else, less bond premium, rounded once. With no such interest it is $0 and premium is not read. Nothing is taxed from this line. The Social Security worksheet and the investment income limit for the earned income credit read it. More premium than interest is asked about again.",
   "pins": [
     {
       "id": "rounding.convention",
@@ -126,54 +126,103 @@
         ]
       },
       "then": {
-        "op": "max",
-        "args": [
-          {
-            "op": "subtract",
-            "left": {
-              "op": "add",
-              "args": [
-                {
-                  "name": "tax.us.2025.dividends.12-subtotal",
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.tax-exempt-interest.bond-premium"
+          },
+          "right": {
+            "op": "add",
+            "args": [
+              {
+                "name": "tax.us.2025.dividends.12-subtotal",
+                "op": "ref"
+              },
+              {
+                "else": {
+                  "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
                   "op": "ref"
                 },
-                {
-                  "else": {
-                    "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
+                "op": "choose",
+                "then": 0,
+                "when": {
+                  "cmp": "eq",
+                  "left": {
+                    "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
                     "op": "ref"
                   },
-                  "op": "choose",
-                  "then": 0,
-                  "when": {
-                    "cmp": "eq",
-                    "left": {
-                      "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-                      "op": "ref"
+                  "op": "categorical_compare",
+                  "right": {
+                    "fact_type": {
+                      "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+                      "version": "v1"
                     },
-                    "op": "categorical_compare",
-                    "right": {
-                      "fact_type": {
-                        "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
-                        "version": "v1"
-                      },
-                      "op": "category_literal",
-                      "value": "yes"
-                    }
+                    "op": "category_literal",
+                    "value": "yes"
                   }
-                },
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.tax-exempt-interest.other-amount"
                 }
-              ]
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.tax-exempt-interest.bond-premium"
-            }
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.tax-exempt-interest.other-amount"
+              }
+            ]
+          }
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.tax-exempt-interest.bond-premium"
+          ]
+        },
+        "else": {
+          "op": "subtract",
+          "left": {
+            "op": "add",
+            "args": [
+              {
+                "name": "tax.us.2025.dividends.12-subtotal",
+                "op": "ref"
+              },
+              {
+                "else": {
+                  "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
+                  "op": "ref"
+                },
+                "op": "choose",
+                "then": 0,
+                "when": {
+                  "cmp": "eq",
+                  "left": {
+                    "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
+                    "op": "ref"
+                  },
+                  "op": "categorical_compare",
+                  "right": {
+                    "fact_type": {
+                      "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+                      "version": "v1"
+                    },
+                    "op": "category_literal",
+                    "value": "yes"
+                  }
+                }
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.tax-exempt-interest.other-amount"
+              }
+            ]
           },
-          0
-        ]
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.tax-exempt-interest.bond-premium"
+          }
+        }
       },
       "else": 0
     }

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
-  "question": "How much is your health savings account deduction, from Form 8889, line 13? For 2025 it is at most $4,300 with coverage for yourself only, or $8,550 with family coverage, and $1,000 more for each spouse who is 55 or older. Do not count money that went in through your paycheck. Enter $0 if none. Attach Form 8889 to your return.",
+  "question": "How much is your health savings account deduction, from Form 8889, line 13? For 2025 it is at most $4,300 with coverage for yourself only, or $8,550 with family coverage, and $1,000 more if you are 55 or older. On a joint return, add your spouse's Form 8889. Two spouses with family coverage share one $8,550. Do not count money that went in through your paycheck. Enter $0 if none. Attach Form 8889 to your return.",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -393,3 +393,9 @@ def test_with_nothing_assumed_about_the_list_it_is_asked_about_first() -> None:
     model = _model(60000, (), {STUDENT: "yes", CLAIMABLE: "yes", **off})
     for line in ("form1040.line-29", "schedule3.line-3"):
         assert _line(model, line)["says"][0].startswith(EVERYONE)
+
+
+def test_more_other_help_than_the_tuition_it_paid_is_asked_about_again() -> None:
+    assert _both(_model(60000, (_student(1000, other_tax_free_help=1000),))) == (0, 0)
+    line = _line(_model(60000, (_student(1000, other_tax_free_help=1000.01),)), "schedule3.line-3")
+    assert line["value"] is None and "other tax-free help" in line["says"][0]
