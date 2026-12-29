@@ -19,8 +19,11 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Mapping
 
+from packages.derivation.loader import DerivationSchemas
+from packages.derivation.package_validation import PackageValidation, validate_package
 from packages.derivation.production_resolver import PublicationSurface
 from packages.tax.core import CORE_ID, CORE_VERSION
+from tools.package_successor import load_corpus
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "packages/content/tax/2025"
@@ -70,6 +73,18 @@ def load_content(name: str) -> dict[str, Any]:
 @cache
 def package() -> dict[str, Any]:
     return dict(json.loads(PACKAGE.read_text("utf-8")))
+
+
+@cache
+def validation() -> PackageValidation:
+    """``package()`` checked against the whole corpus, once per process. Read it; don't change it.
+
+    Loading and checking every citizen takes over a second, so the modules that
+    slice the package share one result. ``conftest.py`` prepares it before the
+    fast lane times its first test.
+    """
+    corpus, _ = load_corpus(CONTENT)
+    return validate_package(package(), corpus, DerivationSchemas())
 
 
 def member_version(member_id: str) -> str:

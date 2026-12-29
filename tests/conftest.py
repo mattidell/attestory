@@ -118,6 +118,19 @@ def pytest_runtest_makereport(item: pytest.Item, call: Any) -> Any:
 
 
 @pytest.fixture(scope="session", autouse=True)
+def _core_package_checked(request: pytest.FixtureRequest) -> None:
+    """Check the core package before the fast lane times a test.
+
+    Whichever test sliced the package first on a worker used to be charged for
+    it. The cost grows with the package and is not that test's.
+    """
+    if _fast_lane_selected(request.config):
+        from tests import core_v1
+
+        core_v1.validation()
+
+
+@pytest.fixture(scope="session", autouse=True)
 def _evidence_harness_session() -> Any:
     """Drop parked harness copies when the worker exits.
 

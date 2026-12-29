@@ -14,15 +14,12 @@ from typing import Any, cast
 import pytest
 
 from packages.derivation.authorization_closure import rule_scoped_closure
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
 from packages.derivation.supersession import AdoptedPackage, preview_supersession
 from tests import core_v1
 from tests.helpers.rule_slice import RuleSlice, SliceRun, run_slice, slice_from_validation
 from tests.helpers.view_model import build_view_model
 from tests.test_child_tax_credit_track1 import ONE_CHILD, build_acts, passing_child, with_tie_breaker
 from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish, _load
-from tools.package_successor import load_corpus
 
 P = "tax.us.2025."
 SCOPE = "child-and-earned-income-credits"
@@ -64,8 +61,7 @@ ROOTS = (
 @cache
 def _slice() -> RuleSlice:
     package = core_v1.package()
-    corpus, _ = load_corpus(core_v1.CONTENT)
-    validation = validate_package(package, corpus, DerivationSchemas())
+    validation = core_v1.validation()
     members = {(m["id"], m["version"]): m for m in validation.resolved_members}
     pins = rule_scoped_closure({f"{P}rule.{name}" for name in ROOTS}, members, package=package)
     return slice_from_validation(package, validation, keep=lambda member: (
