@@ -16143,9 +16143,57 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.taxpayer-plan-pay-on-form",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxpayer-plan-pay-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxpayer-covered-at-work-by-form",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxpayer-covered-at-work-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2.spouse-plan-pay-on-form",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-plan-pay-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-covered-at-work-by-form",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-covered-at-work-known",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "f05bf8b041d62b658dfeecec030af4e7fc9db05d1d1bb5303f46976822c63a71",
+  "package_checksum": "e1105efd46494c82f41fe9957650a74ae04e5a2c2e0110fe778f86df82e11907",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

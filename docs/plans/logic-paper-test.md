@@ -1490,7 +1490,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The whole amount allowed is deducted. The choice to deduct less isn't offered.
      - *Planned:* what isn't deducted goes on Form 8606, which can also change how much of an IRA
        payment in the same year is taxed. The app says neither.
-     - *Planned:* box 13 of Form W-2 shows whether a plan at work covered someone.
+     - Box 13 of Form W-2 shows whether a plan at work covered someone. The question points to it, and
+       box 12 now settles most of them, below.
      - *Planned:* the savings credit asks whose Form W-2 it is even when both spouses are already at the
        limit.
    - *Entered amounts with a hard limit. Built.* Every amount entered for the whole return was
@@ -1556,6 +1557,15 @@ Each item is its own reviewed change, and each gets a logic review.
        answers about interest don't say who paid the points.
      - Someone who had listed the points under the earlier wording would count them twice. No version
        with that wording was released, so nothing is migrated.
+   - *A plan at work, from Form W-2. Built.* The IRA deduction asked whether a retirement plan at work
+     covered the person, even when box 12 of their Form W-2 showed pay they had put into one. Now that
+     is taken to mean the plan covers them. Decided provisionally:
+     - It is an assumption on record, not proof. Box 12 also shows pay put into a 457(b) plan, which
+       doesn't count, and the app records one amount for all the codes. What the person says comes first.
+     - It is made only when it can change the deduction.
+     - On a joint return the form has to be marked as one person's. Otherwise the question stays, because
+       it settles more than asking whose form it is.
+     - $0 or a blank in box 12 says nothing. A pension, or money only the employer put in, isn't there.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2160,6 +2170,11 @@ Each item is its own reviewed change, and each gets a logic review.
     known yet and what is known to be fine are different, and only the second can add a deduction.
   - The question whether everything is listed still named points on a home loan. *Fixed.*
   - Property tax in box 10 is different. The app doesn't record that box, so it is entered once.
+- **Step 6, a plan at work.** An amount recorded for one purpose can answer a question asked for another.
+  - It answers in one direction only. Pay put into a plan points to coverage, and none doesn't point
+    away from it.
+  - *Planned:* someone who says no plan covered them, with pay put into one on their form, isn't asked
+    about it. Only a 457(b) plan explains both.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

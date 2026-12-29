@@ -1,0 +1,58 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ira.spouse-covered-at-work-known",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ira.spouse-covered-at-work-answer",
+    "tax.us.2025.ira.spouse-plan-pay-on-forms"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.spouse-covered-at-work-answer"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.spouse-plan-pay-on-forms"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": 3,
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.ira.spouse-covered-at-work-answer"
+    }
+  },
+  "publishes": "tax.us.2025.ira.spouse-covered-at-work-known",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ira.spouse-covered-at-work-answer",
+      "tax.us.2025.ira.spouse-plan-pay-on-forms"
+    ]
+  },
+  "citations": [],
+  "notes": "What is on record about a retirement plan at work: 1 for said covered, 2 for said not covered, 3 for no answer and pay put into a plan on a Form W-2, 0 for nothing."
+}

@@ -106,6 +106,9 @@ KNOWN_GAP_ATTACHMENTS_V63 = {
     # Schedule A's foreign tax parts. The tax recorded so far decides whether itemizing could
     # matter. The amount each part shows requires its family closed.
     P + "f1099int.b6", P + "f1099div.7",
+    # Schedule 1, line 20, counts forms with pay put into a retirement plan. One is enough to take
+    # it that a plan at work covers the person. It adds nothing.
+    P + "w2-box12",
 }
 
 @cache
@@ -146,6 +149,7 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "form8863.student-roster",  # line 8r asks when one student is counted; no amount
         "f1099int.b6", "f1099div.7",  # read unconfirmed only to see if itemizing could matter; the deduction waits
         "schedule-a.items",  # Schedule 3 line 1 asks when more foreign tax is listed than the forms show; no amount
+        "w2-box12",  # one form with pay put into a plan is enough to take it that a plan covers the person; no amount
         "w2-box2",
         "w2-box4",
         "w2-box5",
@@ -156,7 +160,7 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
 
 def test_current_core_attachment_known_gaps_are_exactly_what_remains() -> None:
     assert _flagged_attachments(PACKAGE) == KNOWN_GAP_ATTACHMENTS_V63
-    later = {P + "form8863.student-roster", P + "f1099int.b6", P + "f1099div.7"}
+    later = {P + "form8863.student-roster", P + "f1099int.b6", P + "f1099div.7", P + "w2-box12"}
     assert KNOWN_GAP_ATTACHMENTS_V63 - later < KNOWN_GAP_ATTACHMENTS
 
 

@@ -1,0 +1,75 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ira.spouse-plan-pay-on-forms",
+      "tax.us.2025.ira.spouse-covered-at-work-answer"
+    ]
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.ira.spouse-covered-at-work-by-form",
+  "pins": [],
+  "publishes": "tax.us.2025.ira.spouse-covered-at-work-by-form",
+  "requires": [
+    "tax.us.2025.ira.spouse-plan-pay-on-forms",
+    "tax.us.2025.ira.spouse-covered-at-work-answer"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ira.spouse-plan-pay-on-forms"
+        },
+        "right": 0
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ira.spouse-covered-at-work-answer"
+        },
+        "right": 0
+      }
+    ]
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.ira.spouse-covered-at-work",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "A retirement plan at work covered your spouse, because box 12 of a Form W-2 shows pay put into one."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "schedule1",
+      "value": "yes"
+    }
+  },
+  "notes": "Assumed, on record, when box 12 of the person's Form W-2 shows pay put into a plan and nobody has answered. Box 12 can also show a 457(b) plan, which does not count, so the answer comes first."
+}
