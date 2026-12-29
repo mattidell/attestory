@@ -1,0 +1,179 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1-adjustments-before-ira",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule1.line11-educator-expenses",
+    "tax.us.2025.schedule1.line12-reservist-artist-official-expenses",
+    "tax.us.2025.schedule1.line13-hsa-deduction",
+    "tax.us.2025.schedule1.line14-armed-forces-moving-expenses",
+    "tax.us.2025.schedule1.line18-early-withdrawal-penalty",
+    "tax.us.2025.schedule1.line23-archer-msa-deduction",
+    "tax.us.2025.schedule1.line25-other-adjustments",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      }
+    ]
+  },
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line11-educator-expenses"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line12-reservist-artist-official-expenses"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line13-hsa-deduction"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line14-armed-forces-moving-expenses"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line18-early-withdrawal-penalty"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line23-archer-msa-deduction"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1.line25-other-adjustments"
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.schedule1-adjustments-before-ira",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule1.line11-educator-expenses",
+      "tax.us.2025.schedule1.line12-reservist-artist-official-expenses",
+      "tax.us.2025.schedule1.line13-hsa-deduction",
+      "tax.us.2025.schedule1.line14-armed-forces-moving-expenses",
+      "tax.us.2025.schedule1.line18-early-withdrawal-penalty",
+      "tax.us.2025.schedule1.line23-archer-msa-deduction",
+      "tax.us.2025.schedule1.line25-other-adjustments",
+      "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
+      "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
+      "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule1.line-11",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-12",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-13",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-14",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-18",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-20",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-23",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule1.line-25",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 1 lines 11 through 19, 23 and 25 added up, for line 4 of the IRA Deduction Worksheet. Lines 15, 16 and 17 need self-employment, a farm, or a share in a partnership or S corporation, so the answers that there is none make them $0. The self-employment answer counts pay as a minister or a church employee, which can bring line 15 with no business. An answer that there is one, or that alimony was paid, stops it. Line 22 is reserved, and the 2025 instructions leave line 24z blank."
+}

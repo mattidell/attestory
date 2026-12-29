@@ -1570,10 +1570,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-traditional-ira-deduction",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-8815",
       "version": "v1"
     },
@@ -2210,10 +2206,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-traditional-ira-deduction",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-unsupported-line1-entries",
       "version": "v1"
     },
@@ -2519,10 +2511,6 @@
     },
     {
       "id": "tax.us.2025.input-question.schedule1-line14-armed-forces-moving-expenses",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule1-line20-ira-deduction",
       "version": "v1"
     },
     {
@@ -2959,6 +2947,26 @@
     },
     {
       "id": "tax.us.2025.input-question.schedule1a-qualified-overtime-confirmed",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-taxpayer-contributions",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-spouse-contributions",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-taxpayer-covered-at-work",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-spouse-covered-at-work",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-other-pay",
       "version": "v1"
     }
   ],
@@ -4118,12 +4126,21 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.schedule1-adjustments.ira-deduction",
+        "id": "tax.us.2025.ira.taxpayer-contributions",
         "version": "v1"
       },
       "mode": "optional_default",
       "posture_scope": "schedule1",
-      "symbol": "tax.us.2025.schedule1-adjustments.ira-deduction"
+      "symbol": "tax.us.2025.ira.taxpayer-contributions"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ira.spouse-contributions",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "schedule1",
+      "symbol": "tax.us.2025.ira.spouse-contributions"
     },
     {
       "fact_type": {
@@ -9729,12 +9746,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-traditional-ira-deduction",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-8815",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -11205,12 +11216,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-traditional-ira-deduction",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-unsupported-line1-entries",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -11530,12 +11535,6 @@
     },
     {
       "id": "tax.us.2025.rule.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -12531,12 +12530,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule1-line20-ira-deduction",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation.schedule1.line-20",
       "role": "citation",
       "schema": "citation.v1",
@@ -12610,18 +12603,6 @@
     },
     {
       "id": "tax.us.2025.rule.schedule1-adjustments-except-student-loan-interest",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments.ira-deduction-above-zero",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule1-adjustments.ira-deduction-entered-zero",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -13498,18 +13479,6 @@
     },
     {
       "id": "tax.us.2025.rule.form8880.rate",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.form8880.taxpayer-contributions-entered",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.form8880.spouse-contributions-entered",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15919,9 +15888,123 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-taxpayer-contributions",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-spouse-contributions",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-taxpayer-covered-at-work",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-spouse-covered-at-work",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-other-pay",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-before-ira",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.benefits-before-deduction",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.modified-income",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.ira-phaseout-range-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxpayer-covered-at-work-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-covered-at-work-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.other-pay-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxpayer-fifty",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxpayer-deduction",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-fifty",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-deduction",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.contributions",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "435c59c872b7bda2278cbfe547e3494eae6fdcd36cae575d3bbde4abae00877b",
+  "package_checksum": "cb60b5e549c337d821b23f67bd5277787cb9f2fd3832acb2bac02ecf874a10f3",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

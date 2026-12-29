@@ -1,0 +1,154 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ira.modified-income",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status",
+    "tax.us.2025.income.line1z-total-wages",
+    "tax.us.2025.interest.line-2b",
+    "tax.us.2025.dividends.ordinary-total",
+    "tax.us.2025.ira.distributions.line4b",
+    "tax.us.2025.capital-gains.line7a-total",
+    "tax.us.2025.income.additional-income",
+    "tax.us.2025.ira.benefits-before-deduction",
+    "tax.us.2025.schedule1-adjustments-before-ira"
+  ],
+  "pins": [],
+  "when": {
+    "op": "any",
+    "args": [
+      {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ira.taxpayer-contributions"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ira.taxpayer-contributions"
+            },
+            "right": 0
+          }
+        ]
+      },
+      {
+        "op": "all",
+        "args": [
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "filing_status"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.filing-status",
+                "version": "v1"
+              },
+              "value": "married_filing_jointly"
+            }
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.spouse-contributions"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-contributions"
+                },
+                "right": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "value": {
+    "op": "subtract",
+    "left": {
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.income.line1z-total-wages"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.interest.line-2b"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.dividends.ordinary-total"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.ira.distributions.line4b"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.capital-gains.line7a-total"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.income.additional-income"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.ira.benefits-before-deduction"
+        }
+      ]
+    },
+    "right": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule1-adjustments-before-ira"
+    }
+  },
+  "publishes": "tax.us.2025.ira.modified-income",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status",
+      "tax.us.2025.income.line1z-total-wages",
+      "tax.us.2025.interest.line-2b",
+      "tax.us.2025.dividends.ordinary-total",
+      "tax.us.2025.ira.distributions.line4b",
+      "tax.us.2025.capital-gains.line7a-total",
+      "tax.us.2025.income.additional-income",
+      "tax.us.2025.ira.benefits-before-deduction",
+      "tax.us.2025.schedule1-adjustments-before-ira"
+    ]
+  },
+  "citations": [],
+  "notes": "IRA Deduction Worksheet, line 5: Form 1040, line 9, less the adjustments on Schedule 1 other than lines 20 and 21. Social Security benefits count as they would be taxed without an IRA deduction (Publication 590-A, Appendix B). Worked out only when money went into a traditional IRA."
+}

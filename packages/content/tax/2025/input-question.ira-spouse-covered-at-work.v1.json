@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ira.spouse-covered-at-work",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ira-spouse-covered-at-work",
+  "question": "Did a retirement plan at a job cover your spouse in 2025? The box \"Retirement plan\" in box 13 of a Form W-2 is checked if so. If you have no such form, a 401(k) or a similar plan counts if money went into it for 2025, from pay or from the employer, and a pension counts if the job made the person eligible for it, even if they turned it down.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

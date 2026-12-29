@@ -28,7 +28,7 @@ Model = dict[str, Any]
 
 
 def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born: str | None = "1985-06-15",
-           ira: int | None = None, plans: tuple[tuple[int | None, str | None], ...] = ((0, None),),
+           ira: int | None = None, plans: tuple[tuple[float | None, str | None], ...] = ((0, None),),
            spouse_born: str = "1985-06-15", students: int = 0, grown_child: bool = False,
            relative: str | None = None, roster_confirmed: bool = True) -> Model:
     """``plans``: for each Form W-2, its plan pay in box 12 and whether it is the spouse's. The first has the wages."""
@@ -114,6 +114,7 @@ def test_the_part_that_counts_goes_by_income_and_filing_status(status: str, inco
     ({MINE: 1004}, "single", 100), ({MINE: 1005}, "single", 101),
     ({MINE: 1500, TAKEN: 600}, "single", 90),
     ({MINE: 1500, TAKEN: 1500}, "single", 0),
+    ({"ira.taxpayer-contributions": 1015.49, TAKEN: 10.01}, "single", 101),  # each line in whole dollars
     ({MINE: 3000, THEIRS: 3000, TAKEN: 1200}, "married_filing_jointly", 360),   # what was taken out counts against both
     ({MINE: 1000, "standard-deduction.can-be-claimed-as-dependent": "yes"}, "single", 0),
     ({MINE: 1000, F + "taxpayer-not-student": "no"}, "single", 0),
@@ -140,7 +141,7 @@ def test_each_answer_is_asked_only_when_it_matters() -> None:
     def asks(answers: dict[str, Any]) -> list[str]:
         return [says.partition("?")[0] for says in _line(_model(35000, {**OFF, **answers}))["says"]]
 
-    assert asks({}) == ["Apart from what box 12 of a Form W-2 shows, how much of your own money did you put into retirement plans for 2025"]
+    assert asks({}) == ["Apart from a traditional IRA and what box 12 of a Form W-2 shows, how much of your own money did you put into retirement plans for 2025"]
     assert asks({MINE: 0}) == []
     assert asks({MINE: 1000}) == ["Were you a full-time student, or in full-time on-farm training, during any part of 5 calendar months of 2025"]
     asked = asks({MINE: 1000, F + "taxpayer-not-student": "yes"})
@@ -148,25 +149,23 @@ def test_each_answer_is_asked_only_when_it_matters() -> None:
 
 
 def test_the_record_can_call_an_assumption_into_question() -> None:
-    # An IRA deduction means money went in, and a Form 1099-R means money came out.
-    says = _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000}))["says"]
-    assert "how much of your own money did you put into retirement plans" in says[0]
-    assert _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000, MINE: 1000}))["value"] == 100
+    # A Form 1099-R means money came out.
     says = _line(_model(30000, {MINE: 1000}, ira=2000))["says"]
     assert says[0].startswith("How much did you take out of retirement plans")
     assert _line(_model(30000, {MINE: 1000, TAKEN: 0}, ira=2000))["value"] == 100
 
 
-@pytest.mark.parametrize(("entered", "asked"), [
-    ({}, {"your own money", "their own money"}),
-    ({MINE: 1000}, set()),                       # explains the whole deduction
-    ({MINE: 400}, {"their own money"}),
-    ({THEIRS: 0}, {"your own money"}),
+@pytest.mark.parametrize(("answers", "status", "credit"), [
+    ({"ira.taxpayer-contributions": 1000}, "single", 100),
+    ({"ira.taxpayer-contributions": 1000, MINE: 500}, "single", 150),
+    ({"ira.taxpayer-contributions": 1900, MINE: 500}, "single", 200),
+    ({"ira.taxpayer-contributions": 1000, "ira.spouse-contributions": 700}, "married_filing_jointly", 170),
+    ({"ira.taxpayer-contributions": 1000, "ira.spouse-contributions": 700}, "single", 100),
 ])
-def test_an_ira_deduction_larger_than_what_was_entered_asks_for_the_rest(entered: dict[str, Any], asked: set[str]) -> None:
-    answers = {"schedule1-adjustments.ira-deduction": 1000, **entered}
-    says = _line(_model(60000, answers, status="married_filing_jointly"))["says"]
-    assert {who for who in ("your own money", "their own money") if any(who in sentence for sentence in says)} == asked
+def test_money_put_into_a_traditional_ira_counts_without_being_entered_again(
+    answers: dict[str, Any], status: str, credit: int,
+) -> None:
+    assert _line(_model(60000 if status == "married_filing_jointly" else 30000, answers, status=status))["value"] == credit
 
 
 def test_a_couple_is_asked_about_each_of_them_when_nothing_is_assumed() -> None:
@@ -186,22 +185,20 @@ def test_a_yes_to_the_student_question_is_the_answer_that_rules_the_credit_out()
 
 
 @pytest.mark.parametrize(("plan", "answers", "credit"), [
-    (1000, {}, 100), (5000, {}, 200),
+    (1000, {}, 100), (5000, {}, 200), (4.5, {"ira.taxpayer-contributions": 1000}, 101),
     (500, {MINE: 700}, 120), (1500, {MINE: 700}, 200),
     (2500, {TAKEN: 600}, 190), (2500, {TAKEN: 600, MINE: 500}, 200),
     (1000, {F + "taxpayer-not-student": "no"}, 0),
 ])
-def test_box_12_counts_toward_what_was_put_in(plan: int, answers: dict[str, Any], credit: int) -> None:
+def test_box_12_counts_toward_what_was_put_in(plan: float, answers: dict[str, Any], credit: int) -> None:
     assert _line(_model(35000, answers, plans=((plan, None),))) == {"value": credit, "says": []}
 
 
 def test_other_contributions_are_read_only_below_the_limit() -> None:
     assert _assumed(_model(35000, {}, plans=((2000, None),))) == {"distributions", "taxpayer-not-student"}
     assert "taxpayer-contributions" in _assumed(_model(35000, {}, plans=((1999, None),)))
-    # An IRA deduction can't raise a credit that is already at its limit.
-    assert _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000}, plans=((2000, None),)))["value"] == 200
-    says = _line(_model(30000, {"schedule1-adjustments.ira-deduction": 1000}, plans=((500, None),)))["says"]
-    assert "how much of your own money did you put into retirement plans" in says[0]
+    # Money in a traditional IRA counts toward the limit first.
+    assert "taxpayer-contributions" not in _assumed(_model(35000, {"ira.taxpayer-contributions": 2000}))
 
 
 @pytest.mark.parametrize(("plans", "answers", "credit"), [
@@ -210,7 +207,7 @@ def test_other_contributions_are_read_only_below_the_limit() -> None:
     (((3000, "yes"),), {F + "spouse-not-student": "no"}, 0), (((3000, "no"),), {F + "spouse-not-student": "no"}, 200),
     (((1500, "yes"),), {THEIRS: 200, MINE: 300}, 200),
 ])
-def test_each_spouse_has_their_own_limit(plans: tuple[tuple[int | None, str | None], ...], answers: dict[str, Any],
+def test_each_spouse_has_their_own_limit(plans: tuple[tuple[float | None, str | None], ...], answers: dict[str, Any],
                                          credit: int) -> None:
     assert _line(_model(60000, answers, status="married_filing_jointly", plans=plans)) == {"value": credit, "says": []}
 

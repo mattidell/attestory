@@ -106,20 +106,24 @@ def worksheet_spec(*, neighbors: bool = False, downstream: bool = False) -> tupl
             member_roles[pin] = "fact-type"
             roots.add(fact["id"])
 
-        # This fixture has wages as its only income. Publish that bounded total
-        # on this run so both the worksheet and the explanation can pin it.
-        [income_pin] = [pin for pin, citizen in corpus.items() if citizen.get("publishes") == _INCOME]
-        del corpus[income_pin]
-        del member_roles[income_pin]
-        fixture_id = "demo.rule.sli-wages-only-income"
-        corpus[fixture_id, "v1"] = {
-            "schema": "rule-artifact.v1", "id": fixture_id, "version": "v1",
-            "scope": core["scope"], "role": "computation", "publishes": _INCOME,
-            "requires": [_WAGES], "when": True, "value": {"op": "ref", "name": _WAGES},
-            "pins": [{"id": _WAGES, "origin": "assertion", "role": "input", "version": "v1"}],
-            "blocked": {"code": "DEPENDENCY_ABSENT", "missing": [_WAGES]},
-        }
-        member_roles[fixture_id, "v1"] = "computation"
+        # This fixture has wages as its only income and no money in an IRA, whose
+        # deduction reads all of income. Publish those two on this run, so both the
+        # worksheet and the explanation can pin the income.
+        for symbol, fixture_id, requires, value in (
+            (_INCOME, "demo.rule.sli-wages-only-income", [_WAGES], {"op": "ref", "name": _WAGES}),
+            (_TAX + "schedule1.line20-ira-deduction", "demo.rule.sli-no-ira-deduction", [], 0),
+        ):
+            [replaced] = [pin for pin, citizen in corpus.items() if citizen.get("publishes") == symbol]
+            del corpus[replaced]
+            del member_roles[replaced]
+            corpus[fixture_id, "v1"] = {
+                "schema": "rule-artifact.v1", "id": fixture_id, "version": "v1",
+                "scope": core["scope"], "role": "computation", "publishes": symbol,
+                "requires": requires, "when": True, "value": value,
+                "pins": [{"id": name, "origin": "assertion", "role": "input", "version": "v1"} for name in requires],
+                "blocked": {"code": "DEPENDENCY_ABSENT", "missing": requires},
+            }
+            member_roles[fixture_id, "v1"] = "computation"
     closure = rule_scoped_closure(roots, corpus, package=core)
     pins = tuple((citizen_id, version, role) for (citizen_id, version), role in member_roles.items()
                  if (citizen_id, version) in closure)

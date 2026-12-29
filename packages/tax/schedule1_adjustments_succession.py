@@ -43,7 +43,6 @@ NO_RRB_ID = "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit"
 NON_SCHEDULE1_SCOPE_IDS: tuple[str, ...] = (
     "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries",
     "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b",
-    "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction",
     "tax.us.2025.ss-benefits-scope.no-form-8815",
     "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits",
     "tax.us.2025.ss-benefits-scope.no-lump-sum-election",

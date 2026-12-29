@@ -27,20 +27,14 @@ PLAIN = (
 ELECTION = "no-lump-sum-election"
 # Shared with the student loan interest worksheet, and assumed under a scope of their own.
 SHARED = ("no-form-2555", "no-form-4563", "no-excluded-puerto-rico-income")
-PROVED = ("no-traditional-ira-deduction", *SHARED)
+PROVED = SHARED
 DEFAULTED = PLAIN + PROVED
 ALL = DEFAULTED + (ELECTION,)
 PROOFS = {
-    "no-traditional-ira-deduction": ("schedule1-adjustments.ira-deduction",),
     "no-form-2555": ("eic.no-unsupported-situations",),
     "no-form-4563": ("ctc.no-puerto-rico-or-4563-exclusion",),
     "no-excluded-puerto-rico-income": ("ctc.no-puerto-rico-or-4563-exclusion",),
 }
-
-
-def _proves(proof: str) -> Any:
-    """The recorded value that proves the answer: no IRA deduction is an amount of $0."""
-    return 0 if proof == "schedule1-adjustments.ira-deduction" else "yes"
 
 
 def _fact(token: str) -> str:
@@ -113,11 +107,6 @@ def _acts(
             "tax.us.2025.sch8812-line2b-questions.vocabulary",
             "sch8812-line2b-questions.bundle.v1.json",
         ))
-    if any(slug.startswith("schedule1-adjustments.") for slug in proofs):
-        extra_bundles.append((
-            "tax.us.2025.schedule1-adjustments-scope.vocabulary",
-            "schedule1-adjustments-scope.bundle.json",
-        ))
     for bundle_id, filename in extra_bundles:
         if bundle_id not in held:
             kept.insert(-1, cast(dict[str, Any], _act(len(kept), "bundle-adoption", {
@@ -136,8 +125,6 @@ def _slice() -> RuleSlice:
         P + f"rule.ss-benefits-scope.{ELECTION}-on-record",
         P + "rule.eic.no-unsupported-situations-current-yes",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
-        P + "rule.schedule1-adjustments.ira-deduction-entered-zero",
-        P + "rule.schedule1-adjustments.ira-deduction-above-zero",
         P + "rule.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-no",
     }
@@ -242,7 +229,7 @@ def test_a_shortcut_answer_wins_over_the_default(default: str) -> None:
 )
 def test_an_explicit_proof_settles_the_unanswered_node(token: str, proof: str) -> None:
     published, blocked = _resolve(_acts(
-        default="off", drop=PROOF_DROP, proofs={proof: _proves(proof)},
+        default="off", drop=PROOF_DROP, proofs={proof: "yes"},
     ))
     assert token in published
     assert published[token]["value"] == "yes"
@@ -254,7 +241,7 @@ def test_an_explicit_proof_settles_the_unanswered_node(token: str, proof: str) -
 def test_a_shortcut_against_an_explicit_proof_conflicts(token: str) -> None:
     _, blocked = _resolve(_acts(
         default="off", answers={token: "no"}, drop=PROOF_DROP,
-        proofs={PROOFS[token][0]: _proves(PROOFS[token][0])},
+        proofs={PROOFS[token][0]: "yes"},
     ))
     assert blocked[token]["code"] == "LAYER_CONFLICT"
 
@@ -271,8 +258,6 @@ def test_an_ssa1099_return_computes_line_6b_on_assumptions() -> None:
         assert nodes[_fact(token)]["assumed"]
     # The election follows from what is on record; it is neither assumed nor asked.
     assert not nodes[_fact(ELECTION)]["assumed"] and nodes[_fact(ELECTION)]["value"] == "yes"
-    ira = nodes[_fact("no-traditional-ira-deduction")]
-    assert ira["value"] == "yes"
 
 
 @pytest.mark.live
@@ -349,19 +334,9 @@ def test_confirm_before_replacing_a_proving_answer(tmp_path: Path) -> None:
     assert prior["fact_type"]["id"] == proof
 
 
-@pytest.mark.live
-def test_a_zero_ira_deduction_is_changed_at_its_source(tmp_path: Path) -> None:
-    ira = P + "schedule1-adjustments.ira-deduction"
-    preview = _replace(tmp_path, ira, 0, "no-traditional-ira-deduction")
-    assert preview["supersede"] == []
-    [refused] = preview["not_retractable"]
-    assert [item["source"] for item in refused["evidence"]] == [ira]
-
-
 @pytest.mark.parametrize(
     ("token", "slug", "value"),
     [
-        ("no-traditional-ira-deduction", "schedule1-adjustments.ira-deduction", 2000),
         ("no-form-2555", "ctc.sch8812.no-form-2555-line45-or-line50-amount", "no"),
         ("no-form-4563", "ctc.no-puerto-rico-or-4563-exclusion", "no"),
         ("no-excluded-puerto-rico-income", "ctc.no-puerto-rico-or-4563-exclusion", "no"),

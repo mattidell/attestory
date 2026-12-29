@@ -54,7 +54,6 @@ LINE_1Z = "tax.us.2025.income.line1z-total-wages"
 SCOPE_TOKENS = (
     "no-unsupported-line1-entries",
     "no-pension-annuity-line5b",
-    "no-traditional-ira-deduction",
     "no-form-2555",
     "no-form-4563",
     "no-form-8815",
@@ -89,7 +88,6 @@ _SCOPE_ANSWER: dict[str, str] = {
 _SCOPE_PIN: dict[str, str] = {
     "no-unsupported-line1-entries": LINE_1Z,
     "no-pension-annuity-line5b": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
-    "no-traditional-ira-deduction": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
     "no-form-2555": "tax.us.2025.income-exclusions.no-form-2555-effective",
     "no-form-4563": "tax.us.2025.income-exclusions.no-form-4563-effective",
     "no-form-8815": "tax.us.2025.ss-benefits-scope.no-form-8815-resolved",
@@ -1912,7 +1910,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                 expected = (
                     "blocked"
                     if token in {
-                        "no-traditional-ira-deduction", "no-form-2555", "no-form-4563",
+                        "no-form-2555", "no-form-4563",
                         "no-puerto-rico-or-samoa-income",
                     }
                     or _scope_pin(token) in {adjustments.TOTAL, LINE_1Z}
@@ -1926,7 +1924,6 @@ class TestSsaVerificationRepair(unittest.TestCase):
             (
                 "no-unsupported-line1-entries",
                 "no-pension-annuity-line5b",
-                "no-traditional-ira-deduction",
                 "no-form-2555",
                 "no-form-4563",
                 "no-form-8815",

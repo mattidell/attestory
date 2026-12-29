@@ -17,10 +17,9 @@ pytestmark = pytest.mark.live
 A = "schedule1-adjustments."
 LINES = {
     "11": "educator-expenses", "12": "reservist-artist-official-expenses", "13": "hsa-deduction",
-    "14": "armed-forces-moving-expenses", "20": "ira-deduction",
+    "14": "armed-forces-moving-expenses",
     "23": "archer-msa-deduction", "25": "other-adjustments",
 }
-SS_IRA = "ss-benefits-scope.no-traditional-ira-deduction"
 
 
 def _start(wages: int, status: str = "single", born: str = "1985-06-15") -> Return:
@@ -56,9 +55,9 @@ def test_every_amount_lowers_income_and_puts_schedule_1_on_the_return() -> None:
     for index, fact in enumerate(LINES.values(), start=1):
         r.answer(A + fact, 10 * index)
     lines, model = _run(r)
-    assert [lines[f"schedule1.line-{line}"]["value"] for line in LINES] == [10 * i for i in range(1, 8)]
-    assert lines["form1040.line-10"]["value"] == 280
-    assert lines["form1040.line-11a"]["value"] == 47720
+    assert [lines[f"schedule1.line-{line}"]["value"] for line in LINES] == [10 * i for i in range(1, 7)]
+    assert lines["form1040.line-10"]["value"] == 210
+    assert lines["form1040.line-11a"]["value"] == 47790
     [schedule] = [a for a in model["attachments"] if a["id"].endswith("schedule-1")]
     assert schedule["resolved"]["disposition"] == "published"
 
@@ -105,13 +104,12 @@ def test_an_adjustment_lowers_the_taxable_social_security() -> None:
     assert found == [9600, 7900]
 
 
-def test_an_ira_deduction_beside_social_security_asks_how_they_were_figured() -> None:
+def test_an_ira_deduction_beside_social_security_lowers_the_taxable_benefits() -> None:
     r = _start(30000, born="1955-06-15")
     _social_security(r, 20000)
-    r.answer(A + "ira-deduction", 2000)
-    assert "traditional IRA" in _says(_run(r)[0]["form1040.line-6b"])[0]
-    r.answer(SS_IRA, "yes")
-    assert _run(r)[0]["form1040.line-6b"]["value"] == 7900
+    r.answer("ira.taxpayer-contributions", 2000)
+    lines, _ = _run(r)
+    assert (lines["schedule1.line-20"]["value"], lines["form1040.line-6b"]["value"]) == (2000, 7900)
 
 
 @pytest.mark.parametrize(("fact", "says"), [

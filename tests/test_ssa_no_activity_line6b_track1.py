@@ -617,12 +617,8 @@ class TestObligation8LateMemberAndReclosure(unittest.TestCase):
                 for arg in _load(WORKSHEET_FILE)["when"]["args"]
                 if arg["op"] == "conditional_dependency_set"
                 for name in _conditional_names(arg)
-                if name not in (
-                    # The $0 IRA deduction on record settles this one.
-                    "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
-                    # Nothing on record has an election, so none is waited for.
-                    "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
-                )
+                # Nothing on record has an election, so none is waited for.
+                if name != "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved"
             ),
         )
 

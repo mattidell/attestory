@@ -53,32 +53,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Social Security Benefits Worksheet completeness component: No traditional IRA contribution deduction coordinated with workplace-plan coverage is present for the bounded standard Social Security Benefits Worksheet claim. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.ss-benefits-scope.no-form-8815",
       "identity_keys": [
         {

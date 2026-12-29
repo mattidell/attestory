@@ -151,7 +151,7 @@ class TestPublishedCitizens(unittest.TestCase):
         self.assertEqual(bundle["id"], SUCCESSOR_BUNDLE_ID)
         self.assertEqual(bundle["schema"], "bundle.v1")
         ids = [ft["id"] for ft in bundle["fact_types"]]
-        self.assertEqual(tuple(ids), (*SUCCESSOR_IDS, *adjustments.AMOUNTS))
+        self.assertEqual(tuple(ids), (*SUCCESSOR_IDS, *adjustments.AMOUNTS, *adjustments.IRA_ANSWERS, adjustments.IRA_OTHER_PAY))
         for predecessor in PREDECESSOR_IDS:
             self.assertNotIn(predecessor, ids)
         self.assertNotIn(NO_RRB_ID, ids)
@@ -159,7 +159,7 @@ class TestPublishedCitizens(unittest.TestCase):
             self.assertNotIn(other, ids)
         for fact_type in bundle["fact_types"]:
             self.assertEqual(fact_type["schema"], "fact-type.v1")
-            if fact_type["id"] in SUCCESSOR_IDS:
+            if fact_type["id"] in (*SUCCESSOR_IDS, *adjustments.IRA_ANSWERS):
                 self.assertEqual(fact_type["value_schema"]["enum"], ["yes", "no"])
             else:
                 self.assertEqual(fact_type["value_schema"], {"type": "number", "minimum": 0})
@@ -186,7 +186,7 @@ class TestPublishedCitizens(unittest.TestCase):
         self.assertEqual({(test["cmp"], test["right"]) for test in (recorded, above_zero)}, {("gt", 0)})
         names = {member["name"] for member in guard["members"] if "name" in member}
         self.assertIn(adjustments.TOTAL, names)
-        total = _load("rule.schedule1-adjustments-except-student-loan-interest.v1.json")
+        total = _load("rule.schedule1-adjustments-before-ira.v1.json")
         self.assertTrue(EFFECTIVE_SUCCESSORS <= set(total["requires"]))
         self.assertTrue(set(PREDECESSOR_IDS).isdisjoint(names))
         self.assertNotIn(NO_RRB_ID, names)
