@@ -114,6 +114,7 @@ def test_the_part_that_counts_goes_by_income_and_filing_status(status: str, inco
     ({MINE: 1004}, "single", 100), ({MINE: 1005}, "single", 101),
     ({MINE: 1500, TAKEN: 600}, "single", 90),
     ({MINE: 1500, TAKEN: 1500}, "single", 0),
+    ({"ira.taxpayer-contributions": 1015.49, TAKEN: 10.01}, "single", 101),  # each line in whole dollars
     ({MINE: 3000, THEIRS: 3000, TAKEN: 1200}, "married_filing_jointly", 360),   # what was taken out counts against both
     ({MINE: 1000, "standard-deduction.can-be-claimed-as-dependent": "yes"}, "single", 0),
     ({MINE: 1000, F + "taxpayer-not-student": "no"}, "single", 0),

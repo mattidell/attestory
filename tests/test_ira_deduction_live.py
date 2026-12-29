@@ -138,6 +138,8 @@ def test_nothing_is_asked_when_every_answer_gives_the_same_deduction() -> None:
     assert _line(_model(84000, {MINE: 200, COVERED: "yes"}, born=None))["value"] == 200
     assert _line(_model(88999, {MINE: 7000, COVERED: "yes"}, born=None))["value"] == 200
     assert _asks(_model(84000, {MINE: 7000, COVERED: "yes"}, born=None)) == ["What is your date of birth?"]
+    # On a separate return, a covered spouse someone lived with settles it.
+    assert _line(_model(9000, {MINE: 1000, APART: "no", SPOUSE_COVERED: "yes"}, SEPARATE))["value"] == 700
     # Above both ranges, a covered spouse settles it.
     assert _line(_model(300000, {MINE: 7000, SPOUSE_COVERED: "yes"}, JOINT))["value"] == 0
 

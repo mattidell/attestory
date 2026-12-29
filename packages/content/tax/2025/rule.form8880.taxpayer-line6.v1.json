@@ -9,7 +9,8 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form8880.taxpayer-counted"
+    "tax.us.2025.form8880.taxpayer-counted",
+    "rounding.convention"
   ],
   "pins": [],
   "when": true,
@@ -162,8 +163,15 @@
                       "name": "tax.us.2025.form8880.taxpayer-put-in"
                     },
                     "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.distributions"
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.distributions"
+                      }
                     }
                   }
                 ]
@@ -473,8 +481,15 @@
                               "name": "tax.us.2025.form8880.taxpayer-put-in"
                             },
                             "right": {
-                              "op": "ref",
-                              "name": "tax.us.2025.form8880.distributions"
+                              "op": "round",
+                              "mode": {
+                                "op": "ref",
+                                "name": "rounding.convention"
+                              },
+                              "value": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form8880.distributions"
+                              }
                             }
                           },
                           0
@@ -493,8 +508,15 @@
                             "name": "tax.us.2025.form8880.taxpayer-put-in"
                           },
                           "right": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form8880.distributions"
+                            "op": "round",
+                            "mode": {
+                              "op": "ref",
+                              "name": "rounding.convention"
+                            },
+                            "value": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form8880.distributions"
+                            }
                           }
                         },
                         0
@@ -516,7 +538,8 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8880.taxpayer-counted"
+      "tax.us.2025.form8880.taxpayer-counted",
+      "rounding.convention"
     ]
   },
   "citations": [],

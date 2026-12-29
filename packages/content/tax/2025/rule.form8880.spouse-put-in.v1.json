@@ -61,8 +61,15 @@
                 "name": "tax.us.2025.form8880.spouse-plan-pay"
               },
               "right": {
-                "op": "ref",
-                "name": "tax.us.2025.form8880.distributions"
+                "op": "round",
+                "mode": {
+                  "op": "ref",
+                  "name": "rounding.convention"
+                },
+                "value": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.distributions"
+                }
               }
             },
             "right": 2000
@@ -108,8 +115,15 @@
                 "op": "compare",
                 "cmp": "gte",
                 "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8880.distributions"
+                  "op": "round",
+                  "mode": {
+                    "op": "ref",
+                    "name": "rounding.convention"
+                  },
+                  "value": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.distributions"
+                  }
                 },
                 "right": 0
               }
@@ -150,8 +164,15 @@
                   ]
                 },
                 "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8880.distributions"
+                  "op": "round",
+                  "mode": {
+                    "op": "ref",
+                    "name": "rounding.convention"
+                  },
+                  "value": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.distributions"
+                  }
                 }
               },
               "right": 2000
