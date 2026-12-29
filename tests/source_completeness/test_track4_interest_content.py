@@ -330,6 +330,9 @@ class DataSafety(unittest.TestCase):
         "tax.us.2025.parameter.amt-exemption-reduced-above-2025",
         "tax.us.2025.parameter.amt-26-percent-up-to-2025",
         "tax.us.2025.parameter.amt-separate-addition-2025",
+        # IRA Deduction Worksheet line 2: published income limits.
+        "tax.us.2025.parameter.ira-phaseout-start-2025",
+        "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
     })
 
     def test_no_private_markers_or_account_identifiers(self) -> None:
