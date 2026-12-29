@@ -9,7 +9,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.rule.f1098-line8a",
-  "notes": "Home mortgage interest reported on Form 1098: the interest that counts on every statement. Points in box 6 are listed with the other deductions.",
+  "notes": "Home mortgage interest reported on Form 1098: the interest that counts on every statement. Points in box 6 are worked out beside it.",
   "pins": [],
   "publishes": "tax.us.2025.schedule-a.line8a",
   "requires": [],

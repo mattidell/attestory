@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098.box1-mortgage-interest",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1098-box1",
+  "question": "Enter the mortgage interest in box 1 of each Form 1098 you (and your spouse, on a joint return) received for 2025. If a form shows points in box 6 and no interest, enter $0 in box 1.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

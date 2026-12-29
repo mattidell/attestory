@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098.box6-points",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1098-box6-points",
+  "question": "Enter the points in box 6 of this Form 1098. If box 6 is blank, enter $0.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

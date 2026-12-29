@@ -66,6 +66,41 @@
       "applies_when": "family_nonempty"
     },
     {
+      "part_id": "line-8a-points",
+      "label": "Line 8a: points in box 6 of Form 1098",
+      "authority": {
+        "kind": "single_family",
+        "source_family": {
+          "id": "tax.us.2025.f1098",
+          "version": "v1"
+        }
+      },
+      "applies_when": "line_nonzero",
+      "row_sets": [
+        {
+          "rows": {
+            "op": "collect_members",
+            "member_fact_type": {
+              "id": "tax.us.2025.f1098.box6-points",
+              "version": "v1"
+            },
+            "source_family": {
+              "id": "tax.us.2025.f1098",
+              "version": "v1"
+            }
+          },
+          "subtotal_symbol": "tax.us.2025.f1098.points-subtotal"
+        }
+      ],
+      "tie_out": {
+        "line_symbol": "tax.us.2025.schedule-a.points-on-forms",
+        "limited_to": {
+          "symbol": "tax.us.2025.f1098.qualified-points-total",
+          "label": "points that count"
+        }
+      }
+    },
+    {
       "part_id": "line-16-gambling-losses",
       "label": "Line 16: gambling losses recorded, limited to gambling winnings",
       "authority": {

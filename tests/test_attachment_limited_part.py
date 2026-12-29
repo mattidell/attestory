@@ -44,12 +44,13 @@ LINE8A, LINE16, TOTAL, LINE12E = (P + "schedule-a.line8a", P + "schedule-a.line1
 WINNINGS = P + "gambling.all-winnings"
 LOSSES = P + "gambling.losses-subtotal"
 PART_8A, PART_16 = "line-8a-home-mortgage-interest", "line-16-gambling-losses"
+NO_POINTS = {"part_id": "line-8a-points", "reason": "line_is_zero"}
 NONE_LISTED = (
     *({"part_id": part, "reason": "line_is_zero"} for part in ("withheld-state-tax", "line-6-foreign-tax-box-6", "line-6-foreign-tax-box-7")),
     {"part_id": "listed-deductions", "reason": "family_empty"},
 )
 WITHHELD = P + "schedule-a.withheld-tax-used"
-FOREIGN_TAX = (P + "schedule-a.foreign-tax-box6", P + "schedule-a.foreign-tax-box7")
+OTHER_LINES = (P + "schedule-a.points-on-forms", P + "schedule-a.foreign-tax-box6", P + "schedule-a.foreign-tax-box7")
 
 
 class Run:
@@ -124,7 +125,7 @@ class HandValues(unittest.TestCase):
         self.assertEqual(new.blocked(), set())
         self.assertEqual(list(new.parts()), [PART_8A, PART_16])
         value = new.pubs[SCHEDULE_A]["value"]
-        self.assertEqual(value["omitted_parts"], [*NONE_LISTED])
+        self.assertEqual(value["omitted_parts"], [NO_POINTS, *NONE_LISTED])
         self.assertEqual(dec(new.parts()[PART_8A]["tie_out"]["line_value"]), 20000)
         sixteen = new.parts()[PART_16]
         self.assertEqual((dec(sixteen["part_sum"]), dec(sixteen["limited_to"]["value"]), dec(sixteen["tie_out"]["line_value"]), dec(sixteen["not_counted"])),
@@ -138,7 +139,7 @@ class HandValues(unittest.TestCase):
         new = run(acts, "demo.alp.c2")
         self.assertEqual(new.blocked(), set())
         self.assertEqual(list(new.parts()), [PART_16])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_8A, "reason": "family_empty"}, *NONE_LISTED])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_8A, "reason": "family_empty"}, NO_POINTS, *NONE_LISTED])
         sixteen = new.parts()[PART_16]
         self.assertEqual((dec(sixteen["part_sum"]), dec(sixteen["limited_to"]["value"]), dec(sixteen["tie_out"]["line_value"]), dec(sixteen["not_counted"])),
                          (20000, 20000, 20000, 0))
@@ -147,7 +148,7 @@ class HandValues(unittest.TestCase):
     def test_case_3_no_losses_itemizes_only_line_8a(self) -> None:
         new = run(itemizer([]), "demo.alp.c3")
         self.assertEqual(list(new.parts()), [PART_8A])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, *NONE_LISTED])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [NO_POINTS, {"part_id": PART_16, "reason": "line_is_zero"}, *NONE_LISTED])
         self.assertEqual(dec(new.parts()[PART_8A]["tie_out"]["line_value"]), 20000)
         self.assertEqual(new.value(LINE12E), 20000)
 
@@ -180,7 +181,7 @@ class HandValues(unittest.TestCase):
         acts = c.add_gambling_losses(c.add_mortgage_itemizer(c.base_return(), 20000.0), [2000.0])
         new = run(acts, "demo.alp.nowin")
         self.assertEqual(list(new.parts()), [PART_8A])
-        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [{"part_id": PART_16, "reason": "line_is_zero"}, *NONE_LISTED])
+        self.assertEqual(new.pubs[SCHEDULE_A]["value"]["omitted_parts"], [NO_POINTS, {"part_id": PART_16, "reason": "line_is_zero"}, *NONE_LISTED])
         self.assertEqual(new.value(LINE16), 0)
 
     def test_the_limited_part_pins_the_winnings(self) -> None:
@@ -234,7 +235,7 @@ def _fake_run(*, line8a: str | None, line16: str | None, mortgage: list[str], lo
                              {"id": FAMILY_LISTED, "member_predicate": {"fact_type": LISTED}}],
     )
     run_.schemas = _Schemas()
-    symbols = {P + "schedule-a.excess-over-standard": "100", WITHHELD: "0", **dict.fromkeys(FOREIGN_TAX, "0")}
+    symbols = {P + "schedule-a.excess-over-standard": "100", WITHHELD: "0", **dict.fromkeys(OTHER_LINES, "0")}
     for name, value in ((LINE8A, line8a), (BOX1_TOTAL, line8a), (QUALIFIED, line8a), (LINE16, line16), (LOSSES, losses_subtotal if losses else None), (WINNINGS, winnings)):
         if value is not None:
             symbols[name] = value
@@ -335,6 +336,12 @@ def _schedule_a_package() -> str:
             families.add(row_set["rows"]["source_family"]["id"])
     keep = {SCHEDULE_A_RULE} | families
     keep |= {m["id"] for m in package["members"] if corpus[(m["id"], m["version"])].get("publishes") in symbols}
+    # A subtotal that adds up one result for each statement needs the rule for that result.
+    each = {
+        read["symbol"] for i in keep for path in corpus[(i, pins[i]["version"])].get("selection", {}).get("paths", [])
+        for read in path["reads_subject_results"]
+    }
+    keep |= {m["id"] for m in package["members"] if corpus[(m["id"], m["version"])].get("publishes") in each}
     fact_types = {corpus[(f, pins[f]["version"])]["member_predicate"]["fact_type"] for f in families}
     keep |= {
         m["id"] for m in package["members"]
@@ -390,6 +397,23 @@ class ValidatorChecks(unittest.TestCase):
         def mutate(citizen: dict[str, Any]) -> None:
             del _sixteen(citizen)["tie_out"]["limited_to"]
         self.assertIn("ATTACHMENT_LINE_AUTHORITY_MISMATCH", _attachment_issue_codes(mutate))
+
+    def test_another_box_needs_a_limit_and_a_subtotal_of_exactly_that_box(self) -> None:
+        def points(citizen: dict[str, Any]) -> dict[str, Any]:
+            return cast(dict[str, Any], next(p for p in citizen["itemizations"] if p["part_id"] == "line-8a-points"))
+
+        def no_limit(citizen: dict[str, Any]) -> None:
+            del points(citizen)["tie_out"]["limited_to"]
+
+        def other_subtotal(citizen: dict[str, Any]) -> None:
+            points(citizen)["row_sets"][0]["subtotal_symbol"] = P + "f1098.reported-points"
+
+        def other_box(citizen: dict[str, Any]) -> None:
+            points(citizen)["row_sets"][0]["rows"]["member_fact_type"]["id"] = P + "f1098.box5-mortgage-insurance"
+
+        for mutate in (no_limit, other_subtotal, other_box):
+            with self.subTest(mutate.__name__):
+                self.assertIn("ATTACHMENT_ROW_MEMBER_MISMATCH", _attachment_issue_codes(mutate))
 
 
 if __name__ == "__main__":

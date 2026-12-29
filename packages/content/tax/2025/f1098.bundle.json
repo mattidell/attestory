@@ -169,7 +169,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box6-points",
       "version": "v1",
-      "title": "Form 1098 box6-points",
+      "title": "Points paid on the purchase of the main home, in box 6 of one Form 1098 for 2025.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -191,10 +191,18 @@
         }
       ],
       "value_schema": {
-        "type": "number"
+        "type": "number",
+        "minimum": 0
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "No Form 1098 with box 6 left blank has points there. Check box 6 if you bought your home in 2025."
       }
     },
     {
@@ -563,6 +571,39 @@
       ],
       "value_schema": {
         "type": "boolean"
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.points-that-qualify",
+      "version": "v1",
+      "title": "How much of the points in box 6 of one Form 1098 can be deducted. Recorded only when the part worked out from the interest is not right. Zero means none can.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
       },
       "supersession": {
         "policy": "free"

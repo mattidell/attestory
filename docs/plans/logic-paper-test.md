@@ -826,8 +826,8 @@ Each item is its own reviewed change, and each gets a logic review.
        standard deduction either, and the app doesn't ask about that.
      - An answer that the spouse isn't filing a return settles that they don't itemize. Someone
        who says both isn't told that the two disagree.
-     - *Planned:* points in box 6 of Form 1098 are recorded there and not used, so the person
-       lists them again.
+     - Points in box 6 of Form 1098 were recorded there and not used, so the person listed them
+       again. *Fixed* below.
      - *Planned:* lines 4, 5e and 14 aren't shown on the page. Someone whose $45,000 of taxes
        counts as $40,000 can find that only in the explanation.
      - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added back
@@ -874,8 +874,7 @@ Each item is its own reviewed change, and each gets a logic review.
      reason, because the interest on Form 1098 didn't add up to the line. It now shows what
      the form reports, what counts, and what doesn't.
      Left open:
-     - Points in box 6 of Form 1098 are still listed by the person. They are paid once, mostly
-       in the year a home is bought, and part of them can be lost to the same limit.
+     - Points in box 6 of Form 1098 were still listed by the person. *Fixed* below.
      - *Planned:* Schedule 1 shows all the interest on Form 1098-E beside line 21, and doesn't
        say that a limit makes the line smaller.
      - *Planned:* when a schedule doesn't add up, it is held back with a code and no reason.
@@ -1534,6 +1533,21 @@ Each item is its own reviewed change, and each gets a logic review.
        leaves one out.
      - Schedule A shows the tax from each kind of form as a part of its own.
      - The credit is still suggested, because it usually lowers tax more. The app doesn't compare.
+   - *Points on Form 1098. Built.* Points in box 6 were recorded with the form and then had to be
+     listed again on Schedule A, and were lost if they weren't. Now they are deducted from the form,
+     and only points on no form are listed. Decided provisionally:
+     - Nothing more is asked about them. A lender reports only points that were paid to buy the main
+       home and meet the tests for deducting all of them that year. Spreading them over the loan is a
+       choice the app doesn't offer.
+     - When only part of the interest on the form counts, the same share of the points does. The
+       person can enter another amount, which comes first.
+     - Box 6 left blank is assumed to be $0, on record, for everyone with a Form 1098. That holds with
+       the standard deduction too, because points could make itemizing worth more.
+     - Nobody is asked whether every box 6 is recorded. The list of Forms 1098 is the only list, and
+       each form's box 6 is entered or assumed to be $0.
+     - Points need box 1 of the same form, even at $0, because the answers about the loan go with it.
+     - With no interest in box 1 and an answer that not all of it counts, there is no share to use,
+       so the amount is asked for.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2128,6 +2142,13 @@ Each item is its own reviewed change, and each gets a logic review.
   where else the law lets it go. Asking for it again looks harmless, but people who don't know to list
   it lose it. The first draft counted the amount and showed it nowhere, and one return could not be
   shown at all. An amount the app adds on its own has to be on the page that uses it.
+- **Step 6, points on Form 1098.** A box the app records and doesn't use is a question asked twice.
+  - What the form means settles most of the conditions, because the lender may only report points
+    that meet them. The app uses that and asks nothing.
+  - A share worked out from the interest is a guess when the interest is cut for another reason than
+    the loan's size, such as someone else paying part of it. *Kept:* the person's own amount comes
+    first, and Schedule A shows how much was left out.
+  - *Planned:* property tax in box 10 has the same gap. The person lists it again.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

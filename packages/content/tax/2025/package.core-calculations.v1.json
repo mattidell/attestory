@@ -2968,6 +2968,18 @@
     {
       "id": "tax.us.2025.input-question.ira-other-pay",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-box6-points",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-points-that-qualify",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-box1",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4528,6 +4540,15 @@
       "mode": "optional_default",
       "posture_scope": "direct-ftc",
       "symbol": "tax.us.2025.f1099int.box6-foreign-tax"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1098.box6-points",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1098-statement",
+      "symbol": "tax.us.2025.f1098.box6-points"
     }
   ],
   "members": [
@@ -16044,9 +16065,69 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-box6-points",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-points-that-qualify",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098.statement-points",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098.points-subtotal",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098.reported-points",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-box1",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098.interest-given",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098.qualified-points",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098.qualified-points-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.points-on-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "de42f41925d440d1896393f43be064001d26015a4ddad149a21da3f94c4325a1",
+  "package_checksum": "c42bb7015657de2f522d12a9e2d86e28289e6ebec2b4bdf6a107eae05b1d63fa",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
