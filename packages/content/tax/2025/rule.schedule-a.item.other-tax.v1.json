@@ -111,18 +111,18 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.foreign-tax.on-forms"
+                  "name": "tax.us.2025.schedule-a.foreign-tax-not-credited"
                 }
               ]
             },
             {
               "op": "compare",
-              "cmp": "lt",
+              "cmp": "lte",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.foreign-tax.on-forms"
+                "name": "tax.us.2025.schedule-a.foreign-tax-not-credited"
               },
-              "right": 0.5
+              "right": 0
             }
           ]
         },

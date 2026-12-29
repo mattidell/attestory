@@ -193,6 +193,8 @@ def test_foreign_income_with_no_foreign_tax_on_record_changes_nothing() -> None:
 def test_going_without_the_credit_settles_it_with_nothing_assumed(topic: str, wages: int, taxes: int) -> None:
     off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": topic, "value": "off"}]},
            PAID_BACK: "yes", "direct-ftc.election": "no"}
+    if taxes:  # A refund matters to the deduction.
+        off["direct-ftc-scope.no-refund-rebate-subsidy"] = "yes"
     line = _run(wages, taxes, off, ordinary=5000, foreign=250)["amt"]
     assert line["value"] == _run(wages, taxes + 250 if taxes else 0, ordinary=5000)["amt"]["value"]
 

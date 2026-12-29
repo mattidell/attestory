@@ -44,8 +44,12 @@ LINE8A, LINE16, TOTAL, LINE12E = (P + "schedule-a.line8a", P + "schedule-a.line1
 WINNINGS = P + "gambling.all-winnings"
 LOSSES = P + "gambling.losses-subtotal"
 PART_8A, PART_16 = "line-8a-home-mortgage-interest", "line-16-gambling-losses"
-NONE_LISTED = ({"part_id": "withheld-state-tax", "reason": "line_is_zero"}, {"part_id": "listed-deductions", "reason": "family_empty"})
+NONE_LISTED = (
+    *({"part_id": part, "reason": "line_is_zero"} for part in ("withheld-state-tax", "line-6-foreign-tax-box-6", "line-6-foreign-tax-box-7")),
+    {"part_id": "listed-deductions", "reason": "family_empty"},
+)
 WITHHELD = P + "schedule-a.withheld-tax-used"
+FOREIGN_TAX = (P + "schedule-a.foreign-tax-box6", P + "schedule-a.foreign-tax-box7")
 
 
 class Run:
@@ -230,7 +234,7 @@ def _fake_run(*, line8a: str | None, line16: str | None, mortgage: list[str], lo
                              {"id": FAMILY_LISTED, "member_predicate": {"fact_type": LISTED}}],
     )
     run_.schemas = _Schemas()
-    symbols = {P + "schedule-a.excess-over-standard": "100", WITHHELD: "0"}
+    symbols = {P + "schedule-a.excess-over-standard": "100", WITHHELD: "0", **dict.fromkeys(FOREIGN_TAX, "0")}
     for name, value in ((LINE8A, line8a), (BOX1_TOTAL, line8a), (QUALIFIED, line8a), (LINE16, line16), (LOSSES, losses_subtotal if losses else None), (WINNINGS, winnings)):
         if value is not None:
             symbols[name] = value

@@ -103,6 +103,9 @@ KNOWN_GAP_ATTACHMENTS_V63 = {
     # Schedule 1 reads line 8r. Counting the listed students whose scholarship is income of the
     # student only decides whether to ask the amount, and one is enough to ask. It adds nothing.
     P + "form8863.student-roster",
+    # Schedule A's foreign tax parts. The tax recorded so far decides whether itemizing could
+    # matter. The amount each part shows requires its family closed.
+    P + "f1099int.b6", P + "f1099div.7",
 }
 
 @cache
@@ -141,6 +144,7 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "f1099int.b8",
         "f1099int.b9",  # read unconfirmed only to notice an amount beside "I have none"; the total waits
         "form8863.student-roster",  # line 8r asks when one student is counted; no amount
+        "f1099int.b6", "f1099div.7",  # read unconfirmed only to see if itemizing could matter; the deduction waits
         "schedule-a.items",  # Schedule 3 line 1 asks when more foreign tax is listed than the forms show; no amount
         "w2-box2",
         "w2-box4",
@@ -152,7 +156,8 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
 
 def test_current_core_attachment_known_gaps_are_exactly_what_remains() -> None:
     assert _flagged_attachments(PACKAGE) == KNOWN_GAP_ATTACHMENTS_V63
-    assert KNOWN_GAP_ATTACHMENTS_V63 - {P + "form8863.student-roster"} < KNOWN_GAP_ATTACHMENTS
+    later = {P + "form8863.student-roster", P + "f1099int.b6", P + "f1099div.7"}
+    assert KNOWN_GAP_ATTACHMENTS_V63 - later < KNOWN_GAP_ATTACHMENTS
 
 
 def test_current_core_bound_line_survey_has_no_new_unguarded_sets() -> None:

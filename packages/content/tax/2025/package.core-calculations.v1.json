@@ -16010,13 +16010,37 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-not-credited",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-box6",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-box7",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.schedule-a.foreign-tax-from-forms",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
     }
   ],
-  "package_checksum": "998a804576d3cf018e61e5ccaafcacd7a843bb3f61e939a0a09effd7ca75cce3",
+  "package_checksum": "eb4486f3d343d8797fa31e01a909e616af6a5211c0c2968dceed53077abd835b",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

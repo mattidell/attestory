@@ -1518,8 +1518,13 @@ Each item is its own reviewed change, and each gets a logic review.
      - Listed foreign tax means tax that isn't on those forms, and the question says so. With tax on
        the forms as well, a listed amount counts only when the person says they paid some that no form
        shows. If they say they didn't, it is the same tax and isn't counted twice.
-     - It is read only when something else could be itemized, or there is no standard deduction. Foreign
-       tax alone above the standard deduction isn't noticed.
+     - Any listed foreign tax is now tax the forms don't show. With the credit claimed, that asks whether
+       there is some, where only a larger amount than on the forms used to.
+     - If some of the tax was refunded, none of it is deducted from the forms, because the refund isn't
+       recorded. The person lists what is left, and the question says so.
+     - Tax recorded so far decides whether itemizing could be worth more. The lists of forms have to be
+       confirmed only when it could.
+     - Schedule A shows the tax from each kind of form as a part of its own.
      - The credit is still suggested, because it usually lowers tax more. The app doesn't compare.
    - The rest, most-asked first.
 
@@ -2113,7 +2118,8 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, foreign tax on the forms, deducted.** An amount used for one purpose can have a second use
   that opens when the first is declined. When a choice turns something down, follow the amount and ask
   where else the law lets it go. Asking for it again looks harmless, but people who don't know to list
-  it lose it.
+  it lose it. The first draft counted the amount and showed it nowhere, and one return could not be
+  shown at all. An amount the app adds on its own has to be on the page that uses it.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

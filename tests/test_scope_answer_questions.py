@@ -30,7 +30,7 @@ CORE = miq.CORE
 # the recorded "yes" asserts the thing is absent, so the question's yes records "no" and its no records "yes";
 # "pos": question and record agree; "choice": filing status records the chosen value.
 GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
-    ('FTC1', "Do you want to claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit? The credit usually lowers your tax more than deducting the foreign tax on Schedule A, and you can't do both. It can be claimed here only when your foreign tax for the year is $300 or less ($600 on a joint return). More than that needs Form 1116, which isn't supported here. Answer no to go without the credit. If you itemize, the tax on these forms is then deducted for you.",
+    ('FTC1', "Do you want to claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit? The credit usually lowers your tax more than deducting the foreign tax on Schedule A, and you can't do both. It can be claimed here only when your foreign tax for the year is $300 or less ($600 on a joint return). More than that needs Form 1116, which isn't supported here. Answer no to go without the credit. If you itemize, the tax on these forms is then deducted for you, unless some of it was refunded.",
      [('direct-ftc.election', 'pos', 'div-b7')]),
     ('FTC2', "Did you have any foreign income in 2025 besides the interest and dividends on your Forms 1099-INT and 1099-DIV, such as pay, rent or business income from another country, or interest or dividends that no such form shows?",
      [('direct-ftc-scope.all-foreign-income-on-1099div', 'abs', 'div-b7')]),

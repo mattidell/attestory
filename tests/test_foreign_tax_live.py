@@ -154,7 +154,7 @@ LISTED = (*OTHERS, ("foreign-income-tax", 120))
 
 
 @pytest.mark.parametrize(("interest", "claim", "listed", "elsewhere", "deduction", "credit"), [
-    (120, "yes", True, None, 18000, 120), (120, "yes", False, None, 18000, 120),
+    (120, "yes", True, "yes", 18000, 120), (120, "yes", False, None, 18000, 120),
     # The tax on the form is deducted without listing it.
     (120, "no", False, None, 18120, 0),
     # A listed amount is the same tax, or more that no form shows.
@@ -179,6 +179,33 @@ def test_the_tax_on_the_forms_can_make_itemizing_worth_more() -> None:
     almost = (("gift-of-money", 15700),)
     assert _line(_model(interest=120, answers={CLAIM: "no"}, deductions=almost), DEDUCTION)["value"] == 15820
     assert _line(_model(interest=120, answers={CLAIM: "yes"}, deductions=almost), DEDUCTION)["value"] == 15750
+    # It can do that on its own.
+    assert _line(_model(interest=9000, dividends=9000, answers={CLAIM: "no"}, taxable=100000), DEDUCTION)["value"] == 18000
+
+
+@pytest.mark.parametrize("deductions", [(), OTHERS])
+def test_schedule_a_shows_the_tax_from_each_form(deductions: tuple[tuple[str, int], ...]) -> None:
+    answers = {CLAIM: "no", "standard-deduction.spouse-itemizes": "yes"}
+    model = _model(interest=120, dividends=80, answers=answers, deductions=deductions, status="married_filing_separately")
+    assert _line(model, DEDUCTION)["value"] == 200 + sum(amount for _, amount in deductions)
+    [schedule] = [group for group in model["citationGroups"] if group["id"].endswith("attachment.schedule-a")]
+    parts = [(part["heading"], part["tieOutText"]) for part in schedule["parts"] if "foreign income tax" in part["heading"]]
+    for (heading, total), box, amount in zip(parts, ("box 6 of Forms 1099-INT", "box 7 of Forms 1099-DIV"), (120, 80), strict=True):
+        assert box in heading and total.endswith(f": {amount}")
+
+
+def test_refunded_foreign_tax_is_not_deducted_from_the_forms() -> None:
+    refunded = {CLAIM: "no", "direct-ftc-scope.no-refund-rebate-subsidy": "no"}
+    assert _line(_model(interest=120, answers=refunded, deductions=OTHERS), DEDUCTION)["value"] == 18000
+    # What is left of it is listed.
+    left = (*OTHERS, ("foreign-income-tax", 50))
+    assert _line(_model(interest=120, answers=refunded, deductions=left), DEDUCTION)["value"] == 18050
+
+
+def test_a_few_cents_are_not_counted_twice() -> None:
+    same = (("real-estate-tax", 9000), ("gift-of-money", 9000), ("foreign-income-tax", 1))
+    model = _model(interest=0.3, answers={CLAIM: "no", ELSEWHERE: "yes"}, deductions=same)
+    assert _line(model, DEDUCTION)["value"] == 18000
 
 
 def test_a_listed_foreign_tax_waits_for_the_choice() -> None:

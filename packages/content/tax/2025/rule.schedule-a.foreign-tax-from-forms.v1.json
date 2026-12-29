@@ -8,60 +8,43 @@
     "family": "individual-income-tax"
   },
   "role": "computation",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.schedule-a.could-exceed-standard",
+    "tax.us.2025.schedule-a.foreign-tax-box6",
+    "tax.us.2025.schedule-a.foreign-tax-box7"
+  ],
   "pins": [],
-  "when": true,
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule-a.could-exceed-standard"
+    },
+    "right": 1
+  },
   "value": {
-    "op": "choose",
-    "when": {
-      "op": "all",
-      "args": [
-        {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
-            {
-              "op": "ref",
-              "name": "tax.us.2025.direct-ftc.declined"
-            }
-          ]
-        },
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.direct-ftc.declined"
-          },
-          "right": 1
-        }
-      ]
-    },
-    "then": {
-      "op": "choose",
-      "when": {
-        "op": "conditional_dependency_set",
-        "condition": true,
-        "members": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.foreign-tax.on-forms"
-          }
-        ]
-      },
-      "then": {
+    "op": "add",
+    "args": [
+      {
         "op": "ref",
-        "name": "tax.us.2025.foreign-tax.on-forms"
+        "name": "tax.us.2025.schedule-a.foreign-tax-box6"
       },
-      "else": 0
-    },
-    "else": 0
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.foreign-tax-box7"
+      }
+    ]
   },
   "publishes": "tax.us.2025.schedule-a.foreign-tax-from-forms",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.schedule-a.could-exceed-standard",
+      "tax.us.2025.schedule-a.foreign-tax-box6",
+      "tax.us.2025.schedule-a.foreign-tax-box7"
+    ]
   },
   "citations": [],
-  "notes": "Foreign income tax in box 6 of the Forms 1099-INT and box 7 of the Forms 1099-DIV, when the person goes without the foreign tax credit. It can be deducted then, on Schedule A, line 6. $0 while the credit is claimed or not decided."
+  "notes": "Foreign income tax on the Forms 1099-INT and 1099-DIV that Schedule A, line 6, deducts."
 }

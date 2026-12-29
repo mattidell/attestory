@@ -13,7 +13,8 @@
     "tax.us.2025.f1098.most-interest-total",
     "tax.us.2025.schedule-a.line16",
     "tax.us.2025.schedule-a.items-total",
-    "demo.form1040.standard_deduction"
+    "demo.form1040.standard_deduction",
+    "tax.us.2025.schedule-a.foreign-tax-recorded"
   ],
   "pins": [],
   "when": true,
@@ -38,100 +39,30 @@
           "op": "add",
           "args": [
             {
-              "op": "choose",
-              "when": {
-                "op": "any",
-                "args": [
-                  {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
-                      "op": "add",
-                      "args": [
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.most-interest-total"
-                        },
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.schedule-a.line16"
-                        },
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.schedule-a.items-total"
-                        }
-                      ]
-                    },
-                    "right": 0
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "lte",
-                    "left": {
-                      "op": "ref",
-                      "name": "demo.form1040.standard_deduction"
-                    },
-                    "right": 0
-                  }
-                ]
-              },
-              "then": {
-                "op": "choose",
-                "when": {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
-                    }
-                  ]
-                },
-                "then": {
+              "op": "add",
+              "args": [
+                {
                   "op": "add",
                   "args": [
                     {
-                      "op": "add",
-                      "args": [
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.most-interest-total"
-                        },
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.schedule-a.line16"
-                        },
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.schedule-a.items-total"
-                        }
-                      ]
+                      "op": "ref",
+                      "name": "tax.us.2025.f1098.most-interest-total"
                     },
                     {
                       "op": "ref",
-                      "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
+                      "name": "tax.us.2025.schedule-a.line16"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-a.items-total"
                     }
                   ]
                 },
-                "else": 0
-              },
-              "else": {
-                "op": "add",
-                "args": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1098.most-interest-total"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-a.line16"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-a.items-total"
-                  }
-                ]
-              }
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-a.foreign-tax-recorded"
+                }
+              ]
             },
             {
               "op": "multiply",
@@ -174,100 +105,30 @@
                     "op": "add",
                     "args": [
                       {
-                        "op": "choose",
-                        "when": {
-                          "op": "any",
-                          "args": [
-                            {
-                              "op": "compare",
-                              "cmp": "gt",
-                              "left": {
-                                "op": "add",
-                                "args": [
-                                  {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.f1098.most-interest-total"
-                                  },
-                                  {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.schedule-a.line16"
-                                  },
-                                  {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.schedule-a.items-total"
-                                  }
-                                ]
-                              },
-                              "right": 0
-                            },
-                            {
-                              "op": "compare",
-                              "cmp": "lte",
-                              "left": {
-                                "op": "ref",
-                                "name": "demo.form1040.standard_deduction"
-                              },
-                              "right": 0
-                            }
-                          ]
-                        },
-                        "then": {
-                          "op": "choose",
-                          "when": {
-                            "op": "conditional_dependency_set",
-                            "condition": true,
-                            "members": [
-                              {
-                                "op": "ref",
-                                "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
-                              }
-                            ]
-                          },
-                          "then": {
+                        "op": "add",
+                        "args": [
+                          {
                             "op": "add",
                             "args": [
                               {
-                                "op": "add",
-                                "args": [
-                                  {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.f1098.most-interest-total"
-                                  },
-                                  {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.schedule-a.line16"
-                                  },
-                                  {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.schedule-a.items-total"
-                                  }
-                                ]
+                                "op": "ref",
+                                "name": "tax.us.2025.f1098.most-interest-total"
                               },
                               {
                                 "op": "ref",
-                                "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
+                                "name": "tax.us.2025.schedule-a.line16"
+                              },
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.schedule-a.items-total"
                               }
                             ]
                           },
-                          "else": 0
-                        },
-                        "else": {
-                          "op": "add",
-                          "args": [
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.f1098.most-interest-total"
-                            },
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.schedule-a.line16"
-                            },
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.schedule-a.items-total"
-                            }
-                          ]
-                        }
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.schedule-a.foreign-tax-recorded"
+                          }
+                        ]
                       },
                       {
                         "op": "multiply",
@@ -306,9 +167,10 @@
       "tax.us.2025.f1098.most-interest-total",
       "tax.us.2025.schedule-a.line16",
       "tax.us.2025.schedule-a.items-total",
-      "demo.form1040.standard_deduction"
+      "demo.form1040.standard_deduction",
+      "tax.us.2025.schedule-a.foreign-tax-recorded"
     ]
   },
   "citations": [],
-  "notes": "1 when state and local income tax on a Form W-2 could make itemizing worth more than the standard deduction: everything else on record and 20% of wages come to more, or they do with the tax recorded. That is an estimate: state and city together withhold less, even from a bonus, unless the person asked for more. A larger amount counts once it is recorded. Otherwise nothing is assumed about a box left blank. Foreign tax on the forms counts when the credit is declined. It is read only when something else could be itemized, or there is no standard deduction."
+  "notes": "1 when state and local income tax on a Form W-2 could make itemizing worth more than the standard deduction: everything else on record and 20% of wages come to more, or they do with the tax recorded. That is an estimate: state and city together withhold less, even from a bonus, unless the person asked for more. A larger amount counts once it is recorded. Otherwise nothing is assumed about a box left blank. Foreign tax recorded from the forms counts when the credit is declined."
 }
