@@ -189,6 +189,12 @@ def test_a_plan_is_assumed_only_when_it_can_change_the_deduction() -> None:
     assert not any(one.startswith(PLAN) for one in _asks(_model(60000, {MINE: 7000, **off}, forms=(ME,))))
 
 
+@pytest.mark.parametrize(("contribution", "covered", "form"), [(MINE, COVERED, SPOUSE), (THEIRS, SPOUSE_COVERED, ME)])
+def test_a_plan_of_ones_own_leaves_the_others_out_of_it(contribution: str, covered: str, form: tuple[str, int]) -> None:
+    model = _model(300000, {contribution: 7000, covered: "yes"}, JOINT, forms=(form,))
+    assert _line(model)["value"] == 0 and FROM_FORM not in str(model["assumptionTree"])
+
+
 @pytest.mark.parametrize(("status", "wages", "forms"), [
     # A blank box or $0 doesn't rule out a pension, or money only the employer put in.
     ("single", 84000, (("me", None),)), ("single", 84000, (("me", 0),)),

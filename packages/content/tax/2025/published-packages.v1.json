@@ -7511,7 +7511,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c9406ff80976822c0491e39346b2d00d5e4e9aaa5f5b26733edba53ee1ed4026",
+      "checksum": "bdf106fc67b0dba49783be3aa62de557282daa3551ca65200fe6b0352558b901",
       "id": "tax.us.2025.rule.ira.spouse-deduction",
       "version": "v1"
     },
@@ -7541,7 +7541,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4835fd9b31f7553a74e7215bbf0d3efe82013d8595e6794aa4697547c495aeb1",
+      "checksum": "919f62fdf48664e1f190b7829b33b6e3c98459718cdeea92f245e51df796ff77",
       "id": "tax.us.2025.rule.ira.taxpayer-deduction",
       "version": "v1"
     },

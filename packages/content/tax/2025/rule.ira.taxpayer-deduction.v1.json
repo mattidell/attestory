@@ -647,38 +647,52 @@
                                 "args": [
                                   {
                                     "op": "compare",
-                                    "cmp": "eq",
+                                    "cmp": "ne",
                                     "left": {
                                       "op": "ref",
-                                      "name": "tax.us.2025.ira.spouse-covered-at-work-known"
+                                      "name": "tax.us.2025.ira.taxpayer-covered-at-work-known"
                                     },
-                                    "right": 3
+                                    "right": 1
                                   },
                                   {
-                                    "op": "conditional_dependency_set",
-                                    "condition": true,
-                                    "members": [
+                                    "op": "all",
+                                    "args": [
                                       {
-                                        "op": "ref",
-                                        "name": "tax.us.2025.ira.spouse-covered-at-work-by-form"
+                                        "op": "compare",
+                                        "cmp": "eq",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.ira.spouse-covered-at-work-known"
+                                        },
+                                        "right": 3
+                                      },
+                                      {
+                                        "op": "conditional_dependency_set",
+                                        "condition": true,
+                                        "members": [
+                                          {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.ira.spouse-covered-at-work-by-form"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "op": "categorical_compare",
+                                        "cmp": "eq",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.ira.spouse-covered-at-work-by-form"
+                                        },
+                                        "right": {
+                                          "op": "category_literal",
+                                          "fact_type": {
+                                            "id": "tax.us.2025.ira.spouse-covered-at-work",
+                                            "version": "v1"
+                                          },
+                                          "value": "yes"
+                                        }
                                       }
                                     ]
-                                  },
-                                  {
-                                    "op": "categorical_compare",
-                                    "cmp": "eq",
-                                    "left": {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.ira.spouse-covered-at-work-by-form"
-                                    },
-                                    "right": {
-                                      "op": "category_literal",
-                                      "fact_type": {
-                                        "id": "tax.us.2025.ira.spouse-covered-at-work",
-                                        "version": "v1"
-                                      },
-                                      "value": "yes"
-                                    }
                                   }
                                 ]
                               }
@@ -4775,38 +4789,52 @@
                                     "args": [
                                       {
                                         "op": "compare",
-                                        "cmp": "eq",
+                                        "cmp": "ne",
                                         "left": {
                                           "op": "ref",
-                                          "name": "tax.us.2025.ira.spouse-covered-at-work-known"
+                                          "name": "tax.us.2025.ira.taxpayer-covered-at-work-known"
                                         },
-                                        "right": 3
+                                        "right": 1
                                       },
                                       {
-                                        "op": "conditional_dependency_set",
-                                        "condition": true,
-                                        "members": [
+                                        "op": "all",
+                                        "args": [
                                           {
-                                            "op": "ref",
-                                            "name": "tax.us.2025.ira.spouse-covered-at-work-by-form"
+                                            "op": "compare",
+                                            "cmp": "eq",
+                                            "left": {
+                                              "op": "ref",
+                                              "name": "tax.us.2025.ira.spouse-covered-at-work-known"
+                                            },
+                                            "right": 3
+                                          },
+                                          {
+                                            "op": "conditional_dependency_set",
+                                            "condition": true,
+                                            "members": [
+                                              {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.ira.spouse-covered-at-work-by-form"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "op": "categorical_compare",
+                                            "cmp": "eq",
+                                            "left": {
+                                              "op": "ref",
+                                              "name": "tax.us.2025.ira.spouse-covered-at-work-by-form"
+                                            },
+                                            "right": {
+                                              "op": "category_literal",
+                                              "fact_type": {
+                                                "id": "tax.us.2025.ira.spouse-covered-at-work",
+                                                "version": "v1"
+                                              },
+                                              "value": "yes"
+                                            }
                                           }
                                         ]
-                                      },
-                                      {
-                                        "op": "categorical_compare",
-                                        "cmp": "eq",
-                                        "left": {
-                                          "op": "ref",
-                                          "name": "tax.us.2025.ira.spouse-covered-at-work-by-form"
-                                        },
-                                        "right": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.ira.spouse-covered-at-work",
-                                            "version": "v1"
-                                          },
-                                          "value": "yes"
-                                        }
                                       }
                                     ]
                                   }
