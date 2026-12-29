@@ -8,7 +8,10 @@
     "family": "individual-income-tax"
   },
   "role": "computation",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.foreign-tax.box6-subtotal",
+    "tax.us.2025.foreign-tax.box7-subtotal"
+  ],
   "pins": [],
   "when": true,
   "value": {
@@ -17,33 +20,89 @@
       "op": "all",
       "args": [
         {
-          "op": "all",
-          "args": [
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
             {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.direct-ftc.declined"
-                }
-              ]
-            },
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.direct-ftc.declined"
-              },
-              "right": 1
+              "op": "ref",
+              "name": "tax.us.2025.direct-ftc-scope.some-refunded"
             }
           ]
         },
         {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.direct-ftc-scope.some-refunded"
+          },
+          "right": 1
+        }
+      ]
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.direct-ftc.declined"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.direct-ftc.declined"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.foreign-tax.box6-subtotal"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.foreign-tax.box7-subtotal"
+          }
+        ]
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lt",
+          "left": {
+            "op": "add",
+            "args": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.foreign-tax.box6-subtotal"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.foreign-tax.box7-subtotal"
+              }
+            ]
+          },
+          "right": 0.5
+        },
+        "then": {
+          "op": "add",
+          "args": [
             {
               "op": "ref",
               "name": "tax.us.2025.foreign-tax.box6-subtotal"
@@ -53,29 +112,19 @@
               "name": "tax.us.2025.foreign-tax.box7-subtotal"
             }
           ]
-        }
-      ]
-    },
-    "then": {
-      "op": "add",
-      "args": [
-        {
-          "op": "ref",
-          "name": "tax.us.2025.foreign-tax.box6-subtotal"
         },
-        {
-          "op": "ref",
-          "name": "tax.us.2025.foreign-tax.box7-subtotal"
-        }
-      ]
-    },
-    "else": 0
+        "else": 0
+      }
+    }
   },
   "publishes": "tax.us.2025.schedule-a.foreign-tax-recorded",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.foreign-tax.box6-subtotal",
+      "tax.us.2025.foreign-tax.box7-subtotal"
+    ]
   },
   "citations": [],
-  "notes": "Foreign income tax recorded so far from Forms 1099-INT and 1099-DIV, when the person goes without the credit. It only decides whether itemizing could be worth more, so the lists need not be complete, and a refund is asked about later."
+  "notes": "Foreign income tax recorded so far from Forms 1099-INT and 1099-DIV that no credit takes up, because the person goes without it or because it is under half a dollar and the credit comes to nothing. None of it counts once the person says some was refunded. It only decides whether itemizing could be worth more, so the lists need not be complete."
 }

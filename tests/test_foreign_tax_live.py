@@ -21,7 +21,7 @@ TOLD = "You said you paid foreign tax that isn't on a Form 1099-INT or 1099-DIV.
 
 def _model(*, interest: float | None = None, dividends: float | None = None, answers: dict[str, Any] | None = None,
            status: str = "single", wages: int = 60000, taxable: int | None = 5000,
-           exempt: int | None = None, deductions: tuple[tuple[str | None, int], ...] = ()) -> dict[str, Any]:
+           exempt: int | None = None, deductions: tuple[tuple[str | None, float], ...] = ()) -> dict[str, Any]:
     """``interest`` is box 6 of a Form 1099-INT and ``dividends`` box 7 of a Form 1099-DIV."""
     r = Return()
     _wages(r, wages, 500)
@@ -43,9 +43,9 @@ def _model(*, interest: float | None = None, dividends: float | None = None, ans
         r.member("f1099div.1a", "f1099div.box1a-ordinary", fund, 5000)
         r.answer("f1099div.box8-country-companion", "FR", fund)
         r.member("f1099div.7", "f1099div.box7-foreign-tax-paid", fund, dividends)
-    for index, (kind, amount) in enumerate(deductions):
+    for index, (kind, listed) in enumerate(deductions):
         what = {"deduction": r.entity(f"deduction-{index}", "itemized-deduction", f"Demo deduction {index}")}
-        r.member("schedule-a.items", "schedule-a.item.amount", what, amount)
+        r.member("schedule-a.items", "schedule-a.item.amount", what, listed)
         if kind:
             r.answer("schedule-a.item.kind", kind, what)
     for fact, value in (answers or {}).items():
@@ -200,6 +200,19 @@ def test_refunded_foreign_tax_is_not_deducted_from_the_forms() -> None:
     # What is left of it is listed.
     left = (*OTHERS, ("foreign-income-tax", 50))
     assert _line(_model(interest=120, answers=refunded, deductions=left), DEDUCTION)["value"] == 18050
+
+
+def test_refunded_foreign_tax_does_not_open_itemizing() -> None:
+    refunded = {CLAIM: "no", "direct-ftc-scope.no-refund-rebate-subsidy": "no"}
+    unsorted: tuple[tuple[str | None, float], ...] = ((None, 15700),)
+    assert _line(_model(interest=120, answers=refunded, deductions=unsorted), DEDUCTION)["value"] == 15750
+    assert _line(_model(interest=120, answers={CLAIM: "no"}, deductions=unsorted), DEDUCTION)["disposition"] == "blocked"
+
+
+@pytest.mark.parametrize("answers", [{}, {CLAIM: "no"}, {CLAIM: "yes"}])
+def test_tax_too_small_for_a_credit_is_deducted_whatever_the_choice(answers: dict[str, Any]) -> None:
+    model = _model(interest=0.3, answers=answers, deductions=(*OTHERS, ("other-tax", 0.3)))
+    assert (_line(model, DEDUCTION)["value"], _line(model, CREDIT)["value"]) == (18001, 0)
 
 
 def test_a_few_cents_are_not_counted_twice() -> None:

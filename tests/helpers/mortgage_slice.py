@@ -42,6 +42,7 @@ _EXPLICIT_IDS = frozenset({
     "tax.us.2025.rule.w2-box17-total",
     # Read only when something is itemized, for the foreign tax on the forms.
     "tax.us.2025.rule.direct-ftc.declined",
+    "tax.us.2025.rule.direct-ftc-scope.some-refunded",
     "tax.us.2025.rule.foreign-tax.on-forms",
     "tax.us.2025.parameter.posture-on",
 })

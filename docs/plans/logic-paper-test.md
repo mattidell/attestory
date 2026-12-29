@@ -1522,6 +1522,8 @@ Each item is its own reviewed change, and each gets a logic review.
        there is some, where only a larger amount than on the forms used to.
      - If some of the tax was refunded, none of it is deducted from the forms, because the refund isn't
        recorded. The person lists what is left, and the question says so.
+     - Tax under half a dollar gives no credit, so it is deducted whatever the person chose.
+     - *Planned:* when a listed foreign tax is left out as the same tax, Schedule A should say so.
      - Tax recorded so far decides whether itemizing could be worth more. The lists of forms have to be
        confirmed only when it could.
      - Schedule A shows the tax from each kind of form as a part of its own.

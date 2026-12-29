@@ -2671,7 +2671,7 @@
       "version": "v2"
     },
     {
-      "checksum": "9c574ad5c1a3e7f2a4d768616b4d4febcbe73179e2f2a6dbeb1bd8080d5e85cd",
+      "checksum": "30f8a4cd6623284181d767d757cda9a377fa55e1ea669551f39f08e9433fce9d",
       "id": "tax.us.2025.input-question.direct-ftc-election",
       "version": "v1"
     },
@@ -3441,7 +3441,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2c6e4972a25c82ce4584e38b2086f88fa8b7c295ddb4d107fad547d75fc6014d",
+      "checksum": "d555307ce53761fb3106d9a3481d221f0e210a5d934f265fd3f3d56ebfb44bc1",
       "id": "tax.us.2025.input-question.schedule-a-item-kind",
       "version": "v1"
     },
@@ -4828,6 +4828,11 @@
     {
       "checksum": "8f691c7f8b3918d3e83cd1207ffac167ade6310405e3f93f1f6fa5d34094147a",
       "id": "tax.us.2025.rule.direct-ftc-scope.no-refund-rebate-subsidy-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "f4e956c958d1a773386bd7c86c6c0ae6e14b91a7991bd2654e2e5288c5e9f65e",
+      "id": "tax.us.2025.rule.direct-ftc-scope.some-refunded",
       "version": "v1"
     },
     {
@@ -7906,7 +7911,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ebfe0fcf4531f1f28ab0146bf521947754eb6e6431381c04ea5410b49171744d",
+      "checksum": "f0f07ef67698b58f5fb33b0c90609b8258ae1b84df381f697def4e3ca96f5f83",
       "id": "tax.us.2025.rule.schedule-a.foreign-tax-recorded",
       "version": "v1"
     },
@@ -9593,7 +9598,7 @@
   ],
   "packages": [
     {
-      "checksum": "eb4486f3d343d8797fa31e01a909e616af6a5211c0c2968dceed53077abd835b",
+      "checksum": "de42f41925d440d1896393f43be064001d26015a4ddad149a21da3f94c4325a1",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
