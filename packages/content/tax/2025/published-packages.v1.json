@@ -7501,7 +7501,17 @@
       "version": "v1"
     },
     {
-      "checksum": "61ce1ed6e1a0bbd4f2b9d6aa56a2b820c42aaa5c7403cc7e59ca3500f4386230",
+      "checksum": "0b11893d20fc6bb2e8f514f5dc1af4995d95352c5794b6324d56f74997d9985e",
+      "id": "tax.us.2025.rule.ira.spouse-covered-at-work-by-form",
+      "version": "v1"
+    },
+    {
+      "checksum": "3a07862ac88047c7b229f7c1f14f6e9042060a10161086a9684606e7fe56c731",
+      "id": "tax.us.2025.rule.ira.spouse-covered-at-work-known",
+      "version": "v1"
+    },
+    {
+      "checksum": "c9406ff80976822c0491e39346b2d00d5e4e9aaa5f5b26733edba53ee1ed4026",
       "id": "tax.us.2025.rule.ira.spouse-deduction",
       "version": "v1"
     },
@@ -7511,18 +7521,38 @@
       "version": "v1"
     },
     {
+      "checksum": "6e0d21997e16145ae058de099b4012c8661d6ae5d0c3ef4fba51792a0925cd01",
+      "id": "tax.us.2025.rule.ira.spouse-plan-pay-on-forms",
+      "version": "v1"
+    },
+    {
       "checksum": "df7a5904f44dc9b9c8b2cd8c844cf4b6fc723388d69c494d2ee2953432a654a6",
       "id": "tax.us.2025.rule.ira.taxpayer-covered-at-work-answer",
       "version": "v1"
     },
     {
-      "checksum": "c3b1371974f2bfa03d4dd535ac945516e18b251702edbae5ba6935e893269ecc",
+      "checksum": "3b35a64bf0a3ffe7db2a5147d19b71d5fd9383fd66a6ca16ad79f24d599691a3",
+      "id": "tax.us.2025.rule.ira.taxpayer-covered-at-work-by-form",
+      "version": "v1"
+    },
+    {
+      "checksum": "bc7677ce14a4d58b7c53c17c785c3173b179db8d5a9224066d6ce7363f700f08",
+      "id": "tax.us.2025.rule.ira.taxpayer-covered-at-work-known",
+      "version": "v1"
+    },
+    {
+      "checksum": "4835fd9b31f7553a74e7215bbf0d3efe82013d8595e6794aa4697547c495aeb1",
       "id": "tax.us.2025.rule.ira.taxpayer-deduction",
       "version": "v1"
     },
     {
       "checksum": "f488065654a49e7bde59552ae721a528ec80e14b615d8be25433ed2c5c109e3f",
       "id": "tax.us.2025.rule.ira.taxpayer-fifty",
+      "version": "v1"
+    },
+    {
+      "checksum": "c26111961f02fe902436cf59739d321b353db5a8a24123e8ecd9814f310e038f",
+      "id": "tax.us.2025.rule.ira.taxpayer-plan-pay-on-forms",
       "version": "v1"
     },
     {
@@ -9086,6 +9116,11 @@
       "version": "v1"
     },
     {
+      "checksum": "207ebf90d1cbd81c0283e19769736ae8382bea77f91e9e4c5912ffd78c62ed70",
+      "id": "tax.us.2025.rule.w2.spouse-plan-pay-on-form",
+      "version": "v1"
+    },
+    {
       "checksum": "62a3923cd14dd2460aa6884b18a52a2a95cd97f1bad79402613b6794e25e42ca",
       "id": "tax.us.2025.rule.w2.spouse-wages",
       "version": "v1"
@@ -9093,6 +9128,11 @@
     {
       "checksum": "7e5a62b128fba565bc07ae6b913a1b882ce20a9c9d1ae6f9a07229ca95d43189",
       "id": "tax.us.2025.rule.w2.spouse-wages-total",
+      "version": "v1"
+    },
+    {
+      "checksum": "3c976d0e9d93de47686ae31da36257227c10d47c67c8d40f6c8fc08ddb868408",
+      "id": "tax.us.2025.rule.w2.taxpayer-plan-pay-on-form",
       "version": "v1"
     },
     {
@@ -9663,7 +9703,7 @@
   ],
   "packages": [
     {
-      "checksum": "f05bf8b041d62b658dfeecec030af4e7fc9db05d1d1bb5303f46976822c63a71",
+      "checksum": "e1105efd46494c82f41fe9957650a74ae04e5a2c2e0110fe778f86df82e11907",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -26,9 +26,20 @@ Model = dict[str, Any]
 
 
 def _model(wages: int, answers: dict[str, Any], status: str = "single", *, born: str | None = "1985-06-15",
-           spouse_born: str = "1985-06-15", benefits: int = 0) -> Model:
+           spouse_born: str = "1985-06-15", benefits: int = 0, forms: tuple[tuple[str | None, int | None], ...] = ()) -> Model:
+    """``forms`` are Forms W-2 that share the wages: whose each is, and what box 12 shows."""
     r = Return()
-    _wages(r, wages, 0)
+    for index, (whose, plan_pay) in enumerate(forms):
+        keys = {"employer": r.entity(f"job-{index}", "employer", f"Demo job {index}"),
+                "w2-slip": r.entity(f"w2-{index}", "w2-slip", f"Demo W-2 {index}")}
+        r.member("w2", "w2.box1-wages", keys, wages / len(forms))
+        r.member("w2-box2", "w2.box2-withholding", keys, 0)
+        if plan_pay is not None:
+            r.member("w2-box12", "w2.box12-retirement-plan-pay", keys, plan_pay)
+        if whose:
+            r.answer("w2.is-spouses", "yes" if whose == "spouse" else "no", keys)
+    if not forms:
+        _wages(r, wages, 0)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
     if born:
@@ -142,6 +153,53 @@ def test_nothing_is_asked_when_every_answer_gives_the_same_deduction() -> None:
     assert _line(_model(9000, {MINE: 1000, APART: "no", SPOUSE_COVERED: "yes"}, SEPARATE))["value"] == 700
     # Above both ranges, a covered spouse settles it.
     assert _line(_model(300000, {MINE: 7000, SPOUSE_COVERED: "yes"}, JOINT))["value"] == 0
+
+
+ME, SPOUSE = ("me", 5000), ("spouse", 5000)
+FROM_FORM = "because box 12 of a Form W-2 shows pay put into one"
+
+
+@pytest.mark.parametrize(("status", "wages", "forms", "answers", "deduction"), [
+    ("single", 84000, ((None, 5000),), {MINE: 7000}, 3500),
+    ("single", 84000, (("me", 0), ME), {MINE: 7000}, 3500),
+    (SEPARATE, 9000, (ME,), {MINE: 1000, APART: "no"}, 700),
+    (JOINT, 136000, (ME,), {MINE: 7000}, 3500),
+    # The spouse's plan has a limit of its own.
+    (JOINT, 241000, (SPOUSE,), {MINE: 7000, COVERED: "no"}, 3500),
+    (JOINT, 300000, (SPOUSE,), {MINE: 7000}, 0),
+    (JOINT, 136000, (ME, SPOUSE), {MINE: 7000, THEIRS: 7000}, 7000),
+])
+def test_pay_put_into_a_plan_at_work_is_taken_to_mean_it_covers_the_person(
+    status: str, wages: int, forms: tuple[tuple[str | None, int | None], ...], answers: dict[str, Any], deduction: int,
+) -> None:
+    model = _model(wages, answers, status, forms=forms)
+    assert _line(model) == {"value": deduction, "says": []}
+    assert FROM_FORM in str(model["assumptionTree"])
+
+
+def test_what_the_person_says_about_the_plan_comes_first() -> None:
+    # A 457(b) plan is in box 12 too, and doesn't count.
+    model = _model(84000, {MINE: 7000, COVERED: "no"}, forms=(ME,))
+    assert _line(model)["value"] == 7000 and FROM_FORM not in str(model["assumptionTree"])
+
+
+def test_a_plan_is_assumed_only_when_it_can_change_the_deduction() -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "schedule1", "value": "off"}]}}
+    assert FROM_FORM not in str(_model(60000, {MINE: 7000}, forms=(ME,))["assumptionTree"])
+    assert not any(one.startswith(PLAN) for one in _asks(_model(60000, {MINE: 7000, **off}, forms=(ME,))))
+
+
+@pytest.mark.parametrize(("status", "wages", "forms"), [
+    # A blank box or $0 doesn't rule out a pension, or money only the employer put in.
+    ("single", 84000, (("me", None),)), ("single", 84000, (("me", 0),)),
+    # On a joint return a form that isn't marked says nothing about whose plan it is.
+    (JOINT, 136000, ((None, 5000),)), (JOINT, 136000, (SPOUSE,)),
+])
+def test_a_form_that_does_not_show_whose_plan_it_is_leaves_the_question(
+    status: str, wages: int, forms: tuple[tuple[str | None, int | None], ...],
+) -> None:
+    [asked] = _asks(_model(wages, {MINE: 7000}, status, forms=forms))
+    assert asked.startswith(PLAN)
 
 
 LEFT_OUT = ["no-form-8815", "no-excluded-adoption-benefits", "no-pension-annuity-line5b"]
