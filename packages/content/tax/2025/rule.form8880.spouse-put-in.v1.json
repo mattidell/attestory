@@ -9,7 +9,8 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form8880.spouse-counted"
+    "tax.us.2025.form8880.spouse-counted",
+    "rounding.convention"
   ],
   "pins": [],
   "when": true,
@@ -129,8 +130,15 @@
                       "name": "tax.us.2025.form8880.spouse-plan-pay"
                     },
                     {
-                      "op": "ref",
-                      "name": "tax.us.2025.ira.spouse-contributions"
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.spouse-contributions"
+                      }
                     }
                   ]
                 },
@@ -149,8 +157,15 @@
                   "name": "tax.us.2025.form8880.spouse-plan-pay"
                 },
                 {
-                  "op": "ref",
-                  "name": "tax.us.2025.ira.spouse-contributions"
+                  "op": "round",
+                  "mode": {
+                    "op": "ref",
+                    "name": "rounding.convention"
+                  },
+                  "value": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.spouse-contributions"
+                  }
                 }
               ]
             },
@@ -170,21 +185,28 @@
                 "op": "add",
                 "args": [
                   {
-                    "op": "add",
-                    "args": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.form8880.spouse-plan-pay"
-                      },
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.ira.spouse-contributions"
-                      }
-                    ]
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.spouse-plan-pay"
                   },
                   {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-contributions"
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.spouse-contributions"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.spouse-contributions"
+                        }
+                      ]
+                    }
                   }
                 ]
               },
@@ -201,7 +223,8 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8880.spouse-counted"
+      "tax.us.2025.form8880.spouse-counted",
+      "rounding.convention"
     ]
   },
   "citations": [],

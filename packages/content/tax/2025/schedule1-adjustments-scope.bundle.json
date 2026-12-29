@@ -317,7 +317,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ira.deduction-with-benefits",
+      "id": "tax.us.2025.ira.other-pay",
       "identity_keys": [
         {
           "kind": "literal",
@@ -332,7 +332,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The IRA deduction from the worksheets in Appendix B of Publication 590-A, for someone whose Social Security benefits and IRA deduction depend on each other. Read only while they do.",
+      "title": "How much of the other earned income on Form 1040, line 1h, and the taxable scholarships counts as compensation for an IRA. Read only when wages are less than what went into traditional IRAs.",
       "value_schema": {
         "type": "number",
         "minimum": 0

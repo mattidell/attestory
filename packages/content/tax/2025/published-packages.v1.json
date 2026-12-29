@@ -536,11 +536,6 @@
       "version": "v1"
     },
     {
-      "checksum": "ac275cf1588dda1e6afe46e6c20a23e58535e103b24ed2a6a22af893422fd2de",
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-traditional-ira-deduction",
-      "version": "v1"
-    },
-    {
       "checksum": "20e2629c8cd3710f05b4102b5d517795b7539a22db2148e614348b735edce360",
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-unsupported-line1-entries",
       "version": "v1"
@@ -3261,8 +3256,8 @@
       "version": "v1"
     },
     {
-      "checksum": "013b21288368191391232e164a1d5bd116717af353daa232a663176386b2ff00",
-      "id": "tax.us.2025.input-question.ira-deduction-with-benefits",
+      "checksum": "2bec4322d1c601402b31378e3edd5684d7152436ab37965a3bd8b1c6055649ba",
+      "id": "tax.us.2025.input-question.ira-other-pay",
       "version": "v1"
     },
     {
@@ -3271,7 +3266,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c4b760abd41ec4d69d1d6fed0ca3394a6ee3a0cb4df08605693b78b604b4db9d",
+      "checksum": "8e44ae7988a20c34a8b658c76685687ae987c9079475673fa79a6ca94d2b3292",
       "id": "tax.us.2025.input-question.ira-spouse-covered-at-work",
       "version": "v1"
     },
@@ -3281,7 +3276,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7386252ff6144fe57b43477fecf3aee78734a3d614a600adba6b1c7ea120c894",
+      "checksum": "ce66ad9be9de1a18729ab7ddb16072c613237c254062109bb9b2f987691de737",
       "id": "tax.us.2025.input-question.ira-taxpayer-covered-at-work",
       "version": "v1"
     },
@@ -3703,11 +3698,6 @@
     {
       "checksum": "ec7b9ddff00a7cacc4068e2d863a8180f926e9fa9b36ae69accdafdb0683697a",
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-rrb-or-foreign-social-benefit",
-      "version": "v1"
-    },
-    {
-      "checksum": "46b22c431c372fe22d9bc73ac2382b600bf9ebffe605ca1d3a5b644af876cb44",
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-traditional-ira-deduction",
       "version": "v1"
     },
     {
@@ -7211,7 +7201,7 @@
       "version": "v1"
     },
     {
-      "checksum": "201623f46346dea04020554076f990387140a03b78677a77b04908d82cc6b306",
+      "checksum": "d7a7b4bcc233e495d627cdfd96874942ee3bcc5f74d6659e216b638b3f52275d",
       "id": "tax.us.2025.rule.form8880.spouse-put-in",
       "version": "v1"
     },
@@ -7251,7 +7241,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0e6d867f0f3a46729a63394997140df7355e2667e81bb07828ab66fbdb29f760",
+      "checksum": "d702e9ba4cd1ccf0cc2abc617e61b65d9ff2eb2ab63f56f43c9b9ac3134075ae",
       "id": "tax.us.2025.rule.form8880.taxpayer-put-in",
       "version": "v1"
     },
@@ -7416,22 +7406,22 @@
       "version": "v1"
     },
     {
+      "checksum": "7d8781198f97cc319bd6b0f3b571d46625104dff72d72eb4233d28f0ec41e3b1",
+      "id": "tax.us.2025.rule.ira.benefits-before-deduction",
+      "version": "v1"
+    },
+    {
       "checksum": "3883b0e377e57cab953383892e8e43e56c6fefe374115910b7ede166868373ef",
       "id": "tax.us.2025.rule.ira.contributions",
       "version": "v1"
     },
     {
-      "checksum": "b85e51c88b0e91199805775806e8823b3c85b9ecefc860b87156280c229cdfb5",
-      "id": "tax.us.2025.rule.ira.contributions-entered",
+      "checksum": "58b8975c543917baa7ea87487fb9fb78422572a7702cda47869fa792aab4d5e7",
+      "id": "tax.us.2025.rule.ira.modified-income",
       "version": "v1"
     },
     {
-      "checksum": "5805599ee7c2a86bef86e9f9f16928d33c92d9d825283753c7acc47fd1a81b00",
-      "id": "tax.us.2025.rule.ira.income-before-benefits",
-      "version": "v1"
-    },
-    {
-      "checksum": "f14a5bca25716a96113816f742cc59fcafa5b17025182b72aa26b9317a9edb78",
+      "checksum": "cd1229e5f7ef7185813f09231c09e2fa1ed9826b0be945a70f0b21410c23251b",
       "id": "tax.us.2025.rule.ira.spouse-deduction",
       "version": "v1"
     },
@@ -7441,7 +7431,7 @@
       "version": "v1"
     },
     {
-      "checksum": "820ce4a029d847d9cf2fd8fedad1b6b9a99014db5cd6480fa1ec959d74c63f9b",
+      "checksum": "fccd72c3f70688c37d744754265dc1320c4ffa78422a0f82a9a452d8e0e2b8c5",
       "id": "tax.us.2025.rule.ira.taxpayer-deduction",
       "version": "v1"
     },
@@ -8176,7 +8166,7 @@
       "version": "v1"
     },
     {
-      "checksum": "60b542a790461fc8d6cd84fd739b01eca78cfc9d746a57349d398db3ff8f1b91",
+      "checksum": "86f934ab0871b9e32cccea2892fff15e87783ad7f637a1e0d447a86262120afb",
       "id": "tax.us.2025.rule.schedule1-line20",
       "version": "v1"
     },
@@ -8776,17 +8766,12 @@
       "version": "v1"
     },
     {
-      "checksum": "771c2dc4ee402f01f158ddca0d3232ac04a69ad9132d7788023f5df169340d04",
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-resolved",
-      "version": "v1"
-    },
-    {
       "checksum": "2d19955560de4c80cd0f821b8e03556aaa28fd6619839030590295bd3e82f500",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-unsupported-line1-entries-resolved",
       "version": "v1"
     },
     {
-      "checksum": "ed4473e76e8fce17c66e2c3c1e8f93d3b025009daec4366b114efcb7d8f53b0c",
+      "checksum": "136498fe2004dc9fddaff47f86babb6e67ee3d33a480e4c7292553d03a7a9cc1",
       "id": "tax.us.2025.rule.ss-benefits-worksheet",
       "version": "v5"
     },
@@ -9151,7 +9136,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8c2b5809e3dc8da467bb8a34e14606317cb00da00154b3011d34141a27571774",
+      "checksum": "266e04ed7cd52c3c07483017aeb540085827dda53503b24f1f270e47e8a2c6f7",
       "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
       "version": "v1"
     },
@@ -9426,7 +9411,7 @@
       "version": "v1"
     },
     {
-      "checksum": "65b61da91efdc333f0f8fa7065e41ac936b2f1978aa91f91acad5f025b9ae0c5",
+      "checksum": "be8d3fa240ae9916a3a14322fbe19efc06a24dcf6014001df47fa4eb45ef66fd",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },
@@ -9563,7 +9548,7 @@
   ],
   "packages": [
     {
-      "checksum": "4699a14cee83da5c8176b608fc1cc23ede1de7df6c623d924de57b9b00e062aa",
+      "checksum": "51251fc5b5de182c3a3956279f93bec39066f550aef3f2dba620af22c272f314",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

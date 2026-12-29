@@ -49,6 +49,10 @@
                 {
                   "op": "ref",
                   "name": "tax.us.2025.income.line1e-dependent-care-benefits"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.line1.other-earned-income"
                 }
               ]
             },
@@ -56,137 +60,282 @@
               "op": "compare",
               "cmp": "gt",
               "left": {
-                "op": "ref",
-                "name": "tax.us.2025.ira.contributions"
+                "op": "round",
+                "mode": {
+                  "op": "ref",
+                  "name": "rounding.convention"
+                },
+                "value": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.contributions"
+                }
               },
               "right": {
                 "op": "subtract",
                 "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.income.line1z-total-wages"
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.income.line1z-total-wages"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.income.line1e-dependent-care-benefits"
+                  }
                 },
                 "right": {
                   "op": "ref",
-                  "name": "tax.us.2025.income.line1e-dependent-care-benefits"
+                  "name": "tax.us.2025.line1.other-earned-income"
                 }
               }
-            },
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule1.line8r-scholarships"
-                }
-              ]
-            },
-            {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
                 "op": "ref",
-                "name": "tax.us.2025.ira.contributions"
-              },
-              "right": {
+                "name": "tax.us.2025.schedule1.line8r-scholarships"
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lte",
+              "left": {
                 "op": "add",
                 "args": [
                   {
-                    "op": "subtract",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.income.line1z-total-wages"
-                    },
-                    "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.income.line1e-dependent-care-benefits"
-                    }
+                    "op": "ref",
+                    "name": "tax.us.2025.line1.other-earned-income"
                   },
                   {
                     "op": "ref",
                     "name": "tax.us.2025.schedule1.line8r-scholarships"
                   }
                 ]
-              }
-            }
-          ]
-        },
-        "then": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.ira.taxpayer-contributions"
-          ]
-        },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "any",
-            "args": [
-              {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "choose",
-                  "when": {
+              },
+              "right": 0
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.taxpayer-contributions"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "filing_status"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.filing-status",
+                        "version": "v1"
+                      },
+                      "value": "married_filing_jointly"
+                    }
+                  },
+                  {
                     "op": "all",
                     "args": [
                       {
-                        "op": "all",
-                        "args": [
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
                           {
-                            "op": "conditional_dependency_set",
-                            "condition": true,
-                            "members": [
-                              {
-                                "op": "ref",
-                                "name": "tax.us.2025.ira.taxpayer-contributions"
-                              }
-                            ]
-                          },
-                          {
-                            "op": "compare",
-                            "cmp": "gt",
-                            "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.ira.taxpayer-contributions"
-                            },
-                            "right": 0
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.spouse-contributions"
                           }
                         ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.spouse-contributions"
+                        },
+                        "right": 0
                       }
                     ]
-                  },
-                  "then": {
-                    "op": "choose",
-                    "when": {
+                  }
+                ]
+              },
+              "then": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.ira.taxpayer-contributions",
+                  "tax.us.2025.ira.spouse-contributions"
+                ]
+              },
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
                       "op": "conditional_dependency_set",
                       "condition": true,
                       "members": [
                         {
                           "op": "ref",
-                          "name": "tax.us.2025.ira.taxpayer-deduction"
+                          "name": "tax.us.2025.ira.taxpayer-contributions"
                         }
                       ]
                     },
-                    "then": {
-                      "op": "ref",
-                      "name": "tax.us.2025.ira.taxpayer-deduction"
-                    },
-                    "else": 0
-                  },
-                  "else": 0
+                    {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.taxpayer-contributions"
+                      },
+                      "right": 0
+                    }
+                  ]
                 },
-                "right": -1
+                "then": {
+                  "op": "block",
+                  "code": "DEPENDENCY_ABSENT",
+                  "missing": [
+                    "tax.us.2025.ira.taxpayer-contributions"
+                  ]
+                },
+                "else": {
+                  "op": "block",
+                  "code": "DEPENDENCY_ABSENT",
+                  "missing": [
+                    "tax.us.2025.ira.spouse-contributions"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.other-pay"
+                  }
+                ]
               },
-              {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.contributions"
+                    }
+                  },
+                  "right": {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "subtract",
+                        "left": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.income.line1z-total-wages"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.income.line1e-dependent-care-benefits"
+                          }
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.line1.other-earned-income"
+                        }
+                      },
+                      {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.other-pay"
+                          },
+                          "right": {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.line1.other-earned-income"
+                              },
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.schedule1.line8r-scholarships"
+                              }
+                            ]
+                          }
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.other-pay"
+                        },
+                        "else": {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.line1.other-earned-income"
+                            },
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.schedule1.line8r-scholarships"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "then": {
                   "op": "choose",
                   "when": {
                     "op": "all",
                     "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.taxpayer-contributions"
+                        },
+                        "right": 0
+                      },
                       {
                         "op": "categorical_compare",
                         "cmp": "eq",
@@ -230,78 +379,16 @@
                     ]
                   },
                   "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.ira.taxpayer-contributions",
+                      "tax.us.2025.ira.spouse-contributions"
+                    ]
+                  },
+                  "else": {
                     "op": "choose",
                     "when": {
-                      "op": "conditional_dependency_set",
-                      "condition": true,
-                      "members": [
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.ira.spouse-deduction"
-                        }
-                      ]
-                    },
-                    "then": {
-                      "op": "ref",
-                      "name": "tax.us.2025.ira.spouse-deduction"
-                    },
-                    "else": 0
-                  },
-                  "else": 0
-                },
-                "right": -1
-              }
-            ]
-          },
-          "then": {
-            "op": "choose",
-            "when": {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.ira.deduction-with-benefits"
-                }
-              ]
-            },
-            "then": {
-              "op": "choose",
-              "when": {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.ira.deduction-with-benefits"
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.ira.contributions"
-                }
-              },
-              "then": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.ira.deduction-with-benefits"
-                ]
-              },
-              "else": {
-                "op": "ref",
-                "name": "tax.us.2025.ira.deduction-with-benefits"
-              }
-            },
-            "else": 0
-          },
-          "else": {
-            "op": "add",
-            "args": [
-              {
-                "op": "choose",
-                "when": {
-                  "op": "all",
-                  "args": [
-                    {
                       "op": "all",
                       "args": [
                         {
@@ -324,98 +411,274 @@
                           "right": 0
                         }
                       ]
+                    },
+                    "then": {
+                      "op": "block",
+                      "code": "DEPENDENCY_ABSENT",
+                      "missing": [
+                        "tax.us.2025.ira.taxpayer-contributions"
+                      ]
+                    },
+                    "else": {
+                      "op": "block",
+                      "code": "DEPENDENCY_ABSENT",
+                      "missing": [
+                        "tax.us.2025.ira.spouse-contributions"
+                      ]
                     }
-                  ]
+                  }
                 },
-                "then": {
-                  "op": "choose",
-                  "when": {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.ira.taxpayer-deduction"
-                      }
-                    ]
-                  },
-                  "then": {
-                    "op": "ref",
-                    "name": "tax.us.2025.ira.taxpayer-deduction"
-                  },
-                  "else": 0
-                },
-                "else": 0
-              },
-              {
-                "op": "choose",
-                "when": {
-                  "op": "all",
+                "else": {
+                  "op": "add",
                   "args": [
                     {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "filing_status"
+                      "op": "choose",
+                      "when": {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "all",
+                            "args": [
+                              {
+                                "op": "conditional_dependency_set",
+                                "condition": true,
+                                "members": [
+                                  {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.ira.taxpayer-contributions"
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.ira.taxpayer-contributions"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          }
+                        ]
                       },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.filing-status",
-                          "version": "v1"
-                        },
-                        "value": "married_filing_jointly"
-                      }
-                    },
-                    {
-                      "op": "all",
-                      "args": [
-                        {
+                      "then": {
+                        "op": "choose",
+                        "when": {
                           "op": "conditional_dependency_set",
                           "condition": true,
                           "members": [
                             {
                               "op": "ref",
-                              "name": "tax.us.2025.ira.spouse-contributions"
+                              "name": "tax.us.2025.ira.taxpayer-deduction"
                             }
                           ]
                         },
-                        {
-                          "op": "compare",
-                          "cmp": "gt",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.ira.spouse-contributions"
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.taxpayer-deduction"
+                        },
+                        "else": 0
+                      },
+                      "else": 0
+                    },
+                    {
+                      "op": "choose",
+                      "when": {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "categorical_compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "filing_status"
+                            },
+                            "right": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.filing-status",
+                                "version": "v1"
+                              },
+                              "value": "married_filing_jointly"
+                            }
                           },
-                          "right": 0
-                        }
-                      ]
+                          {
+                            "op": "all",
+                            "args": [
+                              {
+                                "op": "conditional_dependency_set",
+                                "condition": true,
+                                "members": [
+                                  {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.ira.spouse-contributions"
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.ira.spouse-contributions"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "then": {
+                        "op": "choose",
+                        "when": {
+                          "op": "conditional_dependency_set",
+                          "condition": true,
+                          "members": [
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.ira.spouse-deduction"
+                            }
+                          ]
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.spouse-deduction"
+                        },
+                        "else": 0
+                      },
+                      "else": 0
+                    }
+                  ]
+                }
+              },
+              "else": 0
+            }
+          },
+          "else": 0
+        },
+        "else": {
+          "op": "add",
+          "args": [
+            {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.taxpayer-contributions"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.taxpayer-contributions"
+                        },
+                        "right": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.taxpayer-deduction"
                     }
                   ]
                 },
                 "then": {
-                  "op": "choose",
-                  "when": {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.ira.spouse-deduction"
-                      }
-                    ]
-                  },
-                  "then": {
-                    "op": "ref",
-                    "name": "tax.us.2025.ira.spouse-deduction"
-                  },
-                  "else": 0
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.taxpayer-deduction"
                 },
                 "else": 0
-              }
-            ]
-          }
+              },
+              "else": 0
+            },
+            {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "filing_status"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.filing-status",
+                        "version": "v1"
+                      },
+                      "value": "married_filing_jointly"
+                    }
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.spouse-contributions"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.spouse-contributions"
+                        },
+                        "right": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.spouse-deduction"
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-deduction"
+                },
+                "else": 0
+              },
+              "else": 0
+            }
+          ]
         }
       }
     }
@@ -435,5 +698,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1 (Form 1040) 2025, line 20: the IRA Deduction Worksheet, for one person or both spouses. It waits when more was put in than the pay on the return. A taxable scholarship counts as pay here, because some do."
+  "notes": "Schedule 1 (Form 1040) 2025, line 20: the IRA Deduction Worksheet, for one person or both spouses. It waits when more was put in than the pay on the return. Dependent care benefits are not pay. Other earned income and taxable scholarships are only when the person says so, which is asked when wages fall short."
 }

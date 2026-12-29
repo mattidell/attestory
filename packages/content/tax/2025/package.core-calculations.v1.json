@@ -1570,10 +1570,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-traditional-ira-deduction",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-8815",
       "version": "v1"
     },
@@ -2207,10 +2203,6 @@
     },
     {
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-rrb-or-foreign-social-benefit",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-traditional-ira-deduction",
       "version": "v1"
     },
     {
@@ -2974,7 +2966,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ira-deduction-with-benefits",
+      "id": "tax.us.2025.input-question.ira-other-pay",
       "version": "v1"
     }
   ],
@@ -9754,12 +9746,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-traditional-ira-deduction",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-8815",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -11230,12 +11216,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-traditional-ira-deduction",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-unsupported-line1-entries",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -11555,12 +11535,6 @@
     },
     {
       "id": "tax.us.2025.rule.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -15940,7 +15914,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ira-deduction-with-benefits",
+      "id": "tax.us.2025.input-question.ira-other-pay",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -15952,7 +15926,13 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ira.income-before-benefits",
+      "id": "tax.us.2025.rule.ira.benefits-before-deduction",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.modified-income",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -16004,15 +15984,9 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ira.contributions-entered",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
     }
   ],
-  "package_checksum": "4699a14cee83da5c8176b608fc1cc23ede1de7df6c623d924de57b9b00e062aa",
+  "package_checksum": "51251fc5b5de182c3a3956279f93bec39066f550aef3f2dba620af22c272f314",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

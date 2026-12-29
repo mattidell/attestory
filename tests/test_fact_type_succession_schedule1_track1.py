@@ -151,7 +151,7 @@ class TestPublishedCitizens(unittest.TestCase):
         self.assertEqual(bundle["id"], SUCCESSOR_BUNDLE_ID)
         self.assertEqual(bundle["schema"], "bundle.v1")
         ids = [ft["id"] for ft in bundle["fact_types"]]
-        self.assertEqual(tuple(ids), (*SUCCESSOR_IDS, *adjustments.AMOUNTS, *adjustments.IRA_ANSWERS, adjustments.IRA_BY_HAND))
+        self.assertEqual(tuple(ids), (*SUCCESSOR_IDS, *adjustments.AMOUNTS, *adjustments.IRA_ANSWERS, adjustments.IRA_OTHER_PAY))
         for predecessor in PREDECESSOR_IDS:
             self.assertNotIn(predecessor, ids)
         self.assertNotIn(NO_RRB_ID, ids)

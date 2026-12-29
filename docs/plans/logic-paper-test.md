@@ -389,8 +389,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The amounts are taken as given, except that educator expenses over $300, or $600
        on a joint return, are asked about again. The questions name the form each amount
        comes from, and say to attach that form. The app doesn't produce it.
-     - An IRA deduction beside Social Security benefits still asks whether the two had
-       to be figured together (Publication 590-A). If so, the benefits aren't worked out.
+     - An IRA deduction beside Social Security benefits asked whether the two had to be
+       figured together (Publication 590-A). *Fixed* below: the app does it.
      - Left open: the limits for a health savings account aren't checked, and
        the box on line 20 for a separate return isn't filled in.
      - Left open: the three answers about self-employment are one question and should be
@@ -1461,24 +1461,33 @@ Each item is its own reviewed change, and each gets a logic review.
      worksheet. It already had the income, filing status, dates of birth and pay the worksheet uses.
      Now each person says what they put into a traditional IRA, and the app works out the rest: the
      most allowed for the year by age, the limit for income, and the limit for pay.
-     - Whether a retirement plan at work covered them, or their spouse, is asked only when income is
-       high enough for it to matter.
+     - Whether a retirement plan at work covered them, or their spouse, is asked only when it can
+       change the deduction. So is a missing date of birth.
      - The retirement savings credit counts the same money. It used to ask for it again, and to
        question an answer that was smaller than the deduction.
+     - With Social Security benefits the two amounts seem to depend on each other. Publication 590-A
+       gives an order: benefits taxed as if nothing were deducted, then the deduction, then the
+       benefits for the return. The app follows it. The old question whether the two had to be
+       figured together is gone.
      Decided provisionally:
      - More than the most allowed, or than the pay on the return, waits. The question states both
        limits. Money taken back out by the due date is left out, so an ordinary mistake can be fixed.
        A real excess brings a tax the app doesn't work out.
-     - A taxable scholarship counts as pay when wages fall short, because some do.
-     - On a joint return pay is compared for both together. A spouse who earned less than they put
-       in, beside one who earned more, isn't noticed.
+     - Pay is Form 1040, line 1z, without dependent care benefits. When that is too little, the app
+       asks how much of other earned income and taxable scholarships counts as pay. Deferred pay in
+       box 11 of Form W-2 doesn't count, and isn't recorded.
+     - On a joint return pay is compared for both together. A higher earner who put in more than they
+       earned themselves isn't noticed.
      - Roth contributions share the yearly limit. The question says so, and nothing checks it.
-     - The whole amount allowed is deducted. The choice to deduct less, on Form 8606, isn't offered.
-     - With Social Security benefits, a plan at work and income inside the range, the deduction and the
-       taxable benefits depend on each other. The person enters the result from Publication 590-A.
-     - *Planned:* the question whether an IRA deduction has to be figured with Social Security benefits
-       is now always answered, and can go.
+     - Savings bond interest on Form 8815, adoption benefits and a taxable pension count toward the
+       income limit. If the person says there is any, the deduction waits when a plan covers someone,
+       because the amounts aren't recorded.
+     - The whole amount allowed is deducted. The choice to deduct less isn't offered.
+     - *Planned:* what isn't deducted goes on Form 8606, which can also change how much of an IRA
+       payment in the same year is taxed. The app says neither.
      - *Planned:* box 13 of Form W-2 shows whether a plan at work covered someone.
+     - *Planned:* the savings credit asks whose Form W-2 it is even when both spouses are already at the
+       limit.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2057,8 +2066,11 @@ Each item is its own reviewed change, and each gets a logic review.
   about an answer should hold the one it is about.
 - **Step 6, IRA deduction.** This began as a check on an entered amount and became a calculation. When
   a question asks for the result of a worksheet, list what the worksheet reads before adding a check
-  to its answer. Nearly all of it was on record. 1,200 returns made up at random matched a separate
-  version of the worksheet, 186 of them partly limited by income.
+  to its answer. Nearly all of it was on record. Returns made up at random, with and without
+  benefits, matched a separate version of the worksheets.
+  The first draft handed the case with Social Security benefits back to the person, because the two
+  amounts read each other. A circle in the app isn't proof of a circle in the law. The publication
+  had an order. Before asking a person to work something out, read how they would do it.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
