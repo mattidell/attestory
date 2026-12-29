@@ -21,7 +21,7 @@ TOLD = "You said you paid foreign tax that isn't on a Form 1099-INT or 1099-DIV.
 
 def _model(*, interest: float | None = None, dividends: float | None = None, answers: dict[str, Any] | None = None,
            status: str = "single", wages: int = 60000, taxable: int | None = 5000,
-           exempt: int | None = None, deductions: tuple[tuple[str | None, int], ...] = ()) -> dict[str, Any]:
+           exempt: int | None = None, deductions: tuple[tuple[str | None, float], ...] = ()) -> dict[str, Any]:
     """``interest`` is box 6 of a Form 1099-INT and ``dividends`` box 7 of a Form 1099-DIV."""
     r = Return()
     _wages(r, wages, 500)
@@ -43,9 +43,9 @@ def _model(*, interest: float | None = None, dividends: float | None = None, ans
         r.member("f1099div.1a", "f1099div.box1a-ordinary", fund, 5000)
         r.answer("f1099div.box8-country-companion", "FR", fund)
         r.member("f1099div.7", "f1099div.box7-foreign-tax-paid", fund, dividends)
-    for index, (kind, amount) in enumerate(deductions):
+    for index, (kind, listed) in enumerate(deductions):
         what = {"deduction": r.entity(f"deduction-{index}", "itemized-deduction", f"Demo deduction {index}")}
-        r.member("schedule-a.items", "schedule-a.item.amount", what, amount)
+        r.member("schedule-a.items", "schedule-a.item.amount", what, listed)
         if kind:
             r.answer("schedule-a.item.kind", kind, what)
     for fact, value in (answers or {}).items():
@@ -153,14 +153,84 @@ OTHERS = (("real-estate-tax", 9000), ("gift-of-money", 9000))
 LISTED = (*OTHERS, ("foreign-income-tax", 120))
 
 
-@pytest.mark.parametrize(("interest", "claim", "deduction", "credit"), [
-    (120, "yes", 18000, 120), (120, "no", 18120, 0), (None, None, 18120, 0), (0, None, 18120, 0),
+@pytest.mark.parametrize(("interest", "claim", "listed", "elsewhere", "deduction", "credit"), [
+    (120, "yes", True, "yes", 18000, 120), (120, "yes", False, None, 18000, 120),
+    # The tax on the form is deducted without listing it.
+    (120, "no", False, None, 18120, 0),
+    # A listed amount is the same tax, or more that no form shows.
+    (120, "no", True, "yes", 18120, 0), (120, "no", True, "no", 18240, 0),
+    (None, None, True, None, 18120, 0), (0, None, True, None, 18120, 0), (None, None, False, None, 18000, 0),
 ])
 def test_foreign_income_tax_is_deducted_or_credited_and_not_both(
-    interest: float | None, claim: str | None, deduction: int, credit: int,
+    interest: float | None, claim: str | None, listed: bool, elsewhere: str | None, deduction: int, credit: int,
 ) -> None:
-    model = _model(interest=interest, answers={CLAIM: claim} if claim else None, deductions=LISTED)
+    answers = {fact: value for fact, value in ((CLAIM, claim), (ELSEWHERE, elsewhere)) if value}
+    model = _model(interest=interest, answers=answers, deductions=LISTED if listed else OTHERS)
     assert _line(model, DEDUCTION)["value"] == deduction and _line(model, CREDIT)["value"] == credit
+
+
+def test_a_listed_foreign_tax_beside_the_forms_asks_whether_it_is_another_tax() -> None:
+    line = _line(_model(interest=120, answers={CLAIM: "no"}, deductions=LISTED), DEDUCTION)
+    assert line["disposition"] == "blocked"
+    assert line["reasons"][0]["sentence"].startswith("Did you pay income tax to another country for 2025 that isn't in box 6")
+    assert "leave out the tax in those boxes" in line["reasons"][0]["sentence"]
+
+
+def test_the_tax_on_the_forms_can_make_itemizing_worth_more() -> None:
+    almost = (("gift-of-money", 15700),)
+    assert _line(_model(interest=120, answers={CLAIM: "no"}, deductions=almost), DEDUCTION)["value"] == 15820
+    assert _line(_model(interest=120, answers={CLAIM: "yes"}, deductions=almost), DEDUCTION)["value"] == 15750
+    # It can do that on its own.
+    assert _line(_model(interest=9000, dividends=9000, answers={CLAIM: "no"}, taxable=100000), DEDUCTION)["value"] == 18000
+
+
+@pytest.mark.parametrize("deductions", [(), OTHERS])
+def test_schedule_a_shows_the_tax_from_each_form(deductions: tuple[tuple[str, int], ...]) -> None:
+    answers = {CLAIM: "no", "standard-deduction.spouse-itemizes": "yes"}
+    model = _model(interest=120, dividends=80, answers=answers, deductions=deductions, status="married_filing_separately")
+    assert _line(model, DEDUCTION)["value"] == 200 + sum(amount for _, amount in deductions)
+    [schedule] = [group for group in model["citationGroups"] if group["id"].endswith("attachment.schedule-a")]
+    parts = [(part["heading"], part["tieOutText"]) for part in schedule["parts"] if "foreign income tax" in part["heading"]]
+    for (heading, total), box, amount in zip(parts, ("box 6 of Forms 1099-INT", "box 7 of Forms 1099-DIV"), (120, 80), strict=True):
+        assert box in heading and total.endswith(f": {amount}")
+
+
+def test_refunded_foreign_tax_is_not_deducted_from_the_forms() -> None:
+    refunded = {CLAIM: "no", "direct-ftc-scope.no-refund-rebate-subsidy": "no"}
+    assert _line(_model(interest=120, answers=refunded, deductions=OTHERS), DEDUCTION)["value"] == 18000
+    # What is left of it is listed.
+    left = (*OTHERS, ("foreign-income-tax", 50))
+    assert _line(_model(interest=120, answers=refunded, deductions=left), DEDUCTION)["value"] == 18050
+    # So is tax that no form shows, and both count.
+    both = (*left, ("foreign-income-tax", 30))
+    assert _line(_model(interest=120, answers={**refunded, ELSEWHERE: "no"}, deductions=both), DEDUCTION)["value"] == 18080
+
+
+@pytest.mark.parametrize("interest", [None, 0, 1])
+@pytest.mark.parametrize("dividends", [None, 120])
+def test_the_deduction_waits_for_every_form(interest: int | None, dividends: int | None) -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "f1099int.b6", "value": "off"}]}}
+    line = _line(_model(interest=interest, dividends=dividends, answers={**off, CLAIM: "no"}, deductions=OTHERS), DEDUCTION)
+    assert line["disposition"] == "blocked" and "1099-INT" in str(line)
+
+
+def test_refunded_foreign_tax_does_not_open_itemizing() -> None:
+    refunded = {CLAIM: "no", "direct-ftc-scope.no-refund-rebate-subsidy": "no"}
+    unsorted: tuple[tuple[str | None, float], ...] = ((None, 15700),)
+    assert _line(_model(interest=120, answers=refunded, deductions=unsorted), DEDUCTION)["value"] == 15750
+    assert _line(_model(interest=120, answers={CLAIM: "no"}, deductions=unsorted), DEDUCTION)["disposition"] == "blocked"
+
+
+@pytest.mark.parametrize("answers", [{}, {CLAIM: "no"}, {CLAIM: "yes"}])
+def test_tax_too_small_for_a_credit_is_deducted_whatever_the_choice(answers: dict[str, Any]) -> None:
+    model = _model(interest=0.3, answers=answers, deductions=(*OTHERS, ("other-tax", 0.3)))
+    assert (_line(model, DEDUCTION)["value"], _line(model, CREDIT)["value"]) == (18001, 0)
+
+
+def test_a_few_cents_are_not_counted_twice() -> None:
+    same = (("real-estate-tax", 9000), ("gift-of-money", 9000), ("foreign-income-tax", 1))
+    model = _model(interest=0.3, answers={CLAIM: "no", ELSEWHERE: "yes"}, deductions=same)
+    assert _line(model, DEDUCTION)["value"] == 18000
 
 
 def test_a_listed_foreign_tax_waits_for_the_choice() -> None:
@@ -179,7 +249,7 @@ def test_another_tax_is_deducted_beside_the_credit() -> None:
 
 def test_foreign_tax_that_is_not_deducted_is_not_added_back_for_the_alternative_minimum_tax() -> None:
     def tax(claim: str, *foreign: tuple[str, int]) -> Any:
-        return _line(_model(interest=120, answers={CLAIM: claim, ELSEWHERE: "yes"}, wages=300000,
+        return _line(_model(interest=120, answers={CLAIM: claim, ELSEWHERE: "no" if claim == "no" else "yes"}, wages=300000,
                             deductions=(*OTHERS, *foreign)), "schedule2.line-2")["value"]
 
     much = ("foreign-income-tax", 100000)
@@ -193,15 +263,15 @@ def test_more_foreign_tax_listed_than_the_forms_show_asks_where_it_was_paid() ->
     assert line["reasons"][0]["sentence"].startswith("Did you pay income tax to another country for 2025 that isn't in box 6")
     assert _line(_model(interest=120, answers={CLAIM: "yes", ELSEWHERE: "yes"}, deductions=more), CREDIT)["value"] == 120
     # Going without the credit settles it, and all of it is deducted.
-    model = _model(interest=120, answers={CLAIM: "no"}, deductions=more)
-    assert (_line(model, CREDIT)["value"], _line(model, DEDUCTION)["value"]) == (0, 18700)
+    model = _model(interest=120, answers={CLAIM: "no", ELSEWHERE: "no"}, deductions=more)
+    assert (_line(model, CREDIT)["value"], _line(model, DEDUCTION)["value"]) == (0, 18820)
 
 
 GIFT = ("gift-of-money", 18000)
 
 
 @pytest.mark.parametrize(("claim", "deductions", "tax"), [
-    ("no", (GIFT, LISTED[2]), 185), ("yes", (GIFT, LISTED[2]), 190),
+    ("no", (GIFT,), 185), ("yes", (GIFT, LISTED[2]), 190), ("yes", (GIFT,), 190),
     ("yes", (GIFT, ("investment-interest", 50)), 188), ("yes", (GIFT, ("state-income-tax", 100)), 186),
     ("yes", (GIFT, ("real-estate-tax", 9000)), 185), ("yes", (GIFT, ("personal-property-tax", 100)), 186),
     # Sales tax doesn't count here, and leaves room only for the other taxes beside it.

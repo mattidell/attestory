@@ -164,6 +164,10 @@
             {
               "op": "ref",
               "name": "tax.us.2025.schedule-a.investment-deductions"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
             }
           ]
         },
@@ -231,8 +235,17 @@
                   }
                 },
                 {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule-a.investment-deductions"
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-a.investment-deductions"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
+                    }
+                  ]
                 }
               ]
             }
@@ -296,8 +309,17 @@
                 }
               },
               {
-                "op": "ref",
-                "name": "tax.us.2025.schedule-a.investment-deductions"
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-a.investment-deductions"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
+                  }
+                ]
               }
             ]
           }
@@ -317,5 +339,5 @@
     ]
   },
   "citations": [],
-  "notes": "What Form 8960 deducts of the amount the person gives: $0 with the standard deduction, and no more than what Schedule A deducts that could go with investment income: investment interest, state and local taxes other than sales tax, foreign income tax, other taxes, and what else is on line 16. It is worked out only when that tax applies."
+  "notes": "What Form 8960 deducts of the amount the person gives: $0 with the standard deduction, and no more than what Schedule A deducts that could go with investment income: investment interest, state and local taxes other than sales tax, foreign income tax, other taxes, and what else is on line 16. It is worked out only when that tax applies. Foreign tax on the forms counts when the credit is declined."
 }

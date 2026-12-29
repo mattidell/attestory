@@ -1,0 +1,50 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.foreign-tax-from-forms",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule-a.could-exceed-standard",
+    "tax.us.2025.schedule-a.foreign-tax-box6",
+    "tax.us.2025.schedule-a.foreign-tax-box7"
+  ],
+  "pins": [],
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule-a.could-exceed-standard"
+    },
+    "right": 1
+  },
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.foreign-tax-box6"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule-a.foreign-tax-box7"
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.schedule-a.foreign-tax-from-forms",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule-a.could-exceed-standard",
+      "tax.us.2025.schedule-a.foreign-tax-box6",
+      "tax.us.2025.schedule-a.foreign-tax-box7"
+    ]
+  },
+  "citations": [],
+  "notes": "Foreign income tax on the Forms 1099-INT and 1099-DIV that Schedule A, line 6, deducts."
+}

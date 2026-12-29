@@ -109,6 +109,8 @@ class UnresolvedAccountRecovery(unittest.TestCase):
             self.assertIsNone(current["value"]["borrowing_reference"])
             self.assertEqual(current["evidence_ids"], [EVIDENCE_ID])
 
+    # Seals and admits a changed copy of the whole core package, so its cost is the package's.
+    @pytest.mark.live
     def test_account_reference_reaches_neutral_consumer_and_writer_records_disposition(self) -> None:
         """Exercise one neutral account output through package admission and recovery.
 

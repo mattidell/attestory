@@ -1,0 +1,88 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.foreign-tax-not-credited",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule-a.foreign-tax-recorded",
+    "tax.us.2025.schedule-a.could-exceed-standard"
+  ],
+  "pins": [],
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule-a.could-exceed-standard"
+    },
+    "right": 1
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.foreign-tax-recorded"
+          },
+          "right": 0
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy-resolved"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy-resolved"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule-a.foreign-tax-recorded"
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule-a.foreign-tax-not-credited",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule-a.foreign-tax-recorded",
+      "tax.us.2025.schedule-a.could-exceed-standard"
+    ]
+  },
+  "citations": [],
+  "notes": "Foreign income tax recorded from the forms that can be deducted: none of it when some was refunded, because the forms do not show how much is left."
+}

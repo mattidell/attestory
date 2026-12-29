@@ -81,10 +81,7 @@
             "op": "ref",
             "name": "tax.us.2025.schedule-a.foreign-tax-listed"
           },
-          "right": {
-            "op": "ref",
-            "name": "tax.us.2025.foreign-tax.on-forms"
-          }
+          "right": 0
         }
       ]
     },
@@ -166,5 +163,5 @@
     "missing": []
   },
   "citations": [],
-  "notes": "About foreign income tax that is listed as a deduction and is more than the forms show, while the person has not said whether they paid any that no form shows. 1: that is asked, not assumed. 2: the forms show none and Schedule A is used, so listing it settles that it is deducted and not claimed as a credit. 0 otherwise."
+  "notes": "About foreign income tax that is listed as a deduction, which means tax the forms do not show, while the person has not said whether they paid any that no form shows. 1: that is asked, not assumed. 2: the forms show none and Schedule A is used, so listing it settles that it is deducted and not claimed as a credit. 0 otherwise."
 }

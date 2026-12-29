@@ -2671,7 +2671,7 @@
       "version": "v2"
     },
     {
-      "checksum": "78dd3031c354012a271b3a6100506c08b4c89bbce7219cbe342434d9665a129a",
+      "checksum": "30f8a4cd6623284181d767d757cda9a377fa55e1ea669551f39f08e9433fce9d",
       "id": "tax.us.2025.input-question.direct-ftc-election",
       "version": "v1"
     },
@@ -3066,7 +3066,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7cea5fa4b59b40d3feac5fc20f5fd3f8e977ddb09254fa73280fceb87f0de1f7",
+      "checksum": "9913e0a7396454f1a85105eec72f34a463328031d4f8e7c0137e1bee50ac50bb",
       "id": "tax.us.2025.input-question.foreign-tax-none-besides-forms",
       "version": "v1"
     },
@@ -3441,7 +3441,7 @@
       "version": "v1"
     },
     {
-      "checksum": "49287e1837d9c22f7053a366e865ce5ba6ebdbeedb98d573320a4ae5b456d443",
+      "checksum": "d555307ce53761fb3106d9a3481d221f0e210a5d934f265fd3f3d56ebfb44bc1",
       "id": "tax.us.2025.input-question.schedule-a-item-kind",
       "version": "v1"
     },
@@ -4341,7 +4341,7 @@
       "version": "v6"
     },
     {
-      "checksum": "0f6bb3d8286711635bef8909f7490c0b919543c5835401f531ccab173a10d96b",
+      "checksum": "cbfa21c99d56094b481ada0ed067fe85bdf531dd0777d2e2d9cebd42bdaa313d",
       "id": "tax.us.2025.rule.attachment.schedule-a",
       "version": "v5"
     },
@@ -4828,6 +4828,11 @@
     {
       "checksum": "8f691c7f8b3918d3e83cd1207ffac167ade6310405e3f93f1f6fa5d34094147a",
       "id": "tax.us.2025.rule.direct-ftc-scope.no-refund-rebate-subsidy-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "f4e956c958d1a773386bd7c86c6c0ae6e14b91a7991bd2654e2e5288c5e9f65e",
+      "id": "tax.us.2025.rule.direct-ftc-scope.some-refunded",
       "version": "v1"
     },
     {
@@ -6316,7 +6321,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9c25aa7222165d2f89ad9689679601ba2c61792d68b524ad65f92c1eace89b57",
+      "checksum": "84c4afa7d40d94b99857a4ddf9062c46689e3e93d6bded8c20807f97413d5c3c",
       "id": "tax.us.2025.rule.foreign-tax.more-listed-than-on-forms",
       "version": "v1"
     },
@@ -6911,7 +6916,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f2b1d9fd04a1911236b664451156c45f9835ca6aecd8c3e956421485bfcda651",
+      "checksum": "a90d7303d4c7f1448cd54cdbf2d120b09c2e5dfebb9f9cff521a6a6329565144",
       "id": "tax.us.2025.rule.form6251.line2a-taxes-or-standard-deduction",
       "version": "v1"
     },
@@ -7306,7 +7311,7 @@
       "version": "v1"
     },
     {
-      "checksum": "52ad7466a97558885b9d3362027e9cc82f6b4a7e28b138a86bc23ed2e5329c79",
+      "checksum": "700d5993f26fdcb06c12c882fb7e2c6b9dd5e7f36e79921d8db16a558e3c08b6",
       "id": "tax.us.2025.rule.form8960.deductions-allowed",
       "version": "v1"
     },
@@ -7876,13 +7881,38 @@
       "version": "v2"
     },
     {
-      "checksum": "ee4f3fbc2b7a6fa7ecc218de932d7193e7f4066574f4a085fccdac130d5f0358",
+      "checksum": "bc136b549b17a9a50c5f5ec1bda4d51b57080c91f83bf79232761100157ff2d2",
       "id": "tax.us.2025.rule.schedule-a.could-exceed-standard",
+      "version": "v1"
+    },
+    {
+      "checksum": "5cf2ae768125501793d599bd8004f8a67c68132f16d155cbe1e6807030a6c451",
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-box6",
+      "version": "v1"
+    },
+    {
+      "checksum": "8494e173a2c550d9b87b223fa5909300659f305c7314f23449715e5ed16db82b",
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-box7",
+      "version": "v1"
+    },
+    {
+      "checksum": "5aafc0b170774049bc4c661cb3c4b4013ef44d85ca25c82e7f707db93c13e5be",
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-from-forms",
       "version": "v1"
     },
     {
       "checksum": "71338df938b3a92437956bf574f57684253f931d213ae36df3d953528e466271",
       "id": "tax.us.2025.rule.schedule-a.foreign-tax-listed",
+      "version": "v1"
+    },
+    {
+      "checksum": "296ecc809f637b496806e50f8f66415e92897d63e3f767b5dc13d3e4ecc08a73",
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-not-credited",
+      "version": "v1"
+    },
+    {
+      "checksum": "f0f07ef67698b58f5fb33b0c90609b8258ae1b84df381f697def4e3ca96f5f83",
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-recorded",
       "version": "v1"
     },
     {
@@ -7931,7 +7961,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e14fac28f894c829ea9e8f79a547b0115db59e5ccfa393d718069f1ac0ae4439",
+      "checksum": "dac0db96b3931c7e47ca9cabff4f8297d7d7e43596e8a437e32a2711197dc71c",
       "id": "tax.us.2025.rule.schedule-a.item.other-tax",
       "version": "v1"
     },
@@ -7976,7 +8006,7 @@
       "version": "v1"
     },
     {
-      "checksum": "221d2b2289de367115580a2ec656633c35f2f39671397883a6814f6e543ca56e",
+      "checksum": "2030ed5aed2c95794b6b55aa6714c35c3e9722be5f29f2e77e28f9b022688297",
       "id": "tax.us.2025.rule.schedule-a.listed-deductions",
       "version": "v1"
     },
@@ -8011,7 +8041,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0f18ff763587fb278ca98bc786d181f464e908a0de309b9a02a034a8e7fbabf6",
+      "checksum": "b026923ff0df2f2b4a8182aeea6fc2cf69d64faa5f95ac4dbe4b30bb00344b3b",
       "id": "tax.us.2025.rule.schedule-a.withheld-tax-could-matter",
       "version": "v1"
     },
@@ -9568,7 +9598,7 @@
   ],
   "packages": [
     {
-      "checksum": "06f18464207e3018395c02eb5fbc83effefab3a414c2d82f3c3370d4c575ec84",
+      "checksum": "de42f41925d440d1896393f43be064001d26015a4ddad149a21da3f94c4325a1",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

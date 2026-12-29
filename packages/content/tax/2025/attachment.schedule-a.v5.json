@@ -2,7 +2,7 @@
   "schema": "attachment-rule.v1",
   "id": "tax.us.2025.rule.attachment.schedule-a",
   "version": "v5",
-  "title": "Schedule A (Itemized Deductions). The line 8a part applies when a Form 1098 is on record, the line 16 part when gambling losses count, the withheld tax part when a Form W-2 shows some and income tax is not less than sales tax, and the listed part when any other deduction is listed. The last two show each amount before the limits on lines 4, 5e and 14.",
+  "title": "Schedule A (Itemized Deductions). The line 8a part applies when a Form 1098 is on record, the line 16 part when gambling losses count, the withheld tax part when a Form W-2 shows some and income tax is not less than sales tax, the foreign tax parts when the credit is declined, and the listed part when any other deduction is listed. The last two show each amount before the limits on lines 4, 5e and 14.",
   "scope": {
     "tax_year": 2025,
     "jurisdiction": "US-federal",
@@ -132,6 +132,76 @@
         "limited_to": {
           "symbol": "tax.us.2025.schedule-a.withheld-state-tax",
           "label": "tax that could matter"
+        }
+      }
+    },
+    {
+      "part_id": "line-6-foreign-tax-box-6",
+      "label": "Line 6: foreign income tax in box 6 of Forms 1099-INT, deducted because it gives no credit",
+      "authority": {
+        "kind": "single_family",
+        "source_family": {
+          "id": "tax.us.2025.f1099int.b6",
+          "version": "v1"
+        }
+      },
+      "applies_when": "line_nonzero",
+      "row_sets": [
+        {
+          "rows": {
+            "op": "collect_members",
+            "member_fact_type": {
+              "id": "tax.us.2025.f1099int.box6-foreign-tax",
+              "version": "v1"
+            },
+            "source_family": {
+              "id": "tax.us.2025.f1099int.b6",
+              "version": "v1"
+            }
+          },
+          "subtotal_symbol": "tax.us.2025.foreign-tax.box6-subtotal"
+        }
+      ],
+      "tie_out": {
+        "line_symbol": "tax.us.2025.schedule-a.foreign-tax-box6",
+        "limited_to": {
+          "symbol": "tax.us.2025.schedule-a.foreign-tax-not-credited",
+          "label": "foreign tax not claimed as a credit"
+        }
+      }
+    },
+    {
+      "part_id": "line-6-foreign-tax-box-7",
+      "label": "Line 6: foreign income tax in box 7 of Forms 1099-DIV, deducted because it gives no credit",
+      "authority": {
+        "kind": "single_family",
+        "source_family": {
+          "id": "tax.us.2025.f1099div.7",
+          "version": "v1"
+        }
+      },
+      "applies_when": "line_nonzero",
+      "row_sets": [
+        {
+          "rows": {
+            "op": "collect_members",
+            "member_fact_type": {
+              "id": "tax.us.2025.f1099div.box7-foreign-tax-paid",
+              "version": "v1"
+            },
+            "source_family": {
+              "id": "tax.us.2025.f1099div.7",
+              "version": "v1"
+            }
+          },
+          "subtotal_symbol": "tax.us.2025.foreign-tax.box7-subtotal"
+        }
+      ],
+      "tie_out": {
+        "line_symbol": "tax.us.2025.schedule-a.foreign-tax-box7",
+        "limited_to": {
+          "symbol": "tax.us.2025.schedule-a.foreign-tax-not-credited",
+          "label": "foreign tax not claimed as a credit"
         }
       }
     },
