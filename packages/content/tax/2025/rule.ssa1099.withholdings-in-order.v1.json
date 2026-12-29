@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "How many Forms SSA-1099 have box 6 recorded so far. It waits when tax was withheld on a form that is the spouse's and the return isn't joint, or that has no box 5.",
+  "notes": "How many Forms SSA-1099 have box 6 recorded so far. It waits when tax was withheld on a form that is the spouse's and the return isn't joint.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",

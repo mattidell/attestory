@@ -32,68 +32,63 @@
     "else": {
       "op": "choose",
       "when": {
-        "op": "conditional_dependency_set",
-        "condition": true,
-        "members": [
+        "op": "any",
+        "args": [
           {
-            "op": "ref",
-            "name": "tax.us.2025.ssa1099.box5-net-benefits"
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "link_count",
+              "links": "tax.us.2025.ssa1099.recipient"
+            },
+            "right": 0
+          },
+          {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.ssa1099.recipient",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.ssa1099.recipient",
+                "version": "v1"
+              },
+              "value": "taxpayer"
+            }
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.filing-status.joint-return"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.filing-status.joint-return"
+                },
+                "right": 1
+              }
+            ]
           }
         ]
       },
-      "then": {
-        "op": "choose",
-        "when": {
-          "op": "any",
-          "args": [
-            {
-              "op": "collect_categorical_all_equal",
-              "name": "tax.us.2025.ssa1099.recipient",
-              "value": {
-                "op": "category_literal",
-                "fact_type": {
-                  "id": "tax.us.2025.ssa1099.recipient",
-                  "version": "v1"
-                },
-                "value": "taxpayer"
-              }
-            },
-            {
-              "op": "all",
-              "args": [
-                {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.filing-status.joint-return"
-                    }
-                  ]
-                },
-                {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.filing-status.joint-return"
-                  },
-                  "right": 1
-                }
-              ]
-            }
-          ]
-        },
-        "then": 1,
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.ssa1099.recipient"
-          ]
-        }
-      },
-      "else": 0
+      "then": 1,
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.ssa1099.recipient"
+        ]
+      }
     }
   },
   "publishes": "tax.us.2025.ssa1099.withholding-in-order",
@@ -104,5 +99,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 for tax withheld on a Form SSA-1099 that belongs on this return. The spouse's belongs only on a joint return. A form that withheld nothing is not looked at, and boxes 3 to 5 don't change the tax."
+  "notes": "1 for tax withheld on a Form SSA-1099 that belongs on this return. The spouse's belongs only on a joint return. A form that withheld nothing is not looked at. Boxes 3 to 5 don't change the tax, and line 6a asks for one that is missing."
 }

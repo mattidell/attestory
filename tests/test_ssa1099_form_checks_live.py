@@ -82,9 +82,12 @@ def test_a_wrong_form_that_withheld_nothing_leaves_the_withholding_alone(nothing
     assert _line(model, BENEFITS)[0] is None and _line(model, WITHHELD) == (100, [])
 
 
-def test_tax_withheld_on_a_form_with_no_box_5_waits_and_names_the_form() -> None:
+def test_tax_withheld_on_a_spouses_form_waits_without_its_box_5_too() -> None:
     value, [(form, sentence)] = _line(_model("single", MINE, THEIRS, box_5=False), WITHHELD)
-    assert value is None and form == "Demo SSA-1099 1" and sentence.startswith(BOX_5)
+    assert value is None and form == "Demo SSA-1099 1" and sentence.startswith(WHOSE)
+    # As for any other form, line 6a asks for the box that is missing, and the tax withheld counts.
+    model = _model("single", MINE, MINE, box_5=False)
+    assert _line(model, WITHHELD) == (200, []) and _line(model, BENEFITS)[1][0][1].startswith(BOX_5)
 
 
 def test_a_list_not_known_to_be_complete_is_what_is_asked_about() -> None:

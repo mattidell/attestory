@@ -8951,12 +8951,12 @@
       "version": "v1"
     },
     {
-      "checksum": "5b7d0eeed08507e7a20b5b3c9112051f9ff936c023817bdf5664c4c58a6c474a",
+      "checksum": "4f668b75246f34301b1fb48648f3ddaaf4340c9da5a0afa9a4d78a003c0327bb",
       "id": "tax.us.2025.rule.ssa1099.withholding-in-order",
       "version": "v1"
     },
     {
-      "checksum": "b73bb5aa7d73521e72eebd152f581896b8d20431c461da1c95ef49a7079d352b",
+      "checksum": "a48f4d1a805b1c285caf00d9032209ee57cbb2a5880ba4dedc6e9ea6f4fe6c0d",
       "id": "tax.us.2025.rule.ssa1099.withholdings-in-order",
       "version": "v1"
     },
