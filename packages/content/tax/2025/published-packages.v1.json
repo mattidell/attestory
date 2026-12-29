@@ -5281,12 +5281,7 @@
       "version": "v1"
     },
     {
-      "checksum": "370ebe306a0bb0d2985420ff9460e6d12517222d4a4c9f82cef493b02b18ee0d",
-      "id": "tax.us.2025.rule.f1098.interest-given",
-      "version": "v1"
-    },
-    {
-      "checksum": "7783d4fac248d5db921c728e8d10b7799ea8fbd00e6fb0efac2c38f2a8730a87",
+      "checksum": "cd66b604a659552aeab48209e246e1e3692dc66c8d9ff09862467adf2db8472b",
       "id": "tax.us.2025.rule.f1098.most-points",
       "version": "v1"
     },
@@ -5298,11 +5293,6 @@
     {
       "checksum": "384a43b31f524747b953f80e8438d5e5b649b6eed0d1b372ed78de32e53faa66",
       "id": "tax.us.2025.rule.f1098.most-points-total-on-forms",
-      "version": "v1"
-    },
-    {
-      "checksum": "55ffc4ded6da8a2c4e6402fb27b87627dce877d7377adb49252fd74a94cb1934",
-      "id": "tax.us.2025.rule.f1098.points-given",
       "version": "v1"
     },
     {
@@ -5321,7 +5311,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a12814cc9f06ee33ef879bed464237011a7c930e6f04ccefe4f54e8fe352e239",
+      "checksum": "071a8eb620e9e74ba8e4e7c6dd4a6d115afc8e373423c9aea6fa9d3cf526c28e",
       "id": "tax.us.2025.rule.f1098.qualified-points",
       "version": "v1"
     },
@@ -9673,7 +9663,7 @@
   ],
   "packages": [
     {
-      "checksum": "11c6c207dc6a3f48ae7289c25ceb7937527746d19ea659a69d0f96a63138bb6d",
+      "checksum": "f05bf8b041d62b658dfeecec030af4e7fc9db05d1d1bb5303f46976822c63a71",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -31,6 +31,8 @@ def _model(*loans: dict[str, Any], answers: dict[str, Any] | None = None, listed
                 "statement": forms[form] if form in forms else r.entity(f"1098-{form}", "1098-statement", f"Demo 1098 {form}")}
         forms[form] = keys["statement"]
         for fact, value in {"f1098.interest-qualifies": "all", "f1098.box2-outstanding-principal": 200000, **loan}.items():
+            if value is None:
+                continue
             if fact == "form":
                 continue
             if fact == "interest":
@@ -78,6 +80,9 @@ def _says(model: Model) -> list[str]:
     # A loan closed in December has points and no interest yet.
     (({"interest": 0, "points": 3000}, {"interest": 16000}), 19000),
     (({"interest": 0, "points": 18000, "f1098.interest-qualifies": "some", OWN: 17000},), 17000),
+    (({"interest": 0, "points": 18000, "f1098.interest-qualifies": None},), 18000),
+    # An answer about another lender's form says nothing about this one.
+    (({"interest": 16000, "points": 2000}, {"interest": 1000, "points": 0, OWN: 0, "form": 0}), 19000),
     # Limited points can settle the standard deduction before anything else is asked.
     (({"interest": 14000, "points": 4000, "f1098.interest-qualifies": "some", OWN: 0},), 15750),
 ])
@@ -121,13 +126,18 @@ def test_points_need_box_1_of_the_same_form() -> None:
 
 @pytest.mark.parametrize("loan", [
     {"interest": 20000, "points": 4000, OWN: 4001},
-    {"interest": 0, "points": 18000, COUNTS: 0},
+    {"interest": 0, "points": 18000, "f1098.interest-qualifies": "some"},
     # The lender leaves out points on a loan over the limit, so no share of them is assumed.
     {"interest": 20000, "points": 7500, COUNTS: 15000},
     {"interest": 17000, OWN: 3000},
 ])
 def test_an_amount_that_cannot_be_worked_out_is_asked_for(loan: dict[str, Any]) -> None:
     assert any(one.startswith(HOW_MUCH) for one in _says(_model(loan)))
+
+
+def test_an_amount_of_interest_goes_straight_to_the_points() -> None:
+    [said] = _says(_model({"interest": 20000, "points": 4000, COUNTS: 15000, "f1098.interest-qualifies": None}))
+    assert said.startswith(HOW_MUCH)
 
 
 def test_points_not_on_a_form_are_still_listed() -> None:

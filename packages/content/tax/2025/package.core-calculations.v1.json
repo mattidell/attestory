@@ -16109,18 +16109,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.f1098.interest-given",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098.points-given",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.f1098.most-points",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -16157,7 +16145,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "11c6c207dc6a3f48ae7289c25ceb7937527746d19ea659a69d0f96a63138bb6d",
+  "package_checksum": "f05bf8b041d62b658dfeecec030af4e7fc9db05d1d1bb5303f46976822c63a71",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

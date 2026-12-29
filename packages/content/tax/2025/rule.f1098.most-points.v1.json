@@ -13,8 +13,7 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.f1098.box6-points",
-    "tax.us.2025.f1098.points-given"
+    "tax.us.2025.f1098.box6-points"
   ],
   "pins": [],
   "when": true,
@@ -24,8 +23,8 @@
       "op": "compare",
       "cmp": "eq",
       "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1098.points-given"
+        "op": "link_count",
+        "links": "tax.us.2025.f1098.points-that-qualify"
       },
       "right": 0
     },
@@ -80,8 +79,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.f1098.box6-points",
-      "tax.us.2025.f1098.points-given"
+      "tax.us.2025.f1098.box6-points"
     ]
   },
   "citations": [],
