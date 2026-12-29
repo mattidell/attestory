@@ -28,7 +28,7 @@ Model = dict[str, Any]
 
 
 def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born: str | None = "1985-06-15",
-           ira: int | None = None, plans: tuple[tuple[int | None, str | None], ...] = ((0, None),),
+           ira: int | None = None, plans: tuple[tuple[float | None, str | None], ...] = ((0, None),),
            spouse_born: str = "1985-06-15", students: int = 0, grown_child: bool = False,
            relative: str | None = None, roster_confirmed: bool = True) -> Model:
     """``plans``: for each Form W-2, its plan pay in box 12 and whether it is the spouse's. The first has the wages."""
@@ -184,12 +184,12 @@ def test_a_yes_to_the_student_question_is_the_answer_that_rules_the_credit_out()
 
 
 @pytest.mark.parametrize(("plan", "answers", "credit"), [
-    (1000, {}, 100), (5000, {}, 200),
+    (1000, {}, 100), (5000, {}, 200), (4.5, {"ira.taxpayer-contributions": 1000}, 101),
     (500, {MINE: 700}, 120), (1500, {MINE: 700}, 200),
     (2500, {TAKEN: 600}, 190), (2500, {TAKEN: 600, MINE: 500}, 200),
     (1000, {F + "taxpayer-not-student": "no"}, 0),
 ])
-def test_box_12_counts_toward_what_was_put_in(plan: int, answers: dict[str, Any], credit: int) -> None:
+def test_box_12_counts_toward_what_was_put_in(plan: float, answers: dict[str, Any], credit: int) -> None:
     assert _line(_model(35000, answers, plans=((plan, None),))) == {"value": credit, "says": []}
 
 
@@ -206,7 +206,7 @@ def test_other_contributions_are_read_only_below_the_limit() -> None:
     (((3000, "yes"),), {F + "spouse-not-student": "no"}, 0), (((3000, "no"),), {F + "spouse-not-student": "no"}, 200),
     (((1500, "yes"),), {THEIRS: 200, MINE: 300}, 200),
 ])
-def test_each_spouse_has_their_own_limit(plans: tuple[tuple[int | None, str | None], ...], answers: dict[str, Any],
+def test_each_spouse_has_their_own_limit(plans: tuple[tuple[float | None, str | None], ...], answers: dict[str, Any],
                                          credit: int) -> None:
     assert _line(_model(60000, answers, status="married_filing_jointly", plans=plans)) == {"value": credit, "says": []}
 

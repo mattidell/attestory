@@ -126,8 +126,15 @@
                   "op": "add",
                   "args": [
                     {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-plan-pay"
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.spouse-plan-pay"
+                      }
                     },
                     {
                       "op": "round",
@@ -153,8 +160,15 @@
               "op": "add",
               "args": [
                 {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8880.spouse-plan-pay"
+                  "op": "round",
+                  "mode": {
+                    "op": "ref",
+                    "name": "rounding.convention"
+                  },
+                  "value": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.spouse-plan-pay"
+                  }
                 },
                 {
                   "op": "round",
@@ -185,8 +199,15 @@
                 "op": "add",
                 "args": [
                   {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-plan-pay"
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.spouse-plan-pay"
+                    }
                   },
                   {
                     "op": "round",

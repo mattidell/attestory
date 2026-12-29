@@ -594,9 +594,9 @@ Each item is its own reviewed change, and each gets a logic review.
        only for a person who put money in.
      - Age comes from the date of birth, and being claimed as a dependent from the answer
        already used for the standard deduction.
-     - The record can call an assumption into question. An IRA deduction larger than what
-       was entered asks what else was put in, and a Form 1099-R from an IRA asks what was
-       taken out.
+     - The record can call an assumption into question. A Form 1099-R from an IRA asks what
+       was taken out. An IRA deduction larger than what was entered asked what else was put in,
+       until the IRA deduction was worked out from what was put in.
      Decided provisionally:
      - Someone who can be claimed as a dependent is taken to be claimed. Form 8880 rules
        out only a person who is. The dependent answer is one for both spouses, so on a
@@ -1473,9 +1473,14 @@ Each item is its own reviewed change, and each gets a logic review.
      - More than the most allowed, or than the pay on the return, waits. The question states both
        limits. Money taken back out by the due date is left out, so an ordinary mistake can be fixed.
        A real excess brings a tax the app doesn't work out.
-     - Pay is Form 1040, line 1z, without dependent care benefits. When that is too little, the app
-       asks how much of other earned income and taxable scholarships counts as pay. Deferred pay in
-       box 11 of Form W-2 doesn't count, and isn't recorded.
+     - Pay is Form 1040, line 1z, without dependent care benefits and other earned income. When that is
+       too little, the app asks about the contributions again, and beside them how much other pay counts,
+       such as nontaxable combat pay or a graduate stipend. Deferred pay in box 11 of Form W-2 doesn't
+       count, and isn't recorded.
+     - Someone no plan covers has no limit for income, so nothing about income is read for them.
+     - The retirement savings credit rounds pay put into plans on its own, and an IRA with everything
+       else. The question about everything else mixes two lines of Form 8880, so cents can move that
+       credit by a dollar.
      - On a joint return pay is compared for both together. A higher earner who put in more than they
        earned themselves isn't noticed.
      - Roth contributions share the yearly limit. The question says so, and nothing checks it.

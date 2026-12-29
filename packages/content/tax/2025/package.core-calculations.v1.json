@@ -15956,6 +15956,24 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.ira.taxpayer-covered-at-work-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-covered-at-work-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.other-pay-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.ira.taxpayer-fifty",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -15986,7 +16004,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "51251fc5b5de182c3a3956279f93bec39066f550aef3f2dba620af22c272f314",
+  "package_checksum": "cb60b5e549c337d821b23f67bd5277787cb9f2fd3832acb2bac02ecf874a10f3",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

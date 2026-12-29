@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ira-other-pay",
-  "question": "How much of your other earned income and taxable scholarships counts as pay for an IRA? More went into traditional IRAs than the wages on this return, so the rest has to be pay of another kind. Count a taxable fellowship or stipend that supported graduate or postdoctoral study. Leave out any other scholarship, money given back to you from a retirement plan, and a disability pension. On a joint return, add your spouse's. Enter $0 if none.",
+  "question": "How much other pay did you have in 2025 that counts for an IRA? More went into traditional IRAs than the wages on this return. If that amount is wrong, correct it instead. Count nontaxable combat pay, and a taxable fellowship or stipend that supported graduate or postdoctoral study. Leave out any other scholarship, money given back to you from a retirement plan, and a disability pension. On a joint return, add your spouse's. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }

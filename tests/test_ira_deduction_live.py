@@ -21,6 +21,7 @@ JOINT, SEPARATE = "married_filing_jointly", "married_filing_separately"
 SURVIVING = "qualifying_surviving_spouse"
 PLAN, SPOUSE_PLAN = "Did a retirement plan at a job cover you", "Did a retirement plan at a job cover your spouse"
 HOW_MUCH = "How much did you put into a traditional IRA"
+SPOUSE_MUCH, OTHER = "How much did your spouse put into a traditional IRA", "How much other pay did you have in 2025"
 Model = dict[str, Any]
 
 
@@ -92,23 +93,30 @@ def test_age_50_raises_the_limit() -> None:
 
 def test_more_than_the_most_allowed_or_than_the_pay_is_asked_about_again() -> None:
     assert _asks(_model(60000, {MINE: 7001}))[0].startswith(HOW_MUCH)
-    assert _asks(_model(3000, {MINE: 3001}))[0].startswith(HOW_MUCH)
     assert _line(_model(3000, {MINE: 3000}))["value"] == 3000
     # On a joint return the pay of both counts for each.
     assert _line(_model(9000, {MINE: 4000, THEIRS: 5000}, JOINT))["value"] == 9000
-    assert len(_asks(_model(9000, {MINE: 4000, THEIRS: 5001}, JOINT))) == 2
-    # The question is about the amount that can be corrected.
-    [asked] = _asks(_model(3000, {THEIRS: 4000}, JOINT))
-    assert asked.startswith("How much did your spouse put into a traditional IRA")
+    # The questions are about the amounts that can be corrected, and pay that isn't in the wages.
+    for contributions, asked in (
+        ({MINE: 5000}, {HOW_MUCH, OTHER}), ({THEIRS: 5000}, {SPOUSE_MUCH, OTHER}),
+        ({MINE: 2000, THEIRS: 3000}, {HOW_MUCH, SPOUSE_MUCH, OTHER}),
+    ):
+        says = _asks(_model(3000, contributions, JOINT))
+        assert len(says) == len(asked) and all(any(one.startswith(start) for one in says) for start in asked)
 
 
-@pytest.mark.parametrize("fact", ["line1.other-earned-income", "schedule1.taxable-scholarships"])
-def test_other_income_counts_as_pay_only_when_the_person_says_so(fact: str) -> None:
-    [asked] = _asks(_model(1000, {MINE: 5000, fact: 6000}))
-    assert asked.startswith("How much of your other earned income and taxable scholarships counts as pay")
-    assert _line(_model(1000, {MINE: 5000, fact: 6000, OTHER_PAY: 4000}))["value"] == 5000
-    assert _asks(_model(1000, {MINE: 5000, fact: 6000, OTHER_PAY: 3999}))[0].startswith(HOW_MUCH)
-    assert _line(_model(5000, {MINE: 5000, fact: 6000}))["value"] == 5000
+@pytest.mark.parametrize("fact", [None, "line1.other-earned-income", "schedule1.taxable-scholarships"])
+def test_other_income_counts_as_pay_only_when_the_person_says_so(fact: str | None) -> None:
+    said = {MINE: 5000, **({fact: 6000} if fact else {})}
+    assert any(one.startswith(OTHER) for one in _asks(_model(1000, said)))
+    assert _line(_model(1000, {**said, OTHER_PAY: 4000}))["value"] == 5000
+    assert any(one.startswith(HOW_MUCH) for one in _asks(_model(1000, {**said, OTHER_PAY: 3999})))
+    assert _line(_model(5000, said))["value"] == 5000
+
+
+def test_cents_in_other_income_do_not_take_away_from_the_wages() -> None:
+    assert _line(_model(3000, {MINE: 3000, "line1.other-earned-income": 500.25}))["value"] == 3000
+    assert _line(_model(3000, {MINE: 4000.5, OTHER_PAY: 1000.5}))["value"] == 4001
 
 
 def test_a_plan_at_work_is_asked_about_only_when_it_can_change_the_deduction() -> None:
@@ -125,17 +133,31 @@ def test_a_plan_at_work_is_asked_about_only_when_it_can_change_the_deduction() -
     assert _line(_model(60000, {MINE: 1000, APART: "yes"}, SEPARATE))["value"] == 1000
 
 
-def test_a_date_of_birth_is_asked_for_only_when_it_can_change_the_deduction() -> None:
+def test_nothing_is_asked_when_every_answer_gives_the_same_deduction() -> None:
+    # A date of birth: $200 fits under either limit, and at $88,999 both limits allow only $200.
     assert _line(_model(84000, {MINE: 200, COVERED: "yes"}, born=None))["value"] == 200
+    assert _line(_model(88999, {MINE: 7000, COVERED: "yes"}, born=None))["value"] == 200
     assert _asks(_model(84000, {MINE: 7000, COVERED: "yes"}, born=None)) == ["What is your date of birth?"]
+    # Above both ranges, a covered spouse settles it.
+    assert _line(_model(300000, {MINE: 7000, SPOUSE_COVERED: "yes"}, JOINT))["value"] == 0
 
 
-@pytest.mark.parametrize("fact", ["no-form-8815", "no-excluded-adoption-benefits"])
-def test_income_the_return_leaves_out_stops_a_deduction_that_income_limits(fact: str) -> None:
+LEFT_OUT = ["no-form-8815", "no-excluded-adoption-benefits", "no-pension-annuity-line5b"]
+
+
+@pytest.mark.parametrize("fact", LEFT_OUT)
+@pytest.mark.parametrize("benefits", [0, 10000])
+def test_income_the_return_leaves_out_stops_only_a_deduction_that_income_limits(fact: str, benefits: int) -> None:
     said = {MINE: 7000, "ss-benefits-scope." + fact: "no"}
-    assert _asks(_model(70000, said))[0].startswith(PLAN)
-    assert _line(_model(70000, {**said, COVERED: "no"}))["value"] == 7000
-    assert _line(_model(70000, {**said, COVERED: "yes"}))["value"] is None
+    assert _asks(_model(70000, said, benefits=benefits))[0].startswith(PLAN)
+    assert _line(_model(70000, {**said, COVERED: "no"}, benefits=benefits))["value"] == 7000
+    assert _line(_model(70000, {**said, COVERED: "yes"}, benefits=benefits))["value"] is None
+
+
+def test_a_spouses_plan_does_not_matter_after_living_apart_all_year() -> None:
+    said = {MINE: 1000, APART: "yes", COVERED: "no", SPOUSE_COVERED: "yes", "ss-benefits-scope.no-pension-annuity-line5b": "no"}
+    assert _line(_model(60000, said, SEPARATE))["value"] == 1000
+    assert _line(_model(60000, {**said, APART: "no"}, SEPARATE))["value"] is None
 
 
 def test_a_spouses_ira_counts_only_on_a_joint_return() -> None:
@@ -159,3 +181,6 @@ def test_the_retirement_savings_credit_counts_the_same_money() -> None:
     assert _line(both, "schedule3.line-4")["value"] == 150
     # Each line of Form 8880 is in whole dollars.
     assert _line(_model(35000, {MINE: 1004.5}), "schedule3.line-4")["value"] == 101
+    # The money is entered, so nothing says there was none.
+    said = str(model["assumptionTree"])
+    assert "no money into a traditional IRA" not in said and "no money of your own into a Roth IRA" in said

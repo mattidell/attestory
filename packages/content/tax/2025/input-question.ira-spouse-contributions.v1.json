@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ira-spouse-contributions",
-  "question": "How much did your spouse put into a traditional IRA for 2025, counting what they put in for 2025 by April 15, 2026? The most allowed for traditional and Roth IRAs together is $7,000, or $8,000 for someone born before January 2, 1976. What you both put in can't be more than your pay together. Leave out a Roth IRA, rollovers, money for 2024, and anything taken back out by the due date of your return. Enter $0 if none.",
+  "question": "How much did your spouse put into a traditional IRA for 2025, counting what they put in for 2025 by April 15, 2026? The most allowed for traditional and Roth IRAs together is $7,000, or $8,000 for someone born before January 2, 1976. What you both put in can't be more than your pay together. Leave out a Roth IRA, rollovers, money for 2024, and a contribution the IRA returned, with what it earned, by the due date of your return. An ordinary withdrawal doesn't change the amount. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }
