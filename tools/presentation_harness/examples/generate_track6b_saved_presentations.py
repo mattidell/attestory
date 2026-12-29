@@ -13,6 +13,7 @@ All added identities and values are synthetic ``demo.*`` data.
 
 from __future__ import annotations
 
+import atexit
 import hashlib
 import json
 import shutil
@@ -399,6 +400,8 @@ def _prepare_case(
     target_dir = root / "temp" / "track6b" / name
     target_dir.mkdir(parents=True, exist_ok=True)
     surface_dir = Path(tempfile.mkdtemp(prefix=".surface-", dir=target_dir))
+    # A copy of the whole tax content, about 2,000 files. It is needed only while this process runs.
+    atexit.register(shutil.rmtree, surface_dir, ignore_errors=True)
     surface = DisposableSurface(surface_dir)
     resolved_members = _seal_disposable_reader_package(surface)
     acts = _case_acts(surface, name)
@@ -412,8 +415,9 @@ def _run_case(
     """Run one case and return live evidence for focused fidelity assertions.
 
     Callers that need only the saved-file proof should discard the first two
-    tuple items before reopening ``saved_path``. The workspace and disposable
-    resolved surface remain under ignored `temp/track6b/<case>/` for audit.
+    tuple items before reopening ``saved_path``. The saved file stays under
+    ignored `temp/track6b/<case>/`. The disposable surface beside it goes when
+    the process ends.
     """
     target_dir = root / "temp" / "track6b" / name
     target_dir.mkdir(parents=True, exist_ok=True)
