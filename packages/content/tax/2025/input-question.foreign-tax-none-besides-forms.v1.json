@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.foreign-tax-none-besides-forms",
-  "question": "Did you pay income tax to another country for 2025 that isn't in box 6 of a Form 1099-INT or box 7 of a Form 1099-DIV, such as tax on foreign pay or rent, or foreign tax on a Schedule K-1 or K-3? If you list it as a deduction, leave out the tax in those boxes, which is counted from the forms.",
+  "question": "Did you pay income tax to another country for 2025 that isn't in box 6 of a Form 1099-INT or box 7 of a Form 1099-DIV, such as tax on foreign pay or rent, or foreign tax on a Schedule K-1 or K-3? If you list it as a deduction, leave out the tax in those boxes, which is counted from the forms, unless some of it was or could be refunded. Then list what is left of it too.",
   "schema": "input-question.v1",
   "version": "v1"
 }

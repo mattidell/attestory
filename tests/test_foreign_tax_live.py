@@ -201,6 +201,9 @@ def test_refunded_foreign_tax_is_not_deducted_from_the_forms() -> None:
     # What is left of it is listed.
     left = (*OTHERS, ("foreign-income-tax", 50))
     assert _line(_model(interest=120, answers=refunded, deductions=left), DEDUCTION)["value"] == 18050
+    # So is tax that no form shows, and both count.
+    both = (*left, ("foreign-income-tax", 30))
+    assert _line(_model(interest=120, answers={**refunded, ELSEWHERE: "no"}, deductions=both), DEDUCTION)["value"] == 18080
 
 
 @pytest.mark.parametrize("interest", [None, 0, 1])

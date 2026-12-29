@@ -1519,7 +1519,7 @@ Each item is its own reviewed change, and each gets a logic review.
        the forms as well, a listed amount counts only when the person says they paid some that no form
        shows. If they say they didn't, it is the same tax and isn't counted twice.
        If they say they did, everything listed counts, so the question tells them to leave out the tax
-       on the forms.
+       on the forms unless some was refunded.
      - Any listed foreign tax is now tax the forms don't show. With the credit claimed, that asks whether
        there is some, where only a larger amount than on the forms used to.
      - If some of the tax was refunded, none of it is deducted from the forms, because the refund isn't
