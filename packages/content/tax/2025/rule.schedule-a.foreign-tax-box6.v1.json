@@ -10,6 +10,7 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule-a.foreign-tax-not-credited",
+    "tax.us.2025.foreign-tax.box6-subtotal",
     "tax.us.2025.schedule-a.could-exceed-standard"
   ],
   "pins": [],
@@ -28,81 +29,128 @@
       "op": "all",
       "args": [
         {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.foreign-tax-not-credited"
-          },
-          "right": 0
-        },
-        {
           "op": "conditional_dependency_set",
           "condition": true,
           "members": [
             {
               "op": "ref",
-              "name": "tax.us.2025.foreign-tax.box6-subtotal"
+              "name": "tax.us.2025.direct-ftc-scope.some-refunded"
             }
           ]
         },
         {
           "op": "compare",
-          "cmp": "gt",
+          "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.foreign-tax.box6-subtotal"
+            "name": "tax.us.2025.direct-ftc-scope.some-refunded"
           },
-          "right": 0
+          "right": 1
         }
       ]
     },
-    "then": {
+    "then": 0,
+    "else": {
       "op": "choose",
       "when": {
-        "op": "all",
+        "op": "any",
         "args": [
           {
-            "op": "require_closed",
-            "source_set": "tax.us.2025.f1099int.b6"
-          },
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.f1099int.box6-known"
-              }
-            ]
-          },
-          {
             "op": "compare",
-            "cmp": "eq",
+            "cmp": "gt",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.f1099int.box6-known"
+              "name": "tax.us.2025.schedule-a.foreign-tax-not-credited"
             },
-            "right": 1
+            "right": 0
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.direct-ftc.declined"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.direct-ftc.declined"
+                },
+                "right": 1
+              }
+            ]
           }
         ]
       },
       "then": {
-        "op": "ref",
-        "name": "tax.us.2025.foreign-tax.box6-subtotal"
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "require_closed",
+              "source_set": "tax.us.2025.f1099int.b6"
+            },
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099int.box6-known"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099int.box6-known"
+              },
+              "right": 1
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.foreign-tax-not-credited"
+            },
+            "right": 0
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.foreign-tax.box6-subtotal"
+          },
+          "else": 0
+        },
+        "else": 0
       },
       "else": 0
-    },
-    "else": 0
+    }
   },
   "publishes": "tax.us.2025.schedule-a.foreign-tax-box6",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule-a.foreign-tax-not-credited",
+      "tax.us.2025.foreign-tax.box6-subtotal",
       "tax.us.2025.schedule-a.could-exceed-standard"
     ]
   },
   "citations": [],
-  "notes": "Foreign income tax in box 6 of the Forms 1099-INT that Schedule A, line 6, deducts: all of it when the person goes without the foreign tax credit and none was refunded. $0 otherwise."
+  "notes": "Foreign income tax in box 6 of the Forms 1099-INT that Schedule A, line 6, deducts: all of it when no credit takes it up and none was refunded. $0 otherwise. The list of forms has to be complete even when it shows $0 so far, because a missing amount would be deducted too."
 }

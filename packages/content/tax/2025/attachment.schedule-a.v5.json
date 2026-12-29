@@ -137,7 +137,7 @@
     },
     {
       "part_id": "line-6-foreign-tax-box-6",
-      "label": "Line 6: foreign income tax in box 6 of Forms 1099-INT, deducted because no credit is claimed",
+      "label": "Line 6: foreign income tax in box 6 of Forms 1099-INT, deducted because it gives no credit",
       "authority": {
         "kind": "single_family",
         "source_family": {
@@ -172,7 +172,7 @@
     },
     {
       "part_id": "line-6-foreign-tax-box-7",
-      "label": "Line 6: foreign income tax in box 7 of Forms 1099-DIV, deducted because no credit is claimed",
+      "label": "Line 6: foreign income tax in box 7 of Forms 1099-DIV, deducted because it gives no credit",
       "authority": {
         "kind": "single_family",
         "source_family": {

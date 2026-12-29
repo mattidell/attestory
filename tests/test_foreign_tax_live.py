@@ -202,6 +202,14 @@ def test_refunded_foreign_tax_is_not_deducted_from_the_forms() -> None:
     assert _line(_model(interest=120, answers=refunded, deductions=left), DEDUCTION)["value"] == 18050
 
 
+@pytest.mark.parametrize("interest", [None, 0, 1])
+@pytest.mark.parametrize("dividends", [None, 120])
+def test_the_deduction_waits_for_every_form(interest: int | None, dividends: int | None) -> None:
+    off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "f1099int.b6", "value": "off"}]}}
+    line = _line(_model(interest=interest, dividends=dividends, answers={**off, CLAIM: "no"}, deductions=OTHERS), DEDUCTION)
+    assert line["disposition"] == "blocked" and "1099-INT" in str(line)
+
+
 def test_refunded_foreign_tax_does_not_open_itemizing() -> None:
     refunded = {CLAIM: "no", "direct-ftc-scope.no-refund-rebate-subsidy": "no"}
     unsorted: tuple[tuple[str | None, float], ...] = ((None, 15700),)

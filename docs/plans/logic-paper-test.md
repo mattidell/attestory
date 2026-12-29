@@ -1525,7 +1525,11 @@ Each item is its own reviewed change, and each gets a logic review.
      - Tax under half a dollar gives no credit, so it is deducted whatever the person chose.
      - *Planned:* when a listed foreign tax is left out as the same tax, Schedule A should say so.
      - Tax recorded so far decides whether itemizing could be worth more. The lists of forms have to be
-       confirmed only when it could.
+       confirmed only when it could. When it could and the credit is declined, they have to be complete
+       even if they show no foreign tax so far.
+     - That first look adds up everything, exact to the cent, and may count the same tax twice. Close to
+       the standard deduction it can ask what a deduction is when the answer won't matter. It never
+       leaves one out.
      - Schedule A shows the tax from each kind of form as a part of its own.
      - The credit is still suggested, because it usually lowers tax more. The app doesn't compare.
    - The rest, most-asked first.

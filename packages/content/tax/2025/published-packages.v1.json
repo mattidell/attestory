@@ -4341,7 +4341,7 @@
       "version": "v6"
     },
     {
-      "checksum": "0deb9facb8f7681963d0fd9bdfbad688d4c7a936352aa600855b3538052e304a",
+      "checksum": "cbfa21c99d56094b481ada0ed067fe85bdf531dd0777d2e2d9cebd42bdaa313d",
       "id": "tax.us.2025.rule.attachment.schedule-a",
       "version": "v5"
     },
@@ -7886,12 +7886,12 @@
       "version": "v1"
     },
     {
-      "checksum": "b8ddcd59e47f50098d87448c970dda1e31dd62b4cc5204dfa898d2ef318e8e0a",
+      "checksum": "5cf2ae768125501793d599bd8004f8a67c68132f16d155cbe1e6807030a6c451",
       "id": "tax.us.2025.rule.schedule-a.foreign-tax-box6",
       "version": "v1"
     },
     {
-      "checksum": "e0ad96408253d235a04df97e3ec2ff4843cddceff597438b464748d71d70ea47",
+      "checksum": "8494e173a2c550d9b87b223fa5909300659f305c7314f23449715e5ed16db82b",
       "id": "tax.us.2025.rule.schedule-a.foreign-tax-box7",
       "version": "v1"
     },
