@@ -27,7 +27,7 @@ ASK_OTHER_DEBT = "Besides this borrowing, did you have debt"
 
 
 def _line_12e(
-    forms: tuple[tuple[int, int | None], ...], loan: dict[str, Any], amount: int | None = None,
+    forms: tuple[tuple[int, int | None], ...], loan: dict[str, Any], amount: int | None = None, answers: dict[str, Any] | None = None,
 ) -> tuple[Any, list[tuple[Any, str]]]:
     """Line 12e and its reasons, with every form (interest, balance) linked to one loan."""
     r = Return()
@@ -38,7 +38,7 @@ def _line_12e(
         keys = {"payer": r.entity(f"lender-{index}", "mortgage-lender", f"Demo lender {index}"),
                 "statement": r.entity(f"1098-{index}", "1098-statement", f"Demo 1098 {index}")}
         r.member("f1098", "f1098.box1-mortgage-interest", keys, interest)
-        for name, value in (STATEMENT | ({} if balance is None else {"box2-outstanding-principal": balance})).items():
+        for name, value in (STATEMENT | (answers or {}) | ({} if balance is None else {"box2-outstanding-principal": balance})).items():
             r.answer("f1098." + name, value, keys)
         r.answer("f1098.borrowing-inclusion", "affirmed", {**keys, **borrowing})
         if amount is not None:
@@ -70,6 +70,13 @@ def test_what_the_loan_cannot_settle_is_asked_about_each_form(forms: tuple[tuple
     assert [form for form, _ in reasons] == [f"Demo 1098 {index}" for index in range(len(forms))]
     assert all(sentence.startswith(ASK_AMOUNT) for _, sentence in reasons)
     assert _line_12e(forms, loan, amount=9000) == (max(15750, 9000 * len(forms)), [])
+
+
+def test_points_with_no_interest_yet_go_by_the_answers_about_the_loan() -> None:
+    december = ((0, 385000),)
+    assert _line_12e(december, LOAN, None, {"box6-points": 18000}) == (18000, [])
+    [(form, sentence)] = _line_12e(december, LOAN, None, {"box6-points": 18000, "what-the-money-paid-for": "unrelated-personal-expense"})[1]
+    assert form == "Demo 1098 0" and sentence.startswith("How much of the points in box 6")
 
 
 def test_an_answer_the_loan_lacks_is_asked_for_first() -> None:

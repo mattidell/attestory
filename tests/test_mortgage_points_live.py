@@ -82,6 +82,7 @@ def _says(model: Model) -> list[str]:
     (({"interest": 0, "points": 18000, "f1098.interest-qualifies": "some", OWN: 17000},), 17000),
     (({"interest": 0, "points": 18000, "f1098.interest-qualifies": None},), 18000),
     # An answer about another lender's form says nothing about this one.
+    (({"interest": 0, "points": 18000}, {"interest": 20000, COUNTS: 15000, "form": 0}), 33000),
     (({"interest": 16000, "points": 2000}, {"interest": 1000, "points": 0, OWN: 0, "form": 0}), 19000),
     # Limited points can settle the standard deduction before anything else is asked.
     (({"interest": 14000, "points": 4000, "f1098.interest-qualifies": "some", OWN: 0},), 15750),
@@ -133,6 +134,27 @@ def test_points_need_box_1_of_the_same_form() -> None:
 ])
 def test_an_amount_that_cannot_be_worked_out_is_asked_for(loan: dict[str, Any]) -> None:
     assert any(one.startswith(HOW_MUCH) for one in _says(_model(loan)))
+
+
+DECEMBER = {"interest": 0, "points": 18000, "f1098.interest-qualifies": None}
+
+
+@pytest.mark.parametrize(("said", "asked"), [
+    ({"f1098.interest-qualifies": "none"}, HOW_MUCH), ({"f1098.paid-the-interest": "no"}, HOW_MUCH),
+    ({"f1098.what-the-money-paid-for": "unrelated-personal-expense"}, HOW_MUCH),
+    ({"f1098.shared-main-home": "no"}, HOW_MUCH),
+    ({"f1098.box2-outstanding-principal": None}, "Enter the outstanding mortgage principal in box 2"),
+])
+def test_with_no_interest_an_answer_against_an_ordinary_loan_asks_for_the_points(said: dict[str, Any], asked: str) -> None:
+    # Answers about the interest don't say who paid the points.
+    [one] = _says(_model({**DECEMBER, **said}))
+    assert one.startswith(asked)
+
+
+@pytest.mark.parametrize("said", [{}, {"f1098.paid-the-interest": "yes", "f1098.what-the-money-paid-for": "bought-the-home"}])
+def test_with_no_interest_an_ordinary_loan_needs_nothing_more(said: dict[str, Any]) -> None:
+    model = _model({**DECEMBER, **said})
+    assert (_line(model).get("value"), _says(model)) == (18000, [])
 
 
 def test_an_amount_of_interest_goes_straight_to_the_points() -> None:

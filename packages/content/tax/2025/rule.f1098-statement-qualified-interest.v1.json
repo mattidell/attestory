@@ -20,9 +20,8 @@
       "op": "compare",
       "cmp": "eq",
       "left": {
-        "op": "shared_key_count",
-        "fact_type": "tax.us.2025.f1098.interest-that-qualifies",
-        "key": "statement"
+        "op": "link_count",
+        "links": "tax.us.2025.f1098.interest-that-qualifies"
       },
       "right": 0
     },

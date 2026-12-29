@@ -1550,6 +1550,9 @@ Each item is its own reviewed change, and each gets a logic review.
        each form's box 6 is entered or assumed to be $0.
      - Points need box 1 of the same form, even at $0, because the answers about the loan go with it.
        Points left behind by a form that was removed ask for either box, so $0 in box 6 settles it.
+     - With $0 in box 1, such as a loan closed in December, points count unless something on record
+       points away from an ordinary loan to buy the home. Then the amount is asked for, because the
+       answers about interest don't say who paid the points.
      - Someone who had listed the points under the earlier wording would count them twice. No version
        with that wording was released, so nothing is migrated.
    - The rest, most-asked first.
@@ -2152,6 +2155,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - The first draft scaled the points with the interest and applied the loan limit twice. *Fixed:* a
     number already worked out by someone else has to be read by their rules before it is adjusted.
   - With $0 in box 1 the app still asked how much of the interest counts. *Fixed.*
+  - An answer the app was still waiting for was read as "nothing limits this". *Fixed:* what isn't
+    known yet and what is known to be fine are different, and only the second can add a deduction.
   - The question whether everything is listed still named points on a home loan. *Fixed.*
   - Property tax in box 10 is different. The app doesn't record that box, so it is entered once.
 
