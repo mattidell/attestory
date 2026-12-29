@@ -1539,7 +1539,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - Nothing more is asked about them. A lender reports only points that were paid to buy the main
        home and meet the tests for deducting all of them that year. Spreading them over the loan is a
        choice the app doesn't offer.
-     - When only part of the interest on the form counts, the app asks how much of the points does.
+     - When only part or none of the interest on the form counts, the app asks how much of the points does.
        A share of them would be wrong: the lender already leaves out points on a loan over the limit,
        and interest can be cut for reasons that have nothing to do with points.
      - An answer about the points comes first, and can settle the standard deduction before anything
@@ -1551,7 +1551,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Points need box 1 of the same form, even at $0, because the answers about the loan go with it.
        Points left behind by a form that was removed ask for either box, so $0 in box 6 settles it.
      - With $0 in box 1, such as a loan closed in December, points count unless something on record
-       points away from an ordinary loan to buy the home. Then the amount is asked for, because the
+       points away from an ordinary loan to buy the home, or the loans together are over the limit.
+       Then the amount is asked for, because the
        answers about interest don't say who paid the points.
      - Someone who had listed the points under the earlier wording would count them twice. No version
        with that wording was released, so nothing is migrated.

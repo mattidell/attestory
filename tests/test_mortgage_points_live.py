@@ -73,7 +73,6 @@ def _says(model: Model) -> list[str]:
     # The person says how much counts when only part of the interest does.
     (({"interest": 20000, "points": 7500, COUNTS: 15000, OWN: 7500},), 22500),
     (({"interest": 20000, "points": 4000, COUNTS: 0, OWN: 0}, {"interest": 16000}), 16000),
-    (({"interest": 20000, "points": 4000, "f1098.interest-qualifies": "none"}, {"interest": 16000}), 16000),
     (({"interest": 20000, "points": 4000, COUNTS: 15000, OWN: 3500},), 18500),
     (({"interest": 20000, "points": 4000, OWN: 0},), 20000),
     (({"interest": 10000, "points": 2000}, {"interest": 8000, "points": 1000}), 21000),
@@ -131,6 +130,9 @@ def test_points_need_box_1_of_the_same_form() -> None:
     # The lender leaves out points on a loan over the limit, so no share of them is assumed.
     {"interest": 20000, "points": 7500, COUNTS: 15000},
     {"interest": 17000, OWN: 3000},
+    # Nor does it say anything about the points that none of the interest counts, or who paid it.
+    {"interest": 20000, "points": 18000, "f1098.interest-qualifies": "none"},
+    {"interest": 2000, "points": 18000, "f1098.interest-qualifies": None, "f1098.paid-the-interest": "no"},
 ])
 def test_an_amount_that_cannot_be_worked_out_is_asked_for(loan: dict[str, Any]) -> None:
     assert any(one.startswith(HOW_MUCH) for one in _says(_model(loan)))
@@ -155,6 +157,12 @@ def test_with_no_interest_an_answer_against_an_ordinary_loan_asks_for_the_points
 def test_with_no_interest_an_ordinary_loan_needs_nothing_more(said: dict[str, Any]) -> None:
     model = _model({**DECEMBER, **said})
     assert (_line(model).get("value"), _says(model)) == (18000, [])
+
+
+def test_loans_over_the_limit_together_ask_for_the_points() -> None:
+    big = {"f1098.box2-outstanding-principal": 500000}
+    [one] = _says(_model({**DECEMBER, **big}, {"interest": 17000, COUNTS: 15000, **big}))
+    assert one.startswith(HOW_MUCH)
 
 
 def test_an_amount_of_interest_goes_straight_to_the_points() -> None:

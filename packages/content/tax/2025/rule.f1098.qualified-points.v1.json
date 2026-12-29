@@ -17,6 +17,8 @@
     "tax.us.2025.f1098.box6-points",
     "tax.us.2025.f1098.box1-mortgage-interest",
     "tax.us.2025.f1098.recorded-interest-status",
+    "tax.us.2025.f1098.statement-count",
+    "filing_status",
     "tax.us.2025.schedule-a.could-exceed-standard"
   ],
   "pins": [],
@@ -93,8 +95,63 @@
               }
             },
             "then": {
-              "op": "ref",
-              "name": "tax.us.2025.f1098.box6-points"
+              "op": "choose",
+              "when": {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1098.statement-count"
+                    },
+                    "right": 1
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.f1098.reported-principal-total"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "lte",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1098.reported-principal-total"
+                        },
+                        "right": {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.f1098.mortgage-interest-limit",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.f1098.box6-points"
+              },
+              "else": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.f1098.points-that-qualify"
+                ]
+              }
             },
             "else": {
               "op": "block",
@@ -160,8 +217,63 @@
               ]
             },
             "then": {
-              "op": "ref",
-              "name": "tax.us.2025.f1098.box6-points"
+              "op": "choose",
+              "when": {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1098.statement-count"
+                    },
+                    "right": 1
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.f1098.reported-principal-total"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "lte",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1098.reported-principal-total"
+                        },
+                        "right": {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.f1098.mortgage-interest-limit",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.f1098.box6-points"
+              },
+              "else": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.f1098.points-that-qualify"
+                ]
+              }
             },
             "else": {
               "op": "choose",
@@ -222,46 +334,11 @@
               "name": "tax.us.2025.f1098.box6-points"
             },
             "else": {
-              "op": "choose",
-              "when": {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "link_count",
-                  "links": "tax.us.2025.f1098.interest-that-qualifies"
-                },
-                "right": 0
-              },
-              "then": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.f1098.points-that-qualify"
-                ]
-              },
-              "else": {
-                "op": "choose",
-                "when": {
-                  "op": "collect_categorical_all_equal",
-                  "name": "tax.us.2025.f1098.interest-treatment",
-                  "value": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.f1098.interest-treatment",
-                      "version": "v1"
-                    },
-                    "value": "none"
-                  }
-                },
-                "then": 0,
-                "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.f1098.points-that-qualify"
-                  ]
-                }
-              }
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.f1098.points-that-qualify"
+              ]
             }
           },
           "else": 0
@@ -277,9 +354,11 @@
       "tax.us.2025.f1098.box6-points",
       "tax.us.2025.f1098.box1-mortgage-interest",
       "tax.us.2025.f1098.recorded-interest-status",
+      "tax.us.2025.f1098.statement-count",
+      "filing_status",
       "tax.us.2025.schedule-a.could-exceed-standard"
     ]
   },
   "citations": [],
-  "notes": "The points in box 6 of one Form 1098 that can be deducted. All of them count when all of the interest does. A lender reports only points paid to buy the main home that can be deducted in the year paid, without those on a loan over the limit. With $0 of interest they count unless an answer on record points away from an ordinary loan to buy the home. Then the amount is asked for, because those answers are about the interest. When only part of the interest counts, the reason decides how much of the points does, so the amount is asked for."
+  "notes": "The points in box 6 of one Form 1098 that can be deducted. All of them count when all of the interest does. A lender reports only points paid to buy the main home that can be deducted in the year paid, without those on a loan over the limit. With $0 of interest they count unless an answer on record points away from an ordinary loan to buy the home, or the loans together are over the limit. Otherwise the amount is asked for, because answers about the interest do not say who paid the points."
 }
