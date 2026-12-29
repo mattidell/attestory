@@ -221,3 +221,6 @@ def test_no_more_benefits_can_go_unused_than_the_year_had() -> None:
     for unused in (3000.01, 3500):
         says = _line(_model(forms, {PAID: 3000, CARRIED: 500, UNUSED: unused}), "form1040.line-1e")["says"]
         assert says[0].startswith("How much of your 2025 dependent care benefits did you lose")
+    # Nothing paid for care gives no credit, whatever went unused.
+    model = _model(forms, {PAID: 0, UNUSED: 3001})
+    assert _line(model, "form1040.line-1e")["value"] is None and _line(model, "schedule3.line-2")["value"] == 0

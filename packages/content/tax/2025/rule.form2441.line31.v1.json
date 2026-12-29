@@ -9,21 +9,44 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.form2441.needed",
-    "tax.us.2025.form2441.line25-excluded"
+    "tax.us.2025.form2441.expenses-entered"
   ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form2441.needed"
-      },
-      "right": 0
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.expenses-entered"
+          },
+          "right": 1
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form2441.expenses"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.expenses"
+          },
+          "right": 0
+        }
+      ]
     },
     "then": 0,
     "else": {
@@ -34,11 +57,11 @@
         "members": [
           {
             "op": "ref",
-            "name": "tax.us.2025.form2441.qualifying-people"
+            "name": "tax.us.2025.form2441.needed"
           },
           {
             "op": "ref",
-            "name": "tax.us.2025.form2441.expenses"
+            "name": "tax.us.2025.form2441.line25-excluded"
           }
         ]
       },
@@ -49,66 +72,97 @@
           "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.form2441.qualifying-people"
+            "name": "tax.us.2025.form2441.needed"
           },
           "right": 0
         },
         "then": 0,
         "else": {
-          "op": "max",
-          "args": [
-            {
-              "op": "subtract",
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.qualifying-people"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.expenses"
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "eq",
               "left": {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "lt",
+                "op": "ref",
+                "name": "tax.us.2025.form2441.qualifying-people"
+              },
+              "right": 0
+            },
+            "then": 0,
+            "else": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
                   "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form2441.expenses"
-                  },
-                  "right": {
                     "op": "choose",
                     "when": {
                       "op": "compare",
-                      "cmp": "gte",
+                      "cmp": "lt",
                       "left": {
                         "op": "ref",
-                        "name": "tax.us.2025.form2441.qualifying-people"
+                        "name": "tax.us.2025.form2441.expenses"
                       },
-                      "right": 2
+                      "right": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "gte",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form2441.qualifying-people"
+                          },
+                          "right": 2
+                        },
+                        "then": 6000,
+                        "else": 3000
+                      }
                     },
-                    "then": 6000,
-                    "else": 3000
+                    "then": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.expenses"
+                    },
+                    "else": {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "gte",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form2441.qualifying-people"
+                        },
+                        "right": 2
+                      },
+                      "then": 6000,
+                      "else": 3000
+                    }
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.line25-excluded"
                   }
                 },
-                "then": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form2441.expenses"
-                },
-                "else": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
-                    "cmp": "gte",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.qualifying-people"
-                    },
-                    "right": 2
-                  },
-                  "then": 6000,
-                  "else": 3000
-                }
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.form2441.line25-excluded"
-              }
-            },
-            0
-          ]
+                0
+              ]
+            }
+          },
+          "else": 0
         }
       },
       "else": 0
@@ -118,10 +172,9 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form2441.needed",
-      "tax.us.2025.form2441.line25-excluded"
+      "tax.us.2025.form2441.expenses-entered"
     ]
   },
   "citations": [],
-  "notes": "Form 2441, line 3 (or 31): what was paid for care, up to $3,000 for one person who qualifies and $6,000 for two or more, less the benefits that are not taxed."
+  "notes": "Form 2441, line 3 (or 31): what was paid for care, up to $3,000 for one person who qualifies and $6,000 for two or more, less the benefits that are not taxed. When the person says nothing was paid for care, it is $0 and the benefits are not read."
 }

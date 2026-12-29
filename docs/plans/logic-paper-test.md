@@ -1507,7 +1507,10 @@ Each item is its own reviewed change, and each gets a logic review.
      All are asked about again, and the questions state the limit.
      Decided provisionally:
      - The health savings limit isn't split by kind of coverage or age. The question gives the parts.
-     - The limits are exact to the cent.
+     - The limits are exact to the cent. Each is applied only when its amount is read: no bond premium
+       without tax-exempt interest, no unused benefits without box 10.
+     - Until an impossible premium is corrected, the earned income credit waits with line 2a, even when
+       income alone rules the credit out. Line 2a needs the correction anyway.
    - The rest, most-asked first.
 
 ### Logic reviews

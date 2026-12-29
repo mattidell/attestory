@@ -3506,7 +3506,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ad5f94d3829abf99520d5696ecc91274a3bece1b13464bc79c1abd19ed79ee86",
+      "checksum": "2e35f8d9ea95140b60c9d31671d20af4c6f163e26ed1389e9ef87363ec23594a",
       "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
       "version": "v1"
     },
@@ -6656,7 +6656,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ca5bfd9f971a4c1b4dbd3eb900c11119360d6a253a1bb911d7e1448b687c7fd0",
+      "checksum": "1dbf6dba5b598a9f757f004220c308589ccf19a7ab3ca2f21945cec956f7eae6",
       "id": "tax.us.2025.rule.form2441.line31",
       "version": "v1"
     },
@@ -6916,7 +6916,7 @@
       "version": "v1"
     },
     {
-      "checksum": "da1e3325f39cdbc9133272bebdcde1f4ec053da5c3f0a58e868ccaed52e14811",
+      "checksum": "ea725c7e5ab58e7dae83f16caad69f34a00943392bdd28d111c294be24f2c16c",
       "id": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
       "version": "v1"
     },
