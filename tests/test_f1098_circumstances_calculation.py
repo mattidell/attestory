@@ -407,7 +407,7 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
             rows = _rows(report)
             self.assertEqual(rows[LINE8A_RULE]["disposition"], "published")
             self.assertEqual(_reason(result), "qualified")
-            self.assertEqual(_published(result, LINE8A), [f"{interest:.1f}"])
+            self.assertEqual([float(amount) for amount in _published(result, LINE8A)], [interest])
             self.assertEqual(_published_numeric(model, "line-12e"), STANDARD)
 
     def test_determined_zeros_and_decisive_precedence(self) -> None:
