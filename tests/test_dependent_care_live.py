@@ -211,3 +211,10 @@ def test_a_missing_date_of_birth_names_the_child() -> None:
     model = _model(((60000, 0, None),), {PAID: 3000}, born=("2018-06-15", ""))
     [resolved] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == P + "schedule3.line-2"]
     assert [(r["sentence"], r["memberLabel"]) for r in resolved["reasons"]] == [("What is this child's date of birth?", "Demo child 1")]
+
+
+def test_no_more_benefits_can_go_unused_than_there_were() -> None:
+    forms = ((60000, 3000, None),)
+    assert _line(_model(forms, {CARRIED: 500, UNUSED: 3500}), "form1040.line-1e")["value"] == 0
+    says = _line(_model(forms, {CARRIED: 500, UNUSED: 3501}), "form1040.line-1e")["says"]
+    assert says[0].startswith("How much of your 2025 dependent care benefits did you lose")

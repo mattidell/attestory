@@ -391,8 +391,8 @@ Each item is its own reviewed change, and each gets a logic review.
        comes from, and say to attach that form. The app doesn't produce it.
      - An IRA deduction beside Social Security benefits asked whether the two had to be
        figured together (Publication 590-A). *Fixed* below: the app does it.
-     - Left open: the limits for a health savings account aren't checked, and
-       the box on line 20 for a separate return isn't filled in.
+     - A health savings account deduction above the most any return can take is asked about again.
+       *Fixed* below. Left open: the box on line 20 for a separate return isn't filled in.
      - Left open: the three answers about self-employment are one question and should be
        one answer.
    - *Other taxes. Built.* The app assumed no Additional Medicare Tax and no net
@@ -1456,7 +1456,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* with nothing assumed, a person filing separately is asked for both amounts, and one
        over the income limit about their Social Security number, though neither gets a deduction.
      - *Fixed* below: an IRA deduction could be more than the limit or the person's pay.
-     - *Planned:* unused dependent care benefits can be more than the benefits.
+     - *Fixed* below: unused dependent care benefits could be more than the benefits.
    - *IRA deduction. Built.* The app asked for the last line of a worksheet, so the person did the
      worksheet. It already had the income, filing status, dates of birth and pay the worksheet uses.
      Now each person says what they put into a traditional IRA, and the app works out the rest: the
@@ -1493,6 +1493,16 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* box 13 of Form W-2 shows whether a plan at work covered someone.
      - *Planned:* the savings credit asks whose Form W-2 it is even when both spouses are already at the
        limit.
+   - *Entered amounts with a hard limit. Built.* Every amount entered for the whole return was
+     compared with what the record or the law allows. Two had a limit that nothing checked:
+     - A health savings account deduction above $9,550, or $10,550 on a joint return. That is family
+       coverage and $1,000 for each spouse who is 55 or older, the most there is.
+     - Dependent care benefits that went unused above what box 10 of Form W-2 shows and what was
+       carried over. The app took the difference as $0, and with it a larger credit.
+     Both are asked about again, and the questions state the limit.
+     Decided provisionally:
+     - The health savings limit isn't split by kind of coverage or age. The question gives the parts.
+     - Bond premium above the tax-exempt interest is left alone. It can be, and the rest isn't deducted.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2076,6 +2086,10 @@ Each item is its own reviewed change, and each gets a logic review.
   The first draft handed the case with Social Security benefits back to the person, because the two
   amounts read each other. A circle in the app isn't proof of a circle in the law. The publication
   had an order. Before asking a person to work something out, read how they would do it.
+- **Step 6, entered amounts with a hard limit.** A calculation that stops at $0 can hide an answer that
+  can't be right. Look at each place a result is held at $0 or at a limit, and ask whether going past
+  it is ordinary, unlikely or impossible. Ordinary needs nothing, unlikely asks for confirmation, and
+  impossible asks again.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

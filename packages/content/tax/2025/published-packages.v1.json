@@ -3076,7 +3076,7 @@
       "version": "v1"
     },
     {
-      "checksum": "aabb031ce667f0bde0b82da4952a533ed68527a0ce9de01c17175936fad1fd2a",
+      "checksum": "8170c36ce78c6f8f98b11b3d114930b8672f2130baad53ba3ee868170219e860",
       "id": "tax.us.2025.input-question.form2441-benefits-not-used",
       "version": "v1"
     },
@@ -3506,7 +3506,7 @@
       "version": "v1"
     },
     {
-      "checksum": "439e6f661b50e197aeed3fabb9a1acb2e26fbfed388603f1eb7e177c59e15c0d",
+      "checksum": "cd4bb54dc841b8064f9fba1273ca8f0204a66f96be16a2186a980dd7cd4a7e38",
       "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
       "version": "v1"
     },
@@ -3576,7 +3576,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6e0fcd4220d9c2ac86719421743a2c005f8dd97ebebe0845a67b6d668f4ad73e",
+      "checksum": "4b5066e55d50c82d21ae1a28dbb5fce631838400e1d42c88612b9086cdd8dd74",
       "id": "tax.us.2025.input-question.schedule1a-qualified-overtime-confirmed",
       "version": "v1"
     },
@@ -3586,7 +3586,7 @@
       "version": "v1"
     },
     {
-      "checksum": "567fe2f1a97df22a9a7e40769e9acb33a10e9eaf5b604d26b0df51d747c8c327",
+      "checksum": "366860befde3236c2b94c36fd0a921cb31d027b32bf5746d8b219cf7eda28598",
       "id": "tax.us.2025.input-question.schedule1a-qualified-tips-confirmed",
       "version": "v1"
     },
@@ -4053,6 +4053,11 @@
     {
       "checksum": "de4459e343da26d64ec27f9190eee3aa7c2a9a80bac60778720805b404bb9358",
       "id": "tax.us.2025.parameter.form8880-tenth-up-to-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "603d52d5cbf24784544e5f67fd0116c7b9eefa228255a68e4244d3ce9c074636",
+      "id": "tax.us.2025.parameter.hsa-deduction-limit-2025",
       "version": "v1"
     },
     {
@@ -6636,7 +6641,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0693b91c5d862873a5737942fc1c951b5f89038d7b97f4c2a0598c4378a7c92a",
+      "checksum": "e0c587a49372933e9c8224cfc648938cbcc4a50e318284a9aeb4720dc37aa8e8",
       "id": "tax.us.2025.rule.form2441.line15",
       "version": "v1"
     },
@@ -8166,7 +8171,7 @@
       "version": "v1"
     },
     {
-      "checksum": "426c55c2610c5d075777ce8a6b632836a9bf2f53fb0c2dee3038f41c3a513d64",
+      "checksum": "a70682a2b640185acbdecf62463c9d50c6b854092dd39b0c2a914ea509c0749c",
       "id": "tax.us.2025.rule.schedule1-line13",
       "version": "v1"
     },
@@ -9563,7 +9568,7 @@
   ],
   "packages": [
     {
-      "checksum": "cb60b5e549c337d821b23f67bd5277787cb9f2fd3832acb2bac02ecf874a10f3",
+      "checksum": "06f18464207e3018395c02eb5fbc83effefab3a414c2d82f3c3370d4c575ec84",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
