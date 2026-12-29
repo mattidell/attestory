@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ssa1099-box5",
-  "question": "A Form SSA-1099 has another box entered but not box 5. Enter the net benefits in box 5, or $0 if it is blank. If you entered this form by mistake, remove it.",
+  "question": "Enter the net benefits in box 5 of this Form SSA-1099, or $0 if it is blank. Box 5 is box 3 minus box 4, so check all three if they don't agree. A form with more in box 4 than in box 3 can't be worked out here yet. If you entered this form by mistake, remove it.",
   "schema": "input-question.v1",
   "version": "v1"
 }

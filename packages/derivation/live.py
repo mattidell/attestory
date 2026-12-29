@@ -51,7 +51,6 @@ from packages.tax.loader import (
     install_domain_declaration_signal_contradictions,
     retired_sale_companions,
 )
-from packages.tax.ssa_benefits import validate_projected_source_boundary
 from packages.derivation.live_workspace import LiveWorkspace, WorkspaceCapability, bootstrap_workspace
 from packages.mypyc_compat import mypyc_attr
 
@@ -808,7 +807,6 @@ def live_coordinate_run(
                             detail="This core requires sale amounts to be recorded on the sale."),
             output_path=None, run_id=None,
         )
-    validate_projected_source_boundary(state.findings.values(), currency.current_finding_ids)
     try:
         _observer.before_material(resolved)
         material = compile_run_material(

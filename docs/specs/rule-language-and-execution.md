@@ -454,8 +454,7 @@ check that no scheduler smuggles in meaning.
 ## Known exception
 
 `packages/tax/` (about 15,000 lines) holds Python that is tax-specific:
-statement-class boundaries (for example SSA-1099 box reconciliation in
-`ssa_benefits.py`), pairing and nominee coordinators, identity association,
+statement-class boundaries, pairing and nominee coordinators, identity association,
 and coverage read models. Some of it only dispatches declared rules; some of
 it decides admission. That is in tension with invariant 5 and should shrink
 as Stage 6 reworks the engine.

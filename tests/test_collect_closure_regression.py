@@ -149,6 +149,7 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "form8863.student-roster",  # line 8r asks when one student is counted; no amount
         "f1099int.b6", "f1099div.7",  # read unconfirmed only to see if itemizing could matter; the deduction waits
         "schedule-a.items",  # Schedule 3 line 1 asks when more foreign tax is listed than the forms show; no amount
+        "ssa1099.benefits",  # each form on record is checked; the amounts wait for the list
         "w2-box12",  # one form with pay put into a plan is enough to take it that a plan covers the person; no amount
         "w2-box2",
         "w2-box4",

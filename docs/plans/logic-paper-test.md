@@ -886,8 +886,8 @@ Each item is its own reviewed change, and each gets a logic review.
        they file, is theirs to say.
      - It uses only an answer already given. Nobody is asked whose a form is because of it.
      Left open:
-     - *Planned:* a Form SSA-1099 marked as the spouse's is refused outright on a separate
-       return, as an error and not a reason beside a line.
+     - A Form SSA-1099 marked as the spouse's was refused outright on a separate return, as an
+       error and not a reason beside a line. *Fixed* below.
      - Other forms don't record whose they are, so a spouse's Form 1099 isn't noticed.
      - In a community property state, part of a spouse's wages can belong on a separate return.
        The app says to remove the form, which is wrong there. It is the same gap as above.
@@ -1566,6 +1566,16 @@ Each item is its own reviewed change, and each gets a logic review.
      - On a joint return the form has to be marked as one person's. Otherwise the question stays, because
        it settles more than asking whose form it is.
      - $0 or a blank in box 12 says nothing. A pension, or money only the employer put in, isn't there.
+   - *Form SSA-1099, checked like any other form. Built.* A spouse's form on a return that isn't joint,
+     or boxes that don't agree, stopped the whole return with an error the page never explained. A
+     couple who switched to filing separately lost everything. Now only the lines that use the form
+     wait, and they name it and say what to do. Decided provisionally:
+     - It works as it does for Form W-2: the form isn't left out for the person, who says which answer
+       is wrong.
+     - Box 5 has to be box 3 minus box 4. The three are entered as the form shows them, so a
+       difference is a slip in one of them.
+     - More repaid than paid in the year is still not worked out. The question says so.
+     - The check was Python and is now a rule, so the answer it waits for can be shown.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2175,6 +2185,9 @@ Each item is its own reviewed change, and each gets a logic review.
     away from it.
   - *Planned:* someone who says no plan covered them, with pay put into one on their form, isn't asked
     about it. Only a 457(b) plan explains both.
+- **Step 6, Form SSA-1099.** An answer that contradicts another one is not a reason to refuse the return.
+  - Two answers that disagree make one line unknown, not every line.
+  - *Planned:* a Form SSA-1099 with a box left out is still refused when it is entered.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

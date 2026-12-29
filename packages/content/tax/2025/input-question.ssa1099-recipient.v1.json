@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ssa1099.recipient",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ssa1099-recipient",
+  "question": "Whose is this Form SSA-1099, yours or your spouse's? If you aren't filing a joint return, your spouse's forms don't belong on it: remove this form if it is theirs.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

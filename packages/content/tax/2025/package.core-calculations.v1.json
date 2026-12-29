@@ -2980,6 +2980,10 @@
     {
       "id": "tax.us.2025.input-question.f1098-box1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ssa1099-recipient",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -16191,9 +16195,27 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.form-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.forms-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ssa1099-recipient",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "e1105efd46494c82f41fe9957650a74ae04e5a2c2e0110fe778f86df82e11907",
+  "package_checksum": "a1979fb04e5788fc6383f8d3b94ecf07e972983ffeb3ffb056937b56e687a631",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
