@@ -15,14 +15,95 @@
   "pins": [],
   "when": true,
   "value": {
-    "op": "round",
-    "mode": {
-      "op": "ref",
-      "name": "rounding.convention"
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "lte",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
+      },
+      "right": {
+        "op": "parameter",
+        "parameter_id": "tax.us.2025.parameter.hsa-deduction-limit-2025",
+        "key": "single"
+      }
     },
-    "value": {
-      "op": "ref",
-      "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
+    "then": {
+      "op": "round",
+      "mode": {
+        "op": "ref",
+        "name": "rounding.convention"
+      },
+      "value": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
+      }
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
+            },
+            "right": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.hsa-deduction-limit-2025",
+              "key": "married_filing_jointly"
+            }
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
+            },
+            "right": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.hsa-deduction-limit-2025",
+              "key": {
+                "op": "ref",
+                "name": "filing_status"
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule1-adjustments.hsa-deduction"
+        }
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_INVALID",
+        "missing": [
+          "tax.us.2025.schedule1-adjustments.hsa-deduction"
+        ]
+      }
     }
   },
   "publishes": "tax.us.2025.schedule1.line13-hsa-deduction",
@@ -39,5 +120,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1 (Form 1040) 2025, line 13: health savings account deduction. The amount the person enters, or $0 while none is assumed. It is taken as given."
+  "notes": "Schedule 1 (Form 1040) 2025, line 13: health savings account deduction. The amount the person enters, or $0 while none is assumed. More than any return can deduct is asked about again: $9,550 for one person (family coverage, and $1,000 for being 55 or older), or $10,600 for a couple who each have their own self-only coverage and are 55 or older. The filing status is read only between the two."
 }

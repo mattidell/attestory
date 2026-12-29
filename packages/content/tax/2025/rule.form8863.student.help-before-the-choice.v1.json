@@ -13,7 +13,8 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.form8863.student.other-tax-free-help"
+    "tax.us.2025.form8863.student.other-tax-free-help",
+    "tax.us.2025.form8863.student.tuition"
   ],
   "pins": [],
   "when": {
@@ -67,37 +68,60 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "conditional_dependency_set",
-      "condition": true,
-      "members": [
-        {
-          "op": "ref",
-          "name": "tax.us.2025.form8863.student.scholarships"
-        }
-      ]
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.student.other-tax-free-help"
+      },
+      "right": {
+        "op": "ref",
+        "name": "tax.us.2025.form8863.student.tuition"
+      }
     },
     "then": {
-      "op": "add",
-      "args": [
-        {
-          "op": "ref",
-          "name": "tax.us.2025.form8863.student.scholarships"
-        },
-        {
-          "op": "ref",
-          "name": "tax.us.2025.form8863.student.other-tax-free-help"
-        }
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.form8863.student.other-tax-free-help"
       ]
     },
-    "else": 0
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.scholarships"
+          }
+        ]
+      },
+      "then": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.scholarships"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.student.other-tax-free-help"
+          }
+        ]
+      },
+      "else": 0
+    }
   },
   "publishes": "tax.us.2025.form8863.student.help-before-the-choice",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.form8863.student.other-tax-free-help"
+      "tax.us.2025.form8863.student.other-tax-free-help",
+      "tax.us.2025.form8863.student.tuition"
     ]
   },
   "citations": [],
-  "notes": "Tax-free help with one student's costs: all scholarships and grants, and any other help, before taking off the part of a scholarship counted as paying for other costs."
+  "notes": "Tax-free help with one student's costs: all scholarships and grants, and any other help, before taking off the part of a scholarship counted as paying for other costs. More other help than the tuition and fees it paid is asked about again."
 }

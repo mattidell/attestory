@@ -263,6 +263,12 @@ def test_premium_does_not_come_off_what_a_fund_reports() -> None:
     assert over["disposition"] == "blocked"
 
 
+def test_premium_above_the_interest_is_corrected_before_it_is_divided_up() -> None:
+    line = _run(300000, 100000, {"tax-exempt-interest.bond-premium": 9001}, bonds=(9000, 9000, 0, None))["amt"]
+    [reason] = line["reasons"]
+    assert line["disposition"] == "blocked" and reason["sentence"].startswith("How much premium comes off your tax-exempt interest")
+
+
 def test_a_blank_box_is_asked_about_when_it_may_not_be_assumed() -> None:
     off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "tax-exempt-interest", "value": "off"}]},
            "tax-exempt-interest.other-amount": 0, "tax-exempt-interest.bond-premium": 0}

@@ -76,37 +76,66 @@
         ]
       },
       "then": {
-        "op": "max",
-        "args": [
-          {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form2441.benefits-not-used"
+          },
+          "right": {
             "op": "subtract",
             "left": {
-              "op": "add",
-              "args": [
-                {
-                  "op": "subtract",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.w2.box10-total"
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.w2.box10-in-wages-total"
-                  }
-                },
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.form2441.benefits-carried-in"
-                }
-              ]
+              "op": "ref",
+              "name": "tax.us.2025.w2.box10-total"
             },
             "right": {
               "op": "ref",
-              "name": "tax.us.2025.form2441.benefits-not-used"
+              "name": "tax.us.2025.w2.box10-in-wages-total"
             }
-          },
-          0
-        ]
+          }
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.form2441.benefits-not-used"
+          ]
+        },
+        "else": {
+          "op": "max",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.w2.box10-total"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.w2.box10-in-wages-total"
+                    }
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.benefits-carried-in"
+                  }
+                ]
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form2441.benefits-not-used"
+              }
+            },
+            0
+          ]
+        }
       },
       "else": 0
     },
@@ -166,5 +195,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 2441, line 15: dependent care benefits in box 10 that are not already in box 1, with what was carried in from 2024 and without what was not used. What was not used is read only when box 10 has an amount, and what was carried in only then or when care was paid for."
+  "notes": "Form 2441, line 15: dependent care benefits in box 10 that are not already in box 1, with what was carried in from 2024 and without what was not used. What was not used is read only when box 10 has an amount, and what was carried in only then or when care was paid for. More unused than there was is asked about again."
 }

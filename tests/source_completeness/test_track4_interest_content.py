@@ -330,7 +330,7 @@ class DataSafety(unittest.TestCase):
         "tax.us.2025.parameter.amt-exemption-reduced-above-2025",
         "tax.us.2025.parameter.amt-26-percent-up-to-2025",
         "tax.us.2025.parameter.amt-separate-addition-2025",
-        # IRA Deduction Worksheet line 2: published income limits.
+        # Where the IRA deduction starts to fall with income (Publication 590-A).
         "tax.us.2025.parameter.ira-phaseout-start-2025",
         "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
     })

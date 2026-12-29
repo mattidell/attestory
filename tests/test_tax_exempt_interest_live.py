@@ -54,8 +54,8 @@ def _run(answers: dict[str, Any], *, box8: float = 0, wages: int = 48000, benefi
     ({OTHER: 50.4}, 80, 130),
     ({PREMIUM: 30}, 80, 50),
     ({OTHER: 50, PREMIUM: 30}, 0, 20),
-    ({PREMIUM: 90}, 80, 0),
-], ids=["none", "form", "form-and-other", "form-less-premium", "other-less-premium", "never-below-zero"])
+    ({PREMIUM: 80}, 80, 0),
+], ids=["none", "form", "form-and-other", "form-less-premium", "other-less-premium", "all-premium"])
 def test_line_2a_adds_what_is_exempt_and_takes_off_premium(answers: dict[str, Any], box8: float, line_2a: int) -> None:
     lines, none = _run(answers, box8=box8), _run({})
     assert lines["form1040.line-2a"]["value"] == line_2a
@@ -69,6 +69,11 @@ def test_each_amount_is_asked_when_it_may_not_be_assumed(known: dict[str, Any], 
     line = _run(known, assume=False)["form1040.line-2a"]
     assert line["disposition"] == "blocked"
     assert question in str(line)
+
+
+def test_more_premium_than_interest_is_asked_about_again() -> None:
+    line = _run({PREMIUM: 80.01}, box8=80)["form1040.line-2a"]
+    assert line["disposition"] == "blocked" and ASKS_PREMIUM in str(line)
 
 
 def test_premium_is_not_asked_about_with_no_interest_to_take_it_off() -> None:

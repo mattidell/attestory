@@ -16002,9 +16002,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.hsa-deduction-limit-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "cb60b5e549c337d821b23f67bd5277787cb9f2fd3832acb2bac02ecf874a10f3",
+  "package_checksum": "06f18464207e3018395c02eb5fbc83effefab3a414c2d82f3c3370d4c575ec84",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

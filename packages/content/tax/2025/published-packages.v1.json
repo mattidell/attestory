@@ -3076,7 +3076,7 @@
       "version": "v1"
     },
     {
-      "checksum": "aabb031ce667f0bde0b82da4952a533ed68527a0ce9de01c17175936fad1fd2a",
+      "checksum": "ce73c2a42804575188d55657eb1238499d71b1b45c34e5c9456374c900803932",
       "id": "tax.us.2025.input-question.form2441-benefits-not-used",
       "version": "v1"
     },
@@ -3181,7 +3181,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9c5bb5c04811b55d4c88e5a156c3e078901d4f0886d57b822e1fd99b739f99fa",
+      "checksum": "16194a402caff1069128b20fbe382a5166c1193fc08b027d1802847d52fac791",
       "id": "tax.us.2025.input-question.form8863-student-other-tax-free-help",
       "version": "v1"
     },
@@ -3506,7 +3506,7 @@
       "version": "v1"
     },
     {
-      "checksum": "439e6f661b50e197aeed3fabb9a1acb2e26fbfed388603f1eb7e177c59e15c0d",
+      "checksum": "2e35f8d9ea95140b60c9d31671d20af4c6f163e26ed1389e9ef87363ec23594a",
       "id": "tax.us.2025.input-question.schedule1-line13-hsa-deduction",
       "version": "v1"
     },
@@ -3576,7 +3576,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6e0fcd4220d9c2ac86719421743a2c005f8dd97ebebe0845a67b6d668f4ad73e",
+      "checksum": "4b5066e55d50c82d21ae1a28dbb5fce631838400e1d42c88612b9086cdd8dd74",
       "id": "tax.us.2025.input-question.schedule1a-qualified-overtime-confirmed",
       "version": "v1"
     },
@@ -3586,7 +3586,7 @@
       "version": "v1"
     },
     {
-      "checksum": "567fe2f1a97df22a9a7e40769e9acb33a10e9eaf5b604d26b0df51d747c8c327",
+      "checksum": "366860befde3236c2b94c36fd0a921cb31d027b32bf5746d8b219cf7eda28598",
       "id": "tax.us.2025.input-question.schedule1a-qualified-tips-confirmed",
       "version": "v1"
     },
@@ -4053,6 +4053,11 @@
     {
       "checksum": "de4459e343da26d64ec27f9190eee3aa7c2a9a80bac60778720805b404bb9358",
       "id": "tax.us.2025.parameter.form8880-tenth-up-to-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "4186e4485a84bf17eca81210f4bb13b4a70b71b346a7c5732a2059e1d3b687ab",
+      "id": "tax.us.2025.parameter.hsa-deduction-limit-2025",
       "version": "v1"
     },
     {
@@ -6481,7 +6486,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d45e787c6d58a4ac03bf5a00db34f660aa1927494dae9ec4e46923560910b32f",
+      "checksum": "bcce9c47cdf76fbdf6219cf3c9842611ffc66d762722a5796045c812464b1d5b",
       "id": "tax.us.2025.rule.form1040-line2a",
       "version": "v5"
     },
@@ -6636,7 +6641,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0693b91c5d862873a5737942fc1c951b5f89038d7b97f4c2a0598c4378a7c92a",
+      "checksum": "ea378ee899fe312a1547935b86953c3d213f5f7cf75aafe66cb6a7482eb8d39c",
       "id": "tax.us.2025.rule.form2441.line15",
       "version": "v1"
     },
@@ -6651,7 +6656,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ca5bfd9f971a4c1b4dbd3eb900c11119360d6a253a1bb911d7e1448b687c7fd0",
+      "checksum": "1dbf6dba5b598a9f757f004220c308589ccf19a7ab3ca2f21945cec956f7eae6",
       "id": "tax.us.2025.rule.form2441.line31",
       "version": "v1"
     },
@@ -6911,7 +6916,7 @@
       "version": "v1"
     },
     {
-      "checksum": "da1e3325f39cdbc9133272bebdcde1f4ec053da5c3f0a58e868ccaed52e14811",
+      "checksum": "ea725c7e5ab58e7dae83f16caad69f34a00943392bdd28d111c294be24f2c16c",
       "id": "tax.us.2025.rule.form6251.line2g-private-activity-bonds",
       "version": "v1"
     },
@@ -7051,7 +7056,7 @@
       "version": "v1"
     },
     {
-      "checksum": "aea81b5f31eb059e57a8506584e9711f2fcffcf451153ef43c892e9951f172dc",
+      "checksum": "3e74c6535fc9e4eefa0d8e58e6e2dc9b33ef86d4fec8d90c0c65e2a96b2ec45c",
       "id": "tax.us.2025.rule.form8863.student.help-before-the-choice",
       "version": "v1"
     },
@@ -8166,7 +8171,7 @@
       "version": "v1"
     },
     {
-      "checksum": "426c55c2610c5d075777ce8a6b632836a9bf2f53fb0c2dee3038f41c3a513d64",
+      "checksum": "65393db908a60725292ff1b62abef2d2afa1482651cf7efefc725b399b968def",
       "id": "tax.us.2025.rule.schedule1-line13",
       "version": "v1"
     },
@@ -9563,7 +9568,7 @@
   ],
   "packages": [
     {
-      "checksum": "cb60b5e549c337d821b23f67bd5277787cb9f2fd3832acb2bac02ecf874a10f3",
+      "checksum": "06f18464207e3018395c02eb5fbc83effefab3a414c2d82f3c3370d4c575ec84",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.form8863-student-other-tax-free-help",
-  "question": "How much of this student's tuition and required fees was paid with other tax-free help that you have not counted as scholarships or grants? Count a 529 plan or Coverdell account you are not paying tax on, an employer's help, and veterans' benefits. Enter $0 if none.",
+  "question": "How much of this student's tuition and required fees was paid with other tax-free help that you have not counted as scholarships or grants? Count a 529 plan or Coverdell account you are not paying tax on, an employer's help, and veterans' benefits. It can't be more than the tuition and required fees. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }
