@@ -778,9 +778,9 @@ class TestL11MeasuredDisagreements(Track0Base):
     docstring, what the prior measured disagreement was and why the new
     verdict is correct - the compatibility-matrix record for both.
 
-    `packages/tax/coverage.py` and `packages/tax/ssa_benefits.py` are
-    called exactly as production calls them (the latter via its repaired
-    signature).
+    `packages/tax/coverage.py` is called exactly as production calls it.
+    The boundary for Form SSA-1099 is now a rule, which reads only what is
+    current.
     """
 
     # A source-amount fact type that is *not* a source-family member, so a
@@ -845,114 +845,6 @@ class TestL11MeasuredDisagreements(Track0Base):
             [],
             "repair regression: coverage.untranslated_source_findings still "
             "reads the retracted answer as current",
-        )
-
-    def test_ssa_fail_open_is_closed(self) -> None:
-        """Repair of the fail-open Track 0 measured (formerly
-        ``test_ssa_validate_projected_source_boundary_disagrees``, "MEASURED
-        DISAGREEMENT (not repaired)").
-
-        `packages/tax/ssa_benefits.py::validate_projected_source_boundary`
-        used to be called in production as
-        ``validate_projected_source_boundary(state.findings.values(),
-        state.withdrawn_fact_ids)`` (packages/derivation/live.py) - a
-        signature with **no channel for retraction, entity supersession, or
-        migration supersession at all**. The repair (substrate unit,
-        ADR-0073 Decision 5) changed the signature: the second parameter is
-        now required and is ``compute_currency(state).current_finding_ids``
-        - the single current-standing path every other kernel reader
-        already uses - not a withdrawn-fact-id set.
-
-        This test calls the function exactly as the repaired production
-        call site does. It fails if the old signature (or the old
-        withdrawn-fact-id-only body, called with this same
-        ``current_finding_ids`` argument) is restored: a fact-id set and a
-        finding-id set never collide as strings, so an old body checking
-        ``fact_id in withdrawn`` against a finding-id argument would find
-        no match, exclude nothing, and wrongly accept the retracted case
-        below.
-        """
-        from packages.kernel.facts import fact_id_for
-        from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
-        from packages.tax.ssa_benefits import (
-            SsaBenefitsError,
-            validate_projected_source_boundary,
-        )
-
-        registry = tax_registry()
-        content = Path(TAX_CONTENT_DIR)
-        ssa_bundle = json.loads((content / "ssa1099.bundle.v2.json").read_text("utf-8"))
-        filing_bundle = next(
-            json.loads(path.read_text("utf-8"))
-            for path in sorted(content.glob("*.json"))
-            if (lambda d: isinstance(d, dict)
-                and str(d.get("schema", "")).startswith("bundle")
-                and any(ft["id"] == "tax.us.2025.filing-status" for ft in d.get("fact_types", [])))(
-                    json.loads(path.read_text("utf-8")))
-        )
-        statement = "demo-ssa-statement-4"
-        suffix = f"statement={statement},tax-year=2025"
-
-        def ssa(finding_id: str, box: str, value: Any) -> dict[str, Any]:
-            return {"schema": "finding.v1", "id": finding_id,
-                    "fact_id": f"tax.us.2025.ssa1099.{box}|{suffix}",
-                    "value": value, "basis": "attested", "evidence_ids": []}
-
-        family = {"id": "tax.us.2025.ssa1099.benefits", "version": "v1"}
-        scope = {"tax-year": "2025"}
-        filing_fact = fact_id_for("tax.us.2025.filing-status", (("tax-year", "2025"),))
-        acts = [
-            act(0, "bundle-adoption", {"bundle": ssa_bundle}),
-            act(1, "bundle-adoption", {"bundle": filing_bundle}),
-            act(2, "entity-introduced", {"entity": {
-                "schema": "entity.v1", "id": statement,
-                "kind": "tax.us.ssa1099-statement", "label": "Demo SSA statement"}}),
-            act(3, "assertion", {"finding": {
-                "schema": "finding.v1", "id": "demo-filing-status",
-                "fact_id": filing_fact, "value": "married_filing_jointly",
-                "basis": "attested", "evidence_ids": []}}),
-            act(4, "assertion", {"finding": ssa("demo-ssa4-b3", "box3-benefits-paid", 1000)}),
-            act(5, "assertion", {"finding": ssa("demo-ssa4-b4", "box4-repayment", 0)}),
-            act(6, "assertion", {"finding": ssa("demo-ssa4-b6", "box6-withholding", 0)}),
-            act(7, "assertion", {"finding": ssa("demo-ssa4-recip", "recipient", "spouse")}),
-            act(8, "assertion", {"finding": ssa("demo-ssa4-kind", "statement-kind", "ssa-1099")}),
-            act(9, "assertion", {"finding": ssa("demo-ssa4-lump", "lump-sum-election", False)}),
-            act(10, "horizon-genesis", {"family": family, "scope": scope, "horizon_id": "demo-ssa4-h0"}),
-            act(11, "member-transition", {
-                "family": family, "scope": scope,
-                "member": {"action": "assert", "finding": ssa("demo-ssa4-b5", "box5-net-benefits", 1000)},
-                "successor": {"id": "demo-ssa4-h1", "predecessor": "demo-ssa4-h0"}}),
-        ]
-
-        def verdict(sequence: list[dict[str, Any]]) -> str:
-            state = project(tuple(sequence), registry)
-            currency = compute_currency(state)
-            try:
-                validate_projected_source_boundary(
-                    state.findings.values(), currency.current_finding_ids
-                )
-            except SsaBenefitsError:
-                return "refuses"
-            return "accepts"
-
-        self.assertEqual(verdict(acts), "accepts")
-
-        # The T0-B path is refused by the sixth refusal, so it cannot reach
-        # this boundary at all. Asserted, not assumed.
-        with self.assertRaises(FindingModelError):
-            project(tuple(acts + [retraction(12, "demo-ssa4-b4")]), registry)
-
-        # The surviving path: filing status participates in no declared
-        # relation, so retracting it is admitted.
-        retracted = acts + [retraction(12, "demo-filing-status")]
-        state = project(tuple(retracted), registry)
-        self.assertEqual(state.retracted_finding_ids, frozenset({"demo-filing-status"}))
-        self.assertIs(_current_value_for_fact(state, filing_fact), _NO_CURRENT_VALUE)
-        self.assertEqual(
-            verdict(retracted),
-            "refuses",
-            "fail-open regression: production admits a spouse-recipient SSA "
-            "statement whose married-filing-jointly authority was retracted",
         )
 
     def test_measured_scope_of_the_source_amount_exposure(self) -> None:

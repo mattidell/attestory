@@ -2980,6 +2980,10 @@
     {
       "id": "tax.us.2025.input-question.f1098-box1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ssa1099-recipient",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -16191,9 +16195,39 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.form-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.forms-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.withholding-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.withholdings-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ssa1099-recipient",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "e1105efd46494c82f41fe9957650a74ae04e5a2c2e0110fe778f86df82e11907",
+  "package_checksum": "4d75843ca4d6e94d7556f82f53c88daa0486b8ca0479f84a3ff8edac43ed4425",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

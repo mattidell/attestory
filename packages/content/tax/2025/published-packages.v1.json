@@ -3721,13 +3721,18 @@
       "version": "v1"
     },
     {
-      "checksum": "c0d8ccda41e5a1de02a34f8dacc4243a2f2362b31e1cc6a39bef12612d554bb7",
+      "checksum": "b578b1cba7ab4d99dc24644442c129de531d5c193266d851be40802be4d13b8c",
       "id": "tax.us.2025.input-question.ssa1099-box5",
       "version": "v1"
     },
     {
       "checksum": "6a95c123cc541cc2a1a5d15b5e7e1f334cc3ba572341b0b29c2cd2eef71ca388",
       "id": "tax.us.2025.input-question.ssa1099-box6",
+      "version": "v1"
+    },
+    {
+      "checksum": "c06611bbe59b9f61271b904766367abe565bbc5411fae0de0a82e28aa2b2b944",
+      "id": "tax.us.2025.input-question.ssa1099-recipient",
       "version": "v1"
     },
     {
@@ -8921,18 +8926,38 @@
       "version": "v5"
     },
     {
-      "checksum": "f6027bf647d8d1efdbd25f32df20e5028b307f56ee1b9dcf04ad65d72a86aa37",
+      "checksum": "506afafe4cb5bf32c7897537e9442c6cca7d9b12ec8da94d47cea59618631bb2",
       "id": "tax.us.2025.rule.ssa1099-b6-subtotal",
       "version": "v2"
     },
     {
-      "checksum": "bba0f9c5bde4e374146dc818d10458a8b0d6266ac8e92042abc9a859585e5f7a",
+      "checksum": "62c61cc1204259f0eb819617ac150e614e9783960b19985f5435eb5956b58a6d",
       "id": "tax.us.2025.rule.ssa1099-benefits-subtotal",
       "version": "v1"
     },
     {
       "checksum": "cf0325ae8740a9b9c99b9733333b634e8f853081062f592aefaebc0b37c4c29e",
       "id": "tax.us.2025.rule.ssa1099.boxes-on-forms",
+      "version": "v1"
+    },
+    {
+      "checksum": "3e568f1851133fb4d0c054b9b4644dacd68d4bb0fafab7092458c58583fc480e",
+      "id": "tax.us.2025.rule.ssa1099.form-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "733a9207fbcd3f1ae11f19864099f94dfc82ff67cdd10bc3344f31c1fff4e063",
+      "id": "tax.us.2025.rule.ssa1099.forms-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "4f668b75246f34301b1fb48648f3ddaaf4340c9da5a0afa9a4d78a003c0327bb",
+      "id": "tax.us.2025.rule.ssa1099.withholding-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "a48f4d1a805b1c285caf00d9032209ee57cbb2a5880ba4dedc6e9ea6f4fe6c0d",
+      "id": "tax.us.2025.rule.ssa1099.withholdings-in-order",
       "version": "v1"
     },
     {
@@ -9703,7 +9728,7 @@
   ],
   "packages": [
     {
-      "checksum": "e1105efd46494c82f41fe9957650a74ae04e5a2c2e0110fe778f86df82e11907",
+      "checksum": "4d75843ca4d6e94d7556f82f53c88daa0486b8ca0479f84a3ff8edac43ed4425",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
