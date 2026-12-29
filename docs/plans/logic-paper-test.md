@@ -2149,7 +2149,7 @@ Each item is its own reviewed change, and each gets a logic review.
   - A share worked out from the interest is a guess when the interest is cut for another reason than
     the loan's size, such as someone else paying part of it. *Kept:* the person's own amount comes
     first, and Schedule A shows how much was left out.
-  - *Planned:* property tax in box 10 has the same gap. The person lists it again.
+  - Property tax in box 10 is different. The app doesn't record that box, so it is entered once.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
