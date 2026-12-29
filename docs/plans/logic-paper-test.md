@@ -1335,8 +1335,8 @@ Each item is its own reviewed change, and each gets a logic review.
        of it could be claimed without Form 1116. The app doesn't do that.
      - *Planned:* the most the credit can be is the tax on line 16 plus premium tax credit to pay
        back (Schedule 2, line 1a), which the app doesn't work out.
-     - *Planned:* the same foreign tax can be listed on Schedule A and claimed as a credit. The
-       question says it can't be both, and nothing checks it.
+     - *Fixed* below: the same foreign tax could be listed on Schedule A and claimed as a credit. The
+       question said it can't be both, and nothing checked it.
    - *Lived apart all year. Built.* Someone married filing separately with a child is asked whether
      they lived apart for the last six months of 2025, for the earned income credit. If they already
      said they lived apart all year, that is a yes, so the app no longer asks. If they say yes to the
@@ -1406,6 +1406,39 @@ Each item is its own reviewed change, and each gets a logic review.
        Knowing that takes answers about support and living parents, which are asked only once a
        student is listed. One question about the list is fewer.
      - A scholarship can leave no costs to claim. The app can't tell until the student is listed.
+   - *Foreign tax once. Built.* Someone who claims the foreign tax credit can't deduct foreign income
+     tax on Schedule A as well. The app allowed both, because "another tax" covered foreign income tax
+     and taxes that have nothing to do with the credit. Foreign income tax is now a kind of its own.
+     It is deducted only when no foreign tax is claimed as a credit.
+     Decided provisionally:
+     - The rule covers all foreign income tax for the year that could be credited, not just the tax on
+       the forms. Tax that can't be, such as tax withheld on shares held too short a time, could still
+       be deducted beside the credit. The app doesn't work that out, and doesn't ask.
+     - The person has already chosen the credit, so the deduction is $0 without a further question.
+       Choosing not to claim it brings the deduction back.
+     - A listed foreign tax waits for that choice only when a form shows foreign tax and the
+       deductions, before any limit, come to more than the standard deduction. After limits the choice
+       can still turn out not to matter.
+     - A listed foreign tax larger than the forms show means tax that no form shows. With the credit
+       claimed, or with the standard deduction, the app no longer assumes there is none, and asks.
+     - When no form shows any and Schedule A is used, listing foreign tax settles that it is deducted
+       and not credited. If the person says there is some that no form shows, they still choose.
+     - An explicit "no other foreign tax" is taken as it is, even beside a larger listed amount.
+     - The person gives one amount for the deductions on Form 8960. It counted even when Schedule A
+       no longer deducted that much, or wasn't used. Now it is limited to what Schedule A deducts that could
+       go with investment income, and is $0 with the standard deduction. That is every kind but
+       medical costs, sales tax, mortgage interest and points, gifts and casualty losses. The question
+       left out property tax, which counts too. The page doesn't say when less than the amount given
+       counts.
+     - "Real estate tax" says state and local. Foreign real estate tax can't be deducted, unless the
+       property is held to make income. Then it goes under another tax.
+     - *Planned:* the limit on state and local taxes doesn't apply to tax on property held to make
+       income (26 USC 164(b)(6)). The app limits it with the rest, here and on Schedule A.
+     - *Planned:* someone who goes without the credit and itemizes lists the foreign tax on their
+       forms again. The app already has it.
+     - *Planned:* the page should say that a listed foreign tax was left out because of the credit.
+     - *Planned:* the deductions for tips and overtime can be more than the person's pay. The questions
+       say what counts, and nothing checks.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1601,8 +1634,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - Income left out on Form 2555 is added back for the net investment income tax. The app
     doesn't know that amount, so the tax can be too low. *Provisional.*
   - What Form 8960 subtracts was asked for by its line number. *Fixed:* the question asks
-    about amounts deducted on Schedule A. With the standard deduction it is always $0,
-    which the app could work out. *Planned.*
+    about amounts deducted on Schedule A. With the standard deduction it is always $0.
+    *Fixed:* the app works that out.
 - **Step 6, tips, overtime and car loan interest.** Each amount was entered below and
   above its limit, and with income on both sides of its threshold, across the five filing
   statuses.
@@ -1968,6 +2001,13 @@ Each item is its own reviewed change, and each gets a logic review.
   students against an assumption about the person who files. This one uses the answers about the
   person against an assumption about the list. When one fact makes an assumption unlikely, check
   the pair the other way round too.
+- **Step 6, foreign tax once.** A question can state a rule that nothing applies. This one said "you
+  can't do both", and both were counted. Look for other questions that say what isn't allowed, and
+  check that a rule says it too. The kind called "another tax" is why it could not: a catch-all
+  that holds something with its own rule hides it. The review found the same on Form 8960, whose
+  question says to enter $0 with the standard deduction. A test of the first draft also took a
+  contradiction between two answers as the expected result. Read a test's inputs as a person's
+  record, and ask whether they could all be true.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

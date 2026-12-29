@@ -89,7 +89,7 @@
           "members": [
             {
               "op": "ref",
-              "name": "tax.us.2025.form8960.deductions"
+              "name": "tax.us.2025.form8960.deductions-allowed"
             }
           ]
         }
@@ -132,7 +132,7 @@
                   },
                   "right": {
                     "op": "ref",
-                    "name": "tax.us.2025.form8960.deductions"
+                    "name": "tax.us.2025.form8960.deductions-allowed"
                   }
                 },
                 "right": {
@@ -172,7 +172,7 @@
                 },
                 "right": {
                   "op": "ref",
-                  "name": "tax.us.2025.form8960.deductions"
+                  "name": "tax.us.2025.form8960.deductions-allowed"
                 }
               },
               "else": {
@@ -220,5 +220,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 2, line 12 (Form 8960): 3.8% of the smaller of net investment income and the part of adjusted gross income over the limit for the filing status. Investment income is Form 1040 lines 2b, 3b and 7a, less the deductions on Form 8960."
+  "notes": "Schedule 2, line 12 (Form 8960): 3.8% of the smaller of net investment income and the part of adjusted gross income over the limit for the filing status. Investment income is Form 1040 lines 2b, 3b and 7a, less the deductions on Form 8960, up to what Schedule A deducts."
 }

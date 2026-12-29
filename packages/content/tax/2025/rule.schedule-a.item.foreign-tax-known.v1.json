@@ -1,0 +1,58 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule-a.item.foreign-tax-known",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.schedule-a.item.amount",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "shared_key_count",
+            "fact_type": "tax.us.2025.schedule-a.item.kind",
+            "key": "deduction"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.item.foreign-tax-listed"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule-a.item.foreign-tax-listed"
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.schedule-a.item.foreign-tax-known",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "One listed deduction's amount if it is known to be foreign income tax. It is only evidence, so a deduction with no kind yet counts as $0 and nothing waits for it."
+}
