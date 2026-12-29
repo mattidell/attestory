@@ -163,12 +163,14 @@ def test_readers_require_every_effective_symbol() -> None:
     assert total["publishes"] == adjustments.TOTAL
     # The self-employment deductions follow from having no self-employment, share or farm.
     follows_from = {PART1_EFFECTIVE[i] for i in (1, 3, 4)}
-    assert {*ADJUST_EFFECTIVE, *follows_from} <= set(total["requires"])
+    before_ira = json.loads((CONTENT / "rule.schedule1-adjustments-before-ira.v1.json").read_text())
+    assert before_ira["publishes"] in total["requires"]
+    assert {*ADJUST_EFFECTIVE, *follows_from} <= set(before_ira["requires"])
     assert adjustments.TOTAL in line26["requires"]
     assert {answer["symbol"] for answer in attachment["completeness"]["required_answers"]} >= set(PART1_EFFECTIVE)
     assert adjustments.TOTAL in _requires(sli)
     ssbw_names = {member["name"] for arg in ssbw["when"]["args"] if arg.get("op") == "conditional_dependency_set" for member in arg["members"]}
     assert adjustments.TOTAL in ssbw_names
     raw = {name[: -len("-effective")] for name in (*REFUND_EFFECTIVE, *PART1_EFFECTIVE, *ADJUST_EFFECTIVE)}
-    for reader in (line1, line10, total, line26, sli, ssbw):
+    for reader in (line1, line10, before_ira, total, line26, sli, ssbw):
         assert raw.isdisjoint(_requires(reader) | set(reader.get("requires") or []))

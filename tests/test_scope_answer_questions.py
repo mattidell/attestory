@@ -234,7 +234,7 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
         got = lines_with(loaded("withhold:base:filing-status"))
-        self.assertEqual(len(got), 53)
+        self.assertEqual(len(got), 54)
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_names_both(self) -> None:

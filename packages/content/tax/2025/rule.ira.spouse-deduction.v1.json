@@ -1,0 +1,1145 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ira.spouse-deduction",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status",
+    "tax.us.2025.ira.spouse-contributions"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "filing_status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "value": "married_filing_jointly"
+        }
+      },
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ira.spouse-contributions"
+        },
+        "right": 0
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "conditional_dependency_set",
+      "condition": true,
+      "members": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.ira.spouse-fifty"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.ira.income-before-benefits"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.social-security.line6a"
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ira.spouse-contributions"
+        },
+        "right": 8000
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.ira.spouse-contributions"
+        ]
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.spouse-contributions"
+              },
+              "right": 7000
+            },
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.spouse-fifty"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.spouse-fifty"
+                  },
+                  "right": 2
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.birth-date.spouse"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-contributions"
+                },
+                "right": 7000
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-fifty"
+                },
+                "right": 0
+              }
+            ]
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.ira.spouse-contributions"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lte",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.income-before-benefits"
+                  },
+                  {
+                    "op": "multiply",
+                    "left": "0.85",
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.social-security.line6a"
+                    }
+                  }
+                ]
+              },
+              "right": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                }
+              }
+            },
+            "then": {
+              "op": "ref",
+              "name": "tax.us.2025.ira.spouse-contributions"
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.spouse-covered-at-work"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.spouse-covered-at-work"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.ira.spouse-covered-at-work",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lte",
+                  "left": {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.income-before-benefits"
+                      },
+                      {
+                        "op": "multiply",
+                        "left": "0.85",
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.social-security.line6a"
+                        }
+                      }
+                    ]
+                  },
+                  "right": {
+                    "op": "parameter",
+                    "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+                    "key": {
+                      "op": "ref",
+                      "name": "filing_status"
+                    }
+                  }
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-contributions"
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "compare",
+                    "cmp": "gte",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.income-before-benefits"
+                    },
+                    "right": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          }
+                        },
+                        {
+                          "op": "parameter",
+                          "parameter_id": "tax.us.2025.parameter.ira-phaseout-range-2025",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "then": 0,
+                  "else": {
+                    "op": "choose",
+                    "when": {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.social-security.line6a"
+                      },
+                      "right": 0
+                    },
+                    "then": -1,
+                    "else": {
+                      "op": "choose",
+                      "when": {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "conditional_dependency_set",
+                            "condition": true,
+                            "members": [
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.ira.spouse-fifty"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.ira.spouse-fifty"
+                            },
+                            "right": 2
+                          }
+                        ]
+                      },
+                      "then": {
+                        "op": "block",
+                        "code": "DEPENDENCY_ABSENT",
+                        "missing": [
+                          "tax.us.2025.birth-date.spouse"
+                        ]
+                      },
+                      "else": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.spouse-contributions"
+                          },
+                          "right": {
+                            "op": "choose",
+                            "when": {
+                              "op": "compare",
+                              "cmp": "lt",
+                              "left": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "choose",
+                                  "when": {
+                                    "op": "compare",
+                                    "cmp": "eq",
+                                    "left": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.ira.spouse-fifty"
+                                    },
+                                    "right": 1
+                                  },
+                                  "then": 8000,
+                                  "else": 7000
+                                },
+                                "right": {
+                                  "op": "multiply",
+                                  "left": {
+                                    "op": "divide",
+                                    "left": {
+                                      "op": "multiply",
+                                      "left": {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.ira.income-before-benefits"
+                                        },
+                                        "right": {
+                                          "op": "parameter",
+                                          "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+                                          "key": {
+                                            "op": "ref",
+                                            "name": "filing_status"
+                                          }
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "choose",
+                                        "when": {
+                                          "op": "compare",
+                                          "cmp": "eq",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.ira.spouse-fifty"
+                                          },
+                                          "right": 1
+                                        },
+                                        "then": 8000,
+                                        "else": 7000
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "multiply",
+                                      "left": {
+                                        "op": "parameter",
+                                        "parameter_id": "tax.us.2025.parameter.ira-phaseout-range-2025",
+                                        "key": {
+                                          "op": "ref",
+                                          "name": "filing_status"
+                                        }
+                                      },
+                                      "right": 10
+                                    },
+                                    "rounding": "down",
+                                    "min_decimal_places": 0
+                                  },
+                                  "right": 10
+                                }
+                              },
+                              "right": 200
+                            },
+                            "then": 200,
+                            "else": {
+                              "op": "subtract",
+                              "left": {
+                                "op": "choose",
+                                "when": {
+                                  "op": "compare",
+                                  "cmp": "eq",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.ira.spouse-fifty"
+                                  },
+                                  "right": 1
+                                },
+                                "then": 8000,
+                                "else": 7000
+                              },
+                              "right": {
+                                "op": "multiply",
+                                "left": {
+                                  "op": "divide",
+                                  "left": {
+                                    "op": "multiply",
+                                    "left": {
+                                      "op": "subtract",
+                                      "left": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.ira.income-before-benefits"
+                                      },
+                                      "right": {
+                                        "op": "parameter",
+                                        "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+                                        "key": {
+                                          "op": "ref",
+                                          "name": "filing_status"
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "choose",
+                                      "when": {
+                                        "op": "compare",
+                                        "cmp": "eq",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.ira.spouse-fifty"
+                                        },
+                                        "right": 1
+                                      },
+                                      "then": 8000,
+                                      "else": 7000
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "multiply",
+                                    "left": {
+                                      "op": "parameter",
+                                      "parameter_id": "tax.us.2025.parameter.ira-phaseout-range-2025",
+                                      "key": {
+                                        "op": "ref",
+                                        "name": "filing_status"
+                                      }
+                                    },
+                                    "right": 10
+                                  },
+                                  "rounding": "down",
+                                  "min_decimal_places": 0
+                                },
+                                "right": 10
+                              }
+                            }
+                          }
+                        },
+                        "then": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.spouse-contributions"
+                        },
+                        "else": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "subtract",
+                              "left": {
+                                "op": "choose",
+                                "when": {
+                                  "op": "compare",
+                                  "cmp": "eq",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.ira.spouse-fifty"
+                                  },
+                                  "right": 1
+                                },
+                                "then": 8000,
+                                "else": 7000
+                              },
+                              "right": {
+                                "op": "multiply",
+                                "left": {
+                                  "op": "divide",
+                                  "left": {
+                                    "op": "multiply",
+                                    "left": {
+                                      "op": "subtract",
+                                      "left": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.ira.income-before-benefits"
+                                      },
+                                      "right": {
+                                        "op": "parameter",
+                                        "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+                                        "key": {
+                                          "op": "ref",
+                                          "name": "filing_status"
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "choose",
+                                      "when": {
+                                        "op": "compare",
+                                        "cmp": "eq",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.ira.spouse-fifty"
+                                        },
+                                        "right": 1
+                                      },
+                                      "then": 8000,
+                                      "else": 7000
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "multiply",
+                                    "left": {
+                                      "op": "parameter",
+                                      "parameter_id": "tax.us.2025.parameter.ira-phaseout-range-2025",
+                                      "key": {
+                                        "op": "ref",
+                                        "name": "filing_status"
+                                      }
+                                    },
+                                    "right": 10
+                                  },
+                                  "rounding": "down",
+                                  "min_decimal_places": 0
+                                },
+                                "right": 10
+                              }
+                            },
+                            "right": 200
+                          },
+                          "then": 200,
+                          "else": {
+                            "op": "subtract",
+                            "left": {
+                              "op": "choose",
+                              "when": {
+                                "op": "compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.ira.spouse-fifty"
+                                },
+                                "right": 1
+                              },
+                              "then": 8000,
+                              "else": 7000
+                            },
+                            "right": {
+                              "op": "multiply",
+                              "left": {
+                                "op": "divide",
+                                "left": {
+                                  "op": "multiply",
+                                  "left": {
+                                    "op": "subtract",
+                                    "left": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.ira.income-before-benefits"
+                                    },
+                                    "right": {
+                                      "op": "parameter",
+                                      "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+                                      "key": {
+                                        "op": "ref",
+                                        "name": "filing_status"
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "choose",
+                                    "when": {
+                                      "op": "compare",
+                                      "cmp": "eq",
+                                      "left": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.ira.spouse-fifty"
+                                      },
+                                      "right": 1
+                                    },
+                                    "then": 8000,
+                                    "else": 7000
+                                  }
+                                },
+                                "right": {
+                                  "op": "multiply",
+                                  "left": {
+                                    "op": "parameter",
+                                    "parameter_id": "tax.us.2025.parameter.ira-phaseout-range-2025",
+                                    "key": {
+                                      "op": "ref",
+                                      "name": "filing_status"
+                                    }
+                                  },
+                                  "right": 10
+                                },
+                                "rounding": "down",
+                                "min_decimal_places": 0
+                              },
+                              "right": 10
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lte",
+                  "left": {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.income-before-benefits"
+                      },
+                      {
+                        "op": "multiply",
+                        "left": "0.85",
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.social-security.line6a"
+                        }
+                      }
+                    ]
+                  },
+                  "right": {
+                    "op": "parameter",
+                    "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+                    "key": {
+                      "op": "ref",
+                      "name": "filing_status"
+                    }
+                  }
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-contributions"
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.taxpayer-covered-at-work"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.taxpayer-covered-at-work"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.ira.taxpayer-covered-at-work",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
+                      }
+                    ]
+                  },
+                  "then": {
+                    "op": "choose",
+                    "when": {
+                      "op": "compare",
+                      "cmp": "lte",
+                      "left": {
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.income-before-benefits"
+                          },
+                          {
+                            "op": "multiply",
+                            "left": "0.85",
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.social-security.line6a"
+                            }
+                          }
+                        ]
+                      },
+                      "right": {
+                        "op": "parameter",
+                        "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+                        "key": {
+                          "op": "ref",
+                          "name": "filing_status"
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.spouse-contributions"
+                    },
+                    "else": {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "gte",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.income-before-benefits"
+                        },
+                        "right": {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "parameter",
+                              "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+                              "key": {
+                                "op": "ref",
+                                "name": "filing_status"
+                              }
+                            },
+                            10000
+                          ]
+                        }
+                      },
+                      "then": 0,
+                      "else": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "gt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.social-security.line6a"
+                          },
+                          "right": 0
+                        },
+                        "then": -1,
+                        "else": {
+                          "op": "choose",
+                          "when": {
+                            "op": "all",
+                            "args": [
+                              {
+                                "op": "conditional_dependency_set",
+                                "condition": true,
+                                "members": [
+                                  {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.ira.spouse-fifty"
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.ira.spouse-fifty"
+                                },
+                                "right": 2
+                              }
+                            ]
+                          },
+                          "then": {
+                            "op": "block",
+                            "code": "DEPENDENCY_ABSENT",
+                            "missing": [
+                              "tax.us.2025.birth-date.spouse"
+                            ]
+                          },
+                          "else": {
+                            "op": "choose",
+                            "when": {
+                              "op": "compare",
+                              "cmp": "lt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.ira.spouse-contributions"
+                              },
+                              "right": {
+                                "op": "choose",
+                                "when": {
+                                  "op": "compare",
+                                  "cmp": "lt",
+                                  "left": {
+                                    "op": "subtract",
+                                    "left": {
+                                      "op": "choose",
+                                      "when": {
+                                        "op": "compare",
+                                        "cmp": "eq",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.ira.spouse-fifty"
+                                        },
+                                        "right": 1
+                                      },
+                                      "then": 8000,
+                                      "else": 7000
+                                    },
+                                    "right": {
+                                      "op": "multiply",
+                                      "left": {
+                                        "op": "divide",
+                                        "left": {
+                                          "op": "multiply",
+                                          "left": {
+                                            "op": "subtract",
+                                            "left": {
+                                              "op": "ref",
+                                              "name": "tax.us.2025.ira.income-before-benefits"
+                                            },
+                                            "right": {
+                                              "op": "parameter",
+                                              "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+                                              "key": {
+                                                "op": "ref",
+                                                "name": "filing_status"
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "choose",
+                                            "when": {
+                                              "op": "compare",
+                                              "cmp": "eq",
+                                              "left": {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.ira.spouse-fifty"
+                                              },
+                                              "right": 1
+                                            },
+                                            "then": 8000,
+                                            "else": 7000
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "multiply",
+                                          "left": 10000,
+                                          "right": 10
+                                        },
+                                        "rounding": "down",
+                                        "min_decimal_places": 0
+                                      },
+                                      "right": 10
+                                    }
+                                  },
+                                  "right": 200
+                                },
+                                "then": 200,
+                                "else": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "choose",
+                                    "when": {
+                                      "op": "compare",
+                                      "cmp": "eq",
+                                      "left": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.ira.spouse-fifty"
+                                      },
+                                      "right": 1
+                                    },
+                                    "then": 8000,
+                                    "else": 7000
+                                  },
+                                  "right": {
+                                    "op": "multiply",
+                                    "left": {
+                                      "op": "divide",
+                                      "left": {
+                                        "op": "multiply",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.ira.income-before-benefits"
+                                          },
+                                          "right": {
+                                            "op": "parameter",
+                                            "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+                                            "key": {
+                                              "op": "ref",
+                                              "name": "filing_status"
+                                            }
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "choose",
+                                          "when": {
+                                            "op": "compare",
+                                            "cmp": "eq",
+                                            "left": {
+                                              "op": "ref",
+                                              "name": "tax.us.2025.ira.spouse-fifty"
+                                            },
+                                            "right": 1
+                                          },
+                                          "then": 8000,
+                                          "else": 7000
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "multiply",
+                                        "left": 10000,
+                                        "right": 10
+                                      },
+                                      "rounding": "down",
+                                      "min_decimal_places": 0
+                                    },
+                                    "right": 10
+                                  }
+                                }
+                              }
+                            },
+                            "then": {
+                              "op": "ref",
+                              "name": "tax.us.2025.ira.spouse-contributions"
+                            },
+                            "else": {
+                              "op": "choose",
+                              "when": {
+                                "op": "compare",
+                                "cmp": "lt",
+                                "left": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "choose",
+                                    "when": {
+                                      "op": "compare",
+                                      "cmp": "eq",
+                                      "left": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.ira.spouse-fifty"
+                                      },
+                                      "right": 1
+                                    },
+                                    "then": 8000,
+                                    "else": 7000
+                                  },
+                                  "right": {
+                                    "op": "multiply",
+                                    "left": {
+                                      "op": "divide",
+                                      "left": {
+                                        "op": "multiply",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.ira.income-before-benefits"
+                                          },
+                                          "right": {
+                                            "op": "parameter",
+                                            "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+                                            "key": {
+                                              "op": "ref",
+                                              "name": "filing_status"
+                                            }
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "choose",
+                                          "when": {
+                                            "op": "compare",
+                                            "cmp": "eq",
+                                            "left": {
+                                              "op": "ref",
+                                              "name": "tax.us.2025.ira.spouse-fifty"
+                                            },
+                                            "right": 1
+                                          },
+                                          "then": 8000,
+                                          "else": 7000
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "multiply",
+                                        "left": 10000,
+                                        "right": 10
+                                      },
+                                      "rounding": "down",
+                                      "min_decimal_places": 0
+                                    },
+                                    "right": 10
+                                  }
+                                },
+                                "right": 200
+                              },
+                              "then": 200,
+                              "else": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "choose",
+                                  "when": {
+                                    "op": "compare",
+                                    "cmp": "eq",
+                                    "left": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.ira.spouse-fifty"
+                                    },
+                                    "right": 1
+                                  },
+                                  "then": 8000,
+                                  "else": 7000
+                                },
+                                "right": {
+                                  "op": "multiply",
+                                  "left": {
+                                    "op": "divide",
+                                    "left": {
+                                      "op": "multiply",
+                                      "left": {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.ira.income-before-benefits"
+                                        },
+                                        "right": {
+                                          "op": "parameter",
+                                          "parameter_id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+                                          "key": {
+                                            "op": "ref",
+                                            "name": "filing_status"
+                                          }
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "choose",
+                                        "when": {
+                                          "op": "compare",
+                                          "cmp": "eq",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.ira.spouse-fifty"
+                                          },
+                                          "right": 1
+                                        },
+                                        "then": 8000,
+                                        "else": 7000
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "multiply",
+                                      "left": 10000,
+                                      "right": 10
+                                    },
+                                    "rounding": "down",
+                                    "min_decimal_places": 0
+                                  },
+                                  "right": 10
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.spouse-contributions"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.ira.spouse-deduction",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status",
+      "tax.us.2025.ira.spouse-contributions"
+    ]
+  },
+  "citations": [],
+  "notes": "IRA Deduction Worksheet, line 12, for the spouse on a joint return: what was put into a traditional IRA, up to the limit for income when a retirement plan at work covers either spouse. A plan is asked about only when income is high enough for it to matter. More than the most allowed for the year waits. -1 when Social Security benefits and the deduction depend on each other, which needs Publication 590-A."
+}

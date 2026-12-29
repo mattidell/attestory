@@ -34,7 +34,7 @@ PROVED = ("no-traditional-ira-deduction", *SHARED)
 DEFAULTED = PLAIN + PROVED
 ALL = DEFAULTED + (ELECTION,)
 PROOFS = {
-    "no-traditional-ira-deduction": ("schedule1-adjustments.ira-deduction",),
+    "no-traditional-ira-deduction": ("ira.taxpayer-contributions",),
     "no-form-2555": ("eic.no-unsupported-situations",),
     "no-form-4563": ("ctc.no-puerto-rico-or-4563-exclusion",),
     "no-excluded-puerto-rico-income": ("ctc.no-puerto-rico-or-4563-exclusion",),
@@ -42,8 +42,8 @@ PROOFS = {
 
 
 def _proves(proof: str) -> Any:
-    """The recorded value that proves the answer: no IRA deduction is an amount of $0."""
-    return 0 if proof == "schedule1-adjustments.ira-deduction" else "yes"
+    """The recorded value that proves the answer: an IRA amount, whatever it is, since the deduction is worked out."""
+    return 0 if proof == "ira.taxpayer-contributions" else "yes"
 
 
 def _fact(token: str) -> str:
@@ -116,7 +116,7 @@ def _acts(
             "tax.us.2025.sch8812-line2b-questions.vocabulary",
             "sch8812-line2b-questions.bundle.v1.json",
         ))
-    if any(slug.startswith("schedule1-adjustments.") for slug in proofs):
+    if any(slug.startswith("ira.") for slug in proofs):
         extra_bundles.append((
             "tax.us.2025.schedule1-adjustments-scope.vocabulary",
             "schedule1-adjustments-scope.bundle.json",
@@ -140,8 +140,7 @@ def _slice() -> RuleSlice:
         P + f"rule.ss-benefits-scope.{ELECTION}-on-record",
         P + "rule.eic.no-unsupported-situations-current-yes",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
-        P + "rule.schedule1-adjustments.ira-deduction-entered-zero",
-        P + "rule.schedule1-adjustments.ira-deduction-above-zero",
+        P + "rule.ira.contributions-entered",
         P + "rule.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-no",
     }
@@ -354,8 +353,8 @@ def test_confirm_before_replacing_a_proving_answer(tmp_path: Path) -> None:
 
 
 @pytest.mark.live
-def test_a_zero_ira_deduction_is_changed_at_its_source(tmp_path: Path) -> None:
-    ira = P + "schedule1-adjustments.ira-deduction"
+def test_an_ira_amount_is_changed_at_its_source(tmp_path: Path) -> None:
+    ira = P + "ira.taxpayer-contributions"
     preview = _replace(tmp_path, ira, 0, "no-traditional-ira-deduction")
     assert preview["supersede"] == []
     [refused] = preview["not_retractable"]
@@ -365,7 +364,6 @@ def test_a_zero_ira_deduction_is_changed_at_its_source(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("token", "slug", "value"),
     [
-        ("no-traditional-ira-deduction", "schedule1-adjustments.ira-deduction", 2000),
         ("no-form-2555", "ctc.sch8812.no-form-2555-line45-or-line50-amount", "no"),
         ("no-form-4563", "ctc.no-puerto-rico-or-4563-exclusion", "no"),
         ("no-excluded-puerto-rico-income", "ctc.no-puerto-rico-or-4563-exclusion", "no"),

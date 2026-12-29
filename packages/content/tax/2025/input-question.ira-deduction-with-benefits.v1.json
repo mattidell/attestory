@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ira.deduction-with-benefits",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ira-deduction-with-benefits",
+  "question": "How much is your IRA deduction for 2025? You get Social Security benefits, and a retirement plan at work limits the deduction, so each amount depends on the other. Work it out with the worksheets in Appendix B of IRS Publication 590-A. On a joint return, add your spouse's.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

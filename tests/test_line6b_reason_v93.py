@@ -48,7 +48,7 @@ FACTS = (
     LIVING,
 )
 # The adjustments total reads this amount too, so line 6b asks for it as well when it is out.
-IRA = "schedule1-adjustments.ira-deduction"
+IRA = "ira.taxpayer-contributions"
 # Explicit answer -> the other answers whose "current yes" settles it when it is absent.
 PROVING = {
     "ss-benefits-scope.no-traditional-ira-deduction": (IRA,),

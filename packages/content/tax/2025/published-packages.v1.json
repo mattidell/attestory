@@ -3211,7 +3211,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a5e6d03dce5386667fd857e9f1889ad5982258f779e362df4007d50995aa5246",
+      "checksum": "3bc00ab05f677f60328a7f2300514fab766b413e304793a1f19c34ab2ebd6c96",
       "id": "tax.us.2025.input-question.form8880-spouse-contributions",
       "version": "v1"
     },
@@ -3221,7 +3221,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9dd0679d3f86450f2052d5cedf10934a289d9047e86bda431a517b6ead666edb",
+      "checksum": "c05707e8a9452fa4b20d101b058d77065e92d8950e499a38c806030fc63b4bf0",
       "id": "tax.us.2025.input-question.form8880-taxpayer-contributions",
       "version": "v1"
     },
@@ -3258,6 +3258,31 @@
     {
       "checksum": "b262fe2ab9a3b5bd0b333737d142ec63c8b53f8124faaa7d6786def3214a53af",
       "id": "tax.us.2025.input-question.income-exclusions-no-form-4563",
+      "version": "v1"
+    },
+    {
+      "checksum": "013b21288368191391232e164a1d5bd116717af353daa232a663176386b2ff00",
+      "id": "tax.us.2025.input-question.ira-deduction-with-benefits",
+      "version": "v1"
+    },
+    {
+      "checksum": "69176b661493c68b54a310986bace837ed230eafbade9df435a55c317a14b3a2",
+      "id": "tax.us.2025.input-question.ira-spouse-contributions",
+      "version": "v1"
+    },
+    {
+      "checksum": "c4b760abd41ec4d69d1d6fed0ca3394a6ee3a0cb4df08605693b78b604b4db9d",
+      "id": "tax.us.2025.input-question.ira-spouse-covered-at-work",
+      "version": "v1"
+    },
+    {
+      "checksum": "9b04427aaf5cf73587c0130af2d99302e774b53ae32ed212c3b3481afacad1ff",
+      "id": "tax.us.2025.input-question.ira-taxpayer-contributions",
+      "version": "v1"
+    },
+    {
+      "checksum": "7386252ff6144fe57b43477fecf3aee78734a3d614a600adba6b1c7ea120c894",
+      "id": "tax.us.2025.input-question.ira-taxpayer-covered-at-work",
       "version": "v1"
     },
     {
@@ -3493,11 +3518,6 @@
     {
       "checksum": "482672e3271f688f218f6fc6fe86a1da1a30628c7b9a4c07f5c8cd9e2de23e3f",
       "id": "tax.us.2025.input-question.schedule1-line14-armed-forces-moving-expenses",
-      "version": "v1"
-    },
-    {
-      "checksum": "1496ef0edab0d4c8a482b6ea1c99ca1c7695fa6b76ebd6f1e6075a2310ebb26b",
-      "id": "tax.us.2025.input-question.schedule1-line20-ira-deduction",
       "version": "v1"
     },
     {
@@ -4043,6 +4063,21 @@
     {
       "checksum": "de4459e343da26d64ec27f9190eee3aa7c2a9a80bac60778720805b404bb9358",
       "id": "tax.us.2025.parameter.form8880-tenth-up-to-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "a88831199c013e86e27e95b3a6b8ed59240e774f9f2b07274360c4d3512855d5",
+      "id": "tax.us.2025.parameter.ira-phaseout-range-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "6853745b5bd77afbb8b5a6b595be318a4a822ea62364c7978b2d55423c352474",
+      "id": "tax.us.2025.parameter.ira-phaseout-start-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "4e3ae85e7a27e6a543ed9602e2328da987f04419d30c4d5805b9b22fbeb761dc",
+      "id": "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
       "version": "v1"
     },
     {
@@ -7151,12 +7186,7 @@
       "version": "v1"
     },
     {
-      "checksum": "dda1e03c3798f5a79d355b51f834d713845587b271ef311da708ad8c60f74852",
-      "id": "tax.us.2025.rule.form8880.spouse-contributions-entered",
-      "version": "v1"
-    },
-    {
-      "checksum": "4bb052ea1025694b4c4ce6587f6dc20fa2141a3c999635bb1433a6d759ddda52",
+      "checksum": "d8ba0fdfa5afcd704408db8aca46b22e372424e44c1eb1c570603249106f8b7b",
       "id": "tax.us.2025.rule.form8880.spouse-counted",
       "version": "v1"
     },
@@ -7181,7 +7211,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e5359a84879d1ed3786187f97d8e5a45e7fc6f581d5f72386119f108620f3fa2",
+      "checksum": "201623f46346dea04020554076f990387140a03b78677a77b04908d82cc6b306",
       "id": "tax.us.2025.rule.form8880.spouse-put-in",
       "version": "v1"
     },
@@ -7196,12 +7226,7 @@
       "version": "v1"
     },
     {
-      "checksum": "51efece4a5a6ba5ad20563b5d39bccdad6bcfa86b6ce731f835eb1760cd12683",
-      "id": "tax.us.2025.rule.form8880.taxpayer-contributions-entered",
-      "version": "v1"
-    },
-    {
-      "checksum": "96d302a9a6e374c75762503633614bfeef71b4b7c9b31e34bf565f0920eee405",
+      "checksum": "663ca7b7ce99d1bf67ff71b908b3380e5b02d93f55b1f11fcf3e2230018f7678",
       "id": "tax.us.2025.rule.form8880.taxpayer-counted",
       "version": "v1"
     },
@@ -7226,7 +7251,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0ecf85d9b0ef11c0438a982909a0ff2ef097f9467b2955eeada10311c1df2f75",
+      "checksum": "0e6d867f0f3a46729a63394997140df7355e2667e81bb07828ab66fbdb29f760",
       "id": "tax.us.2025.rule.form8880.taxpayer-put-in",
       "version": "v1"
     },
@@ -7388,6 +7413,41 @@
     {
       "checksum": "f356b20487f5269a565541f7f6bfa0d349d2569abbc9729ba625454ddeae4a7e",
       "id": "tax.us.2025.rule.interest.nominee-reduction",
+      "version": "v1"
+    },
+    {
+      "checksum": "3883b0e377e57cab953383892e8e43e56c6fefe374115910b7ede166868373ef",
+      "id": "tax.us.2025.rule.ira.contributions",
+      "version": "v1"
+    },
+    {
+      "checksum": "b85e51c88b0e91199805775806e8823b3c85b9ecefc860b87156280c229cdfb5",
+      "id": "tax.us.2025.rule.ira.contributions-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "5805599ee7c2a86bef86e9f9f16928d33c92d9d825283753c7acc47fd1a81b00",
+      "id": "tax.us.2025.rule.ira.income-before-benefits",
+      "version": "v1"
+    },
+    {
+      "checksum": "f14a5bca25716a96113816f742cc59fcafa5b17025182b72aa26b9317a9edb78",
+      "id": "tax.us.2025.rule.ira.spouse-deduction",
+      "version": "v1"
+    },
+    {
+      "checksum": "ce33bb556a0f997e47d37acfd3a6149bcda0e3fe006ae5cf23f99dc2dd807cf8",
+      "id": "tax.us.2025.rule.ira.spouse-fifty",
+      "version": "v1"
+    },
+    {
+      "checksum": "820ce4a029d847d9cf2fd8fedad1b6b9a99014db5cd6480fa1ec959d74c63f9b",
+      "id": "tax.us.2025.rule.ira.taxpayer-deduction",
+      "version": "v1"
+    },
+    {
+      "checksum": "f488065654a49e7bde59552ae721a528ec80e14b615d8be25433ed2c5c109e3f",
+      "id": "tax.us.2025.rule.ira.taxpayer-fifty",
       "version": "v1"
     },
     {
@@ -8066,23 +8126,18 @@
       "version": "v1"
     },
     {
-      "checksum": "fbcc238f93498d83ecfece2f77c36e4fb7c84b35b049157b3abcc8edb5924ff5",
+      "checksum": "58461ffdf0c1327ebb9748c538ef07fbe983d1534ea411fbde7da4e538b8381c",
+      "id": "tax.us.2025.rule.schedule1-adjustments-before-ira",
+      "version": "v1"
+    },
+    {
+      "checksum": "02d3f1de9d1163fcaf8c6b149bb0f0d9aaedc69387308c4f353d0d51a7ccae6b",
       "id": "tax.us.2025.rule.schedule1-adjustments-except-student-loan-interest",
       "version": "v1"
     },
     {
       "checksum": "6a1e4a701af69bb7eba9d490d4900b14f04a56e241e4df7d89d80c78afa4612d",
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "9c7afce044720d319bccef721e6da33dbcf750fe938915ae1faf4b1bd8709fbe",
-      "id": "tax.us.2025.rule.schedule1-adjustments.ira-deduction-above-zero",
-      "version": "v1"
-    },
-    {
-      "checksum": "18a14d2d2d1f52ad5b09d28bc27a0f40801be31e9298461ec85e846875b02e7b",
-      "id": "tax.us.2025.rule.schedule1-adjustments.ira-deduction-entered-zero",
       "version": "v1"
     },
     {
@@ -8121,7 +8176,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e56616d276e47fcc73811968738e206521f906cc92f05d2d110611f6d7d8f887",
+      "checksum": "60b542a790461fc8d6cd84fd739b01eca78cfc9d746a57349d398db3ff8f1b91",
       "id": "tax.us.2025.rule.schedule1-line20",
       "version": "v1"
     },
@@ -8721,7 +8776,7 @@
       "version": "v1"
     },
     {
-      "checksum": "47c1768649e443e88b73bbc4e5590b67f49bff218fc7950a3d6e51aa14b15361",
+      "checksum": "771c2dc4ee402f01f158ddca0d3232ac04a69ad9132d7788023f5df169340d04",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-resolved",
       "version": "v1"
     },
@@ -9096,7 +9151,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4ea0aa21f64105662d67274bc8d5af198797b0f8d1c84aafb6b5f81051496448",
+      "checksum": "8c2b5809e3dc8da467bb8a34e14606317cb00da00154b3011d34141a27571774",
       "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
       "version": "v1"
     },
@@ -9508,7 +9563,7 @@
   ],
   "packages": [
     {
-      "checksum": "435c59c872b7bda2278cbfe547e3494eae6fdcd36cae575d3bbde4abae00877b",
+      "checksum": "4699a14cee83da5c8176b608fc1cc23ede1de7df6c623d924de57b9b00e062aa",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

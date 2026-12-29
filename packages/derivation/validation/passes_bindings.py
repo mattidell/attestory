@@ -69,7 +69,8 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.schedule1-adjustments.armed-forces-moving-expenses",
     "tax.us.2025.schedule1-adjustments.educator-expenses",
     "tax.us.2025.schedule1-adjustments.hsa-deduction",
-    "tax.us.2025.schedule1-adjustments.ira-deduction",
+    "tax.us.2025.ira.taxpayer-contributions",
+    "tax.us.2025.ira.spouse-contributions",
     "tax.us.2025.schedule1-adjustments.other-adjustments",
     "tax.us.2025.schedule1-adjustments.reservist-artist-official-expenses",
 })

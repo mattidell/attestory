@@ -391,7 +391,7 @@ Each item is its own reviewed change, and each gets a logic review.
        comes from, and say to attach that form. The app doesn't produce it.
      - An IRA deduction beside Social Security benefits still asks whether the two had
        to be figured together (Publication 590-A). If so, the benefits aren't worked out.
-     - Left open: the limits for an IRA and a health savings account aren't checked, and
+     - Left open: the limits for a health savings account aren't checked, and
        the box on line 20 for a separate return isn't filled in.
      - Left open: the three answers about self-employment are one question and should be
        one answer.
@@ -1455,8 +1455,30 @@ Each item is its own reviewed change, and each gets a logic review.
        more than a third of their wages.
      - *Planned:* with nothing assumed, a person filing separately is asked for both amounts, and one
        over the income limit about their Social Security number, though neither gets a deduction.
-     - *Planned:* an IRA deduction can be more than the limit or the person's pay, and unused dependent
-       care benefits more than the benefits.
+     - *Fixed* below: an IRA deduction could be more than the limit or the person's pay.
+     - *Planned:* unused dependent care benefits can be more than the benefits.
+   - *IRA deduction. Built.* The app asked for the last line of a worksheet, so the person did the
+     worksheet. It already had the income, filing status, dates of birth and pay the worksheet uses.
+     Now each person says what they put into a traditional IRA, and the app works out the rest: the
+     most allowed for the year by age, the limit for income, and the limit for pay.
+     - Whether a retirement plan at work covered them, or their spouse, is asked only when income is
+       high enough for it to matter.
+     - The retirement savings credit counts the same money. It used to ask for it again, and to
+       question an answer that was smaller than the deduction.
+     Decided provisionally:
+     - More than the most allowed, or than the pay on the return, waits. The question states both
+       limits. Money taken back out by the due date is left out, so an ordinary mistake can be fixed.
+       A real excess brings a tax the app doesn't work out.
+     - A taxable scholarship counts as pay when wages fall short, because some do.
+     - On a joint return pay is compared for both together. A spouse who earned less than they put
+       in, beside one who earned more, isn't noticed.
+     - Roth contributions share the yearly limit. The question says so, and nothing checks it.
+     - The whole amount allowed is deducted. The choice to deduct less, on Form 8606, isn't offered.
+     - With Social Security benefits, a plan at work and income inside the range, the deduction and the
+       taxable benefits depend on each other. The person enters the result from Publication 590-A.
+     - *Planned:* the question whether an IRA deduction has to be figured with Social Security benefits
+       is now always answered, and can go.
+     - *Planned:* box 13 of Form W-2 shows whether a plan at work covered someone.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1639,7 +1661,7 @@ Each item is its own reviewed change, and each gets a logic review.
     *Provisional.*
   - A joint return can enter $600 of educator expenses when only one spouse is an
     educator. The question gives each spouse's limit; nothing checks it. *Provisional.*
-  - An IRA deduction can be entered with no wages to support it. *Provisional.*
+  - An IRA deduction can be entered with no wages to support it. *Fixed:* it is worked out.
 - **Step 6, other taxes.** Wages, investment income and filing status were varied across
   each limit, with boxes 5 and 6 missing, entered, and entered below the limit.
   - High wages or investment income gave a total tax that was too low, on an assumption
@@ -2033,6 +2055,10 @@ Each item is its own reviewed change, and each gets a logic review.
   should ask, and leave a way to say it is right. The second draft took a yes or a no, which
   outlived the amount it was about: a rejected amount counted once more wages were added. An answer
   about an answer should hold the one it is about.
+- **Step 6, IRA deduction.** This began as a check on an entered amount and became a calculation. When
+  a question asks for the result of a worksheet, list what the worksheet reads before adding a check
+  to its answer. Nearly all of it was on record. 1,200 returns made up at random matched a separate
+  version of the worksheet, 186 of them partly limited by income.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

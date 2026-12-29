@@ -75,142 +75,125 @@
       "else": {
         "op": "choose",
         "when": {
-          "op": "all",
-          "args": [
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
             {
-              "op": "all",
-              "args": [
-                {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-contributions-entered"
-                    }
-                  ]
-                },
-                {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-contributions-entered"
-                  },
-                  "right": 0
-                }
-              ]
+              "op": "ref",
+              "name": "tax.us.2025.form8880.spouse-plan-pay"
             },
             {
-              "op": "all",
-              "args": [
-                {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
-                    }
-                  ]
-                },
-                {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
-                  },
-                  "right": 0
-                },
-                {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule1-adjustments.ira-deduction"
-                  },
-                  "right": {
-                    "op": "choose",
-                    "when": {
-                      "op": "all",
-                      "args": [
-                        {
-                          "op": "conditional_dependency_set",
-                          "condition": true,
-                          "members": [
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
-                            }
-                          ]
-                        },
-                        {
-                          "op": "compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form8880.taxpayer-contributions-entered"
-                          },
-                          "right": 1
-                        },
-                        {
-                          "op": "conditional_dependency_set",
-                          "condition": true,
-                          "members": [
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.form8880.taxpayer-contributions"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    "then": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.taxpayer-contributions"
-                    },
-                    "else": 0
-                  }
-                }
-              ]
+              "op": "ref",
+              "name": "tax.us.2025.ira.spouse-contributions"
             }
           ]
         },
         "then": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.form8880.spouse-contributions"
-          ]
-        },
-        "else": {
           "op": "choose",
           "when": {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
+            "op": "all",
+            "args": [
               {
-                "op": "ref",
-                "name": "tax.us.2025.form8880.spouse-contributions"
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.distributions"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gte",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.distributions"
+                },
+                "right": 0
               }
             ]
           },
           "then": {
-            "op": "add",
-            "args": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8880.spouse-plan-pay"
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "gte",
+              "left": {
+                "op": "subtract",
+                "left": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.spouse-plan-pay"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.spouse-contributions"
+                    }
+                  ]
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.distributions"
+                }
               },
-              {
-                "op": "ref",
-                "name": "tax.us.2025.form8880.spouse-contributions"
-              }
-            ]
+              "right": 2000
+            },
+            "then": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8880.spouse-plan-pay"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-contributions"
+                }
+              ]
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.spouse-contributions"
+                  }
+                ]
+              },
+              "then": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.spouse-plan-pay"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.spouse-contributions"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.spouse-contributions"
+                  }
+                ]
+              },
+              "else": 0
+            }
           },
           "else": 0
-        }
+        },
+        "else": 0
       }
     }
   },
@@ -222,5 +205,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8880, line 3, for the spouse on a joint return: pay put into plans at work and what else was put in. What else is read only when pay put into plans, less what was taken out, is under the $2,000 limit."
+  "notes": "Form 8880, line 3, for the spouse on a joint return: pay put into plans at work, a traditional IRA, and what else was put in. What else is read only when the first two, less what was taken out, is under the $2,000 limit."
 }
