@@ -106,6 +106,8 @@ def test_points_need_box_1_of_the_same_form() -> None:
         model = _model({"points": 3000}, *others, listed=(("gift-of-money", 20000),))
         assert _line(model)["disposition"] == "blocked"
         assert any("box 1 of each Form 1098" in one for one in _says(model))
+    # A form that was removed can leave a $0 behind, which matters to nothing.
+    assert _line(_model({"points": 0}, {"interest": 17000}))["value"] == 17000
 
 
 @pytest.mark.parametrize("loan", [

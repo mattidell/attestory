@@ -1,0 +1,30 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1098.box6-form-has-box1",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1098.box6-points",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "shared_key_count",
+    "fact_type": "tax.us.2025.f1098.box1-mortgage-interest",
+    "key": "statement"
+  },
+  "publishes": "tax.us.2025.f1098.box6-form-has-box1",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "How many amounts in box 1 are recorded for the same Form 1098 as this box 6."
+}

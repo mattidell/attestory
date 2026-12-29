@@ -9,7 +9,8 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.f1098.points-subtotal"
+    "tax.us.2025.f1098.points-subtotal",
+    "tax.us.2025.f1098.points-without-box1-count"
   ],
   "pins": [],
   "when": {
@@ -19,30 +20,33 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "require_paired",
-      "key": "statement",
-      "income": [
-        "tax.us.2025.f1098.box6-points"
-      ],
-      "withholding": "tax.us.2025.f1098.box1-mortgage-interest"
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1098.points-without-box1-count"
+      },
+      "right": 0
     },
     "then": {
-      "op": "ref",
-      "name": "tax.us.2025.f1098.points-subtotal"
-    },
-    "else": {
       "op": "block",
       "code": "DEPENDENCY_ABSENT",
       "missing": [
-        "tax.us.2025.f1098.box1-mortgage-interest"
+        "tax.us.2025.f1098.box1-mortgage-interest",
+        "tax.us.2025.f1098.box6-points"
       ]
+    },
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.f1098.points-subtotal"
     }
   },
   "publishes": "tax.us.2025.f1098.reported-points",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.f1098.points-subtotal"
+      "tax.us.2025.f1098.points-subtotal",
+      "tax.us.2025.f1098.points-without-box1-count"
     ]
   },
   "citations": [],

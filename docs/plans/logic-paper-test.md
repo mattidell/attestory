@@ -1546,6 +1546,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - Nobody is asked whether every box 6 is recorded. The list of Forms 1098 is the only list, and
        each form's box 6 is entered or assumed to be $0.
      - Points need box 1 of the same form, even at $0, because the answers about the loan go with it.
+       Points left behind by a form that was removed ask for either box, so $0 in box 6 settles it.
      - With no interest in box 1 and an answer that not all of it counts, there is no share to use,
        so the amount is asked for.
    - The rest, most-asked first.

@@ -1,0 +1,59 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1098.points-without-box1",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1098.box6-points",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1098.box6-points",
+    "tax.us.2025.f1098.box6-form-has-box1"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1098.box6-points"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1098.box6-form-has-box1"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.f1098.points-without-box1",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1098.box6-points",
+      "tax.us.2025.f1098.box6-form-has-box1"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when box 6 of one Form 1098 shows points and box 1 is not recorded."
+}
