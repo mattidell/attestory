@@ -15,7 +15,7 @@
     "demo.form1040.standard_deduction",
     "tax.us.2025.schedule-a.withheld-state-tax",
     "tax.us.2025.schedule-a.foreign-tax-recorded",
-    "tax.us.2025.f1098.reported-points"
+    "tax.us.2025.f1098.most-points-total"
   ],
   "pins": [],
   "when": {
@@ -45,7 +45,7 @@
                       },
                       {
                         "op": "ref",
-                        "name": "tax.us.2025.f1098.reported-points"
+                        "name": "tax.us.2025.f1098.most-points-total"
                       }
                     ]
                   },
@@ -89,7 +89,7 @@
       "demo.form1040.standard_deduction",
       "tax.us.2025.schedule-a.withheld-state-tax",
       "tax.us.2025.schedule-a.foreign-tax-recorded",
-      "tax.us.2025.f1098.reported-points"
+      "tax.us.2025.f1098.most-points-total"
     ]
   },
   "citations": [],

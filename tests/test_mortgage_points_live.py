@@ -24,10 +24,15 @@ def _model(*loans: dict[str, Any], answers: dict[str, Any] | None = None, listed
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", "single")
     r.answer("birth-date.taxpayer", "1985-06-15")
+    forms: dict[int, str] = {}
     for index, loan in enumerate(loans):
+        form = loan.get("form", index)
         keys = {"payer": r.entity(f"lender-{index}", "mortgage-lender", f"Demo lender {index}"),
-                "statement": r.entity(f"1098-{index}", "1098-statement", f"Demo 1098 {index}")}
+                "statement": forms[form] if form in forms else r.entity(f"1098-{form}", "1098-statement", f"Demo 1098 {form}")}
+        forms[form] = keys["statement"]
         for fact, value in {"f1098.interest-qualifies": "all", "f1098.box2-outstanding-principal": 200000, **loan}.items():
+            if fact == "form":
+                continue
             if fact == "interest":
                 r.member("f1098", "f1098.box1-mortgage-interest", keys, value)
             elif fact == "points":
@@ -63,16 +68,18 @@ def _says(model: Model) -> list[str]:
     # They can make itemizing worth more, and don't matter when it isn't.
     (({"interest": 14000, "points": 3000},), 17000),
     (({"interest": 9000, "points": 3000},), 15750),
-    # Points count in the same share as the interest.
-    (({"interest": 20000, "points": 4000, COUNTS: 15000},), 18000),
-    (({"interest": 30000, "points": 1000, COUNTS: 20000},), 20667),
-    (({"interest": 20000, "points": 4000, COUNTS: 0}, {"interest": 16000}), 16000),
-    # The person's own amount comes first.
+    # The person says how much counts when only part of the interest does.
+    (({"interest": 20000, "points": 7500, COUNTS: 15000, OWN: 7500},), 22500),
+    (({"interest": 20000, "points": 4000, COUNTS: 0, OWN: 0}, {"interest": 16000}), 16000),
+    (({"interest": 20000, "points": 4000, "f1098.interest-qualifies": "none"}, {"interest": 16000}), 16000),
     (({"interest": 20000, "points": 4000, COUNTS: 15000, OWN: 3500},), 18500),
     (({"interest": 20000, "points": 4000, OWN: 0},), 20000),
     (({"interest": 10000, "points": 2000}, {"interest": 8000, "points": 1000}), 21000),
     # A loan closed in December has points and no interest yet.
     (({"interest": 0, "points": 3000}, {"interest": 16000}), 19000),
+    (({"interest": 0, "points": 18000, "f1098.interest-qualifies": "some", OWN: 17000},), 17000),
+    # Limited points can settle the standard deduction before anything else is asked.
+    (({"interest": 14000, "points": 4000, "f1098.interest-qualifies": "some", OWN: 0},), 15750),
 ])
 def test_points_on_the_form_are_deducted_with_the_interest(loans: tuple[dict[str, Any], ...], deduction: int) -> None:
     model = _model(*loans)
@@ -80,7 +87,7 @@ def test_points_on_the_form_are_deducted_with_the_interest(loans: tuple[dict[str
 
 
 def test_schedule_a_shows_the_points() -> None:
-    model = _model({"interest": 20000, "points": 4000, COUNTS: 15000})
+    model = _model({"interest": 20000, "points": 4000, COUNTS: 15000, OWN: 3000})
     [schedule] = [group for group in model["citationGroups"] if group["id"].endswith("attachment.schedule-a")]
     parts = {part["heading"]: part["tieOutText"] for part in schedule["parts"]}
     assert parts["Line 8a: points in box 6 of Form 1098"] == (
@@ -105,7 +112,9 @@ def test_points_need_box_1_of_the_same_form() -> None:
     for others in ((), ({"interest": 17000},)):
         model = _model({"points": 3000}, *others, listed=(("gift-of-money", 20000),))
         assert _line(model)["disposition"] == "blocked"
-        assert any("box 1 of each Form 1098" in one for one in _says(model))
+        assert any("box 1 of this Form 1098" in one for one in _says(model))
+    # The same form under another lender is another form.
+    assert _line(_model({"interest": 14000, "points": 2000}, {"points": 4000, "form": 0}))["disposition"] == "blocked"
     # A form that was removed can leave a $0 behind, which matters to nothing.
     assert _line(_model({"points": 0}, {"interest": 17000}))["value"] == 17000
 
@@ -113,10 +122,12 @@ def test_points_need_box_1_of_the_same_form() -> None:
 @pytest.mark.parametrize("loan", [
     {"interest": 20000, "points": 4000, OWN: 4001},
     {"interest": 0, "points": 18000, COUNTS: 0},
+    # The lender leaves out points on a loan over the limit, so no share of them is assumed.
+    {"interest": 20000, "points": 7500, COUNTS: 15000},
+    {"interest": 17000, OWN: 3000},
 ])
 def test_an_amount_that_cannot_be_worked_out_is_asked_for(loan: dict[str, Any]) -> None:
-    [said] = _says(_model(loan))
-    assert said.startswith(HOW_MUCH)
+    assert any(one.startswith(HOW_MUCH) for one in _says(_model(loan)))
 
 
 def test_points_not_on_a_form_are_still_listed() -> None:

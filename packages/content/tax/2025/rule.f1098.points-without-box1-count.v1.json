@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "How many Forms 1098 show points and have no box 1 recorded.",
+  "notes": "$0 once every Form 1098 with points has box 1 recorded.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",

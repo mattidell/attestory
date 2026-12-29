@@ -13,8 +13,10 @@
     "version": "v1"
   },
   "requires": [
+    "tax.us.2025.f1098.most-points",
     "tax.us.2025.f1098.box6-points",
     "tax.us.2025.f1098.interest-given",
+    "tax.us.2025.f1098.points-given",
     "tax.us.2025.schedule-a.could-exceed-standard"
   ],
   "pins": [],
@@ -34,7 +36,7 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.f1098.box6-points"
+        "name": "tax.us.2025.f1098.most-points"
       },
       "right": 0
     },
@@ -43,15 +45,18 @@
       "op": "choose",
       "when": {
         "op": "compare",
-        "cmp": "eq",
+        "cmp": "gt",
         "left": {
-          "op": "shared_key_count",
-          "fact_type": "tax.us.2025.f1098.points-that-qualify",
-          "key": "statement"
+          "op": "ref",
+          "name": "tax.us.2025.f1098.points-given"
         },
         "right": 0
       },
       "then": {
+        "op": "ref",
+        "name": "tax.us.2025.f1098.most-points"
+      },
+      "else": {
         "op": "choose",
         "when": {
           "op": "conditional_dependency_set",
@@ -66,52 +71,34 @@
         "then": {
           "op": "choose",
           "when": {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1098.box1-mortgage-interest"
-            },
-            "right": 0
-          },
-          "then": {
-            "op": "choose",
-            "when": {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1098.qualified-interest"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f1098.box1-mortgage-interest"
-              }
-            },
-            "then": {
-              "op": "ref",
-              "name": "tax.us.2025.f1098.box6-points"
-            },
-            "else": {
-              "op": "divide",
-              "left": {
-                "op": "multiply",
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "gt",
                 "left": {
                   "op": "ref",
-                  "name": "tax.us.2025.f1098.box6-points"
+                  "name": "tax.us.2025.f1098.box1-mortgage-interest"
+                },
+                "right": 0
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1098.qualified-interest"
                 },
                 "right": {
                   "op": "ref",
-                  "name": "tax.us.2025.f1098.qualified-interest"
+                  "name": "tax.us.2025.f1098.box1-mortgage-interest"
                 }
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f1098.box1-mortgage-interest"
-              },
-              "min_decimal_places": 2,
-              "rounding": "half_up"
-            }
+              }
+            ]
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.f1098.box6-points"
           },
           "else": {
             "op": "choose",
@@ -131,13 +118,27 @@
             "else": {
               "op": "choose",
               "when": {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1098.interest-given"
-                },
-                "right": 0
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1098.box1-mortgage-interest"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1098.interest-given"
+                    },
+                    "right": 0
+                  }
+                ]
               },
               "then": {
                 "op": "ref",
@@ -154,47 +155,6 @@
           }
         },
         "else": 0
-      },
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1098.points-that-qualify"
-                }
-              ]
-            },
-            {
-              "op": "compare",
-              "cmp": "lte",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1098.points-that-qualify"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f1098.box6-points"
-              }
-            }
-          ]
-        },
-        "then": {
-          "op": "ref",
-          "name": "tax.us.2025.f1098.points-that-qualify"
-        },
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.f1098.points-that-qualify"
-          ]
-        }
       }
     }
   },
@@ -202,11 +162,13 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.f1098.most-points",
       "tax.us.2025.f1098.box6-points",
       "tax.us.2025.f1098.interest-given",
+      "tax.us.2025.f1098.points-given",
       "tax.us.2025.schedule-a.could-exceed-standard"
     ]
   },
   "citations": [],
-  "notes": "The points in box 6 of one Form 1098 that can be deducted: the amount the person gives, or the same share of them as of the interest in box 1. A lender reports only points paid to buy the main home that can be deducted in the year paid, so they need no other question."
+  "notes": "The points in box 6 of one Form 1098 that can be deducted. All of them count when all of the interest does. A lender reports only points paid to buy the main home that can be deducted in the year paid, without those on a loan over the limit. When only part of the interest counts, the reason decides how much of the points does, so the amount is asked for."
 }

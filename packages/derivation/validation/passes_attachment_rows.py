@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from packages.derivation.shapes import has_adjustment_rows, has_conditional_parts, has_derived_rows, is_attachment, takes_subject_selection
+from packages.derivation.shapes import has_adjustment_rows, has_conditional_parts, has_derived_rows, is_attachment, is_rule
 from packages.derivation.validation.closure import (
     CLOSURE_MAPPING_SCHEMAS,
     _V11_ADJUSTMENT_SLOTS,
@@ -30,19 +30,34 @@ def _reads_another_box_of_the_family(
     totals = publishers.get(row_set["subtotal_symbol"], [])
     if part["tie_out"].get("limited_to") is None or member is None or member not in fact_types or len(totals) != 1:
         return False
-    if not takes_subject_selection(totals[0]):
+    declarations = v13_selection_declarations(totals[0])
+    if len(declarations) < 2:
         return False
-    active = v13_selection_declarations(totals[0])[0]
+    active, *others, empty = declarations
     reads = active.get("reads_subject_results", [])
     if len(reads) != 1 or reads[0]["subject"]["id"] != family["member_predicate"]["fact_type"]:
         return False
-    results = publishers.get(reads[0]["symbol"], [])
+    subject, symbol = reads[0]["subject"], reads[0]["symbol"]
+    statement, box = fact_types.get((subject["id"], subject["version"])), fact_types[member]
+    results = publishers.get(symbol, [])
     return (
-        len(results) == 1
-        and results[0].get("subject") == reads[0]["subject"]
+        statement is not None
+        and box["identity_keys"] == statement["identity_keys"]
+        and box["value_schema"].get("type") == "number"
+        and len(results) == 1
+        and is_rule(results[0])
+        and results[0].get("role") == "computation"
+        and results[0].get("subject") == subject
+        and results[0].get("requires") == [member[0]]
+        and results[0].get("when") is True
         and results[0].get("value") == {"op": "ref", "name": member[0]}
+        and active.get("activity") == {"kind": "source_nonempty", "member_fact_types": [subject]}
+        and active.get("requires") == []
         and active.get("when") == {"op": "require_closed", "source_set": family["id"]}
-        and active.get("value") == {"op": "add", "args": [{"op": "collect", "name": reads[0]["symbol"], "source_set": family["id"]}]}
+        and active.get("value") == {"op": "add", "args": [{"op": "collect", "name": symbol, "source_set": family["id"]}]}
+        and all(path.get("value") == {"op": "block", "code": "DEPENDENCY_ABSENT"} for path in others)
+        and empty.get("when") is True
+        and type(empty.get("value")) is int and empty["value"] == 0
     )
 
 

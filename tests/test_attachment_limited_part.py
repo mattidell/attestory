@@ -355,7 +355,8 @@ def _schedule_a_package() -> str:
     })
 
 
-def _attachment_issue_codes(mutate: Any = None) -> set[str]:
+def _attachment_issue_codes(mutate: Any = None, *others: tuple[str, Any]) -> set[str]:
+    """``others`` changes other members too, each by its id."""
     package = json.loads(_schedule_a_package())
     corpus = dict(_corpus())
     pin = next(m for m in package["members"] if m["id"] == SCHEDULE_A_RULE)
@@ -363,6 +364,9 @@ def _attachment_issue_codes(mutate: Any = None) -> set[str]:
     if mutate is not None:
         mutate(citizen)
     corpus[(pin["id"], pin["version"])] = citizen
+    for name, change in others:
+        corpus[(name, "v1")] = copy.deepcopy(corpus[(name, "v1")])
+        change(corpus[(name, "v1")])
     result = validate_package(package, corpus, DerivationSchemas(), None)
     return {issue.code for issue in result.issues if issue.code.startswith("ATTACHMENT_")}
 
@@ -406,7 +410,7 @@ class ValidatorChecks(unittest.TestCase):
             del points(citizen)["tie_out"]["limited_to"]
 
         def other_subtotal(citizen: dict[str, Any]) -> None:
-            points(citizen)["row_sets"][0]["subtotal_symbol"] = P + "f1098.reported-points"
+            points(citizen)["row_sets"][0]["subtotal_symbol"] = P + "f1098.most-points-total"
 
         def other_box(citizen: dict[str, Any]) -> None:
             points(citizen)["row_sets"][0]["rows"]["member_fact_type"]["id"] = P + "f1098.box5-mortgage-insurance"
@@ -414,6 +418,39 @@ class ValidatorChecks(unittest.TestCase):
         for mutate in (no_limit, other_subtotal, other_box):
             with self.subTest(mutate.__name__):
                 self.assertIn("ATTACHMENT_ROW_MEMBER_MISMATCH", _attachment_issue_codes(mutate))
+
+    def test_another_box_needs_one_result_for_every_statement(self) -> None:
+        each, total = P + "rule.f1098.statement-points", P + "rule.f1098.points-subtotal"
+
+        def box(name: str) -> tuple[Any, tuple[str, Any]]:
+            def rows(citizen: dict[str, Any]) -> None:
+                part = next(p for p in citizen["itemizations"] if p["part_id"] == "line-8a-points")
+                part["row_sets"][0]["rows"]["member_fact_type"]["id"] = P + name
+
+            def result(rule: dict[str, Any]) -> None:
+                rule["requires"], rule["value"]["name"] = [P + name], P + name
+            return rows, (each, result)
+
+        def never(rule: dict[str, Any]) -> None:
+            rule["when"] = False
+
+        def other_activity(rule: dict[str, Any]) -> None:
+            rule["selection"]["paths"][0]["activity"]["member_fact_types"][0]["id"] = P + "f1098.box5-mortgage-insurance"
+
+        def other_default(rule: dict[str, Any]) -> None:
+            rule["selection"]["default"]["value"] = 100
+
+        def no_selection(rule: dict[str, Any]) -> None:
+            del rule["selection"]
+
+        cases = {
+            "a date": box("f1098.box3-origination-date"), "a listed deduction": box("schedule-a.item.amount"),
+            "never runs": (None, (each, never)), "other activity": (None, (total, other_activity)),
+            "other default": (None, (total, other_default)), "no selection": (None, (total, no_selection)),
+        }
+        for name, (mutate, change) in cases.items():
+            with self.subTest(name):
+                self.assertIn("ATTACHMENT_ROW_MEMBER_MISMATCH", _attachment_issue_codes(mutate, change))
 
 
 if __name__ == "__main__":

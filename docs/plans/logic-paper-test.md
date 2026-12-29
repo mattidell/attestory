@@ -1539,16 +1539,19 @@ Each item is its own reviewed change, and each gets a logic review.
      - Nothing more is asked about them. A lender reports only points that were paid to buy the main
        home and meet the tests for deducting all of them that year. Spreading them over the loan is a
        choice the app doesn't offer.
-     - When only part of the interest on the form counts, the same share of the points does. The
-       person can enter another amount, which comes first.
+     - When only part of the interest on the form counts, the app asks how much of the points does.
+       A share of them would be wrong: the lender already leaves out points on a loan over the limit,
+       and interest can be cut for reasons that have nothing to do with points.
+     - An answer about the points comes first, and can settle the standard deduction before anything
+       is asked about the interest.
      - Box 6 left blank is assumed to be $0, on record, for everyone with a Form 1098. That holds with
        the standard deduction too, because points could make itemizing worth more.
      - Nobody is asked whether every box 6 is recorded. The list of Forms 1098 is the only list, and
        each form's box 6 is entered or assumed to be $0.
      - Points need box 1 of the same form, even at $0, because the answers about the loan go with it.
        Points left behind by a form that was removed ask for either box, so $0 in box 6 settles it.
-     - With no interest in box 1 and an answer that not all of it counts, there is no share to use,
-       so the amount is asked for.
+     - Someone who had listed the points under the earlier wording would count them twice. No version
+       with that wording was released, so nothing is migrated.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2146,9 +2149,10 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, points on Form 1098.** A box the app records and doesn't use is a question asked twice.
   - What the form means settles most of the conditions, because the lender may only report points
     that meet them. The app uses that and asks nothing.
-  - A share worked out from the interest is a guess when the interest is cut for another reason than
-    the loan's size, such as someone else paying part of it. *Kept:* the person's own amount comes
-    first, and Schedule A shows how much was left out.
+  - The first draft scaled the points with the interest and applied the loan limit twice. *Fixed:* a
+    number already worked out by someone else has to be read by their rules before it is adjusted.
+  - With $0 in box 1 the app still asked how much of the interest counts. *Fixed.*
+  - The question whether everything is listed still named points on a home loan. *Fixed.*
   - Property tax in box 10 is different. The app doesn't record that box, so it is entered once.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure

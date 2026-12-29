@@ -9,7 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.f1098.reported-points",
+    "tax.us.2025.f1098.points-subtotal",
     "tax.us.2025.schedule-a.could-exceed-standard"
   ],
   "pins": [],
@@ -29,7 +29,7 @@
       "cmp": "gt",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.f1098.reported-points"
+        "name": "tax.us.2025.f1098.points-subtotal"
       },
       "right": 0
     },
@@ -57,7 +57,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.f1098.reported-points",
+      "tax.us.2025.f1098.points-subtotal",
       "tax.us.2025.schedule-a.could-exceed-standard"
     ]
   },

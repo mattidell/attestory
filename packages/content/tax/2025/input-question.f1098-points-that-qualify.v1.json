@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1098-points-that-qualify",
-  "question": "How much of the points in box 6 of this Form 1098 can you deduct for 2025? Leave out points someone other than the seller paid for you, and points on money that didn't go to buy your main home. If your home loans add up to more than $750,000 ($375,000 if you are married filing separately), only part counts. Publication 936 explains it. Enter 0 if none of it does.",
+  "question": "How much of the points in box 6 of this Form 1098 can you deduct for 2025? Leave out points someone other than the seller paid for you. The lender already leaves out points on the part of this loan over $750,000, so don't take that off again. Take some off only when your home loans together are over $750,000 ($375,000 if you are married filing separately) and box 6 doesn't allow for that. Publication 936 explains it. Enter 0 if none of the points count.",
   "schema": "input-question.v1",
   "version": "v1"
 }

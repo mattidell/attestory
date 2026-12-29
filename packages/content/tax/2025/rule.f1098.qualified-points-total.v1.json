@@ -42,11 +42,34 @@
             }
           }
         ],
-        "requires": [],
-        "pins": [],
+        "requires": [
+          "tax.us.2025.schedule-a.could-exceed-standard"
+        ],
+        "pins": [
+          {
+            "role": "input",
+            "id": "tax.us.2025.schedule-a.could-exceed-standard",
+            "version": "v1",
+            "origin": "assertion"
+          }
+        ],
         "when": {
-          "op": "require_closed",
-          "source_set": "tax.us.2025.f1098"
+          "op": "all",
+          "args": [
+            {
+              "op": "require_closed",
+              "source_set": "tax.us.2025.f1098"
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.could-exceed-standard"
+              },
+              "right": 1
+            }
+          ]
         },
         "value": {
           "op": "add",
