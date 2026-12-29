@@ -16209,13 +16209,25 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.ssa1099.withholding-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.withholdings-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.ssa1099-recipient",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
     }
   ],
-  "package_checksum": "a1979fb04e5788fc6383f8d3b94ecf07e972983ffeb3ffb056937b56e687a631",
+  "package_checksum": "4d75843ca4d6e94d7556f82f53c88daa0486b8ca0479f84a3ff8edac43ed4425",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

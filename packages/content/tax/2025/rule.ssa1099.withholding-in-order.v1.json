@@ -1,0 +1,108 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ssa1099.withholding-in-order",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.ssa1099.box6-voluntary-withholding",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.ssa1099.box6-voluntary-withholding"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.ssa1099.box6-voluntary-withholding"
+      },
+      "right": 0
+    },
+    "then": 1,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.ssa1099.box5-net-benefits"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "any",
+          "args": [
+            {
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.ssa1099.recipient",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.ssa1099.recipient",
+                  "version": "v1"
+                },
+                "value": "taxpayer"
+              }
+            },
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.filing-status.joint-return"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.filing-status.joint-return"
+                  },
+                  "right": 1
+                }
+              ]
+            }
+          ]
+        },
+        "then": 1,
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ssa1099.recipient"
+          ]
+        }
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.ssa1099.withholding-in-order",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ssa1099.box6-voluntary-withholding"
+    ]
+  },
+  "citations": [],
+  "notes": "1 for tax withheld on a Form SSA-1099 that belongs on this return. The spouse's belongs only on a joint return. A form that withheld nothing is not looked at, and boxes 3 to 5 don't change the tax."
+}

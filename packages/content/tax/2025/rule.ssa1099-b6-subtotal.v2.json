@@ -16,7 +16,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ssa1099-b6-subtotal",
-  "notes": "Aggregates current Form SSA-1099 box-6 voluntary federal-withholding findings into the family subtotal, one of the five document subtotals Form 1040 line 25b adds (i1040gi-2025 l.2559-2576: social security benefits withholding shown in box 6 of Form SSA-1099). Closed-empty publishes zero only through current literal-true closure. A statement with no box-6 amount recorded is not a member and adds nothing. Published as its own rule so the explanation walk reaches this document. Core v66 (itemization-cents, Track 4): this subtotal no longer rounds. It publishes the sum with cents; the line that adds it rounds the total once (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). Its guards are unchanged. It waits when a form is the spouse's and the return isn't joint, or when its boxes don't agree.",
+  "notes": "Aggregates current Form SSA-1099 box-6 voluntary federal-withholding findings into the family subtotal, one of the five document subtotals Form 1040 line 25b adds (i1040gi-2025 l.2559-2576: social security benefits withholding shown in box 6 of Form SSA-1099). Closed-empty publishes zero only through current literal-true closure. A statement with no box-6 amount recorded is not a member and adds nothing. Published as its own rule so the explanation walk reaches this document. Core v66 (itemization-cents, Track 4): this subtotal no longer rounds. It publishes the sum with cents; the line that adds it rounds the total once (i1040gi-2025 'Rounding Off to Whole Dollars': include cents when adding amounts and round off only the total). Its guards are unchanged. It waits when a form is the spouse's and the return isn't joint.",
   "pins": [],
   "publishes": "tax.us.2025.ssa1099.b6-withholding-subtotal",
   "requires": [],
@@ -44,7 +44,7 @@
     "members": [
       {
         "op": "ref",
-        "name": "tax.us.2025.ssa1099.forms-in-order"
+        "name": "tax.us.2025.ssa1099.withholdings-in-order"
       }
     ]
   }

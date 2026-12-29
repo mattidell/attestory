@@ -16,8 +16,9 @@ WHOSE, BOX_5 = "Whose is this Form SSA-1099", "Enter the net benefits in box 5 o
 BENEFITS, WITHHELD, WAGES = "form1040.line-6a", "form1040.line-25b", "form1040.line-1a"
 
 
-def _model(status: str, *forms: tuple[str, int, int, int], answers: dict[str, Any] | None = None, withheld: int = 100) -> dict[str, Any]:
-    """Each form is whose it is and boxes 3, 4 and 5."""
+def _model(status: str, *forms: tuple[str, int, int, int], answers: dict[str, Any] | None = None,
+           withheld: tuple[int | None, ...] = (100, 100), box_5: bool = True) -> dict[str, Any]:
+    """Each form is whose it is and boxes 3, 4 and 5. ``withheld`` is box 6 of each; ``box_5`` leaves out the last box 5."""
     r = Return()
     _wages(r, 60000, 0)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -30,8 +31,10 @@ def _model(status: str, *forms: tuple[str, int, int, int], answers: dict[str, An
         for fact, value in (("box3-benefits-paid", paid), ("box4-repayment", repaid), ("box6-withholding", 0),
                             ("recipient", whose), ("statement-kind", "ssa-1099"), ("lump-sum-election", False)):
             r.answer(f"ssa1099.{fact}", value, keys)
-        r.member("ssa1099.benefits", "ssa1099.box5-net-benefits", keys, net)
-        r.member("ssa1099.b6", "ssa1099.box6-voluntary-withholding", keys, withheld)
+        if box_5 or index < len(forms) - 1:
+            r.member("ssa1099.benefits", "ssa1099.box5-net-benefits", keys, net)
+        if withheld[index] is not None:
+            r.member("ssa1099.b6", "ssa1099.box6-voluntary-withholding", keys, withheld[index])
     for fact, value in (answers or {}).items():
         r.answer(fact, value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
@@ -69,7 +72,19 @@ def test_boxes_that_do_not_agree_wait_and_name_the_form(boxes: tuple[int, int, i
     model = _model("single", MINE, ("taxpayer", *boxes))
     value, [(form, sentence)] = _line(model, BENEFITS)
     assert value is None and form == "Demo SSA-1099 1" and sentence.startswith(BOX_5)
-    assert _line(model, WAGES) == (60000, [])
+    # Those boxes don't change the tax withheld.
+    assert _line(model, WAGES) == (60000, []) and _line(model, WITHHELD) == (200, [])
+
+
+@pytest.mark.parametrize("nothing", [0, None])
+def test_a_wrong_form_that_withheld_nothing_leaves_the_withholding_alone(nothing: int | None) -> None:
+    model = _model(SEPARATE, MINE, THEIRS, withheld=(100, nothing))
+    assert _line(model, BENEFITS)[0] is None and _line(model, WITHHELD) == (100, [])
+
+
+def test_tax_withheld_on_a_form_with_no_box_5_waits_and_names_the_form() -> None:
+    value, [(form, sentence)] = _line(_model("single", MINE, THEIRS, box_5=False), WITHHELD)
+    assert value is None and form == "Demo SSA-1099 1" and sentence.startswith(BOX_5)
 
 
 def test_a_list_not_known_to_be_complete_is_what_is_asked_about() -> None:

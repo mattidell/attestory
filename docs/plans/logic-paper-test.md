@@ -1574,6 +1574,9 @@ Each item is its own reviewed change, and each gets a logic review.
        is wrong.
      - Box 5 has to be box 3 minus box 4. The three are entered as the form shows them, so a
        difference is a slip in one of them.
+     - Tax withheld waits only for a form that withheld some, and only for whose it is. The other boxes
+       don't change it.
+     - Tax withheld on a form with no box 5 used to count. Now it waits for box 5.
      - More repaid than paid in the year is still not worked out. The question says so.
      - The check was Python and is now a rule, so the answer it waits for can be shown.
    - The rest, most-asked first.

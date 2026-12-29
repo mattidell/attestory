@@ -8926,7 +8926,7 @@
       "version": "v5"
     },
     {
-      "checksum": "a39487270340ed99c9dd607825d609bf9f1405b590248c98bcd02198a62ac52b",
+      "checksum": "506afafe4cb5bf32c7897537e9442c6cca7d9b12ec8da94d47cea59618631bb2",
       "id": "tax.us.2025.rule.ssa1099-b6-subtotal",
       "version": "v2"
     },
@@ -8948,6 +8948,16 @@
     {
       "checksum": "733a9207fbcd3f1ae11f19864099f94dfc82ff67cdd10bc3344f31c1fff4e063",
       "id": "tax.us.2025.rule.ssa1099.forms-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "5b7d0eeed08507e7a20b5b3c9112051f9ff936c023817bdf5664c4c58a6c474a",
+      "id": "tax.us.2025.rule.ssa1099.withholding-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "b73bb5aa7d73521e72eebd152f581896b8d20431c461da1c95ef49a7079d352b",
+      "id": "tax.us.2025.rule.ssa1099.withholdings-in-order",
       "version": "v1"
     },
     {
@@ -9718,7 +9728,7 @@
   ],
   "packages": [
     {
-      "checksum": "a1979fb04e5788fc6383f8d3b94ecf07e972983ffeb3ffb056937b56e687a631",
+      "checksum": "4d75843ca4d6e94d7556f82f53c88daa0486b8ca0479f84a3ff8edac43ed4425",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
