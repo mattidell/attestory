@@ -6,19 +6,15 @@ from functools import cache
 from typing import Any
 
 from packages.derivation.authorization_closure import rule_scoped_closure
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
 from tests import core_v1
 from tests.helpers.rule_slice import RuleSlice, run_slice, slice_from_validation
 from tests.helpers.view_model import build_view_model
-from tools.package_successor import load_corpus
 
 
 @cache
 def _fields(prefixes: tuple[str, ...]) -> RuleSlice:
     package = core_v1.package()
-    corpus, _ = load_corpus(core_v1.CONTENT)
-    validation = validate_package(package, corpus, DerivationSchemas())
+    validation = core_v1.validation()
     # The package graph includes selection paths and conditional references
     # beyond a rule's top-level requires. Keep the question declarations too.
     members = {(m["id"], m["version"]): m for m in validation.resolved_members}

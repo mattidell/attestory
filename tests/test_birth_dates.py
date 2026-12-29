@@ -12,13 +12,10 @@ from typing import Any
 import pytest
 
 from packages.derivation.authorization_closure import rule_scoped_closure
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
 from packages.kernel.findings import FindingModelError
 from tests import core_v1
 from tests.helpers.rule_slice import RuleSlice, SliceRun, run_slice, slice_from_validation
 from tests.test_refund_or_amount_owed_track1 import _act, _attested, _load
-from tools.package_successor import load_corpus
 
 P = "tax.us.2025."
 RULES = ("taxpayer-over-65-effective", "spouse-over-65-effective", "birth-date.age-25-under-65",
@@ -30,8 +27,7 @@ YOU, SPOUSE, KID = "birth-date.taxpayer", "birth-date.spouse", "birth-date.child
 @cache
 def _slice() -> RuleSlice:
     package = core_v1.package()
-    corpus, _ = load_corpus(core_v1.CONTENT)
-    validation = validate_package(package, corpus, DerivationSchemas())
+    validation = core_v1.validation()
     members = {(m["id"], m["version"]): m for m in validation.resolved_members}
     pins = rule_scoped_closure({f"{P}rule.{name}" for name in RULES}, members, package=package)
     return slice_from_validation(package, validation, keep=lambda member: (

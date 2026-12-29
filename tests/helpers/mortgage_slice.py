@@ -23,11 +23,9 @@ from types import SimpleNamespace
 from typing import Any, Sequence
 
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
 from packages.derivation.production_executor import _record_safe_result
 from tests import core_v1
 from tests.helpers.rule_slice import RuleSlice, SliceRun, run_slice, slice_from_validation
-from tools.package_successor import load_corpus
 
 SUBJECT_ID = "demo.user.filer-1"
 
@@ -53,8 +51,7 @@ def _validated() -> tuple[dict[str, Any], Any]:
     global _VALIDATED
     if _VALIDATED is None:
         package = core_v1.package()
-        corpus, _ = load_corpus(core_v1.CONTENT)
-        validation = validate_package(package, corpus, DerivationSchemas())
+        validation = core_v1.validation()
         _VALIDATED = (package, validation)
     return _VALIDATED
 

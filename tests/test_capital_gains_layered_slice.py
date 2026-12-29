@@ -11,8 +11,6 @@ from typing import Any
 
 import pytest
 
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
 from tests import core_v1
 from tests.helpers.rule_slice import RuleSlice, SliceRun, run_slice, slice_from_validation
 from tests.test_refund_or_amount_owed_track1 import _act, _attested, _load
@@ -32,8 +30,7 @@ EFFECTIVE = f"{P}f1099b.no-sale-box4-effective-presence"
 @cache
 def _slice() -> RuleSlice:
     package = core_v1.package()
-    corpus, _ = load_corpus(core_v1.CONTENT)
-    validation = validate_package(package, corpus, DerivationSchemas())
+    validation = core_v1.validation()
     wanted = {f"{P}rule.f1099b.no-sale-box4-{name}" for name in (
         "effective-presence", "positive-total", "positive-recorded")}
     return slice_from_validation(package, validation, keep=lambda member: (

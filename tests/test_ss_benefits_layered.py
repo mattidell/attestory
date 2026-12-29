@@ -5,8 +5,6 @@ from typing import Any, cast
 
 import pytest
 
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
 from packages.derivation.supersession import AdoptedPackage
 from packages.kernel.act_log import ActLog
 from packages.tax.answer_supersession import Answer, SupersessionRequired, record_answers_durably
@@ -16,7 +14,6 @@ from tests import core_v1
 from tests.helpers.rule_slice import RuleSlice, run_slice, slice_from_validation
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
 from tests.test_ssa1099_benefits_line6_track2 import USER, _renumber, _ssa_acts
-from tools.package_successor import load_corpus
 
 P = "tax.us.2025."
 SCOPE = "social-security-benefits"
@@ -134,8 +131,7 @@ def _acts(
 
 def _slice() -> RuleSlice:
     package = core_v1.package()
-    corpus, _ = load_corpus(core_v1.CONTENT)
-    validation = validate_package(package, corpus, DerivationSchemas())
+    validation = core_v1.validation()
     keep = {_resolved(token).replace(P, P + "rule.") for token in ALL} | {
         P + f"rule.ss-benefits-scope.{ELECTION}-on-record",
         P + "rule.eic.no-unsupported-situations-current-yes",
