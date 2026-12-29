@@ -194,7 +194,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule1a.qualified-tips-confirmed",
       "version": "v1",
-      "title": "The qualified tips entered are right, although they come to more than the wages on Form 1040, line 1z.",
+      "title": "The amount of qualified tips the person has confirmed, when it is more than the wages on Form 1040, line 1z. It stands only while it equals the amount entered.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -206,10 +206,8 @@
         }
       ],
       "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
+        "type": "number",
+        "minimum": 0
       },
       "supersession": {
         "policy": "free"
@@ -219,7 +217,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule1a.qualified-overtime-confirmed",
       "version": "v1",
-      "title": "The qualified overtime entered is right, although it comes to more than a third of the wages on Form 1040, line 1z.",
+      "title": "The amount of qualified overtime the person has confirmed, when it is more than a third of the wages on Form 1040, line 1z. It stands only while it equals the amount entered.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -231,10 +229,8 @@
         }
       ],
       "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
+        "type": "number",
+        "minimum": 0
       },
       "supersession": {
         "policy": "free"

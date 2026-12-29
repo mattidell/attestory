@@ -3561,7 +3561,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a6f570b455351681ca6d76ab62ef2307df2d83c425cf264be06e86e8f85ac658",
+      "checksum": "6e0fcd4220d9c2ac86719421743a2c005f8dd97ebebe0845a67b6d668f4ad73e",
       "id": "tax.us.2025.input-question.schedule1a-qualified-overtime-confirmed",
       "version": "v1"
     },
@@ -3571,7 +3571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3f64fbc601c19438f2adafcc8392423f4428cfc03c4b216ea61288f3757cf6dd",
+      "checksum": "567fe2f1a97df22a9a7e40769e9acb33a10e9eaf5b604d26b0df51d747c8c327",
       "id": "tax.us.2025.input-question.schedule1a-qualified-tips-confirmed",
       "version": "v1"
     },
@@ -8246,12 +8246,12 @@
       "version": "v1"
     },
     {
-      "checksum": "4b9ede8a3b1cd6e1b4bd04edb7fca32ab47e833f61eb9a9f06284c4ebadfd66f",
+      "checksum": "e5c00b3e41d73ab9ded63169bb4de6374bd31ba2b3995e729b3f1408350b46b3",
       "id": "tax.us.2025.rule.schedule1a-line13",
       "version": "v1"
     },
     {
-      "checksum": "8093ef7422983a3864f7f8aa1d0509819ccaad8f1f9cb1e574d1c8f0976d77fa",
+      "checksum": "e121f4ac5f0639dc115d79b028017cb367abaa800c6a1d3abd61e295c00d31a8",
       "id": "tax.us.2025.rule.schedule1a-line21",
       "version": "v1"
     },
@@ -9341,7 +9341,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b13779365fac0a3335818a13cb5dac37c4f3482641effe6126a0ec8ae3944210",
+      "checksum": "5ce1457942014e8ad4ae01adc2bf3c6a0fcba06786bd3b82b8282165e7eed247",
       "id": "tax.us.2025.senior-and-dependent-deductions.vocabulary",
       "version": "v1"
     },

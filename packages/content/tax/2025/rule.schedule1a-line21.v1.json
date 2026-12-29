@@ -282,19 +282,15 @@
               ]
             },
             {
-              "op": "categorical_compare",
-              "cmp": "eq",
+              "op": "compare",
+              "cmp": "ne",
               "left": {
                 "op": "ref",
                 "name": "tax.us.2025.schedule1a.qualified-overtime-confirmed"
               },
               "right": {
-                "op": "category_literal",
-                "fact_type": {
-                  "id": "tax.us.2025.schedule1a.qualified-overtime-confirmed",
-                  "version": "v1"
-                },
-                "value": "no"
+                "op": "ref",
+                "name": "tax.us.2025.schedule1a.qualified-overtime"
               }
             }
           ]
@@ -303,7 +299,7 @@
           "op": "block",
           "code": "DEPENDENCY_ABSENT",
           "missing": [
-            "tax.us.2025.schedule1a.qualified-overtime"
+            "tax.us.2025.schedule1a.qualified-overtime-confirmed"
           ]
         },
         "else": {
@@ -411,5 +407,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1-A (Form 1040) 2025, line 21: the amount entered, up to the limit, less $100 for each full $1,000 of adjusted gross income over the threshold for the filing status. The limit is $0 for married filing separately. It is $0 when nobody on the return has a Social Security number valid for work. On a joint return one spouse's is enough here, because the amount entered leaves out a spouse without one. Income, filing status and that number are read only when an amount is entered. The part of time-and-a-half that counts is a third of it, so an amount above a third of the wages on line 1z counts only once the person confirms it. That is asked only when there would be a deduction."
+  "notes": "Schedule 1-A (Form 1040) 2025, line 21: the amount entered, up to the limit, less $100 for each full $1,000 of adjusted gross income over the threshold for the filing status. The limit is $0 for married filing separately. It is $0 when nobody on the return has a Social Security number valid for work. On a joint return one spouse's is enough here, because the amount entered leaves out a spouse without one. Income, filing status and that number are read only when an amount is entered. The part of time-and-a-half that counts is a third of it, so an amount above a third of the wages on line 1z counts only once the person confirms it. A confirmed amount stands only while it equals the amount entered. It is asked only when there would be a deduction."
 }

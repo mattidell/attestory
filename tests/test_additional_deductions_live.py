@@ -21,7 +21,7 @@ HEAD, SURVIVING = "head_of_household", "qualifying_surviving_spouse"
 
 
 def _run(
-    wages: int, status: str = "single", answers: dict[str, str] | None = None, **amounts: int,
+    wages: int, status: str = "single", answers: dict[str, Any] | None = None, **amounts: int,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     r = Return()
     _wages(r, wages, wages // 3)
@@ -129,16 +129,20 @@ def test_an_entered_amount_is_no_longer_assumed_to_be_zero() -> None:
 @pytest.mark.parametrize(("wages", "fact", "most"), [(12000, TIPS, 12000), (30000, OVERTIME, 10000)])
 def test_an_amount_the_wages_make_unlikely_is_confirmed_first(wages: int, fact: str, most: int) -> None:
     """Tips are part of pay. The part of time-and-a-half that counts is a third of it. Neither rules an amount out."""
-    def enter(amount: int, confirmed: str | None = None) -> dict[str, Any]:
-        said = {fact + "-confirmed": confirmed} if confirmed else None
+    def enter(amount: int, confirmed: int | None = None, wages: int = wages) -> dict[str, Any]:
+        said = {fact + "-confirmed": confirmed} if confirmed is not None else None
         lines = _run(wages, "single", said, tips=amount)[0] if fact == TIPS else _run(wages, "single", said, overtime=amount)[0]
         return lines[LINE[fact]]
 
     assert enter(most)["value"] == most
-    asked, corrected = (enter(most + 1, said) for said in (None, "no"))
-    assert [reason["sentence"].partition(" ")[0] for line in (asked, corrected) for reason in line["reasons"]] == ["You", "How"]
-    assert "Is the amount right?" in asked["reasons"][0]["sentence"]
-    assert enter(most + 1, "yes")["value"] == most + 1
+    # What was confirmed is one amount, so another one is asked about again.
+    for line in (enter(most + 1), enter(most + 1, most + 2)):
+        [reason] = line["reasons"]
+        assert line["disposition"] == "blocked" and "Is the amount right? It can be if" in reason["sentence"]
+    assert enter(most + 1, most + 1)["value"] == most + 1
+    # An amount the wages no longer make unlikely needs no confirming.
+    assert enter(most - 1, most + 1)["value"] == most - 1
+    assert enter(most + 1, wages=2 * wages)["value"] == most + 1
 
 
 @pytest.mark.parametrize(("status", "wages"), [(SEPARATE, 3000), ("single", 400000)])

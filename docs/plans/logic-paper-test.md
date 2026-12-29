@@ -1444,11 +1444,13 @@ Each item is its own reviewed change, and each gets a logic review.
      as overtime here, which is a third of that pay. When tips are more than the wages on Form 1040,
      line 1z, or overtime more than a third of them, the app now asks whether the amount is right.
      Decided provisionally:
-     - It asks and doesn't refuse. A yes counts the amount. Pay for health insurance or a retirement
-       plan can leave wages below the tips, and overtime from an earlier year can be paid alone.
+     - It asks and doesn't refuse. Pay for health insurance or a retirement plan can leave wages
+       below the tips, and overtime from an earlier year can be paid alone.
+     - The person confirms by entering the amount again, so what is confirmed is that amount and no
+       other. A corrected amount that is still unusual is asked about again. There is no "no" to
+       record: the amount is corrected instead.
      - The comparison is for the whole return, not for each job or each spouse.
      - It is asked only when there would be a deduction.
-     - A yes stays when the amount changes later. It is on record and can be changed.
      - Someone who enters all their overtime pay, and not the extra half, is noticed only when it is
        more than a third of their wages.
      - *Planned:* with nothing assumed, a person filing separately is asked for both amounts, and one
@@ -2028,7 +2030,9 @@ Each item is its own reviewed change, and each gets a logic review.
   what the record knows. For each entered amount, ask what it is part of, and whether that is on
   record. The first draft refused an amount above the comparison. The review found people it would
   stop for good, such as someone paid only back overtime. A comparison that is nearly always right
-  should ask, and leave a way to say yes.
+  should ask, and leave a way to say it is right. The second draft took a yes or a no, which
+  outlived the amount it was about: a rejected amount counted once more wages were added. An answer
+  about an answer should hold the one it is about.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
