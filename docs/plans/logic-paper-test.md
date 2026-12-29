@@ -1439,17 +1439,22 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* the page should say that a listed foreign tax was left out because of the credit.
      - *Fixed* below: the deductions for tips and overtime could be more than the person's pay. The
        questions said what counts, and nothing checked.
-   - *Tips and overtime within pay. Built.* Someone paid $3,000 could deduct $12,000 of tips, or of
-     overtime. Tips are part of pay, so they can't come to more than all of it. Only the extra half of
-     time-and-a-half counts as overtime here, so it is a third of pay at most. An amount above that
-     waits, and the question now states the limit.
+   - *Tips and overtime beside pay. Built.* Someone paid $3,000 could deduct $12,000 of tips, or of
+     overtime, with nothing said. Tips are part of pay. Only the extra half of time-and-a-half counts
+     as overtime here, which is a third of that pay. When tips are more than the wages on Form 1040,
+     line 1z, or overtime more than a third of them, the app now asks whether the amount is right.
      Decided provisionally:
-     - All pay is Form 1040, line 1z, and what box 12 of a Form W-2 shows went into a retirement plan,
-       which box 1 leaves out. Pay for health insurance is left out of box 1 too, and isn't recorded.
-     - The limit is on the whole return, not on each job or each spouse.
-     - It is checked only when there would be a deduction.
+     - It asks and doesn't refuse. A yes counts the amount. Pay for health insurance or a retirement
+       plan can leave wages below the tips, and overtime from an earlier year can be paid alone.
+     - The comparison is for the whole return, not for each job or each spouse.
+     - It is asked only when there would be a deduction.
+     - A yes stays when the amount changes later. It is on record and can be changed.
      - Someone who enters all their overtime pay, and not the extra half, is noticed only when it is
-       more than a third of their pay.
+       more than a third of their wages.
+     - *Planned:* with nothing assumed, a person filing separately is asked for both amounts, and one
+       over the income limit about their Social Security number, though neither gets a deduction.
+     - *Planned:* an IRA deduction can be more than the limit or the person's pay, and unused dependent
+       care benefits more than the benefits.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1656,8 +1661,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - An hourly worker who doesn't look at the assumptions loses the deduction, and Form W-2
     has no box that would show it for 2025. *Provisional.*
   - Overtime entered as the whole overtime pay, and not the extra half, isn't noticed.
-    The question says which part counts. *Fixed in part:* above a third of pay it waits.
-  - Tips can be entered above the wages on record. *Fixed.*
+    The question says which part counts. *Fixed in part:* above a third of wages it asks.
+  - Tips can be entered above the wages on record. *Fixed:* it asks.
 - **Step 6, credits that reduce tax.** Each credit was entered alone, together, and above
   the tax left for it, with and without a child.
   - A "yes" stopped the return, and also the child tax credit. *Fixed* for four.
@@ -2019,8 +2024,11 @@ Each item is its own reviewed change, and each gets a logic review.
   question says to enter $0 with the standard deduction. A test of the first draft also took a
   contradiction between two answers as the expected result. Read a test's inputs as a person's
   record, and ask whether they could all be true.
-- **Step 6, tips and overtime within pay.** An amount only the person knows can still have a limit
-  the record knows. For each entered amount, ask what it is part of, and whether that is on record.
+- **Step 6, tips and overtime beside pay.** An amount only the person knows can be compared with
+  what the record knows. For each entered amount, ask what it is part of, and whether that is on
+  record. The first draft refused an amount above the comparison. The review found people it would
+  stop for good, such as someone paid only back overtime. A comparison that is nearly always right
+  should ask, and leave a way to say yes.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

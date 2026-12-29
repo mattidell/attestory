@@ -273,29 +273,24 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.w2.box12-total"
+                  "name": "tax.us.2025.schedule1a.qualified-tips-confirmed"
                 }
               ]
             },
             {
-              "op": "compare",
-              "cmp": "gt",
+              "op": "categorical_compare",
+              "cmp": "eq",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.schedule1a.qualified-tips"
+                "name": "tax.us.2025.schedule1a.qualified-tips-confirmed"
               },
               "right": {
-                "op": "add",
-                "args": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.income.line1z-total-wages"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.w2.box12-total"
-                  }
-                ]
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.schedule1a.qualified-tips-confirmed",
+                  "version": "v1"
+                },
+                "value": "no"
               }
             }
           ]
@@ -412,5 +407,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 1-A (Form 1040) 2025, line 13: the amount entered, up to the limit, less $100 for each full $1,000 of adjusted gross income over the threshold for the filing status. The limit is $0 for married filing separately. It is $0 when nobody on the return has a Social Security number valid for work. On a joint return one spouse's is enough here, because the amount entered leaves out a spouse without one. Income, filing status and that number are read only when an amount is entered. Tips are part of pay, so an amount above all pay waits. All pay is Form 1040, line 1z, and what box 12 of a Form W-2 shows went into a retirement plan. It is read only when there would be a deduction."
+  "notes": "Schedule 1-A (Form 1040) 2025, line 13: the amount entered, up to the limit, less $100 for each full $1,000 of adjusted gross income over the threshold for the filing status. The limit is $0 for married filing separately. It is $0 when nobody on the return has a Social Security number valid for work. On a joint return one spouse's is enough here, because the amount entered leaves out a spouse without one. Income, filing status and that number are read only when an amount is entered. Tips are part of pay, so an amount above the wages on line 1z counts only once the person confirms it. That is asked only when there would be a deduction."
 }

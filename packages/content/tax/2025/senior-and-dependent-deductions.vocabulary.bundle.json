@@ -189,6 +189,56 @@
         },
         "description": "You paid no interest you can deduct on a loan for a new car. Check this if you took one out after 2024."
       }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.schedule1a.qualified-tips-confirmed",
+      "version": "v1",
+      "title": "The qualified tips entered are right, although they come to more than the wages on Form 1040, line 1z.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.schedule1a.qualified-overtime-confirmed",
+      "version": "v1",
+      "title": "The qualified overtime entered is right, although it comes to more than a third of the wages on Form 1040, line 1z.",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
     }
   ]
 }

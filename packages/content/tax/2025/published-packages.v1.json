@@ -3556,13 +3556,23 @@
       "version": "v1"
     },
     {
-      "checksum": "a7694d6cdaed0c2fb8bcb46054623b8eb704bbf6012755e8733f683f616b5c49",
+      "checksum": "377054bf7bb4960f06367deb8318711f7a41924554845699df6a19bc850db7a5",
       "id": "tax.us.2025.input-question.schedule1a-qualified-overtime",
       "version": "v1"
     },
     {
-      "checksum": "02e2467be9876d0471a52b3e7c4d1f43d25e0314f86054adb0c914c87819fd71",
+      "checksum": "a6f570b455351681ca6d76ab62ef2307df2d83c425cf264be06e86e8f85ac658",
+      "id": "tax.us.2025.input-question.schedule1a-qualified-overtime-confirmed",
+      "version": "v1"
+    },
+    {
+      "checksum": "6ac89b313defaf426c062a6587606a3595ddb4452eb926ea3f3cab61b2ae5d82",
       "id": "tax.us.2025.input-question.schedule1a-qualified-tips",
+      "version": "v1"
+    },
+    {
+      "checksum": "3f64fbc601c19438f2adafcc8392423f4428cfc03c4b216ea61288f3757cf6dd",
+      "id": "tax.us.2025.input-question.schedule1a-qualified-tips-confirmed",
       "version": "v1"
     },
     {
@@ -8236,12 +8246,12 @@
       "version": "v1"
     },
     {
-      "checksum": "2889a1f357528db3584fd5e63fbea6ac35f3617e7f61e47801f6daf45d802e37",
+      "checksum": "4b9ede8a3b1cd6e1b4bd04edb7fca32ab47e833f61eb9a9f06284c4ebadfd66f",
       "id": "tax.us.2025.rule.schedule1a-line13",
       "version": "v1"
     },
     {
-      "checksum": "8416ff55867e6516c37d6b28e54ada56a218355c958682295ff9c148a49b02d3",
+      "checksum": "8093ef7422983a3864f7f8aa1d0509819ccaad8f1f9cb1e574d1c8f0976d77fa",
       "id": "tax.us.2025.rule.schedule1a-line21",
       "version": "v1"
     },
@@ -9331,7 +9341,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5b269644d65d8a4ada0675b343aba430c15dc9f0a3cac144d9305c2e675fd033",
+      "checksum": "b13779365fac0a3335818a13cb5dac37c4f3482641effe6126a0ec8ae3944210",
       "id": "tax.us.2025.senior-and-dependent-deductions.vocabulary",
       "version": "v1"
     },
@@ -9498,7 +9508,7 @@
   ],
   "packages": [
     {
-      "checksum": "3e922f3484619cbcee45bb4f6fddf71e108445d0b999db0d14e2c5f686d0325a",
+      "checksum": "435c59c872b7bda2278cbfe547e3494eae6fdcd36cae575d3bbde4abae00877b",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

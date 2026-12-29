@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1a.qualified-tips-confirmed",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule1a-qualified-tips-confirmed",
+  "question": "You entered more qualified tips than the wages on this return (Form 1040, line 1z). Tips are part of your pay, so that is unusual. Is the amount right? It can be if much of your pay went to health insurance or a retirement plan before tax. Answer yes to use the amount. If it isn't right, correct the amount, or add the Form W-2 that is missing.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}
