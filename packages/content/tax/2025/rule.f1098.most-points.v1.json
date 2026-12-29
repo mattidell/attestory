@@ -1,0 +1,87 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1098.most-points",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1098.box1-mortgage-interest",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1098.box6-points"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "link_count",
+        "links": "tax.us.2025.f1098.points-that-qualify"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.f1098.box6-points"
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1098.points-that-qualify"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1098.points-that-qualify"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1098.box6-points"
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.f1098.points-that-qualify"
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.f1098.points-that-qualify",
+          "tax.us.2025.f1098.box6-points"
+        ]
+      }
+    }
+  },
+  "publishes": "tax.us.2025.f1098.most-points",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1098.box6-points"
+    ]
+  },
+  "citations": [],
+  "notes": "The most the points on one Form 1098 could add: the amount the person gives, or all of box 6. An amount above box 6 is asked about again, with box 6."
+}

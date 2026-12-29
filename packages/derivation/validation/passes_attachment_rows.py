@@ -2,17 +2,63 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Mapping
 
-from packages.derivation.shapes import has_adjustment_rows, has_conditional_parts, has_derived_rows, is_attachment
+from packages.derivation.shapes import has_adjustment_rows, has_conditional_parts, has_derived_rows, is_attachment, is_rule
 from packages.derivation.validation.closure import (
     CLOSURE_MAPPING_SCHEMAS,
     _V11_ADJUSTMENT_SLOTS,
     _V3_ADJUSTMENT_BINDINGS,
 )
 from packages.derivation.validation.context import ValidationContext
-from packages.derivation.validation.selection import _derived_attachment_authority_matches
+from packages.derivation.validation.selection import _derived_attachment_authority_matches, v13_selection_declarations
 from packages.derivation.validation.walkers import _exact_pin_key
+
+
+def _reads_another_box_of_the_family(
+    part: Mapping[str, Any],
+    row_set: Mapping[str, Any],
+    family: Mapping[str, Any],
+    publishers: Mapping[str, list[dict[str, Any]]],
+    fact_types: Mapping[tuple[str, str], Any],
+) -> bool:
+    """A limited part may list another box on the family's statements, such as box 6 beside box 1.
+
+    The family closes the list of statements, not that box, so the part's limit has to say how
+    much counts. The subtotal adds up one result for each statement, which is the box itself."""
+    member = _exact_pin_key(row_set["rows"]["member_fact_type"])
+    totals = publishers.get(row_set["subtotal_symbol"], [])
+    if part["tie_out"].get("limited_to") is None or member is None or member not in fact_types or len(totals) != 1:
+        return False
+    declarations = v13_selection_declarations(totals[0])
+    if len(declarations) < 2:
+        return False
+    active, *others, empty = declarations
+    reads = active.get("reads_subject_results", [])
+    if len(reads) != 1 or reads[0]["subject"]["id"] != family["member_predicate"]["fact_type"]:
+        return False
+    subject, symbol = reads[0]["subject"], reads[0]["symbol"]
+    statement, box = fact_types.get((subject["id"], subject["version"])), fact_types[member]
+    results = publishers.get(symbol, [])
+    return (
+        statement is not None
+        and box["identity_keys"] == statement["identity_keys"]
+        and box["value_schema"].get("type") == "number"
+        and len(results) == 1
+        and is_rule(results[0])
+        and results[0].get("role") == "computation"
+        and results[0].get("subject") == subject
+        and results[0].get("requires") == [member[0]]
+        and results[0].get("when") is True
+        and results[0].get("value") == {"op": "ref", "name": member[0]}
+        and active.get("activity") == {"kind": "source_nonempty", "member_fact_types": [subject]}
+        and active.get("requires") == []
+        and active.get("when") == {"op": "require_closed", "source_set": family["id"]}
+        and active.get("value") == {"op": "add", "args": [{"op": "collect", "name": symbol, "source_set": family["id"]}]}
+        and all(path.get("value") == {"op": "block", "code": "DEPENDENCY_ABSENT"} for path in others)
+        and empty.get("when") is True
+        and type(empty.get("value")) is int and empty["value"] == 0
+    )
 
 
 def check_attachment_row_sets(ctx: ValidationContext) -> None:
@@ -67,6 +113,7 @@ def check_attachment_row_sets(ctx: ValidationContext) -> None:
                     ))
         for part in citizen["itemizations"]:
             actual_slots: list[tuple[str, str, str]] = []
+            another_box = False
             for row_set in part["row_sets"]:
                 rows = row_set["rows"]
                 family_pin = rows["source_family"]
@@ -88,6 +135,11 @@ def check_attachment_row_sets(ctx: ValidationContext) -> None:
                         derived_row_families.setdefault(row_publishers[row_set["subtotal_symbol"]][0]["id"], set()).add(family["id"])
                         derived_subtotal_families[row_set["subtotal_symbol"]] = family["id"]
                     continue
+                if has_conditional_parts(citizen) and rows["member_fact_type"]["id"] != family["member_predicate"]["fact_type"] \
+                        and len(part["row_sets"]) == 1 and part["authority"] == {"kind": "single_family", "source_family": family_pin} \
+                        and _reads_another_box_of_the_family(part, row_set, family, row_publishers, fact_types_by_key):
+                    another_box = True
+                    continue
                 if rows["member_fact_type"]["id"] != family["member_predicate"]["fact_type"]:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_MEMBER_MISMATCH",
                                               f"part {part['part_id']!r} row member does not equal family {family['id']!r} canonical predicate"))
@@ -102,7 +154,7 @@ def check_attachment_row_sets(ctx: ValidationContext) -> None:
                 family_pin = authority["source_family"]
                 family = families_by_key.get((family_pin["id"], family_pin["version"]))
                 authority_slots: list[tuple[str, str, str]] = [] if family is None else [(family["id"], family["version"], family["authorizes_subtotal"])]
-                if actual_slots != authority_slots:
+                if actual_slots != authority_slots and not another_box:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_SINGLE_FAMILY_BIJECTION_MISMATCH",
                                               f"part {part['part_id']!r} row sets {actual_slots} do not exactly equal authority {authority_slots}"))
                 limited_to = part["tie_out"].get("limited_to") if has_conditional_parts(citizen) else None

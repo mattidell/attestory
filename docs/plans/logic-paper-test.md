@@ -826,8 +826,8 @@ Each item is its own reviewed change, and each gets a logic review.
        standard deduction either, and the app doesn't ask about that.
      - An answer that the spouse isn't filing a return settles that they don't itemize. Someone
        who says both isn't told that the two disagree.
-     - *Planned:* points in box 6 of Form 1098 are recorded there and not used, so the person
-       lists them again.
+     - Points in box 6 of Form 1098 were recorded there and not used, so the person listed them
+       again. *Fixed* below.
      - *Planned:* lines 4, 5e and 14 aren't shown on the page. Someone whose $45,000 of taxes
        counts as $40,000 can find that only in the explanation.
      - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added back
@@ -874,8 +874,7 @@ Each item is its own reviewed change, and each gets a logic review.
      reason, because the interest on Form 1098 didn't add up to the line. It now shows what
      the form reports, what counts, and what doesn't.
      Left open:
-     - Points in box 6 of Form 1098 are still listed by the person. They are paid once, mostly
-       in the year a home is bought, and part of them can be lost to the same limit.
+     - Points in box 6 of Form 1098 were still listed by the person. *Fixed* below.
      - *Planned:* Schedule 1 shows all the interest on Form 1098-E beside line 21, and doesn't
        say that a limit makes the line smaller.
      - *Planned:* when a schedule doesn't add up, it is held back with a code and no reason.
@@ -1534,6 +1533,29 @@ Each item is its own reviewed change, and each gets a logic review.
        leaves one out.
      - Schedule A shows the tax from each kind of form as a part of its own.
      - The credit is still suggested, because it usually lowers tax more. The app doesn't compare.
+   - *Points on Form 1098. Built.* Points in box 6 were recorded with the form and then had to be
+     listed again on Schedule A, and were lost if they weren't. Now they are deducted from the form,
+     and only points on no form are listed. Decided provisionally:
+     - Nothing more is asked about them. A lender reports only points that were paid to buy the main
+       home and meet the tests for deducting all of them that year. Spreading them over the loan is a
+       choice the app doesn't offer.
+     - When only part or none of the interest on the form counts, the app asks how much of the points does.
+       A share of them would be wrong: the lender already leaves out points on a loan over the limit,
+       and interest can be cut for reasons that have nothing to do with points.
+     - An answer about the points comes first, and can settle the standard deduction before anything
+       is asked about the interest.
+     - Box 6 left blank is assumed to be $0, on record, for everyone with a Form 1098. That holds with
+       the standard deduction too, because points could make itemizing worth more.
+     - Nobody is asked whether every box 6 is recorded. The list of Forms 1098 is the only list, and
+       each form's box 6 is entered or assumed to be $0.
+     - Points need box 1 of the same form, even at $0, because the answers about the loan go with it.
+       Points left behind by a form that was removed ask for either box, so $0 in box 6 settles it.
+     - With $0 in box 1, such as a loan closed in December, points count unless something on record
+       points away from an ordinary loan to buy the home, or the loans together are over the limit.
+       Then the amount is asked for, because the
+       answers about interest don't say who paid the points.
+     - Someone who had listed the points under the earlier wording would count them twice. No version
+       with that wording was released, so nothing is migrated.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2128,6 +2150,16 @@ Each item is its own reviewed change, and each gets a logic review.
   where else the law lets it go. Asking for it again looks harmless, but people who don't know to list
   it lose it. The first draft counted the amount and showed it nowhere, and one return could not be
   shown at all. An amount the app adds on its own has to be on the page that uses it.
+- **Step 6, points on Form 1098.** A box the app records and doesn't use is a question asked twice.
+  - What the form means settles most of the conditions, because the lender may only report points
+    that meet them. The app uses that and asks nothing.
+  - The first draft scaled the points with the interest and applied the loan limit twice. *Fixed:* a
+    number already worked out by someone else has to be read by their rules before it is adjusted.
+  - With $0 in box 1 the app still asked how much of the interest counts. *Fixed.*
+  - An answer the app was still waiting for was read as "nothing limits this". *Fixed:* what isn't
+    known yet and what is known to be fine are different, and only the second can add a deduction.
+  - The question whether everything is listed still named points on a home loan. *Fixed.*
+  - Property tax in box 10 is different. The app doesn't record that box, so it is entered once.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

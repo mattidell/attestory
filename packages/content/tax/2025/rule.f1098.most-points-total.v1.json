@@ -1,0 +1,43 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1098.most-points-total",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.f1098.most-points-total-on-forms",
+    "tax.us.2025.f1098.points-without-box1-count"
+  ],
+  "pins": [],
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.f1098"
+  },
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.f1098.most-points-total-on-forms"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.f1098.points-without-box1-count"
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.f1098.most-points-total",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1098.most-points-total-on-forms",
+      "tax.us.2025.f1098.points-without-box1-count"
+    ]
+  },
+  "citations": [],
+  "notes": "The most the points on every Form 1098 could add to itemized deductions, once every form with points has box 1."
+}

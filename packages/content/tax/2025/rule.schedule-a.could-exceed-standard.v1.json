@@ -14,7 +14,8 @@
     "tax.us.2025.schedule-a.items-total",
     "demo.form1040.standard_deduction",
     "tax.us.2025.schedule-a.withheld-state-tax",
-    "tax.us.2025.schedule-a.foreign-tax-recorded"
+    "tax.us.2025.schedule-a.foreign-tax-recorded",
+    "tax.us.2025.f1098.most-points-total"
   ],
   "pins": [],
   "when": {
@@ -36,8 +37,17 @@
                 "op": "add",
                 "args": [
                   {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1098.most-interest-total"
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1098.most-interest-total"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1098.most-points-total"
+                      }
+                    ]
                   },
                   {
                     "op": "ref",
@@ -78,9 +88,10 @@
       "tax.us.2025.schedule-a.items-total",
       "demo.form1040.standard_deduction",
       "tax.us.2025.schedule-a.withheld-state-tax",
-      "tax.us.2025.schedule-a.foreign-tax-recorded"
+      "tax.us.2025.schedule-a.foreign-tax-recorded",
+      "tax.us.2025.f1098.most-points-total"
     ]
   },
   "citations": [],
-  "notes": "1 when the itemized deductions on record could come to more than the standard deduction, counting all of the interest on every Form 1098, state and local income tax on every Form W-2, and everything listed, before any limit. When it is 0 the standard deduction follows, and nothing more about them is read. Foreign tax recorded from the forms counts when the credit is declined."
+  "notes": "1 when the itemized deductions on record could come to more than the standard deduction, counting all of the interest on every Form 1098, state and local income tax on every Form W-2, and everything listed, before any limit. When it is 0 the standard deduction follows, and nothing more about them is read. Foreign tax recorded from the forms counts when the credit is declined. Points in box 6 of a Form 1098 count too."
 }

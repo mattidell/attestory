@@ -40,6 +40,10 @@
           {
             "op": "ref",
             "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.points-on-forms"
           }
         ]
       },
@@ -62,8 +66,17 @@
             "op": "add",
             "args": [
               {
-                "op": "ref",
-                "name": "tax.us.2025.schedule-a.unlimited"
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-a.unlimited"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-a.points-on-forms"
+                  }
+                ]
               },
               {
                 "op": "ref",
@@ -88,5 +101,5 @@
     ]
   },
   "citations": [],
-  "notes": "Everything on Schedule A, line 17, but interest on a Form 1098 and gambling losses: lines 4, 5e and 14, and what has no limit here. Foreign tax on the forms is added when the credit is declined."
+  "notes": "Everything on Schedule A, line 17, but interest on a Form 1098 and gambling losses: lines 4, 5e and 14, and what has no limit here. Foreign tax on the forms is added when the credit is declined. Points on the Forms 1098 are added."
 }
