@@ -13,7 +13,6 @@ from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
 from packages.tax.loader import TAX_CONTENT_DIR
-from packages.tax.ssa_benefits import SsaBenefitsError
 from tests.test_form1099r_ira_line4b_track2 import _ira_acts
 from tests import core_v1
 from tests.helpers import schedule1_adjustments as adjustments
@@ -551,6 +550,19 @@ def _run(
         )
 
 
+def _waits_for(acts: list[dict[str, object]], run_id: str) -> str:
+    """The question lines 6a and 6b both wait for."""
+    _, model = _run(acts, run_id=run_id)
+    asked = set()
+    for line in ("line-6a", "line-6b"):
+        assert _disposition(model, line) == "blocked", line
+        [section] = [s["resolved"] for s in model["sections"] if s["field"]["id"].endswith("form1040." + line)]
+        [reason] = section["reasons"]
+        asked.add(reason["sentence"])
+    [sentence] = asked
+    return str(sentence)
+
+
 def _pub(payload: dict[str, Any], symbol: str) -> float:
     return cast(float, _published_numeric(payload, symbol))
 
@@ -603,7 +615,7 @@ def _renumber(acts: list[dict[str, object]]) -> list[dict[str, object]]:
 
 
 class TestSsaWorksheetLive(unittest.TestCase):
-    def test_production_rejects_unreconciled_boxes(self) -> None:
+    def test_boxes_that_do_not_agree_are_asked_about(self) -> None:
         acts = _renumber(
             _ssa_acts(
                 benefits=[(1000.0, 200.0, 700.0)],
@@ -611,10 +623,9 @@ class TestSsaWorksheetLive(unittest.TestCase):
                 wages=90000,
             )
         )
-        with self.assertRaisesRegex(SsaBenefitsError, "box 5 to equal box 3 minus box 4"):
-            _run(acts, run_id="demo.ssa.production.bad-reconciliation")
+        self.assertIn("Enter the net benefits in box 5", _waits_for(acts, "demo.ssa.production.bad-reconciliation"))
 
-    def test_production_rejects_spouse_on_single_return(self) -> None:
+    def test_a_spouses_form_waits_on_a_single_return(self) -> None:
         acts = _renumber(
             _ssa_acts(
                 benefits=[(12000.0, 0.0, 12000.0)],
@@ -623,10 +634,9 @@ class TestSsaWorksheetLive(unittest.TestCase):
                 recipient="spouse",
             )
         )
-        with self.assertRaisesRegex(SsaBenefitsError, "spouse recipient only"):
-            _run(acts, run_id="demo.ssa.production.spouse-single")
+        self.assertIn("Whose is this Form SSA-1099", _waits_for(acts, "demo.ssa.production.spouse-single"))
 
-    def test_production_rejects_spouse_after_filing_status_correction(self) -> None:
+    def test_a_spouses_form_waits_after_the_filing_status_is_corrected(self) -> None:
         acts = _ssa_acts(
             benefits=[(12000.0, 0.0, 12000.0)],
             ira_amounts=[],
@@ -650,8 +660,7 @@ class TestSsaWorksheetLive(unittest.TestCase):
         )
         adoption["committed_against"] = len(acts)
         acts.append(adoption)
-        with self.assertRaisesRegex(SsaBenefitsError, "spouse recipient only"):
-            _run(_renumber(acts), run_id="demo.ssa.production.spouse-correction")
+        self.assertIn("Whose is this Form SSA-1099", _waits_for(_renumber(acts), "demo.ssa.production.spouse-correction"))
 
     def test_production_recipient_correction_displaces_both_directions(self) -> None:
         """A recipient correction alone (filing status held fixed) displaces
@@ -720,11 +729,7 @@ class TestSsaWorksheetLive(unittest.TestCase):
         self.assertIn(
             correction_finding_id, currency_to_inadmissible.current_finding_ids
         )
-        with self.assertRaisesRegex(SsaBenefitsError, "spouse recipient only"):
-            _run(
-                to_inadmissible,
-                run_id="demo.ssa.repair.recipient.to-inadmissible",
-            )
+        self.assertIn("Whose is this Form SSA-1099", _waits_for(to_inadmissible, "demo.ssa.repair.recipient.to-inadmissible"))
 
         # Direction 2: inadmissible (spouse, single) -> admissible (corrected
         # to taxpayer, still single, no filing-status change involved).
@@ -1421,59 +1426,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         )
         adoption["committed_against"] = len(acts)
         acts.append(adoption)
-        with self.assertRaisesRegex(SsaBenefitsError, "box 5 to equal box 3 minus box 4"):
-            _run(_renumber(acts), run_id="demo.ssa.repair.conflicting-correction")
-
-    def test_recipient_suffix_missing_tax_year_fails_closed(self) -> None:
-        """``validate_projected_source_boundary`` (the exact production
-        function called from ``live.py``) must fail closed, not silently
-        default to tax year 2025, when a spouse-recipient suffix carries no
-        ``tax-year=`` component. Every fact id admitted through the real
-        kernel always carries one (the fact type's declared identity keys
-        always include it), so this exercises the function directly with a
-        hand-built adversarial finding set — the guard's removal (reverting
-        to the old ``tax_year or '2025'`` silent default) makes this test
-        fail because a differently-keyed filing status would then be read."""
-        from packages.tax.ssa_benefits import validate_projected_source_boundary
-
-        findings: list[dict[str, object]] = [
-            {
-                "id": "f-box5",
-                "fact_id": "tax.us.2025.ssa1099.box5-net-benefits|statement=demo.ssa.statement.0",
-                "value": 1000.0,
-            },
-            {
-                "id": "f-box3",
-                "fact_id": "tax.us.2025.ssa1099.box3-benefits-paid|statement=demo.ssa.statement.0",
-                "value": 1000.0,
-            },
-            {
-                "id": "f-box4",
-                "fact_id": "tax.us.2025.ssa1099.box4-repayment|statement=demo.ssa.statement.0",
-                "value": 0.0,
-            },
-            {
-                "id": "f-recipient",
-                "fact_id": "tax.us.2025.ssa1099.recipient|statement=demo.ssa.statement.0",
-                "value": "spouse",
-            },
-            # A filing-status finding that would wrongly appear authoritative
-            # under the old silent '2025' default, even though this suffix
-            # names no tax year at all.
-            {
-                "id": "f-filing-status",
-                "fact_id": "tax.us.2025.filing-status|tax-year=2025",
-                "value": "married_filing_jointly",
-            },
-        ]
-        # ADR-0073 Decision 5: current-standing is a required channel, not
-        # an optional withdrawn-fact-id-only default -- every finding above
-        # is asserted current so this exercises the tax-year guard alone.
-        current_finding_ids: set[str] = {str(finding["id"]) for finding in findings}
-        with self.assertRaisesRegex(
-            SsaBenefitsError, "requires an explicit tax-year key"
-        ):
-            validate_projected_source_boundary(findings, current_finding_ids)
+        self.assertIn("Enter the net benefits in box 5", _waits_for(_renumber(acts), "demo.ssa.repair.conflicting-correction"))
 
     def test_production_stale_correction_blocks(self) -> None:
         """A membership correction citing a superseded (stale) predecessor
@@ -1838,9 +1791,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         """RRB/foreign, lump-sum, box-6 withholding, and non-taxpayer/spouse
         recipient all hard-reject at the real production admission boundary
         (content vocabulary layer, ``FindingModelError``) — not the removed
-        isolated helper. Excess repayment hard-rejects at the
-        ``validate_projected_source_boundary`` production boundary
-        (``SsaBenefitsError``)."""
+        isolated helper. With excess repayment, lines 6a and 6b wait."""
         from packages.kernel.findings import FindingModelError
 
         def _one_statement_acts(**override: object) -> list[dict[str, object]]:
@@ -1886,8 +1837,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         excess_acts = _renumber(
             _ssa_acts(benefits=[(100.0, 150.0, 0.0)], ira_amounts=[], wages=10000)
         )
-        with self.assertRaisesRegex(SsaBenefitsError, "box 5 to equal box 3 minus box 4"):
-            _run(excess_acts, run_id="demo.ssa.repair.excess-repayment")
+        self.assertIn("Enter the net benefits in box 5", _waits_for(excess_acts, "demo.ssa.repair.excess-repayment"))
 
     def _assert_scope_tokens_block(self, tokens: tuple[str, ...], batch: str) -> None:
         worksheet = json.dumps(_load("rule.ss-benefits-worksheet.json"))

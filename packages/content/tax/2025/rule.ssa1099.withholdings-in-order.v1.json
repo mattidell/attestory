@@ -1,0 +1,97 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ssa1099.withholdings-in-order",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.ssa1099.withholdings-in-order",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "How many Forms SSA-1099 have box 6 recorded so far. It waits when tax was withheld on a form that is the spouse's and the return isn't joint.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "recorded",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.ssa1099.box6-voluntary-withholding",
+              "version": "v1"
+            }
+          ],
+          "assumes_nothing_when_empty": true
+        },
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.ssa1099.withholding-in-order",
+            "subject": {
+              "id": "tax.us.2025.ssa1099.box6-voluntary-withholding",
+              "version": "v1"
+            }
+          }
+        ],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "collect",
+              "name": "tax.us.2025.ssa1099.withholding-in-order",
+              "source_set": "tax.us.2025.ssa1099.b6"
+            }
+          ]
+        }
+      },
+      {
+        "id": "inert",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.f1098.inert-path-unwritten",
+              "version": "v2"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT"
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "ssa1099-withholdings-in-order-inert-path-conflict"
+      ],
+      "pins": []
+    }
+  }
+}
