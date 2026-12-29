@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1a.qualified-overtime-confirmed",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule1a-qualified-overtime-confirmed",
+  "question": "You entered more than a third of the wages on this return (Form 1040, line 1z) as qualified overtime. Only the extra half of time-and-a-half counts, which is a third of that pay, so this is unusual. Is the amount right? It can be if you were paid in 2025 for overtime from an earlier year, or if much of your pay went to health insurance or a retirement plan before tax. If it is, enter it again here. If you entered all of your overtime pay, correct the overtime to only the extra half.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

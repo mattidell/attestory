@@ -21,7 +21,7 @@ HEAD, SURVIVING = "head_of_household", "qualifying_surviving_spouse"
 
 
 def _run(
-    wages: int, status: str = "single", answers: dict[str, str] | None = None, **amounts: int,
+    wages: int, status: str = "single", answers: dict[str, Any] | None = None, **amounts: int,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     r = Return()
     _wages(r, wages, wages // 3)
@@ -52,7 +52,7 @@ def _run(
     (SEPARATE, 60000, TIPS, 8000, 0),
     ("single", 60000, OVERTIME, 14000, 12500),
     (JOINT, 60000, OVERTIME, 14000, 14000),
-    (JOINT, 60000, OVERTIME, 26000, 25000),
+    (JOINT, 78000, OVERTIME, 26000, 25000),
     ("single", 152500, OVERTIME, 3000, 2800),
     (SEPARATE, 60000, OVERTIME, 3000, 0),
     (HEAD, 60000, OVERTIME, 14000, 12500),
@@ -124,3 +124,27 @@ def test_an_entered_amount_is_no_longer_assumed_to_be_zero() -> None:
     assumed = {item["source"].removeprefix(P) for node in model["assumptionTree"]["nodes"].values()
                for item in node["assumed"]}
     assert TIPS not in assumed and {OVERTIME, CAR} <= assumed
+
+
+@pytest.mark.parametrize(("wages", "fact", "most"), [(12000, TIPS, 12000), (30000, OVERTIME, 10000)])
+def test_an_amount_the_wages_make_unlikely_is_confirmed_first(wages: int, fact: str, most: int) -> None:
+    """Tips are part of pay. The part of time-and-a-half that counts is a third of it. Neither rules an amount out."""
+    def enter(amount: int, confirmed: int | None = None, wages: int = wages) -> dict[str, Any]:
+        said = {fact + "-confirmed": confirmed} if confirmed is not None else None
+        lines = _run(wages, "single", said, tips=amount)[0] if fact == TIPS else _run(wages, "single", said, overtime=amount)[0]
+        return lines[LINE[fact]]
+
+    assert enter(most)["value"] == most
+    # What was confirmed is one amount, so another one is asked about again.
+    for line in (enter(most + 1), enter(most + 1, most + 2)):
+        [reason] = line["reasons"]
+        assert line["disposition"] == "blocked" and "Is the amount right? It can be if" in reason["sentence"]
+    assert enter(most + 1, most + 1)["value"] == most + 1
+    # An amount the wages no longer make unlikely needs no confirming.
+    assert enter(most - 1, most + 1)["value"] == most - 1
+    assert enter(most + 1, wages=2 * wages)["value"] == most + 1
+
+
+@pytest.mark.parametrize(("status", "wages"), [(SEPARATE, 3000), ("single", 400000)])
+def test_an_amount_that_gives_no_deduction_is_not_questioned(status: str, wages: int) -> None:
+    assert _run(wages, status, tips=wages + 1)[0][LINE[TIPS]]["value"] == 0

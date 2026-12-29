@@ -1437,8 +1437,26 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* someone who goes without the credit and itemizes lists the foreign tax on their
        forms again. The app already has it.
      - *Planned:* the page should say that a listed foreign tax was left out because of the credit.
-     - *Planned:* the deductions for tips and overtime can be more than the person's pay. The questions
-       say what counts, and nothing checks.
+     - *Fixed* below: the deductions for tips and overtime could be more than the person's pay. The
+       questions said what counts, and nothing checked.
+   - *Tips and overtime beside pay. Built.* Someone paid $3,000 could deduct $12,000 of tips, or of
+     overtime, with nothing said. Tips are part of pay. Only the extra half of time-and-a-half counts
+     as overtime here, which is a third of that pay. When tips are more than the wages on Form 1040,
+     line 1z, or overtime more than a third of them, the app now asks whether the amount is right.
+     Decided provisionally:
+     - It asks and doesn't refuse. Pay for health insurance or a retirement plan can leave wages
+       below the tips, and overtime from an earlier year can be paid alone.
+     - The person confirms by entering the amount again, so what is confirmed is that amount and no
+       other. A corrected amount that is still unusual is asked about again. There is no "no" to
+       record: the amount is corrected instead.
+     - The comparison is for the whole return, not for each job or each spouse.
+     - It is asked only when there would be a deduction.
+     - Someone who enters all their overtime pay, and not the extra half, is noticed only when it is
+       more than a third of their wages.
+     - *Planned:* with nothing assumed, a person filing separately is asked for both amounts, and one
+       over the income limit about their Social Security number, though neither gets a deduction.
+     - *Planned:* an IRA deduction can be more than the limit or the person's pay, and unused dependent
+       care benefits more than the benefits.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -1645,8 +1663,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - An hourly worker who doesn't look at the assumptions loses the deduction, and Form W-2
     has no box that would show it for 2025. *Provisional.*
   - Overtime entered as the whole overtime pay, and not the extra half, isn't noticed.
-    The question says which part counts. *Provisional.*
-  - Tips can be entered above the wages on record. *Provisional.*
+    The question says which part counts. *Fixed in part:* above a third of wages it asks.
+  - Tips can be entered above the wages on record. *Fixed:* it asks.
 - **Step 6, credits that reduce tax.** Each credit was entered alone, together, and above
   the tax left for it, with and without a child.
   - A "yes" stopped the return, and also the child tax credit. *Fixed* for four.
@@ -2008,6 +2026,13 @@ Each item is its own reviewed change, and each gets a logic review.
   question says to enter $0 with the standard deduction. A test of the first draft also took a
   contradiction between two answers as the expected result. Read a test's inputs as a person's
   record, and ask whether they could all be true.
+- **Step 6, tips and overtime beside pay.** An amount only the person knows can be compared with
+  what the record knows. For each entered amount, ask what it is part of, and whether that is on
+  record. The first draft refused an amount above the comparison. The review found people it would
+  stop for good, such as someone paid only back overtime. A comparison that is nearly always right
+  should ask, and leave a way to say it is right. The second draft took a yes or a no, which
+  outlived the amount it was about: a rejected amount counted once more wages were added. An answer
+  about an answer should hold the one it is about.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

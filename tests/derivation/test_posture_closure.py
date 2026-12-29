@@ -10,7 +10,6 @@ from typing import Any
 import pytest
 
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
 from packages.derivation.runner_parts.layered import _uses_assumption
 from packages.derivation.runner_parts.publication import make_finding
 from packages.derivation.source_authority import (
@@ -24,7 +23,6 @@ from tests import core_v1
 from tests import test_collect_closure as cc
 from tests.helpers.return_act_builders import _add, _attested, _introduce
 from tests.helpers.rule_slice import RuleSlice, SliceRun, run_slice, slice_from_validation
-from tools.package_successor import load_corpus
 
 INT = "tax.us.2025.f1099int.b1"
 INT_RULE = "tax.us.2025.rule.f1099int-b1-subtotal"
@@ -46,8 +44,7 @@ COVERED_SALE = {
 @cache
 def _slice() -> RuleSlice:
     package = core_v1.package()
-    corpus, _ = load_corpus(core_v1.CONTENT)
-    validation = validate_package(package, corpus, DerivationSchemas())
+    validation = core_v1.validation()
     return slice_from_validation(
         package, validation,
         keep=lambda member: member["id"] in (INT_RULE, GROUPED_RULE, COVERED_RULE)

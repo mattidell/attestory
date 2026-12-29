@@ -2952,6 +2952,14 @@
     {
       "id": "tax.us.2025.answer-explanation.foreign-tax-none-besides-forms-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-qualified-tips-confirmed",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-qualified-overtime-confirmed",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -15899,9 +15907,21 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-qualified-tips-confirmed",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule1a-qualified-overtime-confirmed",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "3e922f3484619cbcee45bb4f6fddf71e108445d0b999db0d14e2c5f686d0325a",
+  "package_checksum": "435c59c872b7bda2278cbfe547e3494eae6fdcd36cae575d3bbde4abae00877b",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
