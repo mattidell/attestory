@@ -163,7 +163,8 @@ def test_it_waits_for_a_foreign_tax_credit_that_needs_form_1116(wages: int, taxe
     line = _run(wages, taxes, ordinary=5000, foreign=450)["amt"]
     assert line["disposition"] == "blocked" and "Form 1116" in str(line)
     declined = _run(wages, taxes, {"direct-ftc.election": "no"}, ordinary=5000, foreign=450)
-    assert declined["amt"]["value"] == _run(wages, taxes, ordinary=5000)["amt"]["value"]
+    # The tax is deducted on line 6 with the others.
+    assert declined["amt"]["value"] == _run(wages, taxes + 450, ordinary=5000)["amt"]["value"]
 
 
 def test_a_foreign_tax_credit_that_could_not_matter_is_not_waited_for() -> None:
@@ -193,7 +194,7 @@ def test_going_without_the_credit_settles_it_with_nothing_assumed(topic: str, wa
     off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": topic, "value": "off"}]},
            PAID_BACK: "yes", "direct-ftc.election": "no"}
     line = _run(wages, taxes, off, ordinary=5000, foreign=250)["amt"]
-    assert line["value"] == _run(wages, taxes, ordinary=5000)["amt"]["value"]
+    assert line["value"] == _run(wages, taxes + 250 if taxes else 0, ordinary=5000)["amt"]["value"]
 
 
 @pytest.mark.parametrize(("taxes", "due"), [(56100, 0), (95000, None)])

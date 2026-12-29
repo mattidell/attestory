@@ -36,6 +36,10 @@
           {
             "op": "ref",
             "name": "tax.us.2025.schedule-a.unlimited"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
           }
         ]
       },
@@ -55,8 +59,17 @@
             "name": "tax.us.2025.schedule-a.line14-gifts"
           },
           {
-            "op": "ref",
-            "name": "tax.us.2025.schedule-a.unlimited"
+            "op": "add",
+            "args": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.unlimited"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
+              }
+            ]
           }
         ]
       },
@@ -75,5 +88,5 @@
     ]
   },
   "citations": [],
-  "notes": "Everything on Schedule A, line 17, but interest on a Form 1098 and gambling losses: lines 4, 5e and 14, and what has no limit here."
+  "notes": "Everything on Schedule A, line 17, but interest on a Form 1098 and gambling losses: lines 4, 5e and 14, and what has no limit here. Foreign tax on the forms is added when the credit is declined."
 }

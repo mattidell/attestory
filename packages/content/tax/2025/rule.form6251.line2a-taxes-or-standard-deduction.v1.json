@@ -39,6 +39,10 @@
           {
             "op": "ref",
             "name": "tax.us.2025.schedule-a.other-tax"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
           }
         ]
       },
@@ -56,8 +60,17 @@
               "name": "tax.us.2025.schedule-a.line5e-taxes"
             },
             {
-              "op": "ref",
-              "name": "tax.us.2025.schedule-a.other-tax"
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-a.other-tax"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-a.foreign-tax-from-forms"
+                }
+              ]
             }
           ]
         }
@@ -84,5 +97,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 6251, line 2a: the taxes on Schedule A, line 7, for someone who itemizes. Otherwise the standard deduction. Neither lowers income for this tax."
+  "notes": "Form 6251, line 2a: the taxes on Schedule A, line 7, for someone who itemizes. Otherwise the standard deduction. Neither lowers income for this tax. Foreign tax on the forms is one of them when the credit is declined."
 }

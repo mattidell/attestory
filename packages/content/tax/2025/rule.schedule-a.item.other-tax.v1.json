@@ -101,8 +101,74 @@
         ]
       },
       "then": {
-        "op": "ref",
-        "name": "tax.us.2025.schedule-a.item.amount"
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.foreign-tax.on-forms"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.foreign-tax.on-forms"
+              },
+              "right": 0.5
+            }
+          ]
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule-a.item.amount"
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.foreign-tax.none-besides-forms"
+                  }
+                ]
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.foreign-tax.none-besides-forms"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.foreign-tax.none-besides-forms",
+                    "version": "v1"
+                  },
+                  "value": "no"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.item.amount"
+          },
+          "else": 0
+        }
       },
       "else": 0
     }
@@ -117,5 +183,5 @@
     ]
   },
   "citations": [],
-  "notes": "One listed deduction's amount if it is another tax, or foreign income tax and no foreign tax is claimed as a credit. Someone who claims the credit can't deduct foreign income tax that could be credited (26 USC 275(a)(4)). Foreign tax that can't be, such as tax withheld on shares held for too short a time, could still be deducted; that is not worked out here."
+  "notes": "One listed deduction's amount if it is another tax, or foreign income tax and no foreign tax is claimed as a credit. Someone who claims the credit can't deduct foreign income tax that could be credited (26 USC 275(a)(4)). Foreign tax that can't be, such as tax withheld on shares held for too short a time, could still be deducted; that is not worked out here. With foreign tax on the forms as well, a listed amount counts only when the person says they paid some that no form shows. Otherwise it is the same tax, which is deducted from the forms."
 }

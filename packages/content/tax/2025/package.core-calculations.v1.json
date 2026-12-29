@@ -16008,9 +16008,15 @@
       "role": "parameter",
       "schema": "parameter-declaration.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-a.foreign-tax-from-forms",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "06f18464207e3018395c02eb5fbc83effefab3a414c2d82f3c3370d4c575ec84",
+  "package_checksum": "998a804576d3cf018e61e5ccaafcacd7a843bb3f61e939a0a09effd7ca75cce3",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

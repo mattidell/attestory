@@ -1435,8 +1435,8 @@ Each item is its own reviewed change, and each gets a logic review.
        property is held to make income. Then it goes under another tax.
      - *Planned:* the limit on state and local taxes doesn't apply to tax on property held to make
        income (26 USC 164(b)(6)). The app limits it with the rest, here and on Schedule A.
-     - *Planned:* someone who goes without the credit and itemizes lists the foreign tax on their
-       forms again. The app already has it.
+     - *Fixed* below: someone who went without the credit and itemized had to list the foreign tax on
+       their forms again. The app already had it.
      - *Planned:* the page should say that a listed foreign tax was left out because of the credit.
      - *Fixed* below: the deductions for tips and overtime could be more than the person's pay. The
        questions said what counts, and nothing checked.
@@ -1511,6 +1511,16 @@ Each item is its own reviewed change, and each gets a logic review.
        without tax-exempt interest, no unused benefits without box 10.
      - Until an impossible premium is corrected, the earned income credit waits with line 2a, even when
        income alone rules the credit out. Line 2a needs the correction anyway.
+   - *Foreign tax on the forms, deducted. Built.* Someone who itemizes and goes without the foreign
+     tax credit can deduct the tax on their Forms 1099-INT and 1099-DIV. They had to list it again on
+     Schedule A, and lost the deduction without a word if they didn't. Now it is deducted from the forms.
+     Decided provisionally:
+     - Listed foreign tax means tax that isn't on those forms, and the question says so. With tax on
+       the forms as well, a listed amount counts only when the person says they paid some that no form
+       shows. If they say they didn't, it is the same tax and isn't counted twice.
+     - It is read only when something else could be itemized, or there is no standard deduction. Foreign
+       tax alone above the standard deduction isn't noticed.
+     - The credit is still suggested, because it usually lowers tax more. The app doesn't compare.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2100,6 +2110,10 @@ Each item is its own reviewed change, and each gets a logic review.
   impossible asks again. The review found the first draft had two of its limits wrong. A limit in a
   form belongs to one line and one person, so read what that line may hold before adding lines or
   people together.
+- **Step 6, foreign tax on the forms, deducted.** An amount used for one purpose can have a second use
+  that opens when the first is declined. When a choice turns something down, follow the amount and ask
+  where else the law lets it go. Asking for it again looks harmless, but people who don't know to list
+  it lose it.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
