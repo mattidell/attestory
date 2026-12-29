@@ -173,6 +173,7 @@ def test_a_listed_foreign_tax_beside_the_forms_asks_whether_it_is_another_tax() 
     line = _line(_model(interest=120, answers={CLAIM: "no"}, deductions=LISTED), DEDUCTION)
     assert line["disposition"] == "blocked"
     assert line["reasons"][0]["sentence"].startswith("Did you pay income tax to another country for 2025 that isn't in box 6")
+    assert "leave out the tax in those boxes" in line["reasons"][0]["sentence"]
 
 
 def test_the_tax_on_the_forms_can_make_itemizing_worth_more() -> None:
