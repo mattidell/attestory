@@ -22,6 +22,9 @@ SMOKE_MANIFEST = "tools/presentation_harness/examples/manifests/smoke.v1.json"
 # self-exit, and below the 30 s leak timer and a 30 s broken output drain.
 MARKER_WAIT_S = 10.0
 RUNNER_EXIT_S = 10.0
+# Real Chrome through every smoke case. A loaded CI shard took over 15 s. 28 s
+# stays below the 30 s leak timer, so a runner that never exits still fails.
+REAL_CHROME_EXIT_S = 28.0
 # Stalled-read interrupt sets an 8 s launch timeout. The deadline case sets
 # 900 ms, with Chrome's own 12 s self-exit behind it. 7 s is above loaded
 # cleanup and below both, so neither backstop can hide a stall that ignored
@@ -422,7 +425,7 @@ def test_real_chrome_runner_cleans_up_after_report_epipe() -> None:
             state, None, "--manifest", SMOKE_MANIFEST, stdout=writer,
             DEMO_CHROME_LAUNCH_TIMEOUT_MS="",
         ) as runner:
-            _, stderr = runner.communicate(timeout=15)
+            _, stderr = runner.communicate(timeout=REAL_CHROME_EXIT_S)
             if '"reason": "chrome-not-found"' in stderr:
                 pytest.skip("Chrome is unavailable")
             assert_runner_cleaned_up(state, runner)
