@@ -22,8 +22,8 @@ SMOKE_MANIFEST = "tools/presentation_harness/examples/manifests/smoke.v1.json"
 # self-exit, and below the 30 s leak timer and a 30 s broken output drain.
 MARKER_WAIT_S = 10.0
 RUNNER_EXIT_S = 10.0
-# Real Chrome through every smoke case. A loaded CI shard took over 15 s. 28 s
-# stays below the 30 s leak timer, so a runner that never exits still fails.
+# Real Chrome through every smoke case. A loaded CI shard took over 15 s. That
+# test has no leak timer, so this deadline is what fails a runner that never exits.
 REAL_CHROME_EXIT_S = 28.0
 # Stalled-read interrupt sets an 8 s launch timeout. The deadline case sets
 # 900 ms, with Chrome's own 12 s self-exit behind it. 7 s is above loaded
