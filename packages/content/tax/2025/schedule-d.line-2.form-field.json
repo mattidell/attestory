@@ -23,7 +23,7 @@
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Schedule D line 2, column (h), is zero because your box B proceeds, basis, and adjustments net to zero."
+      "explain": "Schedule D line 2, column (h), is zero because nothing of this kind was sold, or because your box B proceeds, basis, and adjustments net to zero."
     },
     "closure_backed_zero": {
       "render": "0",

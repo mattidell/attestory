@@ -1168,8 +1168,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - An answer recorded only under the retired question is not carried over. With ordinary
        answers assumed, a "yes, I had a refund" there becomes an assumed "none", on record.
        There is no released version to upgrade from; one would need the answer moved.
-     - *Planned:* entering a taxable amount settles the line, but "no refund" still appears
-       among the assumptions.
+     - Entering a taxable amount settles the line, and "no refund" is no longer among the assumptions.
    - *Tax-exempt interest. Built.* Form 1040, line 2a, waited on seven yes-or-no answers that
      shared two questions. Three were about the amount: interest on a Form 1099-OID, interest on
      no form, and bond premium. A no stopped the line, though it only needed a figure. They are
@@ -1432,8 +1431,9 @@ Each item is its own reviewed change, and each gets a logic review.
        counts.
      - "Real estate tax" says state and local. Foreign real estate tax can't be deducted, unless the
        property is held to make income. Then it goes under another tax.
-     - *Planned:* the limit on state and local taxes doesn't apply to tax on property held to make
-       income (26 USC 164(b)(6)). The app limits it with the rest, here and on Schedule A.
+     - The limit on state and local taxes doesn't apply to tax on property held to make income
+       (26 USC 164(b)(6)). The app limits it with the rest, here and on Schedule A. *Kept,* because the
+       Schedule A instructions put it on line 5b and don't mention the exception.
      - *Fixed* below: someone who went without the credit and itemized had to list the foreign tax on
        their forms again. The app already had it.
      - *Planned:* the page should say that a listed foreign tax was left out because of the credit.
@@ -1580,6 +1580,20 @@ Each item is its own reviewed change, and each gets a logic review.
        *Planned:* with several forms, line 6a doesn't say which one it means.
      - More repaid than paid in the year is still not worked out. The question says so.
      - The check was Python and is now a rule, so the answer it waits for can be shown.
+   - *Nothing sold. Built.* A return with one job and no sales rested on 72 statements, and 13 were about
+     sales and capital gains. Most say the same thing. Now one does: no capital gains or losses besides
+     what box 2a of Form 1099-DIV shows, and nothing sold that goes on Form 8949 or Schedule D. A plain
+     return rests on 63. Decided provisionally:
+     - It holds only when no sale is recorded and nothing the person said points to one. An answer that
+       there was a loss, a wrong basis or a sale on Form 8949 is never covered over.
+     - Every amount from a sale is then $0, and no other statement about sales is read, assumed or asked.
+     - Boxes 2b, 2c and 2d, and a gain put off through a qualified opportunity fund, can matter without a
+       sale. They are read when a fund paid a capital gain in box 2a.
+     - A sale list nobody has confirmed doesn't hold a return where nothing was sold.
+     - A recorded sale already means Schedule D is needed, so none of the four statements about it is read.
+     - It covers losses as well as gains, and a gain from a Schedule K-1, an installment sale or the like.
+     - Kept apart, because selling nothing doesn't settle them: a loss carried over from 2024, digital
+       assets and qualified opportunity funds, Form 4797, and tax withheld on a Form 1099-B with no sale.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2192,6 +2206,18 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, Form SSA-1099.** An answer that contradicts another one is not a reason to refuse the return.
   - Two answers that disagree make one line unknown, not every line.
   - *Planned:* a Form SSA-1099 with a box left out is still refused when it is entered.
+- **Step 6, nothing sold.** Counting what an ordinary return rests on shows repeats that reading one rule
+  at a time doesn't.
+  - A broad statement that settles narrower ones should be the only one listed. The narrower ones come
+    back when something makes them matter.
+  - A helper that only looks for what the person said was listed as if it assumed the opposite. *Fixed*
+    for two of them.
+  - A fact on record can settle a question by itself. A recorded sale still brought four questions about
+    whether there was a sale. *Fixed* above.
+  - *Planned:* someone who turns off "my lists are complete" and sold nothing is still asked to confirm
+    two lists of wash sales, and Form 8949 and Schedule D still show as waiting for the other lists.
+  - *Planned:* the same count for the other topics. Form 2555, Form 4563 and Puerto Rico income take
+    seven of the 63.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

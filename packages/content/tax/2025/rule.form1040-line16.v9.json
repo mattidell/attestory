@@ -7,8 +7,6 @@
       "rounding.convention",
       "tax.us.2025.dividends.qualified-total",
       "tax.us.2025.capital-gains.selected-preferential-base",
-      "tax.us.2025.f1099b.covered-st-proceeds-subtotal",
-      "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
       "tax.us.2025.qdcg-worksheet.line-24",
       "tax.us.2025.qdcg-worksheet.line-25"
     ]
@@ -60,8 +58,6 @@
     "rounding.convention",
     "tax.us.2025.dividends.qualified-total",
     "tax.us.2025.capital-gains.selected-preferential-base",
-    "tax.us.2025.f1099b.covered-st-proceeds-subtotal",
-    "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
     "tax.us.2025.qdcg-worksheet.line-24",
     "tax.us.2025.qdcg-worksheet.line-25",
     "tax.us.2025.f1099b.covered-st-count",
@@ -176,24 +172,6 @@
         "then": true,
         "when": {
           "args": [
-            {
-              "cmp": "gt",
-              "left": {
-                "name": "tax.us.2025.f1099b.covered-st-proceeds-subtotal",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 0
-            },
-            {
-              "cmp": "gt",
-              "left": {
-                "name": "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 0
-            },
             {
               "op": "compare",
               "cmp": "gt",

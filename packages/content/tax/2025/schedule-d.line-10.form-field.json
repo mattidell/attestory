@@ -23,7 +23,7 @@
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Schedule D line 10, column (h), is zero. Either no long-term sale you received no Form 1099-B for is recorded and your Form 8949 answers confirm it, or your box F proceeds, basis, and adjustments net to zero."
+      "explain": "Schedule D line 10, column (h), is zero. Either no long-term sale you received no Form 1099-B for was made, or your box F proceeds, basis, and adjustments net to zero."
     },
     "closure_backed_zero": {
       "render": "0",

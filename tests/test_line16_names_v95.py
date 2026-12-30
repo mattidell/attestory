@@ -45,7 +45,7 @@ Acts = list[dict[str, Any]]
 # current content files so wording regressions fail here).
 EXPECTED_QUESTIONS: dict[str, str] = {
     EXC[0]: (
-        "Is it true that you had no capital gains in 2025 other than capital gain "
+        "Is it true that you had no capital gains or losses in 2025 other than capital gain "
         "distributions in box 2a of Form 1099-DIV, and that you had no sale in 2025 of "
         "stock, bonds, funds or other property that you must report on Form 8949 or "
         "Schedule D (even one with no gain or loss)? Sales inside an IRA or 401(k) do not "
@@ -241,6 +241,9 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         frozen["form1040.line-1z"] = frozen["form1040.line-1a"]
         for line in ("2", "3", "4", "5b", "9", "10", "11", "15"):
             frozen[f"schedule3.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
+        # Nothing was sold.
+        for line in ("1a", "1b", "2", "8a", "8b", "9"):
+            frozen[f"schedule-d.line-{line}"]["disposition"] = "computed_zero"
         # Two other taxes are worked out.
         for line in ("11", "12", "21"):
             frozen[f"schedule2.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}

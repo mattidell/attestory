@@ -307,7 +307,7 @@ def test_unanswered_question_is_labelled_on_the_three_lines() -> None:
     ("yes_gain", "published_value"),
     ("no_loss", "published_value"),
     ("loss_beside_unanswered_same_family", "blocked"),
-    ("count_not_ready_alone", "blocked"),
+    ("count_not_ready_alone", "computed_zero"),  # nothing was sold, so the list needs no answer
     ("loss_beside_count_not_ready", "blocked"),
 ])
 def test_guards_keep_their_result(case: str, disposition: str) -> None:
@@ -321,8 +321,7 @@ def test_guards_keep_their_result(case: str, disposition: str) -> None:
         assert not _questions(saved)
         return
     if case == "count_not_ready_alone":
-        question, = _questions(saved)
-        assert question[0] == LT_CLOSURE
+        assert not _questions(saved)
     if case == "loss_beside_count_not_ready":
         assert not _resolved(saved).get("reasons")
 

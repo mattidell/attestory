@@ -246,26 +246,16 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
     ),
     (
         (
-            ('with_noncovered', 'boundary_no_without_member'),
-            ('with_noncovered', 'probe_c_unrecorded_8949_no'),
-            ('with_noncovered', 'probe_c_unrecorded_8949_no_other_no'),
-            ('with_noncovered', 'probe_c_unrecorded_all_no'),
-            ('with_noncovered', 't0_8949no_old_ic_yes_q1_no'),
             ('with_noncovered', 't0_q1_yes_nothing'),
             ('new', 'c_and_f_same_sale'),
             ('new', 'f_gain_new_ic_no'),
             ('new', 'm_c_new_ic_no'),
-            ('new', 'm_no_no_8949no'),
-            ('new', 'm_no_no_8949no_new_ic_yes'),
-            ('new', 'm_no_no_8949no_old_ic_yes'),
             ('new', 'm_no_yes_nothing'),
             ('new', 'm_yes_nothing_no'),
             ('new', 'm_yes_nothing_no_8949no_old_ic_yes'),
             ('new', 'm_yes_nothing_no_old_ic_yes'),
             ('new', 'm_yes_yes_nothing'),
             ('new', 'q2_yes_nothing_recorded'),
-            ('new', 'unrecorded_8949_no_only'),
-            ('new', 'unrecorded_out_of_class'),
         ),
         None,
         {
@@ -282,6 +272,38 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-7': ['blocked', None],
             'schedule-d.line-8a': ['closure_backed_zero', 0],
             'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'boundary_no_without_member'),
+            ('with_noncovered', 'probe_c_unrecorded_8949_no'),
+            ('with_noncovered', 'probe_c_unrecorded_8949_no_other_no'),
+            ('with_noncovered', 'probe_c_unrecorded_all_no'),
+            ('with_noncovered', 't0_8949no_old_ic_yes_q1_no'),
+            ('new', 'm_no_no_8949no'),
+            ('new', 'm_no_no_8949no_new_ic_yes'),
+            ('new', 'm_no_no_8949no_old_ic_yes'),
+            ('new', 'unrecorded_8949_no_only'),
+            ('new', 'unrecorded_out_of_class'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['computed_zero', 0],
+            'schedule-d.line-2': ['computed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['computed_zero', 0],
+            'schedule-d.line-9': ['computed_zero', 0],
         },
         {'f8949': 'blocked', 'schedule-d': 'blocked'},
         (),
@@ -510,13 +532,13 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-10': ['computed_zero', 0],
             'schedule-d.line-15': ['computed_zero', 0],
             'schedule-d.line-16': ['computed_zero', 0],
-            'schedule-d.line-1a': ['closure_backed_zero', 0],
-            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-1a': ['computed_zero', 0],
+            'schedule-d.line-2': ['computed_zero', 0],
             'schedule-d.line-21': ['computed_zero', 0],
             'schedule-d.line-3': ['computed_zero', 0],
             'schedule-d.line-7': ['computed_zero', 0],
-            'schedule-d.line-8a': ['closure_backed_zero', 0],
-            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-8a': ['computed_zero', 0],
+            'schedule-d.line-9': ['computed_zero', 0],
         },
         {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
         (),
@@ -533,13 +555,13 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-10': ['computed_zero', 0],
             'schedule-d.line-15': ['computed_zero', 0],
             'schedule-d.line-16': ['computed_zero', 0],
-            'schedule-d.line-1a': ['closure_backed_zero', 0],
-            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-1a': ['computed_zero', 0],
+            'schedule-d.line-2': ['computed_zero', 0],
             'schedule-d.line-21': ['computed_zero', 0],
             'schedule-d.line-3': ['computed_zero', 0],
             'schedule-d.line-7': ['computed_zero', 0],
-            'schedule-d.line-8a': ['closure_backed_zero', 0],
-            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-8a': ['computed_zero', 0],
+            'schedule-d.line-9': ['computed_zero', 0],
         },
         {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
         (),
@@ -556,13 +578,13 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-10': ['computed_zero', 0],
             'schedule-d.line-15': ['computed_zero', 0],
             'schedule-d.line-16': ['computed_zero', 0],
-            'schedule-d.line-1a': ['closure_backed_zero', 0],
-            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-1a': ['computed_zero', 0],
+            'schedule-d.line-2': ['computed_zero', 0],
             'schedule-d.line-21': ['computed_zero', 0],
             'schedule-d.line-3': ['computed_zero', 0],
             'schedule-d.line-7': ['computed_zero', 0],
-            'schedule-d.line-8a': ['closure_backed_zero', 0],
-            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-8a': ['computed_zero', 0],
+            'schedule-d.line-9': ['computed_zero', 0],
         },
         {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
         (),
@@ -579,13 +601,13 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-10': ['computed_zero', 0],
             'schedule-d.line-15': ['computed_zero', 0],
             'schedule-d.line-16': ['computed_zero', 0],
-            'schedule-d.line-1a': ['closure_backed_zero', 0],
-            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-1a': ['computed_zero', 0],
+            'schedule-d.line-2': ['computed_zero', 0],
             'schedule-d.line-21': ['computed_zero', 0],
             'schedule-d.line-3': ['computed_zero', 0],
             'schedule-d.line-7': ['computed_zero', 0],
-            'schedule-d.line-8a': ['closure_backed_zero', 0],
-            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-8a': ['computed_zero', 0],
+            'schedule-d.line-9': ['computed_zero', 0],
         },
         {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
         (),
@@ -776,22 +798,22 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
         ),
         None,
         {
-            'form1040.line-15': ['blocked', None],
-            'form1040.line-16': ['blocked', None],
-            'form1040.line-7a': ['blocked', None],
-            'schedule-d.line-10': ['blocked', None],
-            'schedule-d.line-15': ['blocked', None],
-            'schedule-d.line-16': ['blocked', None],
-            'schedule-d.line-1a': ['closure_backed_zero', 0],
-            'schedule-d.line-2': ['blocked', None],
-            'schedule-d.line-21': ['blocked', None],
-            'schedule-d.line-3': ['blocked', None],
-            'schedule-d.line-7': ['blocked', None],
-            'schedule-d.line-8a': ['closure_backed_zero', 0],
-            'schedule-d.line-9': ['blocked', None],
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-1a': ['computed_zero', 0],
+            'schedule-d.line-2': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['computed_zero', 0],
+            'schedule-d.line-9': ['computed_zero', 0],
         },
         {'f8949': 'blocked', 'schedule-d': 'blocked'},
-        (NONCOVERED_QUESTION,),
+        (),
     ),
     (
         (
@@ -1083,7 +1105,6 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             ('new', 'm_c_q2_no_with_member'),
             ('new', 'q2_late_yes_stale'),
             ('new', 't1_stage1'),
-            ('new', 'wage_q2_unanswered'),
         ),
         None,
         {
@@ -1103,6 +1124,29 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
         },
         {'f8949': 'blocked', 'schedule-d': 'blocked'},
         (Q2_QUESTION,),
+    ),
+    (
+        (
+            ('new', 'wage_q2_unanswered'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-1a': ['computed_zero', 0],
+            'schedule-d.line-2': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['computed_zero', 0],
+            'schedule-d.line-9': ['computed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
     ),
     (
         (
@@ -1426,7 +1470,6 @@ def test_the_in_class_question_is_asked_where_it_can_admit_the_return(world: Sim
     assert case["lines"]["schedule-d.line-10"] == ["blocked", None]
     assert IN_CLASS_QUESTION in case["questions"]
     assert case["rows"]["schedule-d-line10"][1] == "DEPENDENCY_ABSENT"
-    assert "schedule-d-boundary.form8949-in-class" in case["rows"]["schedule-d-line10"][2]
 
 
 @pytest.mark.parametrize("name, line", [
@@ -1474,8 +1517,17 @@ def test_path_b_unanswered_blocks_the_return_but_not_lines_3_and_10(
     assert OTHER_ADJUSTMENTS_QUESTION in case["questions"]
 
 
-def test_the_missing_sale_list_answer_is_asked(world: SimpleNamespace) -> None:
+def test_nothing_sold_settles_without_the_sale_list_answer(world: SimpleNamespace) -> None:
     case = _run(world, world.new["wage_q2_unanswered"], "demo.cf.missing-sale-list-answer")
+    assert case["lines"]["form1040.line-15"] == ["published_value", 34250]
+    assert Q2_QUESTION not in case["questions"]
+
+
+def test_the_missing_sale_list_answer_is_asked_once_something_was_sold(world: SimpleNamespace) -> None:
+    acts = [act for act in world.new["d3_b_loss"]() if "f8949.no1099b-sold.source-closure" not in json.dumps(act)]
+    from tests.helpers import current_core_returns as ccr
+
+    case = _run(world, lambda: ccr._renumbered(acts), "demo.cf.missing-sale-list-answer-sold")
     assert case["lines"]["form1040.line-15"] == ["blocked", None]
     assert Q2_QUESTION in case["questions"]
 

@@ -146,10 +146,10 @@ class DirectRouteBothEmptyPresentation(unittest.TestCase):
         self.assertEqual(attachments[SD_ATTACHMENT_ID]["resolved"]["activeCodes"], [])
         self.assertEqual(sections["line-7a"]["resolved"]["value"], 1500)
         self.assertEqual(sections["line-sch-d-13"]["resolved"]["value"], 1500)
-        # Empty families still project as closure-backed zeros, not fabricated
-        # transaction amounts; line 21 is computed zero on a net-gain path.
-        self.assertEqual(sections["line-1a-h"]["resolved"]["disposition"], "closure_backed_zero")
-        self.assertEqual(sections["line-8a-h"]["resolved"]["disposition"], "closure_backed_zero")
+        # Empty families are zeros, not fabricated transaction amounts. They
+        # also rest on what the person said about sales; line 21 is computed zero on a net-gain path.
+        self.assertEqual(sections["line-1a-h"]["resolved"]["disposition"], "computed_zero")
+        self.assertEqual(sections["line-8a-h"]["resolved"]["disposition"], "computed_zero")
         self.assertEqual(sections["line-21"]["resolved"]["disposition"], "computed_zero")
         self.assertEqual(sections["line-21"]["resolved"]["value"], 0)
 

@@ -355,7 +355,9 @@ class CorrectionLifecycle(unittest.TestCase):
             "demo.cgd.t2.forward-correction",
         )
         rows = _by_artifact(report)
-        current_pins = {pin["id"] for pin in rows[CONCLUSION_RULE]["pins"]}
+        said = rows["tax.us.2025.rule.capital-gains.said-box-2b-2c-2d"]
+        self.assertIn(said["finding_id"], {pin["id"] for pin in rows[CONCLUSION_RULE]["pins"]})
+        current_pins = {pin["id"] for pin in said["pins"]}
         self.assertIn("demo.cgd.t2.finding.c4.v2", current_pins)
         self.assertNotIn("demo.cgd.t2.finding.c4", current_pins)
         self.assertEqual(rows[LINE7A_RULE]["disposition"], "blocked")

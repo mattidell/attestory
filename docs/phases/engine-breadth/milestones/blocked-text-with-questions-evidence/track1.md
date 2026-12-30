@@ -183,6 +183,8 @@ The sentence only says an input is missing or invalid. It does not name the line
 
 > Worksheet A line 6 is blocked because an input it needs is missing or invalid.
 
+> Form 1040 line 25d is blocked because an input it needs is missing or not yet closed.
+
 ### SKIP — worksheet or source dependency
 
 The sentence only says a worksheet or source dependency is incomplete.
@@ -285,6 +287,14 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Your total nonrefundable credits on Schedule 3 are waiting for line 1 or confirmation that no other Part I credits apply.
 
+> Schedule D line 1a, column (h), has no value yet. It is waiting for your short-term proceeds and basis, or for each sale recorded there to pass its checks. A sale your answers place outside this return, a sale flagged as ordinary income, market discount, a qualified opportunity fund investment, or a collectibles or other special-rate gain, and a sale also recorded as a long-term sale are outside what this return computes. So is a sale with an adjustment you make yourself, unless the adjustment corrects a wrong basis the Form 1099-B reported; record that sale as a sale whose reported basis is wrong. A sale whose own proceeds or basis row is missing or differs from the sale, a sale that says it is of the other term, and a sale with a wash-sale loss disallowed in box 1g (record it as a code W sale) are also outside what this return computes.
+
+> Schedule D line 2, column (h), has no value yet. It waits for your answers about sales whose basis was not reported to the IRS, or for a recorded short-term sale of that kind to pass its checks.
+
+> Schedule D line 8a, column (h), has no value yet. It is waiting for your long-term proceeds and basis, or for each sale recorded there to pass its checks. A sale your answers place outside this return, a sale flagged as ordinary income, market discount, a qualified opportunity fund investment, or a collectibles or other special-rate gain, and a sale also recorded as a short-term sale are outside what this return computes. So is a sale with an adjustment you make yourself, unless the adjustment corrects a wrong basis the Form 1099-B reported; record that sale as a sale whose reported basis is wrong. A sale whose own proceeds or basis row is missing or differs from the sale, a sale that says it is of the other term, and a sale with a wash-sale loss disallowed in box 1g (record it as a code W sale) are also outside what this return computes.
+
+> Schedule D line 8b, column (h), has no value yet. It is waiting for your Form 8949 box D proceeds, basis, and adjustments, including the column (g) correction of any sale whose reported basis is wrong, and your answers about those sales, or for each sale recorded there to pass its checks (the column (g) of a sale whose reported basis is wrong must equal the basis shown minus the correct basis, plus any wash-sale loss disallowed). A sale your answers place outside this return, a sale flagged as ordinary income, market discount, a qualified opportunity fund investment, or a collectibles or other special-rate gain, and a sale also recorded as a short-term sale are outside what this return computes. So is a sale with an adjustment you make yourself, unless the adjustment corrects a wrong basis the Form 1099-B reported; record that sale as a sale whose reported basis is wrong. A sale whose own proceeds, basis or wash-sale row is missing or differs from the sale, and a sale that says it is of the other term, are also outside what this return computes.
+
 ### KEEP — names a line or form
 
 After the line names itself, the sentence names another line or form it is waiting for.
@@ -298,6 +308,8 @@ After the line names itself, the sentence names another line or form it is waiti
 > Form 1040 line 35a is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.
 
 > Form 1040 line 37 is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.
+
+> Form 1040 line 25b is blocked because an input it needs is missing or not yet closed. It is also blocked while a recorded sale's statement has no box 4 amount, and while it is unanswered whether a Form 1099-B shows box 4 withholding and no closed sale, other than a statement whose box 4 you already entered, with or without a sale. Check box 4 on every Form 1099-K and review any amount that lacks a matching statement.
 
 ### KEEP — records, amounts, or taxes
 

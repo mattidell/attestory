@@ -23,7 +23,7 @@
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Schedule D line 8a, column (h), is zero because your long-term proceeds equal your basis."
+      "explain": "Schedule D line 8a, column (h), is zero because nothing of this kind was sold, or because your long-term proceeds equal your basis."
     },
     "closure_backed_zero": {
       "render": "0",

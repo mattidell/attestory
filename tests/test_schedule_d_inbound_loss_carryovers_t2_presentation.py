@@ -125,7 +125,7 @@ class PathBBothCarryoversPresentation(unittest.TestCase):
 
 class CarryoverOnlyRoutingPresentation(unittest.TestCase):
     """Carryover-only 2025 return (both families closed-empty, T1 prior):
-    Schedule D required solely by W8/W13; lines 1a/8a closure-backed zero."""
+    Schedule D required solely by W8/W13; lines 1a/8a zero."""
 
     def test_carryover_only_requires_schedule_d_and_limits_line21(self) -> None:
         model = _run_model(
@@ -135,8 +135,8 @@ class CarryoverOnlyRoutingPresentation(unittest.TestCase):
         sections = _sections_by_id(model)
         attachments = _attachments_by_id(model)
         self.assertEqual(attachments[SD_ATTACHMENT_ID]["resolved"]["disposition"], "published")
-        self.assertEqual(sections["line-1a-h"]["resolved"]["disposition"], "closure_backed_zero")
-        self.assertEqual(sections["line-8a-h"]["resolved"]["disposition"], "closure_backed_zero")
+        self.assertEqual(sections["line-1a-h"]["resolved"]["disposition"], "computed_zero")
+        self.assertEqual(sections["line-8a-h"]["resolved"]["disposition"], "computed_zero")
         self.assertEqual(sections["line-6"]["resolved"]["value"], -5000)
         self.assertEqual(sections["line-14"]["resolved"]["value"], -5000)
         self.assertEqual(sections["line-sch-d-16"]["resolved"]["value"], -10000)
