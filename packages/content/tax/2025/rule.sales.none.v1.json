@@ -14,7 +14,8 @@
     "tax.us.2025.sales.said-wrong-basis",
     "tax.us.2025.sales.said-without-1099-b",
     "tax.us.2025.sales.said-form-8949",
-    "tax.us.2025.sales.said-loss"
+    "tax.us.2025.sales.said-loss",
+    "tax.us.2025.sales.said-other-gain"
   ],
   "pins": [],
   "when": true,
@@ -76,6 +77,15 @@
             "name": "tax.us.2025.sales.said-loss"
           },
           "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.sales.said-other-gain"
+          },
+          "right": 0
         }
       ]
     },
@@ -126,7 +136,8 @@
       "tax.us.2025.sales.said-wrong-basis",
       "tax.us.2025.sales.said-without-1099-b",
       "tax.us.2025.sales.said-form-8949",
-      "tax.us.2025.sales.said-loss"
+      "tax.us.2025.sales.said-loss",
+      "tax.us.2025.sales.said-other-gain"
     ]
   },
   "citations": [],

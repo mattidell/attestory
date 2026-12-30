@@ -6491,7 +6491,7 @@
       "version": "v2"
     },
     {
-      "checksum": "add517e594b5bc479a9995fc095fdb351c381aa30e5baa26a8c407f1be4c72e2",
+      "checksum": "c487aa6c51704dad0983fb505e36f5a70ab13e313814fc9d7cc39ef6898ed29e",
       "id": "tax.us.2025.rule.form1040-line16",
       "version": "v9"
     },
@@ -7966,7 +7966,7 @@
       "version": "v2"
     },
     {
-      "checksum": "2fee947b5739d307d847301ca17eeeb8c88b078ed287694e7a69b70f87f578d3",
+      "checksum": "cedb172bf4930fe0810f243b24f98394feb4892f2bd807a63769037fc907b416",
       "id": "tax.us.2025.rule.sales.none",
       "version": "v1"
     },
@@ -7988,6 +7988,11 @@
     {
       "checksum": "8dff40ceef6af6cbc63793ca6ff0a12e8f70890ef69a3adb13452c8b5e77431f",
       "id": "tax.us.2025.rule.sales.said-loss",
+      "version": "v1"
+    },
+    {
+      "checksum": "30d0b9f61ff449158b60ac41cb770e117f409c63002846aa013483dba3a091d3",
+      "id": "tax.us.2025.rule.sales.said-other-gain",
       "version": "v1"
     },
     {
@@ -8306,7 +8311,7 @@
       "version": "v4"
     },
     {
-      "checksum": "9e03b1fe9426f4cad4f40db2fb30b778cfd126284d399fbc2e06d5001c31ecc3",
+      "checksum": "c4a4d1d0fd3c4c96f32b16f31e003e3b263b5fbe6dc9058de9841bea32bd1b22",
       "id": "tax.us.2025.rule.schedule-d-required.conclusion",
       "version": "v1"
     },
@@ -8661,7 +8666,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c8b94795a1f4be9a516724a448d05846f10e5fc03c9260a09e2e9f05bd5e204a",
+      "checksum": "bb20f0a6361741e7ef0908a5d33952969f18cd838001c3eeb5acb8abc19bf921",
       "id": "tax.us.2025.rule.selected-preferential-base",
       "version": "v12"
     },
@@ -9276,11 +9281,6 @@
       "version": "v1"
     },
     {
-      "checksum": "458f66d35d8042268da4508d20620c6062816719fee6201e103578b3341b576c",
-      "id": "tax.us.2025.schedule-d-required.conclusion-binding",
-      "version": "v1"
-    },
-    {
       "checksum": "88a245aba88f24f76a019ed04cb7da8ef050b15733acd98f844168a0d9df623f",
       "id": "tax.us.2025.schedule-d.line-10",
       "version": "v1"
@@ -9773,7 +9773,7 @@
   ],
   "packages": [
     {
-      "checksum": "c12e4c9a7198ec47adb797abade9055ee9f0e09f29148bbb285f2d96c0bb955d",
+      "checksum": "a72a9a666618540114779514a7acc11e24b30f72859c3a4d3eb7b0afd103fb18",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

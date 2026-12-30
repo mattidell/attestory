@@ -1590,7 +1590,13 @@ Each item is its own reviewed change, and each gets a logic review.
      - Boxes 2b, 2c and 2d, and a gain put off through a qualified opportunity fund, can matter without a
        sale. They are read when a fund paid a capital gain in box 2a.
      - A sale list nobody has confirmed doesn't hold a return where nothing was sold.
-     - A recorded sale already means Schedule D is needed, so none of the four statements about it is read.
+     - A recorded sale already means Schedule D is needed, so it is no longer worked out from four statements.
+     - A sale, gain or loss the person spoke of but hasn't recorded holds the return and names that answer.
+       Before, saying something goes on Form 8949 could still give $0.
+     - A gain put off through a qualified opportunity fund, or an amount in box 2b, 2c or 2d, now holds a
+       return with a recorded sale too. The amount isn't known.
+     - With assumptions turned off, a sale list confirmed as empty waits with the rest for the one
+       statement. *Kept,* because the return needs that answer anyway, and it settles every list at once.
      - It covers losses as well as gains, and a gain from a Schedule K-1, an installment sale or the like.
      - Kept apart, because selling nothing doesn't settle them: a loss carried over from 2024, digital
        assets and qualified opportunity funds, Form 4797, and tax withheld on a Form 1099-B with no sale.
@@ -2214,6 +2220,8 @@ Each item is its own reviewed change, and each gets a logic review.
     for two of them.
   - A fact on record can settle a question by itself. A recorded sale still brought four questions about
     whether there was a sale. *Fixed* above.
+  - The reason a line waits should come from what the person said. Reading the broad statements to find it
+    listed "you had no losses" beside an answer that there was one. *Fixed* above.
   - *Planned:* someone who turns off "my lists are complete" and sold nothing is still asked to confirm
     two lists of wash sales, and Form 8949 and Schedule D still show as waiting for the other lists.
   - *Planned:* the same count for the other topics. Form 2555, Form 4563 and Puerto Rico income take

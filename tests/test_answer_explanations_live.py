@@ -142,13 +142,13 @@ def test_each_named_no_answer_adds_only_its_declared_sentence(case: str) -> None
         assert all(set(r) == {"sentence"} for r in reasons[len(before):])
         explained += bool(added)
     line16 = next(s for s in m109["sections"] if s["field"]["id"] == P + "form1040.line-16")
-    if case in ("one", "two", "four", "correct-one"):
-        assert explained == 38, case
+    if case not in ("recorded-sale", "unanswered"):
+        # In the personal-loss case line 7a names the sale and boundary questions, and line 16 these answers.
+        assert explained == (19 if case == "personal-loss" else 38), case
         assert line16["resolved"]["disposition"] == "blocked"
         assert [r["sentence"] for r in line16["resolved"]["reasons"]][-len(expected_no):] == sorted(
             sentences[fact] for fact in expected_no)
     else:
-        # The personal-loss case names the sale and boundary questions, not Exception 1.
         assert explained == 0, case
     if case == "recorded-sale":
         assert line16["resolved"]["disposition"] == "published_value"

@@ -250,26 +250,18 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         assert json.dumps(_states(model), sort_keys=True) == json.dumps(frozen, sort_keys=True)
         assert _section(model, "form1040.line-16")["resolved"]["value"] == 3875
         return
-    names = list(FOUR) if case == "personal-loss" else [FOUR[2]] if case == "boundary-unanswered" else expected
+    asked = list(FOUR) if case == "personal-loss" else [FOUR[2]] if case == "boundary-unanswered" else expected
     if case == "personal-loss": assert _findings(acts, FOUR[2])[-1]["value"] == "no"
     if case == "boundary-unanswered": assert _findings(acts, FOUR[2]) == []
     for field in FIELDS:
         section = _section(model, field)
         assert section["resolved"]["disposition"] == "blocked"
-        assert sorted(_sentences(section)) == _questions(names, acts)
+        # Line 16 names what the person said, line 7a what it waits for, and line 20 rests on both.
+        names = {"form1040.line-7a": asked, "form1040.line-16": expected}.get(field, list(dict.fromkeys([*asked, *expected])))
+        assert sorted(_sentences(section)) == _questions(names, acts), field
     if case == "boundary-unanswered":
         line16_row = next(r for r in report["dispositions"] if r["artifact_id"] == P + "rule.form1040-line16")
-        assert (line16_row["disposition"], line16_row["code"], line16_row["missing"]) == (
-            "blocked",
-            "DEPENDENCY_ABSENT",
-            [
-                P + "income.taxable-income",
-                P + "capital-gains.selected-preferential-base",
-                P + "qdcg-worksheet.line-24",
-                P + "qdcg-worksheet.line-25",
-                FOUR[2],
-            ],
-        )
+        assert (line16_row["disposition"], line16_row["code"], line16_row["missing"]) == ("blocked", "DEPENDENCY_ABSENT", expected)
         pref_row = next(r for r in report["dispositions"] if r["artifact_id"] == P + "rule.selected-preferential-base")
         assert (pref_row["disposition"], pref_row["code"], pref_row["missing"]) == (
             "blocked",

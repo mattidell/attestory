@@ -111,7 +111,6 @@ COMPONENT_IDS = (
 
 COMMITTED_CITIZENS = (
     "exception1.bundle.json",
-    "schedule-d-required.conclusion-binding.json",
     "f1099div-box2a.bundle.json",
     "family.f1099div-2a.json",
     "closure-mapping.f1099div-2a.json",
@@ -207,50 +206,6 @@ class ExceptionOneComponents(TrackOneRegistry):
         self.assertIn("tax.us.2025.schedule-d-required.conclusion", ids)
         self.assertTrue(set(COMPONENT_IDS).isdisjoint({"tax.us.2025.schedule-d-required.conclusion"}))
         self.assertNotIn("tax.us.2025.schedule-d-required.conclusion".removesuffix(".conclusion"), ids)
-
-
-class CheckedConclusionBinding(TrackOneRegistry):
-    def test_committed_binding_pins_c1_through_c4_and_truth_table(self) -> None:
-        binding = load_citizen("schedule-d-required.conclusion-binding.json")
-        self.registry.validate_declared(binding)
-        self.assertEqual(binding["publishes"], "tax.us.2025.schedule-d-required.conclusion")
-        self.assertEqual(
-            binding["conclusion_fact_type"],
-            {"id": "tax.us.2025.schedule-d-required.conclusion", "version": "v1"},
-        )
-        aliases = [row["alias"] for row in binding["components"]]
-        self.assertEqual(sorted(aliases), ["C1", "C2", "C3", "C4"])
-        by_alias = {row["alias"]: row["fact_type"]["id"] for row in binding["components"]}
-        self.assertEqual(by_alias["C1"], COMPONENT_IDS[0])
-        self.assertEqual(by_alias["C2"], COMPONENT_IDS[1])
-        self.assertEqual(by_alias["C3"], COMPONENT_IDS[2])
-        self.assertEqual(by_alias["C4"], COMPONENT_IDS[3])
-        self.assertEqual(
-            binding["truth_table"]["all_present_all_yes"],
-            {"conclusion": "no", "direct_route": "eligible"},
-        )
-        self.assertEqual(
-            binding["truth_table"]["all_present_any_no"],
-            {"conclusion": "yes", "direct_route": "guard_inapplicable"},
-        )
-        self.assertEqual(
-            binding["truth_table"]["any_missing"],
-            {
-                "conclusion": "unpublished",
-                "disposition": "blocked",
-                "code": "DEPENDENCY_ABSENT",
-                "name_missing": "every_missing_component",
-            },
-        )
-        self.assertEqual(
-            binding["direct_pin_boundary"]["conclusion_pins"],
-            "exactly_the_current_component_findings",
-        )
-        self.assertTrue(
-            binding["direct_pin_boundary"][
-                "historical_contributed_schedule_d_required_is_not_direct_route_authority"
-            ]
-        )
 
 
 class Box2aSourcePath(TrackOneRegistry):

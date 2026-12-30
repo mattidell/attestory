@@ -638,10 +638,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule-d-required.conclusion-binding",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.schedule-d.line-1b",
       "version": "v4"
     },
@@ -7764,12 +7760,6 @@
       "id": "tax.us.2025.schedule-d-boundary.vocabulary",
       "role": "fact-type-bundle",
       "schema": "bundle.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule-d-required.conclusion-binding",
-      "role": "checked-conclusion-binding",
-      "schema": "checked-conclusion-binding.v1",
       "version": "v1"
     },
     {
@@ -16257,6 +16247,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.sales.said-other-gain",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.capital-gains.said-deferred",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -16281,7 +16277,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "c12e4c9a7198ec47adb797abade9055ee9f0e09f29148bbb285f2d96c0bb955d",
+  "package_checksum": "a72a9a666618540114779514a7acc11e24b30f72859c3a4d3eb7b0afd103fb18",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

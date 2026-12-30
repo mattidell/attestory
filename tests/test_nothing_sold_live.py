@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from tests.test_investment_sales_live import GAIN, _run
+from tests.test_investment_sales_live import GAIN, PRIOR, _run
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return, _wages
 
@@ -101,3 +101,27 @@ def test_a_recorded_sale_already_means_schedule_d_is_needed() -> None:
     assert asked and not [one for one in asked if any(about in one for about in (
         "no capital gains or losses in 2025 other than", "no capital losses in 2025", "defer any capital gain", "box 2b, 2c or 2d"))]
     assert lines["form1040.line-7b"]["disposition"] == "guard_inapplicable"
+
+
+@pytest.mark.parametrize("fact,asked", [
+    ("schedule-d-boundary.no-form8949-sources", "no transaction or adjustment to report on Form 8949"),
+    (NO_LOSS, "no capital losses in 2025"),
+])
+def test_what_the_person_said_and_has_not_recorded_is_named_and_not_contradicted(fact: str, asked: str) -> None:
+    model = _model({fact: "no", **({SOLD_NOTHING: "yes"} if fact != NO_LOSS else {})})
+    for line in (LINE_7A, TAX):
+        assert _line(model, line)["disposition"] == "blocked"
+        assert asked in _sentences(_line(model, line))[0], line
+    assert STATEMENT not in str(model["assumptionTree"])
+
+
+@pytest.mark.parametrize("fact", [NO_DEFERRAL, NO_SPECIAL])
+def test_a_sale_does_not_hide_a_gain_put_off_or_a_special_amount(fact: str) -> None:
+    lines = _run({fact: "no"}, ("f1099b.covered-lt", GAIN))
+    assert lines[LINE_7A]["disposition"] == lines[TAX]["disposition"] == "blocked"
+
+
+def test_a_loss_carried_over_brings_back_no_question_about_sales() -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "capital-gains", "value": "off"}]}}
+    lines = _run({**PRIOR, **off, SOLD_NOTHING: "yes", "schedule-d-boundary.no-inbound-capital-loss-carryovers": "no"})
+    assert not [one for one in _sentences(lines[LINE_7A]) if "Form 8949" in one or "Schedule K-1" in one]

@@ -92,7 +92,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
              " a personal item unless you received a Form 1099-S for it or you report it on Form 8949."),
      [('exception1.only-box2a-capital-gains', 'pos', 'base')]),
     ('CG1B', 'Is it true that you had no capital losses in 2025 (for example, no loss from selling stock, funds or other property)?',
-     [('exception1.no-capital-losses', 'pos', 'on-8949')]),
+     [('exception1.no-capital-losses', 'pos', 'base')]),
     ('CG1C', 'Is it true that you did not defer any capital gain in 2025 by investing in a qualified opportunity fund?',
      [('exception1.no-qof-deferral', 'pos', 'box2a')]),
     ('CG1D', 'Is it true that none of your 2025 Forms 1099-DIV or substitute statements shows an amount in box 2b, 2c or 2d?',
@@ -117,22 +117,11 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('filing-status', 'choice', 'base')]),
 ]
 
-def _on_form_8949() -> list[dict[str, object]]:
-    """The person says something goes on Form 8949, and has recorded no sale."""
-    acts = copy.deepcopy(c.base_return())
-    [said] = [a["payload"]["finding"] for a in acts  # type: ignore[index]
-              if str(a["payload"].get("finding", {}).get("fact_id", "")).startswith(  # type: ignore[attr-defined]
-                  P + "schedule-d-boundary.no-form8949-sources|")]
-    said["value"] = "no"
-    return acts
-
-
 DIV_BOX4 = miq.QUESTION["f1099div.box4-withholding"]
 RETURNS: dict[str, Callable[[], list[dict[str, object]]]] = {
     "base": lambda: c.base_return(),
     "div-b7": lambda: c.add_foreign_tax_1099div(c.base_return(), [30.0]),
     "box2a": lambda: c._record_members(c.base_return(), P + "f1099div.2a", [40.0], tag="b2a"),
-    "on-8949": _on_form_8949,
     "f1098e": lambda: c.add_student_loan_interest_1098e(c.base_return(), [500.0]),
     "part-ii-b": lambda: c.part_ii_b_return(box4=300.0, box6=200.0),
 }
@@ -214,8 +203,6 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
         extra = {DIV_BOX4} if ret in ("div-b7", "box2a") else set()  # those builders predate v71 and lack the 1099-DIV box 4 answer
         extra |= {SENTENCE[FACTS[proof][0]] for proof in PROOFS.get(fact, ()) if proof in FACTS}
         extra |= {_question_of(also) for also in ALSO_ASKED.get(fact, ())}
-        if ret == "on-8949":  # nor does the return say what the sale on Form 8949 was
-            extra.add(_question_of(P + "schedule-d-boundary.no-other-form8949-adjustments"))
         for line, reasons in got.items():
             self.assertIsNotNone(reasons, f"{gid} {fact}: line {line} kept the generic text")
             assert reasons is not None
@@ -232,7 +219,8 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
 for _gid, _text, _members in GROUPS:
     # SS1 is never waited for: nothing on record can have a lump-sum election.
     # M2 waits only when a lot is owed, and this return is due a refund (test_estimated_payments_live.py).
-    if _gid not in {"SS1", "M2"}:
+    # CG1B is read only when answered: a loss is covered by whether anything was sold.
+    if _gid not in {"SS1", "M2", "CG1B"}:
         _add_group_test(_gid, _members[0][0], _members[0][2])
 
 

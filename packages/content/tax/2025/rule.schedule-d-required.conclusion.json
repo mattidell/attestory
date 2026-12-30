@@ -3,18 +3,16 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.sales.none",
-      "tax.us.2025.sales.on-record",
       "tax.us.2025.capital-gains.said-deferred",
       "tax.us.2025.capital-gains.said-box-2b-2c-2d"
     ]
   },
   "id": "tax.us.2025.rule.schedule-d-required.conclusion",
-  "notes": "Whether Schedule D is needed. With nothing sold it is not, unless a capital gain distribution in box 2a comes with an amount in box 2b, 2c or 2d, or is put off through a qualified opportunity fund. Those two are read only when box 2a shows something. A recorded sale means Schedule D is needed. Otherwise the four conditions of Exception 1 for Form 1040, line 7a, decide it, read one at a time, because the first that fails settles it.",
+  "notes": "Whether Schedule D is needed. With nothing sold it is not, unless a capital gain distribution in box 2a comes with an amount in box 2b, 2c or 2d, or is put off through a qualified opportunity fund. Those two are read only when box 2a shows something. A sale on record, or anything the person said that points to a gain, a loss or a sale, means it is needed.",
   "pins": [],
   "publishes": "tax.us.2025.schedule-d-required.conclusion",
   "requires": [
     "tax.us.2025.sales.none",
-    "tax.us.2025.sales.on-record",
     "tax.us.2025.capital-gains.said-deferred",
     "tax.us.2025.capital-gains.said-box-2b-2c-2d"
   ],
@@ -30,6 +28,15 @@
     "when": {
       "op": "any",
       "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.sales.none"
+          },
+          "right": 0
+        },
         {
           "op": "compare",
           "cmp": "eq",
@@ -54,13 +61,28 @@
     "else": {
       "op": "choose",
       "when": {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.sales.none"
-        },
-        "right": 1
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.dividends.2a-subtotal"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.dividends.2a-subtotal"
+            },
+            "right": 0
+          }
+        ]
       },
       "then": {
         "op": "choose",
@@ -73,205 +95,52 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.dividends.2a-subtotal"
+                  "name": "tax.us.2025.exception1.no-qof-deferral"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
                 }
               ]
             },
             {
-              "op": "compare",
-              "cmp": "gt",
+              "op": "categorical_compare",
+              "cmp": "eq",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.dividends.2a-subtotal"
+                "name": "tax.us.2025.exception1.no-qof-deferral"
               },
-              "right": 0
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.exception1.no-qof-deferral",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
             }
           ]
         },
-        "then": {
-          "op": "choose",
-          "when": {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.exception1.no-qof-deferral"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  }
-                ]
-              },
-              {
-                "op": "categorical_compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.exception1.no-qof-deferral"
-                },
-                "right": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.exception1.no-qof-deferral",
-                    "version": "v1"
-                  },
-                  "value": "yes"
-                }
-              },
-              {
-                "op": "categorical_compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                },
-                "right": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
-                    "version": "v1"
-                  },
-                  "value": "yes"
-                }
-              }
-            ]
-          },
-          "then": "no",
-          "else": "yes"
-        },
-        "else": "no"
+        "then": "no",
+        "else": "yes"
       },
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.sales.on-record"
-          },
-          "right": 0
-        },
-        "then": "yes",
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.exception1.only-box2a-capital-gains"
-                  }
-                ]
-              },
-              {
-                "op": "categorical_compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.exception1.only-box2a-capital-gains"
-                },
-                "right": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.exception1.only-box2a-capital-gains",
-                    "version": "v1"
-                  },
-                  "value": "yes"
-                }
-              },
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.exception1.no-capital-losses"
-                  }
-                ]
-              },
-              {
-                "op": "categorical_compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.exception1.no-capital-losses"
-                },
-                "right": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.exception1.no-capital-losses",
-                    "version": "v1"
-                  },
-                  "value": "yes"
-                }
-              },
-              {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.exception1.no-qof-deferral"
-                      },
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      }
-                    ]
-                  },
-                  {
-                    "op": "categorical_compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.exception1.no-qof-deferral"
-                    },
-                    "right": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.exception1.no-qof-deferral",
-                        "version": "v1"
-                      },
-                      "value": "yes"
-                    }
-                  },
-                  {
-                    "op": "categorical_compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                    },
-                    "right": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
-                        "version": "v1"
-                      },
-                      "value": "yes"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "then": "no",
-          "else": "yes"
-        }
-      }
+      "else": "no"
     }
   },
   "version": "v1",
