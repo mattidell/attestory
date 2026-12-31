@@ -19,6 +19,8 @@ the current core:
   child tax credit's own list of children is gone, and "claimed" is not);
 - an assertion of a fact type no current bundle declares is left out;
 - every finding carries the current finding schema;
+- the four answers that once said every sale is of a kind the return handles become the
+  one answer about another adjustment;
 - a package adoption is left out (``_finish`` appends the current one).
 
 Then the return is completed from the reference outputs' complete base return
@@ -188,6 +190,41 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
     return out
 
 
+_BOUNDARY = "tax.us.2025.schedule-d-boundary."
+_KINDS = tuple(_BOUNDARY + kind for kind in ("noncovered-in-class", "form8949-in-class", "form8949-code-b-in-class"))
+_NO_OTHER = _BOUNDARY + "no-other-form8949-adjustments"
+OTHER_ADJUSTMENT = _BOUNDARY + "sale-needs-other-adjustment"
+
+
+def _sale_answer(acts: Sequence[Mapping[str, Any]]) -> list[Json]:
+    """``acts``, with the four retired answers about Form 8949 sales as the one that replaced them.
+
+    One "yes, every sale is of these kinds" was enough. A "no" about other adjustments alone
+    said only that some sale was of another kind, which is recorded, so it says nothing now.
+    """
+    said: dict[str, str] = {}
+    for act in acts:
+        finding = _finding(act.get("payload") or {}) or {}
+        if (kind := _type(str(finding.get("fact_id", "")))) in (*_KINDS, _NO_OTHER):
+            said[kind] = str(finding["value"])
+    kinds = {said[kind] for kind in _KINDS if kind in said}
+    answer = "no" if "yes" in kinds or not kinds and said.get(_NO_OTHER) == "yes" else "yes" if kinds else None
+    out: list[Json] = []
+    for act in acts:
+        finding = _finding(act.get("payload") or {}) or {}
+        fact_id = str(finding.get("fact_id", ""))
+        if _type(fact_id) not in (*_KINDS, _NO_OTHER):
+            out.append(dict(act))
+        elif answer is not None:
+            moved = copy.deepcopy(dict(act))
+            changed = _finding(moved["payload"])
+            assert changed is not None
+            changed.update(fact_id=fact_id.replace(_type(fact_id), OTHER_ADJUSTMENT), value=answer)
+            out.append(moved)
+            answer = None
+    return out
+
+
 # Boxes a form can leave blank: the box that puts the form on the return, the blank box, its
 # family, and a name for the acts that fill it in.
 _BLANK_BOXES = tuple((f"tax.us.2025.{shown}", f"tax.us.2025.{blank}", f"tax.us.2025.{family}", name)
@@ -303,7 +340,7 @@ def upgrade(
     dead: set[str] = set()
     other_dependents: set[str] = set()  # children on the retired list for the other credit
     kept: list[Json] = []
-    for raw in acts:
+    for raw in _sale_answer(acts):
         act = copy.deepcopy(dict(raw))
         kind = act.get("kind")
         payload = act.get("payload")

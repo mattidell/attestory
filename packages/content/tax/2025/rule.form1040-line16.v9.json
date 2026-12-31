@@ -8,7 +8,8 @@
       "tax.us.2025.dividends.qualified-total",
       "tax.us.2025.capital-gains.selected-preferential-base",
       "tax.us.2025.qdcg-worksheet.line-24",
-      "tax.us.2025.qdcg-worksheet.line-25"
+      "tax.us.2025.qdcg-worksheet.line-25",
+      "tax.us.2025.sales.said-other-adjustment"
     ]
   },
   "citations": [
@@ -18,7 +19,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line16",
-  "notes": "Form 1040 line 16 successor. With no qualified dividends and no preferential gain, the tax is the tax on taxable income. Otherwise it is worksheet line 25. Both figure-the-tax steps are the published worksheet findings, so an amount below $100,000 has already gone through the Tax Table. The filing-status gate is unchanged. v7: any recorded sale (a sale count above zero) also selects the Schedule D route, so a return whose sales are on Form 8949 computes its tax when Exception 1 does not hold. v9: required Schedule D, no represented sale and no-Form-8949 yes names only the Exception 1 criteria answered no. Other branches retain v8 behavior. With no sale and no Schedule D required, any capital gain is a distribution in box 2a of a Form 1099-DIV, which the preferential base already counts, so nothing more is asked about it. Waits when another tax is added on this line.",
+  "notes": "Form 1040 line 16 successor. With no qualified dividends and no preferential gain, the tax is the tax on taxable income. Otherwise it is worksheet line 25. Both figure-the-tax steps are the published worksheet findings, so an amount below $100,000 has already gone through the Tax Table. The filing-status gate is unchanged. v7: any recorded sale (a sale count above zero) also selects the Schedule D route, so a return whose sales are on Form 8949 computes its tax when Exception 1 does not hold. v9: required Schedule D, no represented sale and no-Form-8949 yes names only the Exception 1 criteria answered no. Other branches retain v8 behavior. With no sale and no Schedule D required, any capital gain is a distribution in box 2a of a Form 1099-DIV, which the preferential base already counts, so nothing more is asked about it. Waits when another tax is added on this line. An answer that a sale needs another adjustment stops it.",
   "pins": [
     {
       "id": "tax.us.2025.income.taxable-income",
@@ -82,9 +83,7 @@
     "tax.us.2025.schedule-d-boundary.no-form8949-sources-accounted-for",
     "tax.us.2025.exception1.no-qof-deferral-accounted-for",
     "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for",
-    "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
-    "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
-    "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+    "tax.us.2025.sales.said-other-adjustment"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -1344,7 +1343,7 @@
                                   "cmp": "eq",
                                   "left": {
                                     "op": "ref",
-                                    "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused"
+                                    "name": "tax.us.2025.sales.said-other-adjustment"
                                   },
                                   "right": 1
                                 },
@@ -1352,53 +1351,15 @@
                                   "op": "block",
                                   "code": "DEPENDENCY_ABSENT",
                                   "missing": [
-                                    "tax.us.2025.schedule-d-boundary.noncovered-in-class"
+                                    "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
                                   ]
                                 },
                                 "else": {
-                                  "op": "choose",
-                                  "when": {
-                                    "op": "compare",
-                                    "cmp": "eq",
-                                    "left": {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.schedule-d-boundary.form8949-in-class-refused"
-                                    },
-                                    "right": 1
-                                  },
-                                  "then": {
-                                    "op": "block",
-                                    "code": "DEPENDENCY_ABSENT",
-                                    "missing": [
-                                      "tax.us.2025.schedule-d-boundary.form8949-in-class"
-                                    ]
-                                  },
-                                  "else": {
-                                    "op": "choose",
-                                    "when": {
-                                      "op": "compare",
-                                      "cmp": "eq",
-                                      "left": {
-                                        "op": "ref",
-                                        "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
-                                      },
-                                      "right": 1
-                                    },
-                                    "then": {
-                                      "op": "block",
-                                      "code": "DEPENDENCY_ABSENT",
-                                      "missing": [
-                                        "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
-                                      ]
-                                    },
-                                    "else": {
-                                      "op": "block",
-                                      "code": "DEPENDENCY_ABSENT",
-                                      "missing": [
-                                        "tax.us.2025.exception1.only-box2a-capital-gains"
-                                      ]
-                                    }
-                                  }
+                                  "op": "block",
+                                  "code": "DEPENDENCY_ABSENT",
+                                  "missing": [
+                                    "tax.us.2025.exception1.only-box2a-capital-gains"
+                                  ]
                                 }
                               }
                             }
@@ -1416,7 +1377,7 @@
                   "tax.us.2025.f1099b.noncovered-sold.source-closure",
                   "tax.us.2025.f8949.no1099b-sold.source-closure",
                   "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                  "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"
+                  "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
                 ]
               }
             }

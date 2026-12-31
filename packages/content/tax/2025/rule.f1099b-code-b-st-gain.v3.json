@@ -147,15 +147,15 @@
               "cmp": "eq",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+                "name": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
               },
               "right": {
                 "op": "category_literal",
                 "fact_type": {
-                  "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
+                  "id": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
                   "version": "v1"
                 },
-                "value": "yes"
+                "value": "no"
               }
             }
           ]
@@ -209,7 +209,7 @@
             "op": "block",
             "code": "DEPENDENCY_ABSENT",
             "missing": [
-              "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+              "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
             ]
           }
         }
@@ -309,5 +309,5 @@
       }
     }
   },
-  "notes": " $0 when nothing was sold."
+  "notes": " $0 when nothing was sold. An answer that a sale needs another adjustment stops it."
 }

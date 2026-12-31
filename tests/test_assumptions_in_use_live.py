@@ -25,8 +25,7 @@ SAID_BY = {
         "f1099b.noncovered-sold.source-closure", "f1099b.code-b-sold.source-closure", "f8949.no1099b-sold.source-closure",
         "schedule-d-boundary.no-form8949-sources", "schedule-d-boundary.no-lines-18-19-sources",
         "schedule-d-boundary.no-other-schedule-d-sources",
-        "schedule-d-boundary.noncovered-in-class", "schedule-d-boundary.form8949-in-class",
-        "schedule-d-boundary.form8949-code-b-in-class",
+        "schedule-d-boundary.sale-needs-other-adjustment",
     ), "exception1.only-box2a-capital-gains"),
     # Income left out on Form 2555 goes on Schedule 1, line 8d.
     **dict.fromkeys(("income-exclusions.no-form-2555", "ctc.sch8812.no-form-2555-line45-or-line50-amount"),

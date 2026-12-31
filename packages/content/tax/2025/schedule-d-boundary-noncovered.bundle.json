@@ -2,40 +2,8 @@
   "schema": "bundle.v1",
   "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class.vocabulary",
   "version": "v1",
-  "label": "Whether Form 8949 work beyond covered sales and code W is only boxes B and E",
+  "label": "Whether any sale had its basis not reported to the IRS",
   "fact_types": [
-    {
-      "schema": "fact-type.v1",
-      "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
-      "version": "v1",
-      "title": "Whether this return's Form 8949 work beyond covered sales and code W is only boxes B and E (a filer-supplied basis and an optional wash-sale adjustment). yes or no.",
-      "nature": "determinable",
-      "identity_keys": [
-        {
-          "name": "tax-year",
-          "kind": "literal",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
-      },
-      "supersession": {
-        "policy": "free"
-      },
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.capital-gains-default-yes",
-          "version": "v1"
-        },
-        "description": "For every sale whose basis wasn't reported to the IRS, you give the basis, and none needs an adjustment besides one for a wash sale."
-      }
-    },
     {
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.noncovered-sold.source-closure",

@@ -33,15 +33,12 @@ Q2_QUESTION = (
     "or substitute statement, or any personal items for more than you paid (leave out a personal "
     "item you sold at a loss, which can't be deducted)?"
 )
-IN_CLASS_QUESTION = (
-    "Is every sale on your Form 8949 either a sale your broker reported with its basis and no "
-    "adjustment other than a wash-sale loss, or a sale of stocks, other securities or personal items sold at a gain, entered only "
-    "once, with a basis you supply (and net proceeds you supply when you got no Form 1099-B) and no "
-    "adjustment other than a wash-sale loss?"
-)
-OTHER_ADJUSTMENTS_QUESTION = (
-    "Is it true that every Form 8949 adjustment code is W, no row has more than one code, "
-    "and no Form 8949 sale has basis that was not reported to the IRS?"
+ADJUSTMENT_QUESTION = (
+    "Does any of your sales need an adjustment on Form 8949 other than a wash-sale loss or a "
+    "correction of the cost shown on a Form 1099-B? You need one, for example, for gain on your home "
+    "that isn't taxed, gain put off by buying a replacement, a sale you report for someone else, "
+    "selling costs a Form 1099-B left out, or a loss you can't deduct because you sold "
+    "to a relative."
 )
 NONCOVERED_QUESTION = "Did you sell any securities whose basis was not reported to the IRS?"
 
@@ -142,9 +139,9 @@ def _summary(world: SimpleNamespace, outcome: Any) -> dict[str, Any]:
         disposition = str(resolved.get("disposition"))
         explain = str(((field.get("dispositions") or {}).get(disposition) or {}).get("explain") or "").strip()
         sentences = [str(r.get("sentence") or "").strip() for r in resolved.get("reasons") or [] if isinstance(r, dict)]
-        questions += [s for s in sentences if s.endswith("?") and s not in questions]
+        questions += [s for s in sentences if (s.endswith("?") or s == ADJUSTMENT_QUESTION) and s not in questions]
         if disposition == "blocked" and field_id.startswith(P + "schedule-d."):
-            reasons[field_id.removeprefix(P)] = [s for s in sentences if s and not s.endswith("?")]
+            reasons[field_id.removeprefix(P)] = [s for s in sentences if s and not s.endswith("?") and s != ADJUSTMENT_QUESTION]
         # A blocked line shows its field's blocked text and any reasons beside it.
         if disposition == "blocked" and not explain and not any(sentences):
             no_reason.append(field_id)
@@ -176,8 +173,7 @@ def _run(world: SimpleNamespace, build: Callable[[], Acts], run_id: str) -> dict
                 withhold=(
                     "tax.us.2025.f8949.no1099b-sold.source-closure",
                     "tax.us.2025.f1099b.noncovered-sold.source-closure",
-                    "tax.us.2025.schedule-d-boundary.form8949-in-class",
-                    "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
+                    "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
                 ),
             ),
             surface=surface,
@@ -282,10 +278,7 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             ('with_noncovered', 'probe_c_unrecorded_8949_no'),
             ('with_noncovered', 'probe_c_unrecorded_8949_no_other_no'),
             ('with_noncovered', 'probe_c_unrecorded_all_no'),
-            ('with_noncovered', 't0_8949no_old_ic_yes_q1_no'),
             ('new', 'm_no_no_8949no'),
-            ('new', 'm_no_no_8949no_new_ic_yes'),
-            ('new', 'm_no_no_8949no_old_ic_yes'),
             ('new', 'unrecorded_8949_no_only'),
             ('new', 'unrecorded_out_of_class'),
         ),
@@ -545,6 +538,9 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
     (
         (
             ('new', 'm_no_no_8949no_pathb_yes'),
+            ('new', 'm_no_no_8949no_old_ic_yes'),
+            ('new', 'm_no_no_8949no_new_ic_yes'),
+            ('with_noncovered', 't0_8949no_old_ic_yes_q1_no'),
         ),
         None,
         {
@@ -916,9 +912,9 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
         ),
         None,
         {
-            'form1040.line-15': ['blocked', None],
-            'form1040.line-16': ['blocked', None],
-            'form1040.line-7a': ['blocked', None],
+            'form1040.line-15': ['published_value', 31250],
+            'form1040.line-16': ['published_value', 3515],
+            'form1040.line-7a': ['published_value', -3000],
             'schedule-d.line-10': ['computed_zero', 0],
             'schedule-d.line-15': ['computed_zero', 0],
             'schedule-d.line-16': ['published_value', -6000],
@@ -930,8 +926,8 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-8a': ['closure_backed_zero', 0],
             'schedule-d.line-9': ['closure_backed_zero', 0],
         },
-        {'f8949': 'blocked', 'schedule-d': 'blocked'},
-        (OTHER_ADJUSTMENTS_QUESTION,),
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
     ),
     (
         (
@@ -1009,21 +1005,21 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
         ),
         None,
         {
-            'form1040.line-15': ['blocked', None],
-            'form1040.line-16': ['blocked', None],
-            'form1040.line-7a': ['blocked', None],
+            'form1040.line-15': ['published_value', 31250],
+            'form1040.line-16': ['published_value', 3515],
+            'form1040.line-7a': ['published_value', -3000],
             'schedule-d.line-10': ['computed_zero', 0],
             'schedule-d.line-15': ['computed_zero', 0],
-            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-16': ['published_value', -12000],
             'schedule-d.line-1a': ['closure_backed_zero', 0],
             'schedule-d.line-2': ['published_value', -6000],
-            'schedule-d.line-21': ['blocked', None],
-            'schedule-d.line-3': ['blocked', None],
-            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-21': ['published_value', 3000],
+            'schedule-d.line-3': ['published_value', -6000],
+            'schedule-d.line-7': ['published_value', -12000],
             'schedule-d.line-8a': ['closure_backed_zero', 0],
             'schedule-d.line-9': ['closure_backed_zero', 0],
         },
-        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        {'f8949': 'published', 'schedule-d': 'published'},
         (),
     ),
     (
@@ -1095,7 +1091,7 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-9': ['closure_backed_zero', 0],
         },
         {'f8949': 'blocked', 'schedule-d': 'blocked'},
-        (IN_CLASS_QUESTION,),
+        (ADJUSTMENT_QUESTION,),
     ),
     (
         (
@@ -1103,9 +1099,9 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
         ),
         None,
         {
-            'form1040.line-15': ['blocked', None],
-            'form1040.line-16': ['blocked', None],
-            'form1040.line-7a': ['blocked', None],
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
             'schedule-d.line-10': ['published_value', 4000],
             'schedule-d.line-15': ['published_value', 4000],
             'schedule-d.line-16': ['published_value', 4000],
@@ -1117,8 +1113,8 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-8a': ['closure_backed_zero', 0],
             'schedule-d.line-9': ['closure_backed_zero', 0],
         },
-        {'f8949': 'blocked', 'schedule-d': 'blocked'},
-        (OTHER_ADJUSTMENTS_QUESTION,),
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
     ),
     (
         (
@@ -1354,7 +1350,7 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
             'schedule-d.line-9': ['closure_backed_zero', 0],
         },
         {'f8949': 'blocked', 'schedule-d': 'blocked'},
-        (IN_CLASS_QUESTION,),
+        (),
     ),
     (
         (
@@ -1408,22 +1404,22 @@ CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
         ),
         None,
         {
-            'form1040.line-15': ['blocked', None],
-            'form1040.line-16': ['blocked', None],
-            'form1040.line-7a': ['blocked', None],
-            'schedule-d.line-10': ['blocked', None],
-            'schedule-d.line-15': ['blocked', None],
-            'schedule-d.line-16': ['blocked', None],
+            'form1040.line-15': ['published_value', 35250],
+            'form1040.line-16': ['published_value', 3995],
+            'form1040.line-7a': ['published_value', 1000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', 1000],
             'schedule-d.line-1a': ['closure_backed_zero', 0],
-            'schedule-d.line-2': ['blocked', None],
-            'schedule-d.line-21': ['blocked', None],
-            'schedule-d.line-3': ['blocked', None],
-            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-2': ['published_value', -500],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['published_value', 1500],
+            'schedule-d.line-7': ['published_value', 1000],
             'schedule-d.line-8a': ['closure_backed_zero', 0],
             'schedule-d.line-9': ['closure_backed_zero', 0],
         },
-        {'f8949': 'blocked', 'schedule-d': 'blocked'},
-        (IN_CLASS_QUESTION,),
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
     ),
     (
         (
@@ -1482,15 +1478,14 @@ def test_boundary_no_without_member_names_that_answer(world: SimpleNamespace) ->
     case = _run(world, world.carried["boundary_no_without_member"], "demo.cf.boundary-without-member")
     assert case["lines"]["form1040.line-15"] == ["blocked", None]
     assert case["attachments"] == {"f8949": "blocked", "schedule-d": "blocked"}
-    assert IN_CLASS_QUESTION not in case["questions"]
     # The answer that stops the return is the one it names.
-    assert any(question.startswith("Do all of your sales whose basis was not reported") for question in case["questions"])
+    assert ADJUSTMENT_QUESTION in case["questions"]
 
 
-def test_the_in_class_question_is_asked_where_it_can_admit_the_return(world: SimpleNamespace) -> None:
+def test_the_adjustment_question_is_asked_where_it_can_admit_the_return(world: SimpleNamespace) -> None:
     case = _run(world, world.new["f_gain_new_ic_unanswered"], "demo.cf.missing-in-class")
     assert case["lines"]["schedule-d.line-10"] == ["blocked", None]
-    assert IN_CLASS_QUESTION in case["questions"]
+    assert ADJUSTMENT_QUESTION in case["questions"]
     assert case["rows"]["schedule-d-line10"][1] == "DEPENDENCY_ABSENT"
 
 
@@ -1522,21 +1517,6 @@ def test_a_late_sale_after_yes_requires_a_fresh_answer(world: SimpleNamespace) -
     reanswered = _run(world, world.new["q2_late_yes_reanswered"], "demo.cf.late-reanswered")
     assert reanswered["lines"]["form1040.line-15"][0] == "published_value"
     assert Q2_QUESTION not in reanswered["questions"]
-
-
-@pytest.mark.parametrize("name, line, value", [
-    ("c_loss_path_b_unanswered", "schedule-d.line-3", -6000),
-    ("f_gain_path_b_unanswered", "schedule-d.line-10", 4000),
-])
-def test_path_b_unanswered_blocks_the_return_but_not_lines_3_and_10(
-    world: SimpleNamespace, name: str, line: str, value: int,
-) -> None:
-    case = _run(world, world.new[name], f"demo.cf.current.path-b.{name}")
-    assert case["lines"][line] == ["published_value", value]
-    assert case["lines"]["schedule-d.line-16"] == ["published_value", value]
-    assert case["lines"]["form1040.line-7a"] == case["lines"]["form1040.line-15"] == ["blocked", None]
-    assert case["attachments"] == {"f8949": "blocked", "schedule-d": "blocked"}
-    assert OTHER_ADJUSTMENTS_QUESTION in case["questions"]
 
 
 def test_nothing_sold_settles_without_the_sale_list_answer(world: SimpleNamespace) -> None:

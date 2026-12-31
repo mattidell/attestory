@@ -1182,10 +1182,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule-d-boundary-form8949-in-class",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.f8949.no1099b-st",
       "version": "v1"
     },
@@ -1259,10 +1255,6 @@
     },
     {
       "id": "tax.us.2025.input-question.f1099b-code-b-sold",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule-d-boundary-form8949-code-b-in-class",
       "version": "v1"
     },
     {
@@ -1515,10 +1507,6 @@
     },
     {
       "id": "tax.us.2025.input-question.schedule-d-boundary-no-form8949-sources",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule-d-boundary-no-other-form8949-adjustments",
       "version": "v1"
     },
     {
@@ -2126,22 +2114,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.schedule-d-boundary.form8949-code-b-in-class",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.schedule-d-boundary.form8949-in-class",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.schedule-d-boundary.no-other-form8949-adjustments",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.schedule-d-boundary.noncovered-in-class",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-f1099g-box2-state-refund",
       "version": "v1"
     },
@@ -2451,22 +2423,6 @@
     },
     {
       "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.box4-none-withheld",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule-d-boundary-noncovered-in-class",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-noncovered-in-class-no",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-form8949-in-class-no",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-form8949-code-b-in-class-no",
       "version": "v1"
     },
     {
@@ -3036,6 +2992,14 @@
     {
       "id": "tax.us.2025.answer-explanation.ira-undeducted-money-outside-withdrawals-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-d-boundary-sale-needs-other-adjustment",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-sale-needs-other-adjustment-yes",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -3379,15 +3343,6 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "capital-gains",
-      "symbol": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources",
         "version": "v1"
       },
@@ -3601,99 +3556,6 @@
           "tax.us.2025.prior-return.schedule-d.line-16",
           "tax.us.2025.prior-return.schedule-d.line-21",
           "tax.us.2025.prior-return.schedule-d.line-7"
-        ],
-        "parameter": {
-          "id": "tax.us.2025.parameter.capital-gains-default-no",
-          "version": "v1"
-        }
-      }
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "capital-gains",
-      "symbol": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
-      "when_recorded": {
-        "answers": [
-          {
-            "fact_type": "tax.us.2025.f1099b.noncovered-sold.source-closure",
-            "value": "yes"
-          },
-          {
-            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
-            "value": "yes"
-          },
-          {
-            "fact_type": "tax.us.2025.f8949.no1099b-sold.source-closure",
-            "value": "yes"
-          }
-        ],
-        "fact_types": [
-          "tax.us.2025.f1099b.code-b-lt-txn",
-          "tax.us.2025.f1099b.code-b-st-txn",
-          "tax.us.2025.f1099b.noncovered-lt-txn",
-          "tax.us.2025.f1099b.noncovered-st-txn",
-          "tax.us.2025.f8949.no1099b-lt-txn",
-          "tax.us.2025.f8949.no1099b-st-txn"
-        ],
-        "parameter": {
-          "id": "tax.us.2025.parameter.capital-gains-default-no",
-          "version": "v1"
-        }
-      }
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "capital-gains",
-      "symbol": "tax.us.2025.schedule-d-boundary.form8949-in-class",
-      "when_recorded": {
-        "answers": [
-          {
-            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
-            "value": "yes"
-          }
-        ],
-        "fact_types": [
-          "tax.us.2025.f1099b.code-b-lt-txn",
-          "tax.us.2025.f1099b.code-b-st-txn"
-        ],
-        "parameter": {
-          "id": "tax.us.2025.parameter.capital-gains-default-no",
-          "version": "v1"
-        }
-      }
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "posture_scope": "capital-gains",
-      "symbol": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
-      "when_recorded": {
-        "answers": [
-          {
-            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
-            "value": "yes"
-          },
-          {
-            "fact_type": "tax.us.2025.f8949.no1099b-sold.source-closure",
-            "value": "yes"
-          }
-        ],
-        "fact_types": [
-          "tax.us.2025.f1099b.code-b-lt-txn",
-          "tax.us.2025.f1099b.code-b-st-txn",
-          "tax.us.2025.f8949.no1099b-lt-txn",
-          "tax.us.2025.f8949.no1099b-st-txn"
         ],
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-no",
@@ -4623,6 +4485,15 @@
       "mode": "optional_default",
       "posture_scope": "children-and-dependents",
       "symbol": "tax.us.2025.form8863.american-opportunity-denied-before"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
     }
   ],
   "members": [
@@ -9193,12 +9064,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.schedule-d-boundary-form8949-in-class",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.f8949.no1099b-st",
       "role": "source-family",
       "schema": "source-family.v1",
@@ -9308,12 +9173,6 @@
     },
     {
       "id": "tax.us.2025.input-question.f1099b-code-b-sold",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule-d-boundary-form8949-code-b-in-class",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -9692,12 +9551,6 @@
     },
     {
       "id": "tax.us.2025.input-question.schedule-d-boundary-no-form8949-sources",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule-d-boundary-no-other-form8949-adjustments",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -11191,30 +11044,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.schedule-d-boundary.form8949-code-b-in-class",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.schedule-d-boundary.form8949-in-class",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.schedule-d-boundary.no-other-form8949-adjustments",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.schedule-d-boundary.noncovered-in-class",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-f1099g-box2-state-refund",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -12268,48 +12097,6 @@
       "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.box4-none-withheld",
       "role": "computation",
       "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-d-boundary.noncovered-in-class-refused",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-d-boundary.form8949-in-class-refused",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-d-boundary.form8949-code-b-in-class-refused",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.schedule-d-boundary-noncovered-in-class",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-noncovered-in-class-no",
-      "role": "answer-explanation",
-      "schema": "answer-explanation.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-form8949-in-class-no",
-      "role": "answer-explanation",
-      "schema": "answer-explanation.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-form8949-code-b-in-class-no",
-      "role": "answer-explanation",
-      "schema": "answer-explanation.v1",
       "version": "v1"
     },
     {
@@ -16507,24 +16294,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule-d-boundary.noncovered-in-class-accounted-for",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-d-boundary.form8949-code-b-in-class-accounted-for",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.schedule-d-boundary.form8949-in-class-accounted-for",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.income-divided-under-community-property-law",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -16607,9 +16376,27 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.schedule-d-boundary-sale-needs-other-adjustment",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-sale-needs-other-adjustment-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.said-other-adjustment",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "552a66627649661c1661b980016ecb3607bd1ccee486d0ec643ac25a169e407e",
+  "package_checksum": "18c708f6112595ab2f97ec1c2db687104600f7bcd10f88c412e73394882a501f",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

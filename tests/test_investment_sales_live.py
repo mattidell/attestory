@@ -133,9 +133,9 @@ CORRECTED = {"proceeds": 5000, "basis": 3000, "corrected_basis": 3200, "long_ter
 
 
 @pytest.mark.parametrize(("sale", "fact", "answer"), [
-    (("f1099b.noncovered-lt", UNCOVERED), "noncovered-in-class", "no"),
-    (("f8949.no1099b-lt", UNREPORTED), "form8949-in-class", "no"),
-    (("f1099b.code-b-lt", CORRECTED), "form8949-code-b-in-class", "no"),
+    (("f1099b.noncovered-lt", UNCOVERED), "sale-needs-other-adjustment", "yes"),
+    (("f8949.no1099b-lt", UNREPORTED), "sale-needs-other-adjustment", "yes"),
+    (("f1099b.code-b-lt", CORRECTED), "sale-needs-other-adjustment", "yes"),
     (("f1099b.noncovered-lt", UNCOVERED), "no-form8949-sources", "yes"),
 ], ids=["uncovered", "no-1099-b", "corrected-basis", "nothing-on-8949"])
 @pytest.mark.parametrize("beside", [(), (("f1099b.covered-lt", GAIN),), (("f1099b.covered-st", {**GAIN, "long_term": "no"}),)],

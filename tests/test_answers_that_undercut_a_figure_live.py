@@ -18,6 +18,7 @@ CHILD, COLLEGE = "ctc.denied-before", "form8863.american-opportunity-denied-befo
 CHILD_CREDIT, REFUNDED = "form1040.line-19", "form1040.line-29"
 NEVER_DENIED = {CHILD: "The child tax credit, additional child tax credit or credit for other dependents was never reduced or denied",
                 COLLEGE: "The American opportunity credit was never reduced or denied"}
+OTHER_ADJUSTMENT = "schedule-d-boundary.sale-needs-other-adjustment"
 NO_TERRITORY = "income-exclusions.no-excluded-puerto-rico-income"
 
 
@@ -88,25 +89,33 @@ def test_excluded_territory_income_counts_against_the_newer_deductions(fact: str
     assert _line(_model(amount, (NO_TERRITORY, "no"), wages=260000), "form1040.line-13b")["value"] == 0
 
 
-@pytest.mark.parametrize("kind", ["noncovered", "form8949", "form8949-code-b"])
-def test_schedule_d_is_not_filled_in_over_a_sale_it_leaves_out(kind: str) -> None:
+def test_schedule_d_is_not_filled_in_over_a_sale_it_leaves_out() -> None:
     carried = {"schedule-d-boundary.no-inbound-capital-loss-carryovers": "no", **PRIOR}
     assert "schedule-d" in _run(carried)["attached"]
-    unhandled = {f"schedule-d-boundary.{kind}-in-class": "no"}
+    unhandled = {OTHER_ADJUSTMENT: "yes"}
     assert "schedule-d" not in _run({**carried, **unhandled})["attached"]
     beside = _run(unhandled, ("f1099b.covered-lt", GAIN))
     assert "schedule-d" not in beside["attached"] and beside["form1040.line-7a"]["disposition"] == "blocked"
 
 
-def test_a_recorded_sale_either_broad_question_is_about_answers_for_it() -> None:
-    """A corrected basis is outside the first question and inside the second, and the sale is recorded."""
-    lines = _run({"schedule-d-boundary.form8949-in-class": "no", "schedule-d-boundary.form8949-code-b-in-class": "yes"},
-                 ("f1099b.code-b-lt", CORRECTED))
-    assert lines["form1040.line-7a"]["value"] == 1800 and {"schedule-d", "f8949"} <= lines["attached"]
+def test_every_kind_of_sale_rests_on_one_answer_about_adjustments() -> None:
+    """Whatever kinds are recorded together, "yes" holds them all and "no" settles them all."""
+    sales = (("f1099b.code-b-lt", CORRECTED), ("f8949.no1099b-lt", UNREPORTED), ("f1099b.covered-lt", GAIN))
+    settled = _run({OTHER_ADJUSTMENT: "no"}, *sales)
+    assert settled["form1040.line-7a"]["value"] == 5500 and {"schedule-d", "f8949"} <= settled["attached"]
+    held = _run({OTHER_ADJUSTMENT: "yes"}, *sales)
+    assert held["form1040.line-7a"]["disposition"] == "blocked" and not {"schedule-d", "f8949"} & held["attached"]
+
+
+def test_nothing_on_form_8949_does_not_ask_about_adjustments() -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "capital-gains", "value": "off"}]}}
+    asked = {line: _run({**off, "schedule-d-boundary.no-form8949-sources": said}, ("f1099b.covered-lt", GAIN))["schedule-d.line-8a"]
+             for line, said in (("none", "yes"), ("some", "no"))}
+    assert asked["none"].get("value") == 3300 and asked["some"]["disposition"] == "blocked"
 
 
 def test_form_8949_is_not_filled_in_over_a_sale_it_leaves_out() -> None:
-    lines = _run({"schedule-d-boundary.noncovered-in-class": "no"}, ("f8949.no1099b-lt", UNREPORTED))
+    lines = _run({OTHER_ADJUSTMENT: "yes"}, ("f8949.no1099b-lt", UNREPORTED))
     assert not lines["attached"] & {"schedule-d", "f8949"}
 
 

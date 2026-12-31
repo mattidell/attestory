@@ -35,7 +35,7 @@ EXC = tuple(P + name for name in (
 ))
 FOUR = tuple(P + name for name in (
     "f1099b.noncovered-sold.source-closure", "f8949.no1099b-sold.source-closure",
-    "schedule-d-boundary.no-form8949-sources", "schedule-d-boundary.no-other-form8949-adjustments",
+    "schedule-d-boundary.no-form8949-sources", "schedule-d-boundary.sale-needs-other-adjustment",
 ))
 FIELDS = ("form1040.line-16", "form1040.line-20", "form1040.line-7a")
 CASES = ("one", "two", "four", "correct-one", "personal-loss", "boundary-unanswered", "computing")
@@ -70,8 +70,11 @@ EXPECTED_QUESTIONS: dict[str, str] = {
     "which can't be deducted)?",
     FOUR[2]: "Is it true that you had no transaction or adjustment to report on Form 8949?",
     FOUR[3]: (
-        "Is it true that every Form 8949 adjustment code is W, no row has more than one code, "
-        "and no Form 8949 sale has basis that was not reported to the IRS?"
+        "Does any of your sales need an adjustment on Form 8949 other than a wash-sale loss or a "
+        "correction of the cost shown on a Form 1099-B? You need one, for example, for gain on your home "
+        "that isn't taxed, gain put off by buying a replacement, a sale you report for someone else, "
+        "selling costs a Form 1099-B left out, or a loss you can't deduct because you sold "
+        "to a relative."
     ),
 }
 
@@ -261,7 +264,7 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         return
     if case == "personal-loss":
         expected = [*expected, FOUR[2]]  # the person said something goes on Form 8949 too
-    asked = list(FOUR) if case == "personal-loss" else [FOUR[2]] if case == "boundary-unanswered" else expected
+    asked = [FOUR[3]] if case == "personal-loss" else [FOUR[2]] if case == "boundary-unanswered" else expected
     if case == "personal-loss": assert _findings(acts, FOUR[2])[-1]["value"] == "no"
     if case == "boundary-unanswered": assert _findings(acts, FOUR[2]) == []
     for field in FIELDS:

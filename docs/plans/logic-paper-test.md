@@ -294,9 +294,6 @@ Each item is its own reviewed change, and each gets a logic review.
      - Entering only one of the two amounts asks for the other, or for the 2024 lines
        still missing if some are on record. It isn't assumed to be 0.
      - Box 4 of a Form 1099-B is assumed blank.
-     - Left open: three overlapping questions ask whether every Form 8949 sale is of a
-       kind this return handles. A "no" to one that no recorded sale needs is ignored.
-       They should become one answer about each sale. *Planned.*
      - Left open: market discount, box 7 losses, other Form 8949 adjustments,
        special-rate gains and digital assets aren't worked out. *Planned.*
    - *What everyone is still asked. Built.* A single person with wages and a birth date
@@ -1667,6 +1664,20 @@ Each item is its own reviewed change, and each gets a logic review.
        entered", which has not been true since the deduction was worked out.
      - *Planned:* a Form 1099-R with box 2b checked, a rollover, a conversion and a gift to charity from an IRA
        are not taken.
+   - *One question about sales that need another adjustment. Built.* Four questions asked whether every Form 8949
+     sale is of a kind this return handles, one for each kind as it was added. A "yes" to any of them let
+     every line through, so a "no" to another could be passed over. Decided provisionally:
+     - One question replaces them: does any sale need an adjustment other than a wash-sale loss or a correction
+       of the cost on a Form 1099-B? It is about the whole return, not each sale, because one such sale already
+       stops Schedule D. "Yes" always stops it, whatever is recorded.
+     - It is assumed no and stated when a sale goes on Form 8949. With nothing on Form 8949 it isn't read.
+     - A recorded sale counts even beside an earlier "no" to having sold that kind.
+     - Whether a sale was entered twice is no longer part of a question. A sale on two groups of a Form 1099-B
+       is still caught. No other form asks whether it was entered twice.
+     - The subtotals no longer wait on the answer. They only add recorded sales up, and the lines that take them ask.
+     - In 35 saved returns lines that waited for a second answer to the same thing now fill in. No amount changed.
+     - *Planned:* a mark on the sale itself, as a sale reported with its basis already has, so that the page can
+       name it.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2326,8 +2337,12 @@ Each item is its own reviewed change, and each gets a logic review.
   - A guard belongs where the amount is finally used, after every limit and every credit taken before it. The
     test is whether the figure would be different without the part in doubt. Placed earlier, it held credits
     worth $0 and missed one taken against the alternative minimum tax.
-  - *Planned:* one question for each sale instead of three overlapping ones about all of them, so that true
-    answers can't look contradictory.
+  - Three overlapping questions about all the sales could be answered truthfully and look contradictory.
+    *Fixed* above: one question.
+- **Step 6, one question about sales.** Questions added one kind at a time drift into asking the same thing.
+  - When each new kind brings its own "is everything covered?", older rules accept any of the answers. A
+    reassuring answer about one kind then vouches for another. One question can't do that.
+  - A check repeated at every step hides where it matters. It belongs where the amount goes on a line.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -2,13 +2,13 @@
   "schema": "bundle.v1",
   "id": "tax.us.2025.schedule-d-boundary.form8949-w.vocabulary",
   "version": "v1",
-  "label": "Fifth Schedule D boundary declaration for covered code-W Form 8949 (ADR-0061 Decision 4)",
+  "label": "Whether a sale needs an adjustment this return does not work out",
   "fact_types": [
     {
       "schema": "fact-type.v1",
-      "id": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
+      "id": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
       "version": "v1",
-      "title": "Whether the return has no Form 8949 adjustment codes other than W, no multi-code rows, and no noncovered/basis-not-reported Form 8949 sources (ADR-0061 Decision 4). Categorical {yes,no}.",
+      "title": "Whether a sale needs an adjustment on Form 8949 other than a wash-sale loss (code W) or a correction of the basis on a Form 1099-B (code B), which this return does not work out (Instructions for Form 8949, column (f)).",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -30,10 +30,10 @@
       },
       "optional_default": {
         "parameter": {
-          "id": "tax.us.2025.parameter.capital-gains-default-yes",
+          "id": "tax.us.2025.parameter.capital-gains-default-no",
           "version": "v1"
         },
-        "description": "No sale on your Form 8949 needs an adjustment besides one for a wash sale, and the IRS was told the basis of each."
+        "description": "None of your sales needs an adjustment other than a wash-sale loss or a correction of the cost on a Form 1099-B."
       }
     }
   ]
