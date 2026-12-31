@@ -94,33 +94,6 @@
           "version": "v1"
         },
         "symbol": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
-      },
-      {
-        "check": "value",
-        "equals": "yes",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
-          "version": "v1"
-        },
-        "symbol": "tax.us.2025.schedule-d-boundary.noncovered-in-class-accounted-for"
-      },
-      {
-        "check": "value",
-        "equals": "yes",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
-          "version": "v1"
-        },
-        "symbol": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-accounted-for"
-      },
-      {
-        "check": "value",
-        "equals": "yes",
-        "fact_type": {
-          "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
-          "version": "v1"
-        },
-        "symbol": "tax.us.2025.schedule-d-boundary.form8949-in-class-accounted-for"
       }
     ],
     "branch_requirements": [
@@ -147,12 +120,13 @@
         },
         "adds_required": [
           {
-            "check": "presence",
+            "check": "value",
+            "equals": "no",
             "fact_type": {
-              "id": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
+              "id": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
               "version": "v1"
             },
-            "symbol": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"
+            "symbol": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
           }
         ]
       }
@@ -404,7 +378,9 @@
       "tax.us.2025.f1099b.covered-st-count",
       "tax.us.2025.f1099b.covered-lt-count",
       "tax.us.2025.f8949.no1099b-st-count",
-      "tax.us.2025.f8949.no1099b-lt-count"
+      "tax.us.2025.f8949.no1099b-lt-count",
+      "tax.us.2025.schedule-d.line-1b",
+      "tax.us.2025.schedule-d.line-8b"
     ],
     "threshold_parameter": {
       "id": "tax.us.2025.parameter.default-zero",

@@ -72,14 +72,13 @@ def test_every_answer_left_out_is_named_together(sales: tuple[Sale, ...]) -> Non
             assert name in says, (line, name)
 
 
-@pytest.mark.parametrize("fact", [NOTHING_ON_8949, *(f"schedule-d-boundary.{kind}-in-class" for kind in (
-    "noncovered", "form8949", "form8949-code-b"))])
-def test_a_loss_carried_over_answers_for_nothing_else(fact: str) -> None:
-    lines = _run({**CARRIED, NO_LOSS: "no", fact: "no"})
+@pytest.mark.parametrize("said", [(NOTHING_ON_8949, "no"), ("schedule-d-boundary.sale-needs-other-adjustment", "yes")])
+def test_a_loss_carried_over_answers_for_nothing_else(said: tuple[str, str]) -> None:
+    lines = _run({**CARRIED, NO_LOSS: "no", said[0]: said[1]})
     for line in LINES:
         assert lines[line]["disposition"] == "blocked"
         says = " ".join(sentence for _, sentence in _says(lines, line))
-        assert "Form 8949" in says or "basis was not reported" in says, says
+        assert "Form 8949" in says, says
         assert "no capital losses in 2025" not in says
 
 

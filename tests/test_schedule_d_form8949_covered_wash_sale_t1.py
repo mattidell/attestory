@@ -102,7 +102,7 @@ BOUNDARY_PATH_A = {
 BOUNDARY_PATH_B = {
     "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers": "yes",
     "tax.us.2025.schedule-d-boundary.no-form8949-sources": "no",
-    "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments": "yes",
+    "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment": "no",
     "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources": "yes",
     "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources": "yes",
     "tax.us.2025.schedule-d-boundary.no-1099da-or-qof": "yes",
@@ -1122,22 +1122,21 @@ class ValidationGuards(unittest.TestCase):
             rows[ST_VALIDATION],
         )
 
-    def test_no_other_form8949_adjustments_no_blocks_path_b(self) -> None:
-        # Answering "no" means other Form 8949 adjustments exist. Lines 3 and
-        # 10 publish only when that answer is "yes"; otherwise they block, and
-        # the Schedule D attachment blocks on those two lines.
+    def test_a_sale_that_needs_another_adjustment_blocks_path_b(self) -> None:
+        # Lines 1b, 3 and 10 block when a sale needs an adjustment the return doesn't
+        # work out, and the Schedule D attachment blocks on those lines.
         b = dict(BOUNDARY_PATH_B)
-        b["tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"] = "no"
+        b["tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"] = "yes"
         report = _run_tmp(_build_acts(w_st=[(1000, 4000, 500)], boundary=b), "demo.sdw.t1.no-other-no")
         rows = _by_artifact(report)
         self.assertEqual(rows[SD_ATT]["disposition"], "blocked", rows[SD_ATT])
         self.assertEqual(rows[SD_ATT]["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(
             rows[SD_ATT]["missing"],
-            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10"],
+            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10", "tax.us.2025.schedule-d.line-1b"],
         )
 
-    def test_real_second_code_transaction_blocks_no_other_form8949_adjustments(self) -> None:
+    def test_real_second_code_transaction_needs_another_adjustment(self) -> None:
         # Fixture #15 repair: an actual second-code transaction, not only
         # the declared-boundary-flag proxy above. `box_1f_market_discount`
         # is the same real, already-modeled field this milestone's non-goals
@@ -1145,21 +1144,21 @@ class ValidationGuards(unittest.TestCase):
         # discount, code D) - a covered-w-st member carrying both
         # box_1g_wash_sale_adjustment=yes (code W) and
         # box_1f_market_discount=yes (code D) is a genuine multi-code row,
-        # honestly declared unsupported via no-other-form8949-adjustments=no.
+        # honestly declared via sale-needs-other-adjustment=yes.
         b = dict(BOUNDARY_PATH_B)
-        b["tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"] = "no"
+        b["tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"] = "yes"
         report = _run_tmp(
             _build_acts(w_st=[(1000, 4000, 500)], w_st_market_discount=True, boundary=b),
             "demo.sdw.t1.real-second-code",
         )
         rows = _by_artifact(report)
-        # The second code does not publish Schedule D. Lines 3 and 10 block
-        # unless the filer says there are no other Form 8949 adjustments.
+        # The second code does not publish Schedule D. Lines 1b, 3 and 10 block
+        # while the filer says a sale needs another adjustment.
         self.assertEqual(rows[SD_ATT]["disposition"], "blocked", rows[SD_ATT])
         self.assertEqual(rows[SD_ATT]["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(
             rows[SD_ATT]["missing"],
-            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10"],
+            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10", "tax.us.2025.schedule-d.line-1b"],
         )
 
     def test_noncovered_basis_reporting_case_remains_blocked(self) -> None:
@@ -1168,12 +1167,12 @@ class ValidationGuards(unittest.TestCase):
         # non-goals) - it can only be honestly declared, never asserted as a
         # member of any covered family. Declaring no-form8949-sources="no"
         # (a real Form 8949 source exists) without also declaring
-        # no-other-form8949-adjustments (absent, not "yes") must remain
+        # sale-needs-other-adjustment (absent, not "no") must remain
         # blocked exactly as it did before this milestone's W-only successor
         # existed - the successor never silently admits an unsupported
         # noncovered case.
         b = dict(BOUNDARY_PATH_B)
-        del b["tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"]
+        del b["tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"]
         report = _run_tmp(_build_acts(w_st=[(1000, 4000, 500)], boundary=b), "demo.sdw.t1.noncovered")
         rows = _by_artifact(report)
         self.assertEqual(rows[SD_ATT]["disposition"], "blocked", rows[SD_ATT])
@@ -1459,7 +1458,7 @@ class PresentationGolden(unittest.TestCase):
 
     def test_negative_mutation_form8949_blocked_when_declaration_absent(self) -> None:
         b = dict(BOUNDARY_PATH_B)
-        del b["tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"]
+        del b["tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"]
         model = self._model(
             _build_acts(w_st=[(1000, 4000, 500)], boundary=b), "demo.sdw.t1.pres-neg-declaration"
         )
@@ -1482,16 +1481,17 @@ class PresentationGolden(unittest.TestCase):
         groups = {g["id"]: g for g in model["citationGroups"]}
 
         # A sale is one transaction record. Each box total cites that record,
-        # not a separate proceeds, basis, and adjustment fact.
-        self.assertEqual(len(sections["line-1b-h"]["citationSites"]), 1)
-        self.assertEqual(len(sections["line-8b-h"]["citationSites"]), 1)
-        self.assertEqual(
-            sections["line-1b-h"]["citationSites"][0]["pinId"],
+        # not a separate proceeds, basis, and adjustment fact. The other two sites
+        # are the answers about Form 8949 that the line checks.
+        self.assertEqual(len(sections["line-1b-h"]["citationSites"]), 3)
+        self.assertEqual(len(sections["line-8b-h"]["citationSites"]), 3)
+        self.assertIn(
             "demo.sdw.t1.finding.w-st-obj-0",
+            [site["pinId"] for site in sections["line-1b-h"]["citationSites"]],
         )
-        self.assertEqual(
-            sections["line-8b-h"]["citationSites"][0]["pinId"],
+        self.assertIn(
             "demo.sdw.t1.finding.w-lt-obj-0",
+            [site["pinId"] for site in sections["line-8b-h"]["citationSites"]],
         )
 
         # The Form 8949 attachment publishes one walkable row-explanation

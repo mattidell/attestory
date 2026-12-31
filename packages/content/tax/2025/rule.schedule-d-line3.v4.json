@@ -11,9 +11,8 @@
   "publishes": "tax.us.2025.schedule-d.line-3",
   "requires": [
     "tax.us.2025.sales.none",
-    "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
-    "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
-    "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+    "tax.us.2025.sales.said-other-adjustment",
+    "tax.us.2025.sales.on-form-8949"
   ],
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
@@ -23,9 +22,8 @@
       "tax.us.2025.f8949.no1099b-st-basis-subtotal",
       "tax.us.2025.f8949.no1099b-st-adjustment-subtotal",
       "tax.us.2025.f8949.no1099b-st-txn.identity-check",
-      "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
-      "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
-      "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+      "tax.us.2025.sales.said-other-adjustment",
+      "tax.us.2025.sales.on-form-8949"
     ]
   },
   "citations": [
@@ -150,62 +148,20 @@
               }
             },
             {
-              "op": "any",
-              "args": [
-                {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099b.code-b-sold.source-closure"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.f1099b.code-b-sold.source-closure",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    },
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    }
-                  ]
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
+                  "version": "v1"
                 },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.form8949-in-class"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
-                      "version": "v1"
-                    },
-                    "value": "yes"
-                  }
-                }
-              ]
+                "value": "no"
+              }
             }
           ]
         },
@@ -257,408 +213,11 @@
           "else": {
             "op": "choose",
             "when": {
-              "op": "all",
-              "args": [
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f8949.no1099b-sold.source-closure"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
-                      "version": "v1"
-                    },
-                    "value": "yes"
-                  }
-                },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "ne",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.form8949-in-class"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
-                      "version": "v1"
-                    },
-                    "value": "yes"
-                  }
-                }
-              ]
-            },
-            "then": {
-              "op": "block",
-              "code": "DEPENDENCY_ABSENT",
-              "missing": [
-                "tax.us.2025.schedule-d-boundary.form8949-in-class"
-              ]
-            },
-            "else": {
-              "op": "choose",
-              "when": {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "categorical_compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099b.code-b-sold.source-closure"
-                    },
-                    "right": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1099b.code-b-sold.source-closure",
-                        "version": "v1"
-                      },
-                      "value": "yes"
-                    }
-                  },
-                  {
-                    "op": "categorical_compare",
-                    "cmp": "ne",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
-                    },
-                    "right": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
-                        "version": "v1"
-                      },
-                      "value": "yes"
-                    }
-                  }
-                ]
-              },
-              "then": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
-                ]
-              },
-              "else": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                  "tax.us.2025.schedule-d-boundary.form8949-in-class",
-                  "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
-                ]
-              }
-            }
-          }
-        }
-      },
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "all",
-          "args": [
-            {
               "op": "compare",
               "cmp": "eq",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.f8949.no1099b-st-proceeds-subtotal"
-              },
-              "right": 0
-            },
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f8949.no1099b-st-basis-subtotal"
-              },
-              "right": 0
-            },
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
-              },
-              "right": 0
-            },
-            {
-              "op": "any",
-              "args": [
-                {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "count",
-                    "name": "tax.us.2025.f8949.no1099b-lt-txn",
-                    "source_set": "tax.us.2025.f8949.no1099b-lt"
-                  },
-                  "right": 0
-                },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f8949.no1099b-sold.source-closure"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
-                      "version": "v1"
-                    },
-                    "value": "no"
-                  }
-                }
-              ]
-            },
-            {
-              "op": "any",
-              "args": [
-                {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "count",
-                    "name": "tax.us.2025.f1099b.noncovered-st-txn",
-                    "source_set": "tax.us.2025.f1099b.noncovered-st"
-                  },
-                  "right": 0
-                },
-                {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "count",
-                    "name": "tax.us.2025.f1099b.noncovered-lt-txn",
-                    "source_set": "tax.us.2025.f1099b.noncovered-lt"
-                  },
-                  "right": 0
-                },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099b.noncovered-sold.source-closure"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.f1099b.noncovered-sold.source-closure",
-                      "version": "v1"
-                    },
-                    "value": "no"
-                  }
-                }
-              ]
-            },
-            {
-              "op": "any",
-              "args": [
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                      "version": "v1"
-                    },
-                    "value": "yes"
-                  }
-                },
-                {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099b.code-b-sold.source-closure"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.f1099b.code-b-sold.source-closure",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    },
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f8949.no1099b-sold.source-closure"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    },
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.schedule-d-boundary.form8949-in-class"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "op": "categorical_compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"
-                  },
-                  "right": {
-                    "op": "category_literal",
-                    "fact_type": {
-                      "id": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
-                      "version": "v1"
-                    },
-                    "value": "yes"
-                  }
-                },
-                {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099b.noncovered-sold.source-closure"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.f1099b.noncovered-sold.source-closure",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    },
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        "then": {
-          "op": "add",
-          "args": [
-            {
-              "op": "subtract",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f8949.no1099b-st-proceeds-subtotal"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f8949.no1099b-st-basis-subtotal"
-              }
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
-            }
-          ]
-        },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.schedule-d-boundary.form8949-in-class-refused"
-            },
-            "right": 1
-          },
-          "then": {
-            "op": "block",
-            "code": "DEPENDENCY_ABSENT",
-            "missing": [
-              "tax.us.2025.schedule-d-boundary.form8949-in-class"
-            ]
-          },
-          "else": {
-            "op": "choose",
-            "when": {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused"
+                "name": "tax.us.2025.sales.said-other-adjustment"
               },
               "right": 1
             },
@@ -666,42 +225,228 @@
               "op": "block",
               "code": "DEPENDENCY_ABSENT",
               "missing": [
-                "tax.us.2025.schedule-d-boundary.noncovered-in-class"
+                "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
               ]
             },
             "else": {
-              "op": "choose",
-              "when": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.sales.said-other-adjustment"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
                 "op": "compare",
                 "cmp": "eq",
                 "left": {
                   "op": "ref",
-                  "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+                  "name": "tax.us.2025.f8949.no1099b-st-proceeds-subtotal"
                 },
-                "right": 1
+                "right": 0
               },
-              "then": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f8949.no1099b-st-basis-subtotal"
+                },
+                "right": 0
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
+                },
+                "right": 0
+              },
+              {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "count",
+                      "name": "tax.us.2025.f8949.no1099b-lt-txn",
+                      "source_set": "tax.us.2025.f8949.no1099b-lt"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f8949.no1099b-sold.source-closure"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
+                        "version": "v1"
+                      },
+                      "value": "no"
+                    }
+                  }
                 ]
               },
-              "else": {
-                "op": "block",
-                "code": "DEPENDENCY_ABSENT",
-                "missing": [
-                  "tax.us.2025.f1099b.noncovered-sold.source-closure",
-                  "tax.us.2025.f8949.no1099b-sold.source-closure",
-                  "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                  "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"
+              {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "count",
+                      "name": "tax.us.2025.f1099b.noncovered-st-txn",
+                      "source_set": "tax.us.2025.f1099b.noncovered-st"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "count",
+                      "name": "tax.us.2025.f1099b.noncovered-lt-txn",
+                      "source_set": "tax.us.2025.f1099b.noncovered-lt"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099b.noncovered-sold.source-closure"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f1099b.noncovered-sold.source-closure",
+                        "version": "v1"
+                      },
+                      "value": "no"
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.sales.on-form-8949"
+                        },
+                        "right": 0
+                      }
+                    ]
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
+                        "version": "v1"
+                      },
+                      "value": "no"
+                    }
+                  }
                 ]
               }
-            }
+            ]
+          },
+          "then": {
+            "op": "add",
+            "args": [
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f8949.no1099b-st-proceeds-subtotal"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f8949.no1099b-st-basis-subtotal"
+                }
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
+              }
+            ]
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.f1099b.noncovered-sold.source-closure",
+              "tax.us.2025.f8949.no1099b-sold.source-closure",
+              "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+              "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+            ]
           }
         }
       }
     }
   },
-  "notes": " $0 when nothing was sold."
+  "notes": " $0 when nothing was sold. An answer that a sale needs another adjustment stops it."
 }

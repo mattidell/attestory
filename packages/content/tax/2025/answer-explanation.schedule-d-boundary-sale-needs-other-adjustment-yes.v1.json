@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.schedule-d-boundary-sale-needs-other-adjustment-yes",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
+    "version": "v1"
+  },
+  "value": "yes",
+  "explanation": "You said a sale needs another adjustment. If that is wrong, change your answer. If it is right, this return doesn't work that adjustment out, so Form 8949, Schedule D and the lines that use them stay open."
+}

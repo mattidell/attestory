@@ -2,40 +2,8 @@
   "schema": "bundle.v1",
   "id": "tax.us.2025.schedule-d-boundary.form8949-in-class.vocabulary",
   "version": "v1",
-  "label": "Whether Form 8949 work beyond covered sales and code W is only boxes B, C, E and F",
+  "label": "Whether anything was sold without a Form 1099-B",
   "fact_types": [
-    {
-      "schema": "fact-type.v1",
-      "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
-      "version": "v1",
-      "title": "Whether this return's Form 8949 work beyond covered sales and code W is only boxes B, C, E and F: sales of stocks, other securities or personal items sold at a gain, each recorded once under the one box its statement gives it, with a basis you supply (and, on boxes C and F, net proceeds you supply) and an optional wash-sale adjustment. yes or no.",
-      "nature": "determinable",
-      "identity_keys": [
-        {
-          "name": "tax-year",
-          "kind": "literal",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
-      },
-      "supersession": {
-        "policy": "free"
-      },
-      "optional_default": {
-        "parameter": {
-          "id": "tax.us.2025.parameter.capital-gains-default-yes",
-          "version": "v1"
-        },
-        "description": "Every sale on your Form 8949 is one this return works out: a sale your broker reported to the IRS with its basis, needing at most a wash sale adjustment, or one sold at a gain with the basis you give."
-      }
-    },
     {
       "schema": "fact-type.v1",
       "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
