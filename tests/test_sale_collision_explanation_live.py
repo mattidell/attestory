@@ -14,6 +14,7 @@ from packages.derivation.presentation_projection import validate_presentation_mo
 from packages.tax.loader import SALE_COLLISION_CATEGORY_LABELS
 from tests import evidence_loader
 from tests.helpers import current_core_returns as ccr
+from tests.helpers.current_core_upgrade import OTHER_ADJUSTMENT
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "sale-collision-explanation-evidence"
@@ -36,13 +37,24 @@ def _load_probe() -> tuple[Any, Any]:
     return h, probe
 
 
+def _no_other_adjustment(acts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """``acts``, answering outright what each pair of kinds once needed its own answer for."""
+    fact = P + "schedule-d-boundary.no-other-form8949-adjustments"
+    out = [act for act in copy.deepcopy(acts) if "-in-class|" not in str((act["payload"].get("finding") or {}).get("fact_id"))]
+    for act in out:
+        finding = act["payload"].get("finding") or {}
+        if str(finding.get("fact_id")).startswith(fact + "|"):
+            finding.update(fact_id=finding["fact_id"].replace(fact, OTHER_ADJUSTMENT), value="no")
+    return out
+
+
 def _run_model(
     h: Any, core: Any, name: str, acts: list[dict[str, Any]], *, withhold: tuple[str, ...] = (),
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     surface = core.surface()
     finished = h._handover(
         h._finish(
-            copy.deepcopy(acts),
+            _no_other_adjustment(acts),
             package_path=core.package_path,
             package_version=core.version,
             release_path=core.release_path,

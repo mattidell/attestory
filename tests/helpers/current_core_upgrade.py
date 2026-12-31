@@ -191,11 +191,14 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
 
 
 _BOUNDARY = "tax.us.2025.schedule-d-boundary."
-_ALWAYS = {"covered", "covered-w"}
-# What each retired answer said every sale was limited to, narrowest first.
-_COVERS: dict[str, set[str]] = {_BOUNDARY + fact: _ALWAYS | more for fact, more in (
-    ("no-other-form8949-adjustments", set()), ("noncovered-in-class", {"noncovered"}),
-    ("form8949-in-class", {"noncovered", "no1099b"}), ("form8949-code-b-in-class", {"noncovered", "no1099b", "code-b"}))}
+_NO_OTHER = _BOUNDARY + "no-other-form8949-adjustments"
+# The kinds of sale each retired answer was about, narrowest question first.
+_COVERS: dict[str, set[str]] = {
+    _NO_OTHER: {"covered", "covered-w"},
+    _BOUNDARY + "noncovered-in-class": {"covered", "noncovered"},
+    _BOUNDARY + "form8949-in-class": {"covered", "covered-w", "noncovered", "no1099b"},
+    _BOUNDARY + "form8949-code-b-in-class": {"covered", "covered-w", "noncovered", "no1099b", "code-b"},
+}
 _SALE = re.compile(r"tax\.us\.2025\.(?:f1099b|f8949)\.(covered-w|covered|noncovered|code-b|no1099b)-[sl]t-txn")
 OTHER_ADJUSTMENT = _BOUNDARY + "sale-needs-other-adjustment"
 
@@ -218,7 +221,7 @@ def sale_answer(acts: Sequence[Mapping[str, Any]]) -> str | None:
             sold.add(sale[1])
     order = [fact for fact in _COVERS if fact in said]
     yes = [fact for fact in order if said[fact] == "yes" and sold <= _COVERS[fact]]
-    no = [fact for fact in order if said[fact] == "no" and _COVERS[fact] > _ALWAYS]
+    no = [fact for fact in order if said[fact] == "no" and fact != _NO_OTHER]
     if yes:
         return "no" if not no or order.index(yes[-1]) > order.index(no[-1]) else None
     return "yes" if no else None
