@@ -281,9 +281,246 @@
       "then": {
         "op": "choose",
         "when": {
-          "op": "compare",
-          "cmp": "lt",
-          "left": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.line7"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.line8-refundable"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.line7"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.line8-refundable"
+                }
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                      }
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                    }
+                  },
+                  0
+                ]
+              },
+              "right": {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.nonrefundable"
+                },
+                "right": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.line7"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.line8-refundable"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8863.american-opportunity-denied-before"
+                  }
+                ]
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.american-opportunity-denied-before"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.form8863.american-opportunity-denied-before",
+                    "version": "v1"
+                  },
+                  "value": "no"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "round",
+                "mode": {
+                  "op": "ref",
+                  "name": "rounding.convention"
+                },
+                "value": {
+                  "op": "ref",
+                  "name": "tax.us.2025.form8863.nonrefundable"
+                }
+              },
+              "right": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                      }
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                    }
+                  },
+                  0
+                ]
+              }
+            },
+            "then": {
+              "op": "round",
+              "mode": {
+                "op": "ref",
+                "name": "rounding.convention"
+              },
+              "value": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.nonrefundable"
+              }
+            },
+            "else": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                    }
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                  }
+                },
+                0
+              ]
+            }
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_INVALID",
+            "missing": [
+              "tax.us.2025.form8863.american-opportunity-denied-before"
+            ]
+          }
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lt",
+            "left": {
+              "op": "round",
+              "mode": {
+                "op": "ref",
+                "name": "rounding.convention"
+              },
+              "value": {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.nonrefundable"
+              }
+            },
+            "right": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule3.line1-direct-ftc"
+                    }
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule3.line2-child-care-credit"
+                  }
+                },
+                0
+              ]
+            }
+          },
+          "then": {
             "op": "round",
             "mode": {
               "op": "ref",
@@ -294,7 +531,7 @@
               "name": "tax.us.2025.form8863.nonrefundable"
             }
           },
-          "right": {
+          "else": {
             "op": "max",
             "args": [
               {
@@ -318,41 +555,6 @@
               0
             ]
           }
-        },
-        "then": {
-          "op": "round",
-          "mode": {
-            "op": "ref",
-            "name": "rounding.convention"
-          },
-          "value": {
-            "op": "ref",
-            "name": "tax.us.2025.form8863.nonrefundable"
-          }
-        },
-        "else": {
-          "op": "max",
-          "args": [
-            {
-              "op": "subtract",
-              "left": {
-                "op": "subtract",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.ctc.sch8812.worksheet-a.line-1"
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule3.line1-direct-ftc"
-                }
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.schedule3.line2-child-care-credit"
-              }
-            },
-            0
-          ]
         }
       },
       "else": 0
@@ -371,5 +573,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 3, line 3: the credit from Form 8863, lines 9 and 18, up to the tax on Form 1040, line 18, left after the credits on the lines above it. With nobody on the list of students and an answer that suggests the person who files or their spouse was in college, it is $0 without waiting for the list when no tax is left."
+  "notes": "Schedule 3, line 3: the credit from Form 8863, lines 9 and 18, up to the tax on Form 1040, line 18, left after the credits on the lines above it. With nobody on the list of students and an answer that suggests the person who files or their spouse was in college, it is $0 without waiting for the list when no tax is left. When the American opportunity part takes something off the tax left, it waits if the person says this credit was reduced or denied for an earlier year (26 USC 25A(b)(4))."
 }

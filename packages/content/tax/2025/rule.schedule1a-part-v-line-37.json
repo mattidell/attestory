@@ -13,16 +13,82 @@
     "tax.us.2025.schedule1a.line36b-spouse"
   ],
   "pins": [
-    { "role": "input", "id": "tax.us.2025.schedule1a.line36a-taxpayer", "version": "v1", "origin": "assertion" },
-    { "role": "input", "id": "tax.us.2025.schedule1a.line36b-spouse", "version": "v1", "origin": "assertion" }
+    {
+      "role": "input",
+      "id": "tax.us.2025.schedule1a.line36a-taxpayer",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.schedule1a.line36b-spouse",
+      "version": "v1",
+      "origin": "assertion"
+    }
   ],
   "when": true,
   "value": {
-    "op": "add",
-    "args": [
-      { "op": "ref", "name": "tax.us.2025.schedule1a.line36a-taxpayer" },
-      { "op": "ref", "name": "tax.us.2025.schedule1a.line36b-spouse" }
-    ]
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1a.line36a-taxpayer"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1a.line36b-spouse"
+          }
+        ]
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.deductions.no-income-excluded"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.deductions.no-income-excluded"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1a.line36a-taxpayer"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.schedule1a.line36b-spouse"
+          }
+        ]
+      },
+      "else": 0
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.schedule1a.line37-enhanced-deduction-total",
   "blocked": {
@@ -33,7 +99,10 @@
     ]
   },
   "citations": [
-    { "id": "tax.us.2025.citation.schedule1a.part-v", "version": "v1" }
+    {
+      "id": "tax.us.2025.citation.schedule1a.part-v",
+      "version": "v1"
+    }
   ],
-  "notes": "Schedule 1-A Part V line 37: enhanced deduction for seniors, add lines 36a and 36b (f1040s1a-2025 line 37). Up to $12,000 on a joint return where both spouses qualify (two independent $5,400-$6,000 copies of line 35); $0 for a married-filing-separately return (both addends 0)."
+  "notes": "Schedule 1-A Part V line 37: enhanced deduction for seniors, add lines 36a and 36b (f1040s1a-2025 line 37). Up to $12,000 on a joint return where both spouses qualify (two independent $5,400-$6,000 copies of line 35); $0 for a married-filing-separately return (both addends 0). Excluded territory income counts in the income that reduces it (26 USC 224(b), 225(b), 163(h)(4) and 151(d)(5)), so it waits when some is excluded."
 }

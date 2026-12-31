@@ -138,6 +138,8 @@ def _horizons_of(payload: Mapping[str, Any]) -> list[str]:
 
 _CLAIMED = "tax.us.2025.ctc.child.claimed-as-dependent"
 _OTHER_DEPENDENT_BOX = "tax.us.2025.odc.child.other-dependent-box"
+_DENIED = "tax.us.2025.ctc.denied-before"  # asked only with a dependent, so the base return has no answer to copy
+_DEPENDENT = ("tax.us.2025.ctc.child.", "tax.us.2025.eic.child.", "tax.us.2025.odc.")
 _SPOUSE_FACTS: dict[str, dict[str, bool | int | str]] = {
     "married_filing_jointly": {
         "tax.us.2025.spouse-over-65": False, "tax.us.2025.spouse-blind": False,
@@ -148,7 +150,7 @@ _SPOUSE_FACTS: dict[str, dict[str, bool | int | str]] = {
 
 def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str, ...]) -> list[Json]:
     """A joint return's spouse age, blindness and retirement contributions, stated as none when left out,
-    and on a separate return, that the spouse doesn't itemize.
+    on a separate return, that the spouse doesn't itemize, and with a dependent, that no credit was denied before.
 
     The current core reads them on a married return (the base return is single, so it has no
     answer to copy); a scenario written for an earlier core never stated them.
@@ -159,6 +161,8 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
         and str(f.get("fact_id", "")).startswith("tax.us.2025.filing-status|")
     }
     facts = {fact: value for status, values in _SPOUSE_FACTS.items() if status in said for fact, value in values.items()}
+    if any(fact_id.startswith(_DEPENDENT) for fact_id in asserted):
+        facts[_DENIED] = "no"
     out: list[Json] = []
     for fact_type, value in facts.items():
         fact_id = f"{fact_type}|tax-year=2025"

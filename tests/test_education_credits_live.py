@@ -126,7 +126,7 @@ def test_the_refundable_part_is_paid_with_no_tax_left() -> None:
 
 
 def test_what_is_assumed_about_a_student() -> None:
-    first = {HALF, FOUR, DRUG, HELP, NOT_CLAIMED}
+    first = {HALF, FOUR, DRUG, HELP, NOT_CLAIMED, F + "american-opportunity-denied-before"}
     assert _assumed(_model(60000, (_student(4000),))) == first
     assert _assumed(_model(60000, (_student(3999),))) == first | {BOOKS}
     assert _assumed(_model(60000, (_student(9000, grants=5000),))) == first

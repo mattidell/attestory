@@ -42,60 +42,128 @@
   ],
   "when": true,
   "value": {
-    "op": "max",
-    "args": [
-      {
-        "op": "choose",
-        "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.ctc.filer-gate"
-              },
-              "right": 1
-            },
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.ctc.spouse-gate"
-              },
-              "right": 1
-            }
-          ]
-        },
-        "then": {
-          "op": "choose",
-          "when": {
-            "op": "compare",
-            "cmp": "lte",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.ctc.sch8812.line-12"
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.ctc.sch8812.line-13"
-            }
-          },
-          "then": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
             "op": "ref",
             "name": "tax.us.2025.ctc.sch8812.line-12"
           },
-          "else": {
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
             "op": "ref",
             "name": "tax.us.2025.ctc.sch8812.line-13"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.denied-before"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.denied-before"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.ctc.denied-before",
+                "version": "v1"
+              },
+              "value": "no"
+            }
           }
-        },
-        "else": 0
+        ]
       },
-      0
-    ]
+      "then": {
+        "op": "max",
+        "args": [
+          {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ctc.filer-gate"
+                  },
+                  "right": 1
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ctc.spouse-gate"
+                  },
+                  "right": 1
+                }
+              ]
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "lte",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ctc.sch8812.line-12"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ctc.sch8812.line-13"
+                }
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.line-12"
+              },
+              "else": {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.line-13"
+              }
+            },
+            "else": 0
+          },
+          0
+        ]
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_INVALID",
+        "missing": [
+          "tax.us.2025.ctc.denied-before"
+        ]
+      }
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.ctc.sch8812.line-14",
   "blocked": {
@@ -113,5 +181,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Line 14: smaller of line 12 and line 13, never below zero; the filer and spouse gates must have passed."
+  "notes": "Line 14: smaller of line 12 and line 13, never below zero; the filer and spouse gates must have passed. When some of it comes off the tax, it waits if the person says the credit was reduced or denied for an earlier year: more has then to be shown, on Form 8862, or the credit is barred (26 USC 24(g))."
 }
