@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests.helpers.separate_return import nothing_divided
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return
 
@@ -59,6 +60,7 @@ def _model(wages: int, students: tuple[Student, ...], answers: dict[str, Any] | 
             r.answer("eic.child.age", "yes", who)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
+    nothing_divided(r, status)
     if born:
         r.answer("birth-date.taxpayer", born)
     if status == "married_filing_jointly":

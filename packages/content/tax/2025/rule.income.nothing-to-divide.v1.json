@@ -1,0 +1,128 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.income.nothing-to-divide",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "filing_status"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.filing-status",
+          "version": "v1"
+        },
+        "value": "married_filing_separately"
+      }
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.income.divided-under-community-property-law"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.income.divided-under-community-property-law"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.income.divided-under-community-property-law",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
+      },
+      "then": 1,
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_INVALID",
+        "missing": [
+          "tax.us.2025.income.divided-under-community-property-law"
+        ]
+      }
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.income.divided-under-community-property-law-resolved"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.income.divided-under-community-property-law-resolved"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.income.divided-under-community-property-law",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
+      },
+      "then": 1,
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_INVALID",
+        "missing": [
+          "tax.us.2025.income.divided-under-community-property-law"
+        ]
+      }
+    }
+  },
+  "publishes": "tax.us.2025.income.nothing-to-divide",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when no income has to be divided under community property law. A separate return asks, because so many people live in those states. On any other return it is assumed and stated: it can happen after a divorce during the year, even for someone who then married again and files jointly, for a head of household who is still married, or for registered domestic partners."
+}

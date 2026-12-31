@@ -3012,6 +3012,30 @@
     {
       "id": "tax.us.2025.answer-explanation.form8863-american-opportunity-denied-before-yes",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.income-divided-under-community-property-law",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.income-divided-under-community-property-law-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-already-taxed-money",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-already-taxed-money-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-undeducted-money-outside-withdrawals-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -16499,9 +16523,93 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.income-divided-under-community-property-law",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.income-divided-under-community-property-law-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income.divided-under-community-property-law-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income.nothing-to-divide",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-already-taxed-money",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-already-taxed-money-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.money-taken-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.already-taxed-money-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxpayer-said-put-in",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-said-put-in",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.said-none-already-taxed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-undeducted-money-outside-withdrawals-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.already-taxed-answer-stands",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "79a56c991f11aa3668dd337125fb78bf0ea2621d16a80fda1e3592e9d73ad6e1",
+  "package_checksum": "552a66627649661c1661b980016ecb3607bd1ccee486d0ec643ac25a169e407e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

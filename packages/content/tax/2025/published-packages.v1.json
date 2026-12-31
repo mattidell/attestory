@@ -91,6 +91,11 @@
       "version": "v1"
     },
     {
+      "checksum": "733df9aa6822d021f38b1d74e6e6b6f28cf5d571c0841145ef514e6e00953748",
+      "id": "tax.us.2025.answer-explanation.income-divided-under-community-property-law-yes",
+      "version": "v1"
+    },
+    {
       "checksum": "48383391d7dd00b676fc1c597899a057fc7c9bb48eb80e770a3c85c8f9a90c3d",
       "id": "tax.us.2025.answer-explanation.income-exclusions-no-excluded-puerto-rico-income-no",
       "version": "v1"
@@ -103,6 +108,16 @@
     {
       "checksum": "e88326a7234e8e71793d7969f60e8864ba66c0312df0025fc2bc56f19681da04",
       "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-4563-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "2bb44c5ef1746dc0ed26b32d4858c670ba1688e886798ac57e0e5c9d5984492b",
+      "id": "tax.us.2025.answer-explanation.ira-already-taxed-money-yes",
+      "version": "v1"
+    },
+    {
+      "checksum": "92f18aa90e4ae820737452af853c10c908b1f1273920c967b267f37ba2cb58b1",
+      "id": "tax.us.2025.answer-explanation.ira-undeducted-money-outside-withdrawals-no",
       "version": "v1"
     },
     {
@@ -1626,7 +1641,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f793c76d3bfe7eb096c9904e4f5438c7add52dc79b9d9d413fdd48df8df4c769",
+      "checksum": "7161a0ddd58f6410898ca4b80c144ac179442899de9a09d05775eeefa07e6796",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -2056,7 +2071,7 @@
       "version": "v2"
     },
     {
-      "checksum": "0a204e08cfb6c51bf5175b1aa77de9091598f3a79166c1796ff06e3d443f39c7",
+      "checksum": "af94904a83afa06b6b3b4474427ee4237f41a53aa10a9472998047a5f0ada104",
       "id": "tax.us.2025.f1099r.ira.vocabulary",
       "version": "v3"
     },
@@ -2531,7 +2546,7 @@
       "version": "v2"
     },
     {
-      "checksum": "38cc0d4a6e1a777ba7242503848380774378cc245a30ff77d1495232d31e11e8",
+      "checksum": "b6b9a1c957e0458d93a2712033a1c9e0ddb195166e0347308349db48b9047cf7",
       "id": "tax.us.2025.form1040.line-4b",
       "version": "v3"
     },
@@ -3296,6 +3311,11 @@
       "version": "v1"
     },
     {
+      "checksum": "684a1b1af981a665a30757bfb674ed1ff28184f00c37f8d6574e04750d6557e4",
+      "id": "tax.us.2025.input-question.income-divided-under-community-property-law",
+      "version": "v1"
+    },
+    {
       "checksum": "42ee5f511ac9d25199734ffca6de710bd457e86a1cd727fefd8c7baeb5b25eca",
       "id": "tax.us.2025.input-question.income-exclusions-no-excluded-puerto-rico-income",
       "version": "v1"
@@ -3308,6 +3328,11 @@
     {
       "checksum": "b262fe2ab9a3b5bd0b333737d142ec63c8b53f8124faaa7d6786def3214a53af",
       "id": "tax.us.2025.input-question.income-exclusions-no-form-4563",
+      "version": "v1"
+    },
+    {
+      "checksum": "a1797567d7ca3ba9e6fe61bca93150c0446946125a04ad99c0f4440c2e84e54b",
+      "id": "tax.us.2025.input-question.ira-already-taxed-money",
       "version": "v1"
     },
     {
@@ -3333,6 +3358,11 @@
     {
       "checksum": "ce66ad9be9de1a18729ab7ddb16072c613237c254062109bb9b2f987691de737",
       "id": "tax.us.2025.input-question.ira-taxpayer-covered-at-work",
+      "version": "v1"
+    },
+    {
+      "checksum": "c1e5466e8c8097acda78f80e408c3cc962fe9c0f054f21e5e99471c9999af42a",
+      "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
       "version": "v1"
     },
     {
@@ -6361,7 +6391,7 @@
       "version": "v2"
     },
     {
-      "checksum": "2d5bb6ef082bbbc53982c86269cc145b0ad8eedf7c6e0b740cbde217169c583a",
+      "checksum": "ebbb860b03b34c1eedb837e7e5d83a72a5db4b25f439e96525936410a4ee15b6",
       "id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal",
       "version": "v4"
     },
@@ -6541,7 +6571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "eb74229d057cf39f2de1c14f60e07e4e0e2c62d108823240f4c2ee993a7375ad",
+      "checksum": "1ab46cbd66b3eb8800fe4b4c76f37bf4ad1a47361f7a48fe2d667b132a558041",
       "id": "tax.us.2025.rule.form1040-line11",
       "version": "v2"
     },
@@ -6786,7 +6816,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5723785badd080740dbbe4ef85eb26cc27cf31a91e4256ba331fd3c0309c260d",
+      "checksum": "b89aa91f887517f17ef904a6db0c83e5636f2d35064d9bd89004c0dfa637a241",
       "id": "tax.us.2025.rule.form1040-line9",
       "version": "v8"
     },
@@ -7581,6 +7611,16 @@
       "version": "v1"
     },
     {
+      "checksum": "8377d678e954aa783b5c4d2813c0625996f14409664186207c269e1242d2c96f",
+      "id": "tax.us.2025.rule.income.divided-under-community-property-law-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "df93995b7355597b3216262c137bd99b5e2a5f7c80f74dacb978b5632a6b21af",
+      "id": "tax.us.2025.rule.income.nothing-to-divide",
+      "version": "v1"
+    },
+    {
       "checksum": "4d3dfdfb0af99e803cd367eb2f9e163c5b0dd40b355fa04554251619d52dbbeb",
       "id": "tax.us.2025.rule.interest-positive-total",
       "version": "v2"
@@ -7611,6 +7651,16 @@
       "version": "v1"
     },
     {
+      "checksum": "b3a37483531c3cae509243c68f088b9639c501306ac17d159265ac519cba3a29",
+      "id": "tax.us.2025.rule.ira.already-taxed-answer-stands",
+      "version": "v1"
+    },
+    {
+      "checksum": "794b74391dc0441046c72360b8ebb7e93bb0384d554106830979ce2d5bd38964",
+      "id": "tax.us.2025.rule.ira.already-taxed-money-resolved",
+      "version": "v1"
+    },
+    {
       "checksum": "7d8781198f97cc319bd6b0f3b571d46625104dff72d72eb4233d28f0ec41e3b1",
       "id": "tax.us.2025.rule.ira.benefits-before-deduction",
       "version": "v1"
@@ -7626,8 +7676,18 @@
       "version": "v1"
     },
     {
+      "checksum": "bfed1f5c15adca96830388fa908ed3df19fd2c4c276fa79304d305d955f335bc",
+      "id": "tax.us.2025.rule.ira.money-taken-out",
+      "version": "v1"
+    },
+    {
       "checksum": "6bfb1c208056da72bc75b88afb6bc77a5fd9876c1ed5151b08d6fec17ddcdb7b",
       "id": "tax.us.2025.rule.ira.other-pay-entered",
+      "version": "v1"
+    },
+    {
+      "checksum": "e47a58393201cd53fccc85b338d412834aac31e8aa124843abda3714ee6b4632",
+      "id": "tax.us.2025.rule.ira.said-none-already-taxed",
       "version": "v1"
     },
     {
@@ -7661,6 +7721,11 @@
       "version": "v1"
     },
     {
+      "checksum": "cc9c0af6a3e0855a61d52eece3e3a1125b1d1ec33dc07dadf2b1061d2e065236",
+      "id": "tax.us.2025.rule.ira.spouse-said-put-in",
+      "version": "v1"
+    },
+    {
       "checksum": "df7a5904f44dc9b9c8b2cd8c844cf4b6fc723388d69c494d2ee2953432a654a6",
       "id": "tax.us.2025.rule.ira.taxpayer-covered-at-work-answer",
       "version": "v1"
@@ -7688,6 +7753,11 @@
     {
       "checksum": "c26111961f02fe902436cf59739d321b353db5a8a24123e8ecd9814f310e038f",
       "id": "tax.us.2025.rule.ira.taxpayer-plan-pay-on-forms",
+      "version": "v1"
+    },
+    {
+      "checksum": "1f6864881ae92d05cbea453ce2103a95ed885a4629722ad3337d3884b5879a38",
+      "id": "tax.us.2025.rule.ira.taxpayer-said-put-in",
       "version": "v1"
     },
     {
@@ -9551,7 +9621,7 @@
       "version": "v1"
     },
     {
-      "checksum": "52ff0f626c34bbdb97deb29d691fd9da02e9f52042680dea364e34cc4e8a2ddc",
+      "checksum": "b4571c691529ece79f5bd826fff83ed2a4214e3cf358eb45790ac59e23fb0cc5",
       "id": "tax.us.2025.schedule1.line-20",
       "version": "v1"
     },
@@ -9918,7 +9988,7 @@
   ],
   "packages": [
     {
-      "checksum": "79a56c991f11aa3668dd337125fb78bf0ea2621d16a80fda1e3592e9d73ad6e1",
+      "checksum": "552a66627649661c1661b980016ecb3607bd1ccee486d0ec643ac25a169e407e",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

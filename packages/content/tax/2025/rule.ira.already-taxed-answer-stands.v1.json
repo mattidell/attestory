@@ -1,0 +1,167 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ira.already-taxed-answer-stands",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ira.money-taken-out",
+    "tax.us.2025.ira.said-none-already-taxed",
+    "tax.us.2025.ira.taxpayer-said-put-in",
+    "tax.us.2025.ira.spouse-said-put-in",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.money-taken-out"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.said-none-already-taxed"
+          },
+          "right": 1
+        },
+        {
+          "op": "any",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.taxpayer-said-put-in"
+              },
+              "right": 1
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.spouse-said-put-in"
+              },
+              "right": 1
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.schedule1.line20-ira-deduction"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ira.contributions"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "round",
+              "mode": {
+                "op": "ref",
+                "name": "rounding.convention"
+              },
+              "value": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.contributions"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule1.line20-ira-deduction"
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.undeducted-money-outside-withdrawals"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.undeducted-money-outside-withdrawals"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.ira.undeducted-money-outside-withdrawals",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
+        },
+        "then": 1,
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.ira.undeducted-money-outside-withdrawals"
+          ]
+        }
+      },
+      "else": 1
+    },
+    "else": 1
+  },
+  "publishes": "tax.us.2025.ira.already-taxed-answer-stands",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ira.money-taken-out",
+      "tax.us.2025.ira.said-none-already-taxed",
+      "tax.us.2025.ira.taxpayer-said-put-in",
+      "tax.us.2025.ira.spouse-said-put-in",
+      "rounding.convention"
+    ]
+  },
+  "citations": [],
+  "notes": "1 unless money was taken out of an IRA in 2025, the person said none of it was already taxed, and some of what was put in for 2025 is not deducted. That part was already taxed, unless it went in during 2026 or belongs to someone who took nothing out of their own IRAs (Form 8606, lines 1 and 4)."
+}

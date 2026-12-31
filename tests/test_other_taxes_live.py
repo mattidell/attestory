@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests.helpers.separate_return import nothing_divided
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return
 
@@ -41,6 +42,7 @@ def _return(*jobs: Job, status: str = "single", interest: int = 0) -> Return:
         r.member("f1099int.b1", "f1099int.box1-interest", keys, interest)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
+    nothing_divided(r, status)
     r.answer("birth-date.taxpayer", "1985-06-15")
     if status == "married_filing_jointly":
         r.answer("birth-date.spouse", "1985-06-15")

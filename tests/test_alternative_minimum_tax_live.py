@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests.helpers.separate_return import nothing_divided
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return
 
@@ -69,6 +70,7 @@ def _run(wages: int, taxes: int = 0, answers: dict[str, Any] | None = None, *, s
         r.answer("birth-date.child", "2015-03-03", who)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
+    nothing_divided(r, status)
     r.answer("birth-date.taxpayer", "1985-06-15")
     if status == JOINT:
         r.answer("birth-date.spouse", "1985-06-15")
