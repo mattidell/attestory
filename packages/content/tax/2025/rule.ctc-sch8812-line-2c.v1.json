@@ -1,7 +1,9 @@
 {
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.ctc.sch8812.line-8"
+    ]
   },
   "citations": [
     {
@@ -10,7 +12,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ctc-sch8812-line-2c",
-  "notes": "Schedule 8812 line 2c: zero when there is no amount to add back. It reads the effective answer: the recorded one, what the Puerto Rico and Form 4563 answers settle, or the ordinary default.",
+  "notes": "Schedule 8812 line 2c: zero when there is no amount to add back. It reads the effective answer: the recorded one, what the Puerto Rico and Form 4563 answers settle, or the ordinary default. Not worked out when line 8 is zero: there is no credit for it to limit.",
   "pins": [
     {
       "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-effective",
@@ -21,6 +23,7 @@
   ],
   "publishes": "tax.us.2025.ctc.sch8812.line-2c",
   "requires": [
+    "tax.us.2025.ctc.sch8812.line-8",
     "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-effective"
   ],
   "role": "computation",
@@ -58,5 +61,13 @@
     }
   },
   "version": "v1",
-  "when": true
+  "when": {
+    "op": "compare",
+    "cmp": "gt",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.ctc.sch8812.line-8"
+    },
+    "right": 0
+  }
 }

@@ -9,6 +9,7 @@
   },
   "role": "computation",
   "requires": [
+    "tax.us.2025.ctc.sch8812.line-8",
     "tax.us.2025.ctc.sch8812.line-3",
     "tax.us.2025.ctc.sch8812.line-9"
   ],
@@ -26,7 +27,15 @@
       "version": "v1"
     }
   ],
-  "when": true,
+  "when": {
+    "op": "compare",
+    "cmp": "gt",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.ctc.sch8812.line-8"
+    },
+    "right": 0
+  },
   "value": {
     "op": "multiply",
     "left": {
@@ -66,6 +75,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.ctc.sch8812.line-8",
       "tax.us.2025.ctc.sch8812.line-3",
       "tax.us.2025.ctc.sch8812.line-9"
     ]
@@ -76,5 +86,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Line 10: line 3 minus line 9, zero or less is zero, otherwise rounded up to the next $1,000."
+  "notes": "Line 10: line 3 minus line 9, zero or less is zero, otherwise rounded up to the next $1,000. Not worked out when line 8 is zero: there is no credit for it to limit."
 }

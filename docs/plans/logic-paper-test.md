@@ -1613,6 +1613,14 @@ Each item is its own reviewed change, and each gets a logic review.
      - One recorded sale of the right kind is enough. The app can't tell whether there was a second.
      - Having no qualified opportunity fund doesn't settle whether a gain was put off. A gain a fund paid in
        2025 can be put off by investing in 2026. *Kept apart.*
+   - *Statements that can't change anything on this return. Built.* A plain return rested on 63 statements,
+     and seven of them could not change it. It rests on 56. Decided provisionally:
+     - The income limit on the child tax credit and the credit for other dependents is worked out only when
+       there is a credit. Puerto Rico income, Form 4563 and the two Form 2555 amounts are read only then.
+     - An answer that there was Puerto Rico income no longer holds a return with no dependent.
+     - Form 2555 still matters to everyone, because income left out on it lowers total income. The statement
+       about the less common parts of Schedule 1, line 8, always covered it, and now says so.
+     - Whether to claim the foreign tax on the forms is a choice only when a form shows some.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2242,8 +2250,6 @@ Each item is its own reviewed change, and each gets a logic review.
     still asks. Letting it settle that brought back three questions about lists of sales instead of one.
   - *Planned:* someone who turns off "my lists are complete" and sold nothing is still asked to confirm
     two lists of wash sales, and Form 8949 and Schedule D still show as waiting for the other lists.
-  - *Planned:* the same count for the other topics. Form 2555, Form 4563 and Puerto Rico income take
-    seven of the 63.
 - **Step 6, said and recorded.** An answer and a record can each be complete and still not be about the same
   thing.
   - That a sale is on record shows some sale happened. It doesn't show that the loss the person spoke of is
@@ -2253,6 +2259,13 @@ Each item is its own reviewed change, and each gets a logic review.
     qualified opportunity fund. An assumption an answer makes unlikely should be asked, not kept.
   - *Planned:* the other direction. A recorded loss beside "no capital losses", or a Form 8949 sale beside
     "nothing on Form 8949", should correct the answer or ask, and only the second does now.
+- **Step 6, statements that matter.** A statement belongs on the list only if its opposite would change a line.
+  - The test that reverses each unlisted statement is the check. It caught that Form 2555, gone from the
+    list, still changed income, and that the statement covering it didn't mention it.
+  - A choice nobody has to make was listed as open on every return. *Fixed* above.
+  - *Planned:* Schedule D is still filled in with a loss carried over, no sale recorded, and an answer that
+    a sale isn't of a kind this return handles. Lines 7a and 16 hold.
+  - *Planned:* the same check on returns with children, a joint return and itemized deductions.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
