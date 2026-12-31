@@ -31,6 +31,8 @@ SAID_BY = {
     # Income left out on Form 2555 goes on Schedule 1, line 8d.
     **dict.fromkeys(("income-exclusions.no-form-2555", "ctc.sch8812.no-form-2555-line45-or-line50-amount"),
                     "w2g-scope.no-sch1-other-income-except-w2g"),
+    **dict.fromkeys(("income-exclusions.no-form-4563", "income-exclusions.no-excluded-puerto-rico-income"),
+                    "ctc.no-puerto-rico-or-4563-exclusion"),
     "eic.not-claimable-as-dependent": "standard-deduction.can-be-claimed-as-dependent",
     "sli-scope.not-claimed-as-dependent": "standard-deduction.can-be-claimed-as-dependent",
     # Someone who was a student is asked whether the list of students is complete.

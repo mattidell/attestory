@@ -22,12 +22,12 @@
   "version": "v1",
   "when": {
     "op": "compare",
-    "cmp": "gt",
+    "cmp": "gte",
     "left": {
       "op": "ref",
       "name": "tax.us.2025.foreign-tax.on-forms"
     },
-    "right": 0
+    "right": 0.5
   },
   "layered": {
     "node": {

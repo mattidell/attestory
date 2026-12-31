@@ -26,6 +26,11 @@
       "version": "v1"
     },
     {
+      "checksum": "c381f5a39aec68f3ad65843f8bb2b64bc06cba6a6b5f834bea672d3f90abacae",
+      "id": "tax.us.2025.answer-explanation.ctc-no-puerto-rico-or-4563-exclusion-no",
+      "version": "v1"
+    },
+    {
       "checksum": "8bbb091b2be37b75e4feb2bf16ca02d08c5c31ad253d69b18b2b7ee7e6f76b04",
       "id": "tax.us.2025.answer-explanation.direct-ftc-scope-no-line17-schedule2-additional-no",
       "version": "v1"
@@ -76,8 +81,18 @@
       "version": "v1"
     },
     {
+      "checksum": "bce59a4ef6d674356f12e6411c461b20ad57d28653d8e9ef531c456dc23a60a6",
+      "id": "tax.us.2025.answer-explanation.income-exclusions-no-excluded-puerto-rico-income-no",
+      "version": "v1"
+    },
+    {
       "checksum": "9d2404ec3a4626c074ffb1f814729af528109e79af7876612ed93fd0a2de1a53",
       "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-2555-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "3453dbc2e2650fdaa99b65f06cc14099e9fd18cb089f4118b55b0aac8b7d5e68",
+      "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-4563-no",
       "version": "v1"
     },
     {
@@ -4801,6 +4816,11 @@
       "version": "v1"
     },
     {
+      "checksum": "d3c095e743b59eada4187da184538b8a5b024c1c327be05dde24a172973c2ff5",
+      "id": "tax.us.2025.rule.deductions.no-income-excluded",
+      "version": "v1"
+    },
+    {
       "checksum": "cc9b37b38dabe8d8e26a8519300d0549a74f3ffbab45458aecf4262c199969e3",
       "id": "tax.us.2025.rule.dependents-worksheet-line-1",
       "version": "v2"
@@ -4881,7 +4901,7 @@
       "version": "v1"
     },
     {
-      "checksum": "439d18fec73c4f4571c8942da2b7950262fc7226b468fa5e0d96dcf80f4e998f",
+      "checksum": "ceec21901c9b8395a48a1e53ffe805d6d8d9e44f81e0e7fedb37d3f39f464473",
       "id": "tax.us.2025.rule.direct-ftc.election-resolved",
       "version": "v1"
     },
@@ -6536,7 +6556,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d25a2ee013f093380f1dd6e8408352ebbfc3a9041a6269560db55ea022f64ce8",
+      "checksum": "6101d062a80adc8774df1113f1e61c81ab46c1435b500e55efcb213354500e55",
       "id": "tax.us.2025.rule.form1040-line12e",
       "version": "v5"
     },
@@ -8456,7 +8476,7 @@
       "version": "v1"
     },
     {
-      "checksum": "010a45737e550d50ce3783befcc93b3e8e22202722d658bec1a58e6531fe3d44",
+      "checksum": "d68fd6f93a396b387038f83c2e82e7a5710ea97062d98b4fd8db92aaaaae48b6",
       "id": "tax.us.2025.rule.schedule1-line25",
       "version": "v1"
     },
@@ -9853,7 +9873,7 @@
   ],
   "packages": [
     {
-      "checksum": "2003603ea06b65aa5f8f2719dfd756bc464532184f66424475c6e3d88d2a5ef9",
+      "checksum": "f76c181625443b6413451abde69c3ce4754c60c685197603cfa895ae31ac5739",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

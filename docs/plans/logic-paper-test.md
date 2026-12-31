@@ -1614,12 +1614,15 @@ Each item is its own reviewed change, and each gets a logic review.
      - Having no qualified opportunity fund doesn't settle whether a gain was put off. A gain a fund paid in
        2025 can be put off by investing in 2026. *Kept apart.*
    - *Statements that can't change anything on this return. Built.* A plain return rested on 63 statements,
-     and seven of them could not change it. It rests on 56. Decided provisionally:
+     and some of them could not change it. It rests on 59. Decided provisionally:
      - The income limit on the child tax credit and the credit for other dependents is worked out only when
-       there is a credit. Puerto Rico income, Form 4563 and the two Form 2555 amounts are read only then.
-     - An answer that there was Puerto Rico income no longer holds a return with no dependent.
+       there is a credit to limit.
+     - Income excluded as from Puerto Rico or American Samoa matters to everyone, but not because of that
+       limit. It takes a share of the deduction with it (Publication 570). That share isn't worked out here,
+       so line 12e now holds and says why. Before, only the unneeded limit held the return.
      - Form 2555 still matters to everyone, because income left out on it lowers total income. The statement
-       about the less common parts of Schedule 1, line 8, always covered it, and now says so.
+       about the less common parts of Schedule 1, line 8, always covered it, and now says so. An amount
+       entered for other adjustments could hold its housing deduction (line 50), so that is stated then.
      - Whether to claim the foreign tax on the forms is a choice only when a form shows some.
    - The rest, most-asked first.
 
@@ -2262,9 +2265,13 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, statements that matter.** A statement belongs on the list only if its opposite would change a line.
   - The test that reverses each unlisted statement is the check. It caught that Form 2555, gone from the
     list, still changed income, and that the statement covering it didn't mention it.
+  - That test can only see what the app works out. A statement can matter because of something the app
+    leaves out, as excluded income did for the deduction. Before a statement is dropped, the law it stands
+    for is checked too, not only the rules that read it.
   - A choice nobody has to make was listed as open on every return. *Fixed* above.
   - *Planned:* Schedule D is still filled in with a loss carried over, no sale recorded, and an answer that
     a sale isn't of a kind this return handles. Lines 7a and 16 hold.
+  - *Planned:* the choice to claim the foreign tax is still listed when there is no tax to reduce.
   - *Planned:* the same check on returns with children, a joint return and itemized deductions.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
