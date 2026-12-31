@@ -2,6 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.eic.income-over-limit",
       "tax.us.2025.eic.early-stop",
       "tax.us.2025.eic.gate-result",
       "tax.us.2025.eic.answer.no-unsupported-situations"
@@ -14,7 +15,7 @@
     }
   ],
   "id": "tax.us.2025.rule.eic-eligibility",
-  "notes": "EIC eligibility result: $0 if early stop, else gate-result.",
+  "notes": "EIC eligibility result: $0 if early stop, else gate-result. With income over the limit for every child listed, nothing else is read.",
   "pins": [
     {
       "id": "tax.us.2025.eic.early-stop",
@@ -37,9 +38,7 @@
   ],
   "publishes": "tax.us.2025.eic.eligibility-result",
   "requires": [
-    "tax.us.2025.eic.early-stop",
-    "tax.us.2025.eic.gate-result",
-    "tax.us.2025.eic.answer.no-unsupported-situations"
+    "tax.us.2025.eic.income-over-limit"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -49,36 +48,83 @@
     "tax_year": 2025
   },
   "value": {
-    "else": {
-      "else": {
-        "code": "DEPENDENCY_INVALID",
-        "op": "block"
-      },
-      "op": "choose",
-      "then": {
-        "name": "tax.us.2025.eic.gate-result",
-        "op": "ref"
-      },
-      "when": {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.eic.answer.no-unsupported-situations",
-          "op": "ref"
-        },
-        "op": "compare",
-        "right": 1
-      }
-    },
     "op": "choose",
-    "then": 0,
     "when": {
+      "op": "compare",
       "cmp": "eq",
       "left": {
-        "name": "tax.us.2025.eic.early-stop",
-        "op": "ref"
+        "op": "ref",
+        "name": "tax.us.2025.eic.income-over-limit"
       },
-      "op": "compare",
       "right": 1
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.eic.early-stop"
+              }
+            ]
+          },
+          {
+            "cmp": "eq",
+            "left": {
+              "name": "tax.us.2025.eic.early-stop",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 1
+          }
+        ]
+      },
+      "then": 0,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.eic.answer.no-unsupported-situations"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.eic.gate-result"
+                }
+              ]
+            },
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "tax.us.2025.eic.answer.no-unsupported-situations",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 1
+            }
+          ]
+        },
+        "then": {
+          "name": "tax.us.2025.eic.gate-result",
+          "op": "ref"
+        },
+        "else": {
+          "code": "DEPENDENCY_INVALID",
+          "op": "block"
+        }
+      }
     }
   },
   "version": "v2",

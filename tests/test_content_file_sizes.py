@@ -36,6 +36,12 @@ EXCEPTIONS: tuple[tuple[str, int, str], ...] = (
         "head of household (eic-no-ssn-child); that is content, 2,730 to 3,263 bytes compacted.",
     ),
     (
+        "rule.eic-questions-required.v3.json",
+        7000,
+        "It stops first when income is over the limit for every child listed, and reads its "
+        "seven inputs only after that; that is content, 4,978 to 6,372 bytes.",
+    ),
+    (
         "rule.eic-early-stop.v3.json",
         7000,
         "Core v102 early stop v3 is written with indent=2 (v2 was hand-compacted; v2 "

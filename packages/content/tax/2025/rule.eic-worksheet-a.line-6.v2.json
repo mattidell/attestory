@@ -2,6 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.eic.income-over-limit",
       "tax.us.2025.eic.worksheet-a.line-2",
       "tax.us.2025.eic.worksheet-a.line-3",
       "tax.us.2025.eic.column.phaseout-threshold",
@@ -19,7 +20,7 @@
     }
   ],
   "id": "tax.us.2025.rule.eic-worksheet-a.line-6",
-  "notes": "Worksheet A line 6: smaller of line 2 and table lookup at line 3 when above phaseout threshold.",
+  "notes": "Worksheet A line 6: smaller of line 2 and table lookup at line 3 when above phaseout threshold. With income over the limit for every child listed, nothing else is read.",
   "pins": [
     {
       "id": "tax.us.2025.eic.worksheet-a.line-2",
@@ -53,10 +54,7 @@
   ],
   "publishes": "tax.us.2025.eic.worksheet-a.line-6",
   "requires": [
-    "tax.us.2025.eic.worksheet-a.line-2",
-    "tax.us.2025.eic.worksheet-a.line-3",
-    "tax.us.2025.eic.column.phaseout-threshold",
-    "tax.us.2025.eic.table-key"
+    "tax.us.2025.eic.income-over-limit"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -66,32 +64,20 @@
     "tax_year": 2025
   },
   "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.eic.income-over-limit"
+      },
+      "right": 1
+    },
+    "then": 0,
     "else": {
       "else": {
-        "key": {
-          "name": "tax.us.2025.eic.table-key",
-          "op": "ref"
-        },
-        "op": "range_lookup",
-        "table_id": "tax.us.2025.parameter.eic-table-2025",
-        "value": {
-          "name": "tax.us.2025.eic.worksheet-a.line-3",
-          "op": "ref"
-        }
-      },
-      "op": "choose",
-      "then": {
-        "name": "tax.us.2025.eic.worksheet-a.line-2",
-        "op": "ref"
-      },
-      "when": {
-        "cmp": "lte",
-        "left": {
-          "name": "tax.us.2025.eic.worksheet-a.line-2",
-          "op": "ref"
-        },
-        "op": "compare",
-        "right": {
+        "else": {
           "key": {
             "name": "tax.us.2025.eic.table-key",
             "op": "ref"
@@ -102,27 +88,87 @@
             "name": "tax.us.2025.eic.worksheet-a.line-3",
             "op": "ref"
           }
+        },
+        "op": "choose",
+        "then": {
+          "name": "tax.us.2025.eic.worksheet-a.line-2",
+          "op": "ref"
+        },
+        "when": {
+          "cmp": "lte",
+          "left": {
+            "name": "tax.us.2025.eic.worksheet-a.line-2",
+            "op": "ref"
+          },
+          "op": "compare",
+          "right": {
+            "key": {
+              "name": "tax.us.2025.eic.table-key",
+              "op": "ref"
+            },
+            "op": "range_lookup",
+            "table_id": "tax.us.2025.parameter.eic-table-2025",
+            "value": {
+              "name": "tax.us.2025.eic.worksheet-a.line-3",
+              "op": "ref"
+            }
+          }
         }
-      }
-    },
-    "op": "choose",
-    "then": {
-      "name": "tax.us.2025.eic.worksheet-a.line-2",
-      "op": "ref"
-    },
-    "when": {
-      "cmp": "lt",
-      "left": {
-        "name": "tax.us.2025.eic.worksheet-a.line-3",
+      },
+      "op": "choose",
+      "then": {
+        "name": "tax.us.2025.eic.worksheet-a.line-2",
         "op": "ref"
       },
-      "op": "compare",
-      "right": {
-        "name": "tax.us.2025.eic.column.phaseout-threshold",
-        "op": "ref"
+      "when": {
+        "cmp": "lt",
+        "left": {
+          "name": "tax.us.2025.eic.worksheet-a.line-3",
+          "op": "ref"
+        },
+        "op": "compare",
+        "right": {
+          "name": "tax.us.2025.eic.column.phaseout-threshold",
+          "op": "ref"
+        }
       }
     }
   },
   "version": "v2",
-  "when": true
+  "when": {
+    "op": "any",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.eic.income-over-limit"
+        },
+        "right": 1
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.eic.worksheet-a.line-2"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.eic.worksheet-a.line-3"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.eic.column.phaseout-threshold"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.eic.table-key"
+          }
+        ]
+      }
+    ]
+  }
 }

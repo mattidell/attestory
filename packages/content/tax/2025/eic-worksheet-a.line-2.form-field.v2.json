@@ -19,7 +19,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Worksheet A line 2 is zero because the earned income on line 1 is below $1 or gives a zero credit in the EIC Table.",
+      "explain": "Worksheet A line 2 is zero because the earned income on line 1 is below $1, is over the limit for this credit, or gives a zero credit in the EIC Table.",
       "render": "0"
     },
     "guard_inapplicable": {

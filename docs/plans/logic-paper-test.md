@@ -1625,6 +1625,15 @@ Each item is its own reviewed change, and each gets a logic review.
        about the less common parts of Schedule 1, line 8, always covered it, and now says so. An amount
        entered for other adjustments could hold its housing deduction (line 50), so that is stated then.
      - Whether to claim the foreign tax on the forms is a choice only when a form shows some.
+   - *The earned income credit out of reach. Built.* A parent earning $60,000 rested on answers about a child
+     that only this credit reads, though it can't be had at that income. Decided provisionally:
+     - The income limit rises with the number of qualifying children, up to three. When adjusted gross income
+       is over the limit for as many children as are listed, the credit is $0 and nothing about them is read
+       for it (Form 1040 instructions, line 27a, Step 1).
+     - A listed child who turns out not to count can only lower the limit, so the answer holds either way.
+     - Two pairs of questions about a child look alike and are *kept apart:* living with you, and living with
+       you in the United States; and a Social Security number for each credit. One answer implies the other
+       in one direction only.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2276,6 +2285,12 @@ Each item is its own reviewed change, and each gets a logic review.
     hold on line 12e keeps it out of the tax, but line 13b still shows the amount.
   - *Planned:* the choice to claim the foreign tax is still listed when there is no tax to reduce.
   - *Planned:* the same check on returns with children, a joint return and itemized deductions.
+- **Step 6, out of reach.** A limit that moves in one direction can be tested at its most generous before
+  anything that would only tighten it is asked.
+  - *Planned:* let the stronger answer of each pair settle the weaker one: in the United States settles with
+    you, and a number valid for work settles the earned income credit's.
+  - *Planned:* the child tax credit reads the earned income credit's list of unsupported situations, most of
+    which can't change it. It never asks whether that credit was disallowed before (Form 8862).
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -1,0 +1,75 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.eic.income-over-limit",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.eic.worksheet-a.line-3"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gte",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.eic.worksheet-a.line-3"
+          },
+          "right": {
+            "op": "parameter",
+            "key": "largest_completed",
+            "parameter_id": "tax.us.2025.parameter.eic-2025"
+          }
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.eic.limit-for-children-listed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gte",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.eic.worksheet-a.line-3"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.eic.limit-for-children-listed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.eic.income-over-limit",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.eic.worksheet-a.line-3"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when adjusted gross income is over the earned income credit limit for every child listed. The credit is then $0, and no answer about a child is read for it."
+}

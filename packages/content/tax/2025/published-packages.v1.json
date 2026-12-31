@@ -2231,7 +2231,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d6be104ff879b6f04e621ab69293f1fabd38e1cde8105ec0d8943cd607602dff",
+      "checksum": "d5c9e8f8cf1dfd89a472ab3e620b8a882962fc821f2df8b5bda2df84dd3e8f68",
       "id": "tax.us.2025.form.eic-worksheet-a.line-2",
       "version": "v2"
     },
@@ -2246,7 +2246,7 @@
       "version": "v3"
     },
     {
-      "checksum": "8217e9a71d06c224352fff4fc1be1446f4f6bc49027e862d8699e5a9e35a89a8",
+      "checksum": "01c89100f7388d25e0209e41c08b2d2261a940bcb5066142a2f3bbc7fe47020c",
       "id": "tax.us.2025.form.eic-worksheet-a.line-6",
       "version": "v3"
     },
@@ -5031,7 +5031,7 @@
       "version": "v3"
     },
     {
-      "checksum": "78f82742097aaa182c6ce16d84b18ee19789ce7903bb043e8538c072750d72b7",
+      "checksum": "b69497ea7d156f3bd932fd96e649a3a4f30324269c1871408077e0aa761d071b",
       "id": "tax.us.2025.rule.eic-eligibility",
       "version": "v2"
     },
@@ -5066,7 +5066,7 @@
       "version": "v1"
     },
     {
-      "checksum": "254c5ccd9603ef2a841e727ad0b1c66dc163ff3082419a8e20c4b5e10dc16010",
+      "checksum": "315792d8e0b7bc8d1866c1ad47edde0814de89603a94e5c12b07a815589ea3a8",
       "id": "tax.us.2025.rule.eic-questions-required",
       "version": "v3"
     },
@@ -5086,7 +5086,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8f1e802bbb067a457108d1b60bcfb70235a502ed5b41be4362611107c3d892d4",
+      "checksum": "b80c83165f6dfeaae20a3f9f9ebb09089bf84d98612b6e1e5751b413659561d7",
       "id": "tax.us.2025.rule.eic-worksheet-a.line-2",
       "version": "v2"
     },
@@ -5096,12 +5096,12 @@
       "version": "v1"
     },
     {
-      "checksum": "0d8eb8aecc0a061eaf25d15beda8298de959c10ee67837669c6313e6ba7b6f59",
+      "checksum": "97c3cb16634b27975d28c93cfc7f1173391670903c4cb0870d17df692dc3866b",
       "id": "tax.us.2025.rule.eic-worksheet-a.line-5",
       "version": "v2"
     },
     {
-      "checksum": "9eaa75636891b25a9a26ef5a980780a018f8c06cf190aeecb6d79f5ed0817e3b",
+      "checksum": "8ea51b8aeeab96fa526041a5d52040cff5812e8fe67d88ef62dba23cdbb96138",
       "id": "tax.us.2025.rule.eic-worksheet-a.line-6",
       "version": "v2"
     },
@@ -5118,6 +5118,16 @@
     {
       "checksum": "cc9662bb0994b1bda46e81fbd25cfe440f5079d6aa3df152f15e4f671b38c712",
       "id": "tax.us.2025.rule.eic.form-2555-filed.recorded",
+      "version": "v1"
+    },
+    {
+      "checksum": "12ed95e43779dd27950cbfec6950baa7cf687792be11c9efc52999ffd6993828",
+      "id": "tax.us.2025.rule.eic.income-over-limit",
+      "version": "v1"
+    },
+    {
+      "checksum": "12fbb396075db39def591abc21cdca8dc6873b547442a439ddded94090991045",
+      "id": "tax.us.2025.rule.eic.limit-for-children-listed",
       "version": "v1"
     },
     {
@@ -9873,7 +9883,7 @@
   ],
   "packages": [
     {
-      "checksum": "f76c181625443b6413451abde69c3ce4754c60c685197603cfa895ae31ac5739",
+      "checksum": "2be97eba57c82a128387781626413be417086c17e28b282fcebcd3bcaa73ab7c",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
