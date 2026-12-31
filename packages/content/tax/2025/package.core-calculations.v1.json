@@ -2980,6 +2980,10 @@
     {
       "id": "tax.us.2025.input-question.ssa1099-recipient",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -16275,9 +16279,105 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-st-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-lt-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-w-st-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.covered-w-lt-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-lt-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-st-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-lt-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f8949.no1099b-st-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f8949.no1099b-lt-txn.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.sold-at-a-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.exception1.no-capital-losses-accounted-for",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.no-form8949-sources-accounted-for",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.exception1.no-qof-deferral-accounted-for",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.exception1.no-boxes-2b-2c-2d-accounted-for",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "a72a9a666618540114779514a7acc11e24b30f72859c3a4d3eb7b0afd103fb18",
+  "package_checksum": "2003603ea06b65aa5f8f2719dfd756bc464532184f66424475c6e3d88d2a5ef9",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

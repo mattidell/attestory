@@ -132,6 +132,8 @@ def test_each_named_no_answer_adds_only_its_declared_sentence(case: str) -> None
     every = set(sentences.values())
     for s109 in m109["sections"]:
         reasons = s109["resolved"].get("reasons", [])
+        # The Form 8949 answer has an explanation of its own (tests/test_said_and_recorded_live.py).
+        reasons = [r for r in reasons if not r["sentence"].startswith("You said you have a transaction or adjustment")]
         after = [r["sentence"] for r in reasons]
         if case == "two":
             assert not any("You answered yes" in sentence for sentence in after)
@@ -146,7 +148,8 @@ def test_each_named_no_answer_adds_only_its_declared_sentence(case: str) -> None
         # In the personal-loss case line 7a names the sale and boundary questions, and line 16 these answers.
         assert explained == (19 if case == "personal-loss" else 38), case
         assert line16["resolved"]["disposition"] == "blocked"
-        assert [r["sentence"] for r in line16["resolved"]["reasons"]][-len(expected_no):] == sorted(
+        says = [r["sentence"] for r in line16["resolved"]["reasons"] if r["sentence"].startswith("You answered no")]
+        assert says == sorted(
             sentences[fact] for fact in expected_no)
     else:
         assert explained == 0, case

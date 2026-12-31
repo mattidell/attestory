@@ -112,6 +112,9 @@ KNOWN_GAP_ATTACHMENTS_V63 = {
     # Sales with a basis not reported to the IRS, or with no Form 1099-B. Schedule D's lines read them
     # unconfirmed only as $0 when nothing was sold; with a sale recorded, each line requires its list closed.
     *(P + s for s in ("f1099b.noncovered-st", "f1099b.noncovered-lt", "f8949.no1099b-st", "f8949.no1099b-lt")),
+    # Sales at a loss are counted only to see whether one is recorded when the person said there was one.
+    # It adds nothing.
+    *(P + f"f1099b.{kind}-{term}" for kind in ("covered", "covered-w", "code-b") for term in ("st", "lt")),
 }
 
 @cache
@@ -164,7 +167,8 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
 def test_current_core_attachment_known_gaps_are_exactly_what_remains() -> None:
     assert _flagged_attachments(PACKAGE) == KNOWN_GAP_ATTACHMENTS_V63
     later = {P + "form8863.student-roster", P + "f1099int.b6", P + "f1099div.7", P + "w2-box12",
-             *(P + s for s in ("f1099b.noncovered-st", "f1099b.noncovered-lt", "f8949.no1099b-st", "f8949.no1099b-lt"))}
+             *(P + s for s in ("f1099b.noncovered-st", "f1099b.noncovered-lt", "f8949.no1099b-st", "f8949.no1099b-lt")),
+             *(P + f"f1099b.{kind}-{term}" for kind in ("covered", "covered-w", "code-b") for term in ("st", "lt"))}
     assert KNOWN_GAP_ATTACHMENTS_V63 - later < KNOWN_GAP_ATTACHMENTS
 
 

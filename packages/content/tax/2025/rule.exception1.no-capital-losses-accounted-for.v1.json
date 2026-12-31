@@ -1,0 +1,114 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.exception1.no-capital-losses-accounted-for",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.sales.said-loss"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.sales.said-loss"
+          },
+          "right": 1
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.capital-loss-carryover.short-term"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.capital-loss-carryover.long-term"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.capital-loss-carryover.short-term"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.capital-loss-carryover.long-term"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.sales.sold-at-a-loss"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.sales.sold-at-a-loss"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.exception1.no-capital-losses",
+        "version": "v1"
+      },
+      "value": "no"
+    },
+    "else": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.exception1.no-capital-losses",
+        "version": "v1"
+      },
+      "value": "yes"
+    }
+  },
+  "publishes": "tax.us.2025.exception1.no-capital-losses-accounted-for",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.sales.said-loss"
+    ]
+  },
+  "citations": [],
+  "notes": "\"yes\" unless the person said they had a capital loss, none was carried over from 2024, and no recorded sale was at a loss. Read beside a recorded sale."
+}

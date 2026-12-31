@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said you have a transaction or adjustment to report on Form 8949. If that is wrong, change your answer. If it is right, record the sale it is for. A sale whose basis the broker reported to the IRS, with nothing to adjust, goes straight on Schedule D here, so it does not need Form 8949."
+}

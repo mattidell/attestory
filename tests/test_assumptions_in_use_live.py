@@ -25,6 +25,8 @@ SAID_BY = {
         "f1099b.noncovered-sold.source-closure", "f1099b.code-b-sold.source-closure", "f8949.no1099b-sold.source-closure",
         "schedule-d-boundary.no-form8949-sources", "schedule-d-boundary.no-lines-18-19-sources",
         "schedule-d-boundary.no-other-schedule-d-sources",
+        "schedule-d-boundary.noncovered-in-class", "schedule-d-boundary.form8949-in-class",
+        "schedule-d-boundary.form8949-code-b-in-class",
     ), "exception1.only-box2a-capital-gains"),
     "income-exclusions.no-form-2555": "ctc.sch8812.no-form-2555-line45-or-line50-amount",
     "income-exclusions.no-form-4563": "ctc.form-4563-filed",

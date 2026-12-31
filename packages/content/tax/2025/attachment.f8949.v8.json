@@ -65,6 +65,42 @@
           "version": "v1"
         },
         "symbol": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"
+      },
+      {
+        "check": "value",
+        "equals": "yes",
+        "fact_type": {
+          "id": "tax.us.2025.exception1.no-capital-losses",
+          "version": "v1"
+        },
+        "symbol": "tax.us.2025.exception1.no-capital-losses-accounted-for"
+      },
+      {
+        "check": "value",
+        "equals": "yes",
+        "fact_type": {
+          "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+          "version": "v1"
+        },
+        "symbol": "tax.us.2025.schedule-d-boundary.no-form8949-sources-accounted-for"
+      },
+      {
+        "check": "value",
+        "equals": "yes",
+        "fact_type": {
+          "id": "tax.us.2025.exception1.no-qof-deferral",
+          "version": "v1"
+        },
+        "symbol": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
+      },
+      {
+        "check": "value",
+        "equals": "yes",
+        "fact_type": {
+          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+          "version": "v1"
+        },
+        "symbol": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
       }
     ]
   },
