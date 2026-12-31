@@ -1651,11 +1651,12 @@ Each item is its own reviewed change, and each gets a logic review.
      income on a return and the app mentioned neither. Decided provisionally:
      - In a community property state, spouses who file separately each report half of the income that belongs
        to both (Publication 555). A separate return is asked about it and assumes nothing, because so many
-       people live in those states that neither answer is the ordinary one. On any other return but a
-       joint one it is assumed and stated, since it can still happen after a divorce during the year, for a
-       head of household who is still married, or for registered domestic partners. An answer that it is
-       divided holds total income and explains Form 8958. The lines that repeat the person's forms, such as
-       wages and tax withheld, still show the full amounts, and it says so.
+       people live in those states that neither answer is the ordinary one. On any other return it is assumed
+       and stated, since it can still happen after a divorce during the year (even for someone who then
+       married again and files jointly), for a head of household who is still married, or for registered
+       domestic partners. An answer that it is divided holds total income and explains Form 8958.
+       The lines that repeat the person's forms, such as wages and tax withheld, still show the full
+       amounts, and it says so.
      - Money put into an IRA without a deduction isn't taxed again when it comes out (26 USC 408(d), Form
        8606). With a withdrawal, the return states that none of the money was already taxed. It asks when
        money was also put in for 2025. If some of that isn't deducted, an answer that none was taxed can't be

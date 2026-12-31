@@ -143,7 +143,8 @@ _DEPENDENT = ("tax.us.2025.ctc.child.", "tax.us.2025.eic.child.", "tax.us.2025.o
 _SPOUSE_FACTS: dict[str, dict[str, bool | int | str]] = {
     "married_filing_jointly": {
         "tax.us.2025.spouse-over-65": False, "tax.us.2025.spouse-blind": False,
-        "tax.us.2025.form8880.spouse-contributions": 0},
+        "tax.us.2025.form8880.spouse-contributions": 0,
+        "tax.us.2025.income.divided-under-community-property-law": "no"},
     "married_filing_separately": {
         "tax.us.2025.standard-deduction.spouse-itemizes": "no",
         "tax.us.2025.income.divided-under-community-property-law": "no"},

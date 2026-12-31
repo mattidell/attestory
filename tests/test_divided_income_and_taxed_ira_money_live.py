@@ -61,17 +61,16 @@ def test_divided_income_holds_the_return_and_says_why(status: str) -> None:
     assert held["disposition"] == "blocked" and "Form 8958" in _said(held)
 
 
-def test_every_return_but_a_joint_one_says_that_none_is_divided() -> None:
+def test_every_return_but_a_separate_one_says_that_none_is_divided() -> None:
     for status in ("single", "head_of_household", "qualifying_surviving_spouse", "married_filing_jointly"):
         model = _model(status)
-        assert _line(model, INCOME)["value"] == 60000
-        assert (NOTHING_TO_DIVIDE in str(model["assumptionTree"])) is (status != "married_filing_jointly")
-    assert _line(_model("married_filing_jointly", divided="yes"), INCOME)["value"] == 60000
+        assert _line(model, INCOME)["value"] == 60000 and NOTHING_TO_DIVIDE in str(model["assumptionTree"])
 
 
-def test_someone_single_can_still_have_income_to_divide() -> None:
-    """After a divorce during the year, or as a registered domestic partner."""
-    held = _line(_model("single", divided="yes"), INCOME)
+@pytest.mark.parametrize("status", ["single", "married_filing_jointly"])
+def test_income_can_be_divided_with_a_former_spouse(status: str) -> None:
+    """After a divorce during the year, even for someone who then married again."""
+    held = _line(_model(status, divided="yes"), INCOME)
     assert held["disposition"] == "blocked" and "still show the full amounts" in _said(held)
 
 
@@ -117,3 +116,4 @@ def test_what_a_spouse_put_in_counts_only_on_a_joint_return() -> None:
     model = _model(withdrawn=5000, spouse_put_in=1000)
     assert _line(model, IRA)["value"] == 5000 and _line(model, "form1040.line-11a")["value"] == 65000
     assert _line(_model("married_filing_jointly", withdrawn=5000, spouse_put_in=1000), IRA)["disposition"] == "blocked"
+    assert _line(_model(None, withdrawn=5000, spouse_put_in=0), IRA)["value"] == 5000

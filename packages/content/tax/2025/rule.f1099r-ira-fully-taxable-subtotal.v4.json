@@ -153,13 +153,37 @@
                   "right": 1
                 },
                 {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.ira.spouse-said-put-in"
-                  },
-                  "right": 1
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.spouse-said-put-in"
+                      },
+                      "right": 1
+                    },
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.contributions"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.contributions"
+                      },
+                      "right": 0
+                    }
+                  ]
                 }
               ]
             }

@@ -21,47 +21,23 @@
   },
   "version": "v1",
   "when": {
-    "op": "all",
-    "args": [
-      {
-        "op": "not",
-        "value": {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "filing_status"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.filing-status",
-              "version": "v1"
-            },
-            "value": "married_filing_jointly"
-          }
-        }
+    "op": "not",
+    "value": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "filing_status"
       },
-      {
-        "op": "not",
-        "value": {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "filing_status"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.filing-status",
-              "version": "v1"
-            },
-            "value": "married_filing_separately"
-          }
-        }
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.filing-status",
+          "version": "v1"
+        },
+        "value": "married_filing_separately"
       }
-    ]
+    }
   },
   "layered": {
     "node": {

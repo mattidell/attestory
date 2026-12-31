@@ -1641,7 +1641,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7a0dbb8a9baf11d7adb4099f90f076de73a711efb7cb69f0cc17eedc6fdffd04",
+      "checksum": "7161a0ddd58f6410898ca4b80c144ac179442899de9a09d05775eeefa07e6796",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -3311,7 +3311,7 @@
       "version": "v1"
     },
     {
-      "checksum": "988e9cf6327589845e4db425490cd8d9d22df206caa950a80cacc3807ecb162d",
+      "checksum": "684a1b1af981a665a30757bfb674ed1ff28184f00c37f8d6574e04750d6557e4",
       "id": "tax.us.2025.input-question.income-divided-under-community-property-law",
       "version": "v1"
     },
@@ -3331,7 +3331,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b72389edaef81c0a7d347b2a1bddd9e40ea28cb2e5e24295d06794ed0191895b",
+      "checksum": "a1797567d7ca3ba9e6fe61bca93150c0446946125a04ad99c0f4440c2e84e54b",
       "id": "tax.us.2025.input-question.ira-already-taxed-money",
       "version": "v1"
     },
@@ -3361,7 +3361,7 @@
       "version": "v1"
     },
     {
-      "checksum": "23ba20ea0fb1f88b2c2097033a4227faaa7416925f8d3e0875c0fc75ceb70acb",
+      "checksum": "c1e5466e8c8097acda78f80e408c3cc962fe9c0f054f21e5e99471c9999af42a",
       "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
       "version": "v1"
     },
@@ -6391,7 +6391,7 @@
       "version": "v2"
     },
     {
-      "checksum": "26c48e4c05bbcf532bd31681fb7a2c15088432177754f4d0dcc6e60422f11d68",
+      "checksum": "ebbb860b03b34c1eedb837e7e5d83a72a5db4b25f439e96525936410a4ee15b6",
       "id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal",
       "version": "v4"
     },
@@ -7611,12 +7611,12 @@
       "version": "v1"
     },
     {
-      "checksum": "8dcdb2b5f50db15e8143f0868942281226714b2d29afd789325020a3f1a23bf7",
+      "checksum": "8377d678e954aa783b5c4d2813c0625996f14409664186207c269e1242d2c96f",
       "id": "tax.us.2025.rule.income.divided-under-community-property-law-resolved",
       "version": "v1"
     },
     {
-      "checksum": "e7465a3bf0367105ae88d42e9201d3836ef2240b5170dc6d5bb48ad5ed2c1356",
+      "checksum": "df93995b7355597b3216262c137bd99b5e2a5f7c80f74dacb978b5632a6b21af",
       "id": "tax.us.2025.rule.income.nothing-to-divide",
       "version": "v1"
     },
@@ -7721,7 +7721,7 @@
       "version": "v1"
     },
     {
-      "checksum": "35088381673dc987d73d3c192d5a29060ec520dc358082b100695e5075a41846",
+      "checksum": "cc9c0af6a3e0855a61d52eece3e3a1125b1d1ec33dc07dadf2b1061d2e065236",
       "id": "tax.us.2025.rule.ira.spouse-said-put-in",
       "version": "v1"
     },
