@@ -20,6 +20,7 @@ ABOUT_SALES = (
     "You have no capital losses.", "You have no sale that goes on Form 8949.", "You sold nothing whose basis wasn't reported",
     "No Form 1099-B shows a wrong basis.", "You sold no stocks or other securities without a Form 1099-B", "None of your gain is from collectibles",
     "You have no other capital gain or loss, such as from a Schedule K-1",
+    "Every sale on your Form 8949 is one this return works out", "For every sale whose basis wasn't reported to the IRS",
 )
 ABOUT_DISTRIBUTIONS = ("You aren't putting off a gain through a qualified opportunity fund.", "No Form 1099-DIV has an amount in box 2b, 2c or 2d.")
 LINE_7A, TAX = "form1040.line-7a", "form1040.line-16"

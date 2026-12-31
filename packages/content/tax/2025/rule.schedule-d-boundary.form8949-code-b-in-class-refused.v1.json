@@ -31,7 +31,8 @@
               "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
               "version": "v1"
             }
-          ]
+          ],
+          "assumes_nothing_when_empty": true
         },
         "reads_subject_results": [],
         "requires": [
