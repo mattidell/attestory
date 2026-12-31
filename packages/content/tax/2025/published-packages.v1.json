@@ -6681,7 +6681,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6a9d4bcdc8f473ab8b80909aadffb2d0e0fdd27131128aa5f3c626837b6db83f",
+      "checksum": "5c6e84a679a2bf97805ad78aa3e6d498a3db64382169e108454dcc87b1114170",
       "id": "tax.us.2025.rule.form1040-line29",
       "version": "v1"
     },
@@ -7226,12 +7226,12 @@
       "version": "v1"
     },
     {
-      "checksum": "c2ec9ab5ff8d11f401c714a028ef8997183476ae85242b298847789710abfd27",
+      "checksum": "19e9ff338a9ebc754d7a197471a73914b24377cef9c1eaa1b4c52273f31d3927",
       "id": "tax.us.2025.rule.form8863.line8-refundable",
       "version": "v1"
     },
     {
-      "checksum": "fe081d9ec7903cd5ab74ab5f687a57b28ba9aeb0e83965f2683ddae1a61fc7a5",
+      "checksum": "d0ce17098e21750b7c0cb17279d309bd742bfe17575e9c2b5e16dfa14a02daaa",
       "id": "tax.us.2025.rule.form8863.nonrefundable",
       "version": "v1"
     },
@@ -8731,7 +8731,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d0d7cadcbcad8f0bce33b01ab9386059eceab41cf031846b75f7fa39ead621b6",
+      "checksum": "fd0f02ceec51190d3d1c3aeec5b751900333f0b3707fccdc6a93e5146cb41a49",
       "id": "tax.us.2025.rule.schedule3-line3",
       "version": "v1"
     },

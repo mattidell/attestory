@@ -15,15 +15,76 @@
   "pins": [],
   "when": true,
   "value": {
-    "op": "round",
-    "mode": {
-      "op": "ref",
-      "name": "rounding.convention"
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.line8-refundable"
+        }
+      },
+      "right": 0
     },
-    "value": {
-      "op": "ref",
-      "name": "tax.us.2025.form8863.line8-refundable"
-    }
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8863.american-opportunity-denied-before"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.form8863.american-opportunity-denied-before"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.form8863.american-opportunity-denied-before",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.form8863.line8-refundable"
+        }
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_INVALID",
+        "missing": [
+          "tax.us.2025.form8863.american-opportunity-denied-before"
+        ]
+      }
+    },
+    "else": 0
   },
   "publishes": "tax.us.2025.payments.line29-american-opportunity-credit",
   "blocked": {
@@ -39,5 +100,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040, line 29: the part of the American opportunity credit that is paid back, from Form 8863, line 8."
+  "notes": "Form 1040, line 29: the part of the American opportunity credit that is paid back, from Form 8863, line 8. An amount to be paid back waits if the person says this credit was reduced or denied for an earlier year (26 USC 25A(b)(4))."
 }

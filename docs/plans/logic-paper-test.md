@@ -2303,7 +2303,9 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, answers that undercut a figure.** An assumption can only be reversed if it is stated. The denied
   credits were neither asked nor assumed, so nothing on the page could have led the person to them.
   - Gaps that could put a wrong amount in the tax come before statements that are only unneeded.
-  - A guard belongs where the amount is used, after every limit. Placed earlier, it held credits worth $0.
+  - A guard belongs where the amount is finally used, after every limit and every credit taken before it. The
+    test is whether the figure would be different without the part in doubt. Placed earlier, it held credits
+    worth $0 and missed one taken against the alternative minimum tax.
   - *Planned:* one question for each sale instead of three overlapping ones about all of them, so that true
     answers can't look contradictory.
 

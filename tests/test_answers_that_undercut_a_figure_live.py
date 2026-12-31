@@ -9,6 +9,8 @@ import pytest
 from tests.test_education_credits_live import _model as _college, _student
 from tests.test_investment_sales_live import CORRECTED, GAIN, PRIOR, UNREPORTED, _run
 from tests.test_statements_that_matter_live import _line, _model
+from tools import reference_outputs as ro
+from tools.generate_stage3_scenarios import Return, _wages
 
 pytestmark = pytest.mark.live
 
@@ -49,6 +51,20 @@ def test_a_past_denial_does_not_hold_a_credit_worth_nothing() -> None:
     # The American opportunity credit rounds to $0 at this income.
     rounded = _college(89999, (_student(4000),), {COLLEGE: "yes"})
     assert _line(rounded, REFUNDED)["value"] == _line(rounded, "schedule3.line-3")["value"] == 0
+
+
+def test_a_past_denial_holds_only_the_part_of_the_college_credit_that_is_used() -> None:
+    said = {COLLEGE: "yes"}
+    against, total = "schedule3.line-3", "form1040.line-24"
+    # No tax to reduce: only the part paid back waits.
+    no_tax = _college(9000, (_student(4000),), said)
+    assert _line(no_tax, REFUNDED)["disposition"] == "blocked"
+    assert _line(no_tax, against)["value"] == _line(no_tax, total)["value"] == 0
+    # Lifetime learning alone uses up the tax, so the other part changes nothing.
+    learning = _college(17000, (_student(1), _student(4000, "no")), said)
+    assert _line(learning, against)["value"] == _line(_college(17000, (_student(4000, "no"),)), against)["value"] > 0
+    # With more tax left, both parts would come off it.
+    assert _line(_college(60000, (_student(4000), _student(4000, "no")), said), against)["disposition"] == "blocked"
 
 
 def test_the_part_paid_back_is_held_too() -> None:
@@ -92,3 +108,29 @@ def test_a_recorded_sale_either_broad_question_is_about_answers_for_it() -> None
 def test_form_8949_is_not_filled_in_over_a_sale_it_leaves_out() -> None:
     lines = _run({"schedule-d-boundary.noncovered-in-class": "no"}, ("f8949.no1099b-lt", UNREPORTED))
     assert not lines["attached"] & {"schedule-d", "f8949"}
+
+
+def test_a_denied_college_credit_does_not_reduce_the_alternative_minimum_tax() -> None:
+    """The credit comes off Form 1040, line 18, so tax that is all alternative minimum tax counts too."""
+    def lines(denied: str) -> dict[str, dict[str, Any]]:
+        r = Return()
+        _wages(r, 15000, 0)
+        bank = {"payer": r.entity("bank", "interest-payer", "Demo bank"),
+                "statement": r.entity("1099int", "1099int-statement", "Demo 1099-INT")}
+        r.member("f1099int.b8", "f1099int.box8-tax-exempt-interest", bank, 100000)
+        r.answer("f1099int.box9-private-activity-bond-interest", 100000, bank)
+        who = {"student": r.entity("student", "college-student", "Demo student")}
+        r.member("form8863.student-roster", "form8863.student.tuition", who, 4000)
+        r.answer("form8863.student.scholarships", 0, who)
+        r.answer("form8863.student.in-first-four-years", "yes", who)
+        for fact, value in (("filing-status", "single"), ("birth-date.taxpayer", "2008-06-15"), (COLLEGE, denied),
+                            ("schedule1.taxable-scholarships", 0)):
+            r.answer(fact, value)
+        r.answer("rounding.convention", "half_up", prefix="")
+        saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+        assert saved["outcome"] == "success", saved
+        return {line: _line(saved["model"], line) for line in ("form1040.line-16", "form1040.line-17", "schedule3.line-3")}
+
+    allowed, denied = lines("no"), lines("yes")
+    assert allowed["form1040.line-16"]["value"] == 0 and allowed["form1040.line-17"]["value"] > 2500
+    assert allowed["schedule3.line-3"]["value"] == 2500 and denied["schedule3.line-3"]["disposition"] == "blocked"
