@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ira-already-taxed-money",
-  "question": "Before the 2025 withdrawals, was any of the money in the traditional, SEP or SIMPLE IRAs of the person who took it out money they had already paid tax on? It was if they ever put in money they didn't deduct, or moved in after-tax money from a plan at work, and it hadn't all come out before 2025. Count money put in during 2025 that isn't deducted, and leave out money put in during 2026. Count an inherited IRA if the person who left it had put in such money. Form 8606, line 14, of the last one filed shows how much there was.",
+  "question": "Think of the person who took money out, and of all their traditional, SEP and SIMPLE IRAs together. Before the 2025 withdrawals, had they already paid tax on any of the money in them? It was if they ever put in money they didn't deduct, or moved in after-tax money from a plan at work, and it hadn't all come out before 2025. Count money put in during 2025 that isn't deducted, and leave out money put in during 2026. An inherited IRA is looked at by itself, and only if money came out of it: count money its first owner had already paid tax on. An IRA inherited from a spouse and kept as one's own is one's own. Form 8606, line 14, of the last one filed shows how much there was.",
   "schema": "input-question.v1",
   "version": "v1"
 }

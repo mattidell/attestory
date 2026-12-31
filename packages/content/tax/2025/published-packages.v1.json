@@ -2071,7 +2071,7 @@
       "version": "v2"
     },
     {
-      "checksum": "73b8b5f6b1b83d6d0a2be9b676fb3d5ead1bc18a9274f3fcfd272590e1cec483",
+      "checksum": "af94904a83afa06b6b3b4474427ee4237f41a53aa10a9472998047a5f0ada104",
       "id": "tax.us.2025.f1099r.ira.vocabulary",
       "version": "v3"
     },
@@ -3331,7 +3331,7 @@
       "version": "v1"
     },
     {
-      "checksum": "eaa9e2154e8e1e0c6e832205ed60c82e5316dfa5bd670d5811afb3293071120b",
+      "checksum": "b72389edaef81c0a7d347b2a1bddd9e40ea28cb2e5e24295d06794ed0191895b",
       "id": "tax.us.2025.input-question.ira-already-taxed-money",
       "version": "v1"
     },
@@ -3361,7 +3361,7 @@
       "version": "v1"
     },
     {
-      "checksum": "da66766f752a1697185e300f24b3d9ed867bc5f315763b4721aeb1e73407b4e6",
+      "checksum": "23ba20ea0fb1f88b2c2097033a4227faaa7416925f8d3e0875c0fc75ceb70acb",
       "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
       "version": "v1"
     },
@@ -7651,7 +7651,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2e096a7c9d5ee427c521c93009839d423357d6294e429590d0d017ca1ce45a18",
+      "checksum": "b3a37483531c3cae509243c68f088b9639c501306ac17d159265ac519cba3a29",
       "id": "tax.us.2025.rule.ira.already-taxed-answer-stands",
       "version": "v1"
     },
@@ -7721,7 +7721,7 @@
       "version": "v1"
     },
     {
-      "checksum": "cc9c0af6a3e0855a61d52eece3e3a1125b1d1ec33dc07dadf2b1061d2e065236",
+      "checksum": "35088381673dc987d73d3c192d5a29060ec520dc358082b100695e5075a41846",
       "id": "tax.us.2025.rule.ira.spouse-said-put-in",
       "version": "v1"
     },

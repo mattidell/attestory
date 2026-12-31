@@ -13,6 +13,7 @@ from tools.generate_stage3_scenarios import Return, _wages
 pytestmark = pytest.mark.live
 
 DIVIDED, TAXED, PUT_IN = "income.divided-under-community-property-law", "ira.already-taxed-money", "ira.taxpayer-contributions"
+SPOUSE_PUT_IN = "ira.spouse-contributions"
 NOTHING_TO_DIVIDE = "You have no income to divide with a spouse, a former spouse or a registered domestic partner"
 NONE_TAXED = "None of the money in the IRAs you took money out of was already taxed"
 OUTSIDE, COVERED = "ira.undeducted-money-outside-withdrawals", "ira.taxpayer-covered-at-work"
@@ -37,7 +38,7 @@ def _model(status: str | None = "single", *, withdrawn: int = 0, wages: int = 60
     if status == "married_filing_jointly":
         r.answer("birth-date.spouse", "1985-06-15")
     for fact, value in answers.items():
-        r.answer({"divided": DIVIDED, "taxed": TAXED, "put_in": PUT_IN, "outside": OUTSIDE, "covered": COVERED}[fact], value)
+        r.answer({"divided": DIVIDED, "taxed": TAXED, "put_in": PUT_IN, "spouse_put_in": SPOUSE_PUT_IN, "outside": OUTSIDE, "covered": COVERED}[fact], value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
     model: dict[str, Any] = saved["model"]
@@ -104,3 +105,15 @@ def test_money_put_in_and_not_deducted_contradicts_none_already_taxed() -> None:
     assert "Change the answer" in _said(_line(_model(**given, outside="no"), agi))
     # With all of it deducted there is nothing to ask.
     assert _line(_model(**{**given, "wages": 60000, "covered": "no"}), agi)["value"] == 64000
+
+
+def test_cents_put_in_do_not_contradict_the_rounded_deduction() -> None:
+    model = _model(withdrawn=5000, put_in=1000.10, covered="no", taxed="no")
+    assert _line(model, "schedule1.line-20")["value"] == 1000 and _line(model, "form1040.line-11a")["value"] == 64000
+
+
+def test_what_a_spouse_put_in_counts_only_on_a_joint_return() -> None:
+    """The answer can be left over from a change of filing status."""
+    model = _model(withdrawn=5000, spouse_put_in=1000)
+    assert _line(model, IRA)["value"] == 5000 and _line(model, "form1040.line-11a")["value"] == 65000
+    assert _line(_model("married_filing_jointly", withdrawn=5000, spouse_put_in=1000), IRA)["disposition"] == "blocked"

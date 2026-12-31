@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
-  "question": "Some of the money put into traditional IRAs for 2025 isn't deducted, so it was already taxed. Can all of that part be left out of the 2025 withdrawals? It can if it went in between January 1 and April 15, 2026, or if it was put in by a spouse who took nothing out in 2025.",
+  "question": "Some of the money put into traditional IRAs for 2025 isn't deducted, so it was already taxed. Can all of that part be left out of the 2025 withdrawals? It can if it went in between January 1 and April 15, 2026, or if the person who put it in took nothing out of their own IRAs in 2025. An IRA inherited from someone else isn't one of their own, unless it came from a spouse and they kept it as their own.",
   "schema": "input-question.v1",
   "version": "v1"
 }

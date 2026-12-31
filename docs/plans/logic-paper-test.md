@@ -1659,7 +1659,9 @@ Each item is its own reviewed change, and each gets a logic review.
      - Money put into an IRA without a deduction isn't taxed again when it comes out (26 USC 408(d), Form
        8606). With a withdrawal, the return states that none of the money was already taxed. It asks when
        money was also put in for 2025. If some of that isn't deducted, an answer that none was taxed can't be
-       right unless the money went in during 2026 or is the other spouse's. The return then asks that.
+       right unless the money went in during 2026 or its owner took nothing out of their own IRAs. The return
+       then asks that. An inherited IRA is looked at by itself, because its basis stays separate (Publication
+       590-B). A spouse's contribution counts only on a joint return.
      - Schedule 1, line 20, now says that what isn't deducted goes on Form 8606. It said "The amount you
        entered", which has not been true since the deduction was worked out.
      - *Planned:* a Form 1099-R with box 2b checked, a rollover, a conversion and a gift to charity from an IRA

@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "1 when the person entered money their spouse put into a traditional IRA for 2025. An assumption does not count.",
+  "notes": "1 when the person entered money their spouse put into a traditional IRA for 2025. It counts only on a joint return. An assumption does not count.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",
@@ -36,9 +36,15 @@
         },
         "reads_subject_results": [],
         "requires": [
+          "filing_status",
           "tax.us.2025.ira.spouse-contributions"
         ],
         "pins": [
+          {
+            "id": "filing_status",
+            "role": "choice",
+            "version": "v1"
+          },
           {
             "id": "tax.us.2025.ira.spouse-contributions",
             "origin": "assertion",
@@ -50,13 +56,34 @@
         "value": {
           "op": "choose",
           "when": {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.ira.spouse-contributions"
-            },
-            "right": 0
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-contributions"
+                },
+                "right": 0
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "filing_status"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.filing-status",
+                    "version": "v1"
+                  },
+                  "value": "married_filing_jointly"
+                }
+              }
+            ]
           },
           "then": 1,
           "else": 0
