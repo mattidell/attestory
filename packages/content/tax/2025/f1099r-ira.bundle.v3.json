@@ -283,7 +283,7 @@
         ]
       },
       "version": "v1",
-      "title": "Some of what was taken out of an IRA is not taxed for a reason the form does not show: a rollover, a qualified charitable distribution, a transfer to a health savings account, or excess contributions taken back out (26 USC 408(d)(3), (5), (8) and (9))."
+      "title": "Some of what was taken out of an IRA is not taxed for a reason the form does not show: a rollover, a qualified charitable distribution, a transfer to a health savings account, excess contributions taken back out (26 USC 408(d)(3), (5), (8) and (9)), or a disaster distribution spread over three years (26 USC 72(t)(11))."
     },
     {
       "id": "tax.us.2025.ira.early-withdrawal-exception",
@@ -308,7 +308,7 @@
         ]
       },
       "version": "v1",
-      "title": "An exception to the extra tax on early withdrawals covers some of what was taken out of an IRA early (26 USC 72(t); Form 5329, line 2). Never assumed."
+      "title": "The extra tax on early withdrawals is not simply 10% (or 25%) of every withdrawal with code 1 or S: an exception covers some of it, it came after age 59 1/2, it was moved to a Roth IRA, or a series of equal payments was changed (26 USC 72(t) and 408A(d)(3)). Never assumed."
     }
   ],
   "id": "tax.us.2025.f1099r.ira.vocabulary",

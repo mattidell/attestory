@@ -41,7 +41,7 @@
       "fails": [
         "yes"
       ],
-      "description": "All the money you took out of an IRA is taxed: none was put back within 60 days, sent straight to a charity or a health savings account, or was money put in above the limit."
+      "description": "None of the money you took out of an IRA is left out of your 2025 income, such as by a rollover, a gift straight to a charity, a move to a health savings account, or a disaster distribution spread over three years."
     },
     "combine": "all",
     "children": [],

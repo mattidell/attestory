@@ -21,152 +21,139 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
-      },
-      "right": 0
+      "op": "any",
+      "args": [
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "1"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "2"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "3"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "4"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "7"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "S"
+          }
+        }
+      ]
     },
-    "then": 1,
-    "else": {
+    "then": {
       "op": "choose",
       "when": {
-        "op": "any",
-        "args": [
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "1"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "2"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "3"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "4"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "7"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "S"
-            }
-          }
-        ]
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.ira-box2a-recorded"
+        },
+        "right": 0
       },
-      "then": {
+      "then": 1,
+      "else": {
         "op": "choose",
         "when": {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.f1099r.ira-box2a-recorded"
-          },
-          "right": 0
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.ira-box2a-taxable-amount"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.ira-box2a-taxable-amount"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+              }
+            }
+          ]
         },
         "then": 1,
         "else": {
-          "op": "choose",
-          "when": {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.ira-box2a-taxable-amount"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.ira-box2a-taxable-amount"
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
-                }
-              }
-            ]
-          },
-          "then": 1,
-          "else": {
-            "op": "block",
-            "code": "DEPENDENCY_ABSENT",
-            "missing": [
-              "tax.us.2025.f1099r.ira-box2a-taxable-amount"
-            ]
-          }
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.f1099r.ira-box2a-taxable-amount"
+          ]
         }
-      },
-      "else": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.f1099r.distribution-code"
-        ]
       }
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.f1099r.distribution-code"
+      ]
     }
   },
   "publishes": "tax.us.2025.f1099r.ira-form-in-order",

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ira-early-withdrawal-exception",
-  "question": "You took money out of an IRA before age 59½, which is usually taxed 10% more (25% from a SIMPLE IRA in its first two years). Does an exception cover any of it? The main ones are costs of college, up to $10,000 for a first home, medical costs above 7.5% of your income, health insurance while unemployed, up to $5,000 for a birth or adoption, disability, and being a reservist called to active duty.",
+  "question": "Box 7 of a Form 1099-R shows code 1 or S, which usually adds a tax of 10%, or 25% for a SIMPLE IRA in its first two years. Is there a reason any of that money isn't taxed that way? There is if you were 59½ or older when you took it out, if you moved it to a Roth IRA, if you changed or stopped a series of equal payments, or if an exception covers it. Exceptions include college costs, a first home, large medical costs, health insurance while unemployed, a birth or adoption, disability, a terminal illness, domestic abuse, an emergency, a disaster and active duty as a reservist. Each has conditions, and the instructions for Form 5329, line 2, list them all.",
   "schema": "input-question.v1",
   "version": "v1"
 }

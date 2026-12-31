@@ -1694,12 +1694,15 @@ Each item is its own reviewed change, and each gets a logic review.
        isn't the same as box 1, the line stops and asks.
      - Codes 1, 2, 3, 4, 7 and S are taxed in full unless the person says otherwise. Any other code, or two
        together, stops the line at that form.
-     - What the form can't show is assumed and stated once: none was rolled over, sent straight to a charity or a
-       health savings account, or was money put in above the limit. "Yes" stops the line and says where it goes.
-       Money moved to a Roth IRA is taxed like any other, so it isn't counted.
-     - Code 1 brings the 10% extra tax on Schedule 2, line 8, and code S brings 25% (26 USC 72(t)). Whether an
-       exception applies is asked, never assumed: the payer uses code 1 even when one does, and either guess
-       would move the tax by 10% of the withdrawal.
+     - What the form can't show is assumed and stated: none is left out of 2025 income, by a rollover, a gift
+       straight to a charity, a move to a health savings account, money put in above the limit, or a disaster
+       distribution spread over three years. "Yes" stops the line and says where it goes. Money moved to a Roth
+       IRA is income, so it isn't counted.
+     - Code 1 brings the 10% extra tax on Schedule 2, line 8, and code S brings 25% (26 USC 72(t)). Whether
+       anything changes that is asked, never assumed, because either guess would move the tax by 10% of the
+       withdrawal. A payer uses code 1 without knowing of an exception or a later move to a Roth IRA, and must
+       use it after age 59½ for some changed series of payments. "Yes" stops the line.
+     - *Planned:* whose form it is, on a joint return. The extra tax, basis and exceptions belong to one spouse.
      - *Planned:* the amounts, and lines 4a and 4c, for a rollover or a gift to charity; Roth IRAs; pensions and
        other plans on line 5b; codes 5, 8, G, K, N, P, R and Y.
      - *Planned:* the Saver's Credit asks what was taken out of retirement plans, and part of it is on these forms.
@@ -2372,6 +2375,10 @@ Each item is its own reviewed change, and each gets a logic review.
   "recorded" that way, to keep unusual forms out, and they kept the usual one out.
   - Refusing a form at entry is worse than stopping a line. The person can leave a refused form out, and then a
     tax shows without it and nothing says so.
+  - A code says what the payer knew, not what the tax is. The question beside it has to be open enough to catch
+    what the payer couldn't know, or a true "no" gives a wrong tax.
+  - *Planned:* a person with only a pension or a Roth Form 1099-R is asked for its withholding, then told to enter
+    an IRA amount or remove the form. Nothing says yet where that form goes.
   - *Planned:* the other forms with boxes that accept one value: Form SSA-1099 and Form 1098-E.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure

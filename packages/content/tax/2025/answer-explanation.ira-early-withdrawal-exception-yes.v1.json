@@ -7,5 +7,5 @@
     "version": "v1"
   },
   "value": "yes",
-  "explanation": "You said an exception covers some of the money taken out early. If that is wrong, change your answer. If it is right, Form 5329 works out the tax on the rest, and this calculation does not cover it."
+  "explanation": "You said some of the money taken out early isn't taxed the usual way. If that is wrong, change your answer. If it is right, Form 5329 works out the tax, and this calculation does not cover it."
 }

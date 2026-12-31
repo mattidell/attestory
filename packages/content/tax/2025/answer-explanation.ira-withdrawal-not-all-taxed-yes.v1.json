@@ -7,5 +7,5 @@
     "version": "v1"
   },
   "value": "yes",
-  "explanation": "You said some of the money taken out of an IRA isn't taxed. If that is wrong, change your answer. If it is right, Form 1040 shows all of it on line 4a and only the taxed part on line 4b. This calculation does not cover that."
+  "explanation": "You said some of the money taken out of an IRA is left out of your income for 2025. If that is wrong, change your answer. If it is right, Form 1040 shows all of it on line 4a and only the rest on line 4b. This calculation does not cover that."
 }

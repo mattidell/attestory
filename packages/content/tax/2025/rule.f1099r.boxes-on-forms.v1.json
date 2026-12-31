@@ -30,6 +30,15 @@
           "tax.us.2025.f1099r.ira-box1-taxable-distribution"
         ],
         "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.distribution-code",
+        "income": [
+          "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+        ],
+        "income_required": true
       }
     ]
   },
