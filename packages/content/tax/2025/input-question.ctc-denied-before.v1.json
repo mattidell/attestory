@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.denied-before",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ctc-denied-before",
+  "question": "Was your child tax credit, additional child tax credit or credit for other dependents reduced or denied for any year after 2015? Do not count a math or clerical error. Answer no if you filed Form 8862 since then, the credit was allowed, and it has not been reduced or denied again.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

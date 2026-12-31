@@ -1635,6 +1635,17 @@ Each item is its own reviewed change, and each gets a logic review.
      - Two pairs of questions about a child look alike and are *kept apart:* living with you, and living with
        you in the United States; and a Social Security number for each credit. One answer implies the other
        in one direction only.
+   - *No figure over an answer that undercuts it. Built.* Four places showed an amount though something the
+     person said, or was never asked, could change it. Decided provisionally:
+     - The child tax credit, the credit for other dependents and the American opportunity credit now each
+       state that the credit was never denied for an earlier year (26 USC 24(g) and 25A(b)(4)). An answer that
+       it was holds the credit and explains Form 8862 and the 2-year and 10-year bans. It is read only when
+       there is an amount to claim.
+     - The deductions for tips, overtime, car loan interest and people 65 or over shrink with income, and
+       excluded territory income counts in it (26 USC 224(b), 225(b), 163(h)(4) and 151(d)(5)). They wait when
+       some is excluded.
+     - An answer that a sale isn't of a kind this return handles, with none of that kind recorded, holds line
+       7a beside any other sale, and Schedule D is no longer filled in over it.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2280,10 +2291,6 @@ Each item is its own reviewed change, and each gets a logic review.
     leaves out, as excluded income did for the deduction. Before a statement is dropped, the law it stands
     for is checked too, not only the rules that read it.
   - A choice nobody has to make was listed as open on every return. *Fixed* above.
-  - *Planned:* Schedule D is still filled in with a loss carried over, no sale recorded, and an answer that
-    a sale isn't of a kind this return handles. Lines 7a and 16 hold.
-  - *Planned:* Schedule 1-A, line 13, works out tips and overtime without adding excluded income back. The
-    hold on line 12e keeps it out of the tax, but line 13b still shows the amount.
   - *Planned:* the choice to claim the foreign tax is still listed when there is no tax to reduce.
   - *Planned:* the same check on returns with children, a joint return and itemized deductions.
 - **Step 6, out of reach.** A limit that moves in one direction can be tested at its most generous before
@@ -2291,7 +2298,10 @@ Each item is its own reviewed change, and each gets a logic review.
   - *Planned:* let the stronger answer of each pair settle the weaker one: in the United States settles with
     you, and a number valid for work settles the earned income credit's.
   - *Planned:* the child tax credit reads the earned income credit's list of unsupported situations, most of
-    which can't change it. It never asks whether that credit was disallowed before (Form 8862).
+    which can't change it. Whether the credit was denied before is now asked. *Built* above.
+- **Step 6, answers that undercut a figure.** An assumption can only be reversed if it is stated. The denied
+  credits were neither asked nor assumed, so nothing on the page could have led the person to them.
+  - Gaps that could put a wrong amount in the tax come before statements that are only unneeded.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

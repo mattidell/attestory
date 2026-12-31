@@ -2996,6 +2996,22 @@
     {
       "id": "tax.us.2025.answer-explanation.ctc-no-puerto-rico-or-4563-exclusion-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ctc-denied-before",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ctc-denied-before-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-american-opportunity-denied-before",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.form8863-american-opportunity-denied-before-yes",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4565,6 +4581,24 @@
       "mode": "optional_default",
       "posture_scope": "f1098-statement",
       "symbol": "tax.us.2025.f1098.box6-points"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ctc.denied-before",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "child-and-earned-income-credits",
+      "symbol": "tax.us.2025.ctc.denied-before"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8863.american-opportunity-denied-before",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "child-and-earned-income-credits",
+      "symbol": "tax.us.2025.form8863.american-opportunity-denied-before"
     }
   ],
   "members": [
@@ -16423,9 +16457,51 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ctc-denied-before",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ctc-denied-before-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8863-american-opportunity-denied-before",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.form8863-american-opportunity-denied-before-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.noncovered-in-class-accounted-for",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.form8949-code-b-in-class-accounted-for",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule-d-boundary.form8949-in-class-accounted-for",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "2be97eba57c82a128387781626413be417086c17e28b282fcebcd3bcaa73ab7c",
+  "package_checksum": "525b57d8bee91e8ec83769e5580a27b2294410b5579920a3986a8d3f8081f158",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

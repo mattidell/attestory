@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.ctc-denied-before-yes",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.ctc.denied-before",
+    "version": "v1"
+  },
+  "value": "yes",
+  "explanation": "You said your child tax credit, additional child tax credit or credit for other dependents was denied for an earlier year. If that is wrong, change your answer. If it is right, you generally have to attach Form 8862 to claim it again, and you can't claim it for 2 years after a final finding that you recklessly or intentionally disregarded the rules, or for 10 years after a finding of fraud. This calculation does not cover either case."
+}

@@ -67,14 +67,55 @@
         ]
       },
       "then": {
-        "op": "subtract",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.ctc.sch8812.line-8"
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ctc.denied-before"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.denied-before"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.ctc.denied-before",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
+            }
+          ]
         },
-        "right": {
-          "op": "ref",
-          "name": "tax.us.2025.ctc.sch8812.line-11"
+        "then": {
+          "op": "subtract",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.line-8"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.line-11"
+          }
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.ctc.denied-before"
+          ]
         }
       },
       "else": 0
@@ -94,5 +135,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Line 12: line 8 minus line 11 when line 8 is more than line 11; otherwise no credit (the form's stop). With line 8 zero, nothing about income is read."
+  "notes": "Line 12: line 8 minus line 11 when line 8 is more than line 11; otherwise no credit (the form's stop). With line 8 zero, nothing about income is read. With a credit left, it waits when the person says the credit was denied for an earlier year: Form 8862 is then needed, or the credit is barred (26 USC 24(g))."
 }
