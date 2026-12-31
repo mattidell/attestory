@@ -125,3 +125,11 @@ def test_a_loss_carried_over_brings_back_no_question_about_sales() -> None:
     off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "capital-gains", "value": "off"}]}}
     lines = _run({**PRIOR, **off, SOLD_NOTHING: "yes", "schedule-d-boundary.no-inbound-capital-loss-carryovers": "no"})
     assert not [one for one in _sentences(lines[LINE_7A]) if "Form 8949" in one or "Schedule K-1" in one]
+
+
+def test_withholding_does_not_wait_for_whether_anything_was_sold() -> None:
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "capital-gains", "value": "off"}]},
+           "f1099b.no-sale-box4-present": "no"}
+    model = _model(off)
+    assert _line(model, LINE_7A)["disposition"] == "blocked"
+    assert _line(model, "form1040.line-25b")["value"] == 0

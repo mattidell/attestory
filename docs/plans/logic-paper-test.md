@@ -1584,8 +1584,8 @@ Each item is its own reviewed change, and each gets a logic review.
      sales and capital gains. Most say the same thing. Now one does: no capital gains or losses besides
      what box 2a of Form 1099-DIV shows, and nothing sold that goes on Form 8949 or Schedule D. A plain
      return rests on 63. Decided provisionally:
-     - It holds only when no sale is recorded and nothing the person said points to one. An answer that
-       there was a loss, a wrong basis or a sale on Form 8949 is never covered over.
+     - It holds only when no sale is recorded and nothing the person said points to one. With no sale
+       recorded, an answer that there was a loss, a wrong basis or a sale on Form 8949 is never covered over.
      - Every amount from a sale is then $0, and no other statement about sales is read, assumed or asked.
      - Boxes 2b, 2c and 2d, and a gain put off through a qualified opportunity fund, can matter without a
        sale. They are read when a fund paid a capital gain in box 2a.
@@ -2222,6 +2222,13 @@ Each item is its own reviewed change, and each gets a logic review.
     whether there was a sale. *Fixed* above.
   - The reason a line waits should come from what the person said. Reading the broad statements to find it
     listed "you had no losses" beside an answer that there was one. *Fixed* above.
+  - A line should wait only for what can change it. Line 25b chose between two identical sums by whether
+    anything was sold. *Fixed*: it reads the lists of sales only when a sale is recorded.
+  - *Planned:* what the person said against the sales on record. One recorded gain is taken to answer for a
+    loss, or a transaction for Form 8949, that the person says they had, and Schedule D is still filled in
+    beside a gain they say they put off or a special amount, though lines 7a and 16 hold.
+  - *Planned:* an answer that there is another Schedule D gain settles whether there was one, and "no
+    qualified opportunity fund" settles whether a gain was put off. Both are still asked.
   - *Planned:* someone who turns off "my lists are complete" and sold nothing is still asked to confirm
     two lists of wash sales, and Form 8949 and Schedule D still show as waiting for the other lists.
   - *Planned:* the same count for the other topics. Form 2555, Form 4563 and Puerto Rico income take

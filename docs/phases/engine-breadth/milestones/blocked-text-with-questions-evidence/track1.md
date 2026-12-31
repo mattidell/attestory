@@ -183,8 +183,6 @@ The sentence only says an input is missing or invalid. It does not name the line
 
 > Worksheet A line 6 is blocked because an input it needs is missing or invalid.
 
-> Form 1040 line 25d is blocked because an input it needs is missing or not yet closed.
-
 ### SKIP — worksheet or source dependency
 
 The sentence only says a worksheet or source dependency is incomplete.
@@ -308,8 +306,6 @@ After the line names itself, the sentence names another line or form it is waiti
 > Form 1040 line 35a is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.
 
 > Form 1040 line 37 is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.
-
-> Form 1040 line 25b is blocked because an input it needs is missing or not yet closed. It is also blocked while a recorded sale's statement has no box 4 amount, and while it is unanswered whether a Form 1099-B shows box 4 withholding and no closed sale, other than a statement whose box 4 you already entered, with or without a sale. Check box 4 on every Form 1099-K and review any amount that lacks a matching statement.
 
 ### KEEP — records, amounts, or taxes
 
