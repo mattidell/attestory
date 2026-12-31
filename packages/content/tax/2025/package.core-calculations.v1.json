@@ -2082,10 +2082,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.box2b-not-determined",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.f1099r.distribution-code",
       "version": "v1"
     },
@@ -2095,10 +2091,6 @@
     },
     {
       "id": "tax.us.2025.citation-name.f1099r.ira-box2a-taxable-amount",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.f1099r.ira-sep-simple-checkbox",
       "version": "v1"
     },
     {
@@ -2999,6 +2991,30 @@
     },
     {
       "id": "tax.us.2025.answer-explanation.schedule-d-boundary-sale-needs-other-adjustment-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-distribution-code",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-ira-box2a",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-withdrawal-not-all-taxed",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-withdrawal-not-all-taxed-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-early-withdrawal-exception",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-early-withdrawal-exception-yes",
       "version": "v1"
     }
   ],
@@ -4601,12 +4617,6 @@
     },
     {
       "id": "tax.us.2025.citation.f1099r.box2a",
-      "role": "citation",
-      "schema": "citation.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation.f1099r.box2b",
       "role": "citation",
       "schema": "citation.v1",
       "version": "v1"
@@ -10996,12 +11006,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.box2b-not-determined",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.f1099r.distribution-code",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -11015,12 +11019,6 @@
     },
     {
       "id": "tax.us.2025.citation-name.f1099r.ira-box2a-taxable-amount",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.f1099r.ira-sep-simple-checkbox",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -16400,9 +16398,117 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-distribution-code",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-ira-box2a",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-box2a-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-form-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-forms-in-order",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-early-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.early-withdrawals",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-early-simple-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.early-simple-withdrawals",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-withdrawal-not-all-taxed",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-withdrawal-not-all-taxed-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.withdrawal-not-all-taxed-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.early-withdrawal-rates-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-early-withdrawal-exception",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-early-withdrawal-exception-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.schedule2.line-8",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule2.line8-early-withdrawal-tax",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.schedule2.line-8",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "edbcc07422fbffc2d0c66ad092d4e3d14301c2e78a170b057d34f3bb1463a240",
+  "package_checksum": "40101e17ef6e810d9b02a21ad4f0d1ded24e07cad238bcd2c744aadce5101d36",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

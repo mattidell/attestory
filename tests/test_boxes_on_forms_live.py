@@ -31,8 +31,7 @@ BENEFITS = ({"statement": "ssa1099-statement"}, ("ssa1099.benefits", "ssa1099.bo
 # What the record already asks for beside an amount on the same form.
 BESIDE: dict[str, dict[str, Any]] = {
     "f1099r.ira-box1-taxable-distribution": {
-        "f1099r.ira-box2a-taxable-amount": 1000, "f1099r.ira-sep-simple-checkbox": True, "f1099r.distribution-code": "7",
-        "f1099r.box2b-not-determined": False},
+        "f1099r.ira-box2a-taxable-amount": 1000, "f1099r.distribution-code": "7"},
     "ssa1099.box5-net-benefits": {
         "ssa1099.box3-benefits-paid": 1000, "ssa1099.box4-repayment": 0,
         "ssa1099.recipient": "taxpayer", "ssa1099.statement-kind": "ssa-1099", "ssa1099.lump-sum-election": False},

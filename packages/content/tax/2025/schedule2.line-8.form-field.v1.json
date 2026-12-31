@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule2.line8-early-withdrawal-tax",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule2.line-8",
+    "version": "v1"
+  },
+  "description": "Schedule 2 (Form 1040) 2025, line 8: additional tax on IRAs and other retirement plans.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 2 line 8 waits for whether an exception covers the money you took out of an IRA early, and for the taxed amount on Form 1040, line 4b.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "No Form 1099-R for an IRA shows an early withdrawal that is taxed extra (code 1 or S in box 7).",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "No Form 1099-R for an IRA shows an early withdrawal that is taxed extra (code 1 or S in box 7).",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "10% of the money you took out of an IRA before age 59½, or 25% if it came from a SIMPLE IRA in its first two years. Attach Schedule 2, and Form 5329 if any of it was from such a SIMPLE IRA.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-2",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule2.line-8",
+  "label": "Additional tax on early withdrawals",
+  "line": "sch2-8",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

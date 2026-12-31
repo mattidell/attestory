@@ -21,7 +21,6 @@ from packages.derivation.production_resolver import (
     ResolvedGraph,
     resolve_production_package,
 )
-from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests import core_v1
 from tests.helpers.current_core_upgrade import finish as _finish
@@ -43,9 +42,7 @@ SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 
 IRA_BOX1 = "tax.us.2025.f1099r.ira-box1-taxable-distribution"
 IRA_BOX2A = "tax.us.2025.f1099r.ira-box2a-taxable-amount"
-IRA_CHECKBOX = "tax.us.2025.f1099r.ira-sep-simple-checkbox"
 IRA_CODE = "tax.us.2025.f1099r.distribution-code"
-IRA_BOX2B = "tax.us.2025.f1099r.box2b-not-determined"
 IRA_CLOSURE = "tax.us.2025.f1099r.ira-fully-taxable.source-closure"
 IRA_FAMILY = "tax.us.2025.f1099r.ira-fully-taxable"
 IRA_LINE4B = "tax.us.2025.ira.distributions.line4b"
@@ -97,9 +94,7 @@ def _ira_acts(
         )
         for fact_type, value, suffix in (
             (IRA_BOX2A, amount, "box2a"),
-            (IRA_CHECKBOX, True, "checkbox"),
             (IRA_CODE, "7", "code"),
-            (IRA_BOX2B, False, "box2b"),
         ):
             add(
                 "assertion",
@@ -165,18 +160,6 @@ def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], di
 
 
 class Track2Content(unittest.TestCase):
-    def _renumber(self, acts: list[dict[str, object]]) -> list[dict[str, object]]:
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-        return acts
-
-    def _finding_for(self, acts: list[dict[str, object]], fact_type: str) -> dict[str, Any]:
-        for act in acts:
-            payload = cast(dict[str, Any], act.get("payload", {}))
-            finding = cast(dict[str, Any], payload.get("finding", {}))
-            if str(finding.get("fact_id", "")).startswith(fact_type + "|"):
-                return finding
-        raise AssertionError(f"missing fixture finding for {fact_type}")
 
     def test_line9_consumes_line4b_once_and_does_not_read_raw_members(self) -> None:
         rule = _load("rule.form1040-line9.json")
@@ -241,8 +224,7 @@ class Track2Content(unittest.TestCase):
         line4b = next(item for item in report["dispositions"] if item.get("symbol") == IRA_LINE4B)
         line9 = next(item for item in report["dispositions"] if item.get("symbol") == "tax.us.2025.income.total-income")
         self.assertIn("demo.ira.finding.box1.0", json.dumps(line4b))
-        self.assertIn("demo.ira.finding.box2b.0", json.dumps(line4b))
-        for pin in ("tax.us.2025.citation.f1099r.box1", "tax.us.2025.citation.f1099r.box2a", "tax.us.2025.citation.f1099r.box2b", "tax.us.2025.citation.f1099r.indicator", "tax.us.2025.citation.f1099r.distribution-code", "tax.us.2025.citation.form1040.line-4b"):
+        for pin in ("tax.us.2025.citation.f1099r.box1", "tax.us.2025.citation.f1099r.box2a", "tax.us.2025.citation.f1099r.indicator", "tax.us.2025.citation.f1099r.distribution-code", "tax.us.2025.citation.form1040.line-4b"):
             self.assertIn(pin, json.dumps(_load("rule.f1099r-ira-fully-taxable-subtotal.json")))
         self.assertIn("tax.us.2025.citation.form1040.line-9", json.dumps(line9))
 
@@ -270,88 +252,6 @@ class Track2Content(unittest.TestCase):
                 self.assertEqual(blocked.get("code"), "SOURCE_SET_UNCLOSED")
                 self.assertNotIn("value", blocked)
                 self.assertNotIn("finding_id", blocked)
-
-    @pytest.mark.live
-    def test_invalid_box2b_is_blocked_by_companion_contract(self) -> None:
-        acts = _ira_acts([1200])
-        for act in acts:
-            finding = cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("finding", {}))
-            if finding.get("fact_id", "").startswith(IRA_BOX2B):
-                finding["value"] = True
-        with self.assertRaisesRegex(Exception, "box2b-not-determined"):
-            _run(acts, "demo.ira.n6")
-
-    @pytest.mark.live
-    def test_live_route_rejects_missing_box2a_companion(self) -> None:
-        acts = _ira_acts([1200])
-        acts = [
-            act for act in acts
-            if not str(cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("finding", {})).get("fact_id", "")).startswith(IRA_BOX2A + "|")
-        ]
-        with self.assertRaisesRegex(Exception, "companion presence violated"):
-            _run(self._renumber(acts), "demo.ira.repair.missing-box2a")
-
-    @pytest.mark.live
-    def test_live_route_rejects_mismatched_box2a(self) -> None:
-        acts = _ira_acts([1200])
-        self._finding_for(acts, IRA_BOX2A)["value"] = 1100
-        with self.assertRaisesRegex(FindingModelError, "companion equality violated"):
-            _run(acts, "demo.ira.repair.mismatched-box2a")
-
-    @pytest.mark.live
-    def test_live_mismatch_is_admission_rejection_without_derived_publication(self) -> None:
-        acts = _ira_acts([1200])
-        self._finding_for(acts, IRA_BOX2A)["value"] = 1100
-        finished = _finish(acts, note="demo.ira.repair.mismatched-box2a.live", actor=USER)
-        with TemporaryDirectory() as tmp:
-            live_root = Path(tmp) / "L"
-            with self.assertRaisesRegex(FindingModelError, "companion equality violated"):
-                live_coordinate_run(
-                    WorkspaceCapability(live_root),
-                    repo_root=ROOT,
-                    authoritative_acts=finished,
-                    workspace_revision=len(finished),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id="demo.ira.repair.mismatched-box2a.live",
-                    governance_pins=[],
-                    surface=core_v1.SURFACE,
-                    output_name="out.json",
-                )
-            self.assertFalse(
-                any(
-                    path.name.endswith(".json")
-                    and "derived" in path.read_text("utf-8", errors="ignore")
-                    for path in live_root.rglob("*")
-                    if path.is_file()
-                )
-            )
-
-    @pytest.mark.live
-    def test_live_route_rejects_missing_ira_checkbox_companion(self) -> None:
-        acts = _ira_acts([1200])
-        acts = [
-            act for act in acts
-            if not str(cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("finding", {})).get("fact_id", "")).startswith(IRA_CHECKBOX + "|")
-        ]
-        with self.assertRaisesRegex(Exception, "companion presence violated"):
-            _run(self._renumber(acts), "demo.ira.repair.missing-indicator")
-
-    @pytest.mark.live
-    def test_live_route_rejects_missing_and_invalid_code7_witness(self) -> None:
-        missing = _ira_acts([1200])
-        missing = [
-            act for act in missing
-            if not str(cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("finding", {})).get("fact_id", "")).startswith(IRA_CODE + "|")
-        ]
-        with self.assertRaisesRegex(Exception, "companion presence violated"):
-            _run(self._renumber(missing), "demo.ira.repair.missing-code7")
-
-        invalid = _ira_acts([1200])
-        self._finding_for(invalid, IRA_CODE)["value"] = "1"
-        with self.assertRaises(Exception):
-            _run(invalid, "demo.ira.repair.invalid-code7")
 
     @pytest.mark.live
     def test_presentation_model_is_compact_and_redacts_blocked_values(self) -> None:
@@ -416,9 +316,7 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
         )
         for fact_type, value, suffix in (
             (IRA_BOX2A, amount, "box2a"),
-            (IRA_CHECKBOX, True, "checkbox"),
             (IRA_CODE, "7", "code"),
-            (IRA_BOX2B, False, "box2b"),
         ):
             add(
                 "assertion",

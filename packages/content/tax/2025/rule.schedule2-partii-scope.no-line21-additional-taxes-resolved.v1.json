@@ -29,12 +29,12 @@
       "fails": [
         "no"
       ],
-      "description": "You owe none of the other taxes on Schedule 2, Part II, besides the two worked out here: Additional Medicare Tax on wages and net investment income tax."
+      "description": "You owe none of the other taxes on Schedule 2, Part II, besides the three worked out here: the extra tax on early IRA withdrawals, Additional Medicare Tax on wages and net investment income tax."
     },
     "combine": "all",
     "children": [],
     "left_with_person": [
-      "Self-employment, a household employee and early retirement withdrawals are things only you know about.",
+      "Self-employment, a household employee and money taken early out of a retirement plan at work or a Roth IRA are things only you know about.",
       "Box 5 of a Form W-2 can be more than box 1. While it is not entered, it is taken to be within the Additional Medicare Tax limit, unless box 1 adds up to more than the limit, or one form has more than $200,000 in box 1 or more than $2,900 in box 6."
     ],
     "standing_default": {

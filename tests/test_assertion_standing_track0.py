@@ -1484,13 +1484,6 @@ _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("tax.us.2025.f1099g.box1-unemployment",
       "tax.us.2025.f1099g.box4-federal-withholding-authority"),
      "tax.us.2025.f1099g.box1"),
-    ("companion-presence + equality f1099r IRA",
-     ("tax.us.2025.f1099r.ira-box1-taxable-distribution",
-      "tax.us.2025.f1099r.ira-box2a-taxable-amount",
-      "tax.us.2025.f1099r.ira-sep-simple-checkbox",
-      "tax.us.2025.f1099r.distribution-code",
-      "tax.us.2025.f1099r.box2b-not-determined"),
-     "tax.us.2025.f1099r.ira"),
     ("companion-presence ssa1099 box5/six witnesses",
      ("tax.us.2025.ssa1099.box5-net-benefits",
       "tax.us.2025.ssa1099.box3-benefits-paid",
@@ -1719,7 +1712,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         declared -= {F1099K_BOX4_UNREAD_WITNESS, BOX4, AMOUNT_NEEDED, STATEMENT_UNMATCHED}
         covered = {t for _, types, _ in _RELATION_GROUPS for t in types}
         self.assertEqual(declared, covered)
-        self.assertEqual(len(declared), 25)
+        self.assertEqual(len(declared), 20)
 
     def test_every_fixture_is_admissible_before_any_retraction(self) -> None:
         """Each relation really is reachable on real content: if a fixture
@@ -1750,7 +1743,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         member_fenced = {t for t, o in observed.items() if o == "refused-5"}
         invariant_fenced = {t for t, o in observed.items() if o == "refused-6"}
         self.assertEqual(member_fenced, set(self.registry.family_member_predicates) & set(observed))
-        self.assertEqual(len(member_fenced) + len(invariant_fenced), 25)
+        self.assertEqual(len(member_fenced) + len(invariant_fenced), 20)
         # No participant is retractable directly: set A, restricted to
         # relation participants, is empty.
         self.assertEqual([t for t, o in observed.items() if o == "admitted"], [])
@@ -1769,17 +1762,12 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
             "tax.us.2025.f1099g.box1-unemployment",
             "tax.us.2025.f1099int.box8-tax-exempt-interest",
             "tax.us.2025.f1099int.box9-private-activity-bond-interest",
-            "tax.us.2025.f1099r.ira-box1-taxable-distribution",
             "tax.us.2025.ssa1099.box5-net-benefits",
         ])
         self.assertEqual(sorted(invariant_fenced), [
             "tax.us.2025.f1098e.box2-checked-authority",
             "tax.us.2025.f1099div.box8-country-companion",
             "tax.us.2025.f1099g.box4-federal-withholding-authority",
-            "tax.us.2025.f1099r.box2b-not-determined",
-            "tax.us.2025.f1099r.distribution-code",
-            "tax.us.2025.f1099r.ira-box2a-taxable-amount",
-            "tax.us.2025.f1099r.ira-sep-simple-checkbox",
             "tax.us.2025.ssa1099.box3-benefits-paid",
             "tax.us.2025.ssa1099.box4-repayment",
             "tax.us.2025.ssa1099.box6-withholding",

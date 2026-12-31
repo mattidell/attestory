@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.distribution-code",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099r-distribution-code",
+  "question": "Which code is in box 7 of this Form 1099-R: 1, 2, 3, 4, 7 or S? If it shows another code, or two codes together, this return can't work out how much of it is taxed yet.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

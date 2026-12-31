@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.ira-withdrawal-not-all-taxed-yes",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.ira.withdrawal-not-all-taxed",
+    "version": "v1"
+  },
+  "value": "yes",
+  "explanation": "You said some of the money taken out of an IRA isn't taxed. If that is wrong, change your answer. If it is right, Form 1040 shows all of it on line 4a and only the taxed part on line 4b. This calculation does not cover that."
+}

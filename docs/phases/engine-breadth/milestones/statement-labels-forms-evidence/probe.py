@@ -93,6 +93,7 @@ def questions() -> dict[str, tuple[str, str]]:
                   "f1099oid.box3-early-withdrawal-penalty", "f1099int.box9-private-activity-bond-interest", "f1099int.box6-foreign-tax",
                   "f1099div.box13-private-activity-bond-interest", "f1099int.box1-interest", "f1099oid.box1-interest-oid",
                   "f1099div.box1a-ordinary", "f1099div.box1b-qualified", "f1099g.box1-unemployment", "f1099r.ira-box1-taxable-distribution",
+                  "f1099r.distribution-code", "f1099r.ira-box2a-taxable-amount",
                   "ssa1099.box5-net-benefits", "ssa1099.recipient"):
         out.pop(f"tax.us.2025.{other}", None)  # not withholding
     if set(out) != {form.withholding for form in FORMS.values()}:

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ira.withdrawal-not-all-taxed",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ira-withdrawal-not-all-taxed",
+  "question": "Did any of the money taken out of a traditional, SEP or SIMPLE IRA in 2025 go back into one, or into a plan at work, within 60 days? Or did the IRA send it straight to a charity after age 70½, or to a health savings account? Or was it money you had put in above the limit? Don't count money moved to a Roth IRA, which is taxed.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

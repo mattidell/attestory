@@ -25,9 +25,7 @@ def _model(status: str | None = "single", *, withdrawn: int = 0, wages: int = 60
     _wages(r, wages, 0)
     if withdrawn:
         keys = {"payer": r.entity("ira", "ira-payer", "Demo IRA"), "statement": r.entity("1099r", "1099r-statement", "Demo 1099-R")}
-        for fact, value in (("ira-box2a-taxable-amount", withdrawn), ("ira-sep-simple-checkbox", True),
-                            ("distribution-code", "7"), ("box2b-not-determined", False)):
-            r.answer("f1099r." + fact, value, keys)
+        r.answer("f1099r.distribution-code", "7", keys)
         r.member("f1099r.ira-fully-taxable", "f1099r.ira-box1-taxable-distribution", keys, withdrawn)
     r.answer("rounding.convention", "half_up", prefix="")
     if status:
@@ -38,7 +36,8 @@ def _model(status: str | None = "single", *, withdrawn: int = 0, wages: int = 60
     if status == "married_filing_jointly":
         r.answer("birth-date.spouse", "1985-06-15")
     for fact, value in answers.items():
-        r.answer({"divided": DIVIDED, "taxed": TAXED, "put_in": PUT_IN, "spouse_put_in": SPOUSE_PUT_IN, "outside": OUTSIDE, "covered": COVERED}[fact], value)
+        r.answer({"divided": DIVIDED, "taxed": TAXED, "put_in": PUT_IN, "spouse_put_in": SPOUSE_PUT_IN, "outside": OUTSIDE, "covered": COVERED,
+                  "part": "ira.withdrawal-not-all-taxed"}[fact], value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
     model: dict[str, Any] = saved["model"]
@@ -91,7 +90,7 @@ def test_money_put_in_the_same_year_makes_it_a_question() -> None:
 
 @pytest.mark.parametrize(("status", "asked"), [(None, False), ("single", True)], ids=["no-filing-status", "nothing-assumed"])
 def test_an_answer_about_the_money_settles_the_withdrawal_by_itself(status: str | None, asked: bool) -> None:
-    assert _line(_model(status, withdrawn=5000, taxed="no", asked=asked), IRA)["value"] == 5000
+    assert _line(_model(status, withdrawn=5000, taxed="no", part="no", asked=asked), IRA)["value"] == 5000
 
 
 def test_money_put_in_and_not_deducted_contradicts_none_already_taxed() -> None:

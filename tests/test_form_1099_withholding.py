@@ -174,9 +174,7 @@ def _retirement(acts: list[dict[str, object]], distribution: float, withheld: fl
     _introduce(acts, payer, "tax.us.ira-payer")
     _introduce(acts, stmt, "tax.us.1099r-statement")
     _assert(acts, "demo.fw.r.box2a", "tax.us.2025.f1099r.ira-box2a-taxable-amount", keys, distribution)
-    _assert(acts, "demo.fw.r.checkbox", "tax.us.2025.f1099r.ira-sep-simple-checkbox", keys, True)
     _assert(acts, "demo.fw.r.code", "tax.us.2025.f1099r.distribution-code", keys, "7")
-    _assert(acts, "demo.fw.r.box2b", "tax.us.2025.f1099r.box2b-not-determined", keys, False)
     head = _transition(
         acts, (IRA_FAMILY, "v2"), _head(acts, IRA_FAMILY), "demo.fw.r.h1", "demo.fw.r.box1",
         "tax.us.2025.f1099r.ira-box1-taxable-distribution", keys, distribution,
@@ -243,9 +241,7 @@ def _retirements(acts: list[dict[str, object]], statements: list[tuple[float, fl
         _introduce(acts, payer, "tax.us.ira-payer")
         _introduce(acts, stmt, "tax.us.1099r-statement")
         _assert(acts, f"demo.fw.r.box2a.{i}", "tax.us.2025.f1099r.ira-box2a-taxable-amount", keys, distribution)
-        _assert(acts, f"demo.fw.r.checkbox.{i}", "tax.us.2025.f1099r.ira-sep-simple-checkbox", keys, True)
         _assert(acts, f"demo.fw.r.code.{i}", "tax.us.2025.f1099r.distribution-code", keys, "7")
-        _assert(acts, f"demo.fw.r.box2b.{i}", "tax.us.2025.f1099r.box2b-not-determined", keys, False)
         head = _transition(
             acts, (IRA_FAMILY, "v2"), head, f"demo.fw.r.h{i + 1}", f"demo.fw.r.box1.{i}",
             "tax.us.2025.f1099r.ira-box1-taxable-distribution", keys, distribution,

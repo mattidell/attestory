@@ -1662,8 +1662,6 @@ Each item is its own reviewed change, and each gets a logic review.
        590-B). A spouse's contribution counts only on a joint return.
      - Schedule 1, line 20, now says that what isn't deducted goes on Form 8606. It said "The amount you
        entered", which has not been true since the deduction was worked out.
-     - *Planned:* a Form 1099-R with box 2b checked, a rollover, a conversion and a gift to charity from an IRA
-       are not taken.
    - *One question about sales that need another adjustment. Built.* Four questions asked whether every Form 8949
      sale is of a kind this return handles, one for each kind as it was added. A "yes" to any of them let
      every line through, so a "no" to another could be passed over. Decided provisionally:
@@ -1686,6 +1684,25 @@ Each item is its own reviewed change, and each gets a logic review.
        and the code in column (f) is missing.
      - *Planned:* a mark on the sale itself, as a sale reported with its basis already has, so that the page can
        name it.
+   - *A Form 1099-R for an IRA as payers fill it in. Built.* The app took the form only with box 2b, "Taxable
+     amount not determined", unchecked, box 2a equal to box 1 and code 7. The IRS tells payers to check box 2b
+     for an ordinary IRA withdrawal, because they don't know what is taxed (2025 Instructions for Forms 1099-R
+     and 5498, box 2a). So the usual form was refused, and a person who left it out got a tax without it.
+     Decided provisionally:
+     - A form is box 1, the code in box 7, and tax withheld. Box 2b and the IRA box are no longer facts: one
+       settles nothing and the other is what makes it this form. Box 2a isn't asked for. If it is entered and
+       isn't the same as box 1, the line stops and asks.
+     - Codes 1, 2, 3, 4, 7 and S are taxed in full unless the person says otherwise. Any other code, or two
+       together, stops the line at that form.
+     - What the form can't show is assumed and stated once: none was rolled over, sent straight to a charity or a
+       health savings account, or was money put in above the limit. "Yes" stops the line and says where it goes.
+       Money moved to a Roth IRA is taxed like any other, so it isn't counted.
+     - Code 1 brings the 10% extra tax on Schedule 2, line 8, and code S brings 25% (26 USC 72(t)). Whether an
+       exception applies is asked, never assumed: the payer uses code 1 even when one does, and either guess
+       would move the tax by 10% of the withdrawal.
+     - *Planned:* the amounts, and lines 4a and 4c, for a rollover or a gift to charity; Roth IRAs; pensions and
+       other plans on line 5b; codes 5, 8, G, K, N, P, R and Y.
+     - *Planned:* the Saver's Credit asks what was taken out of retirement plans, and part of it is on these forms.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2351,6 +2368,11 @@ Each item is its own reviewed change, and each gets a logic review.
   - When each new kind brings its own "is everything covered?", older rules accept any of the answers. A
     reassuring answer about one kind then vouches for another. One question can't do that.
   - A check repeated at every step hides where it matters. It belongs where the amount goes on a line.
+- **Step 6, the ordinary form.** A fact that can hold only one value isn't a fact. Three boxes of Form 1099-R were
+  "recorded" that way, to keep unusual forms out, and they kept the usual one out.
+  - Refusing a form at entry is worse than stopping a line. The person can leave a refused form out, and then a
+    tax shows without it and nothing says so.
+  - *Planned:* the other forms with boxes that accept one value: Form SSA-1099 and Form 1098-E.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Schedule 2 line 21 waits for the two taxes above it.",
+      "explain": "Schedule 2 line 21 waits for the three taxes above it.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "You owe no Additional Medicare Tax or net investment income tax.",
+      "explain": "You owe no extra tax on early IRA withdrawals, Additional Medicare Tax or net investment income tax.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "You owe no Additional Medicare Tax or net investment income tax.",
+      "explain": "You owe no extra tax on early IRA withdrawals, Additional Medicare Tax or net investment income tax.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Additional Medicare Tax plus net investment income tax. Attach Schedule 2.",
+      "explain": "The extra tax on early IRA withdrawals, Additional Medicare Tax and net investment income tax. Attach Schedule 2.",
       "render": "{value}"
     }
   },

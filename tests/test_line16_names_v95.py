@@ -253,7 +253,8 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         # Nothing was sold.
         for line in ("1a", "1b", "2", "8a", "8b", "9"):
             frozen[f"schedule-d.line-{line}"]["disposition"] = "computed_zero"
-        # Two other taxes are worked out.
+        # Three other taxes are worked out.
+        frozen["schedule2.line-8"] = {"disposition": "closure_backed_zero", "value": 0, "sentences": []}
         for line in ("11", "12", "21"):
             frozen[f"schedule2.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         # With nobody listed there is no credit, whatever the tax is.
