@@ -16,7 +16,7 @@ import copy
 import json
 import unittest
 from functools import lru_cache
-from typing import Any
+from typing import Any, Callable
 
 from packages.derivation.presentation.questions.closure import _closure_question_reasons
 from tests import core_v1
@@ -86,7 +86,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('eic.not-qualifying-child-of-another', 'abs', 'part-ii-b')]),
     ('EIC4', 'Does any of these apply to you for 2025: you file Form 2555; you must file Form 8862 or are barred from the earned income credit for a prior year; you are self-employed with Schedule SE or Schedule C as a statutory employee, or you are a member of the clergy or had church employee income of $108.28 or more; you elect to include nontaxable combat pay; you excluded a Medicaid waiver payment on Schedule 1 line 8s; or you have Schedule E, Form 4797, personal property rental, or passive activity income or loss?',
      [('eic.no-unsupported-situations', 'abs', 'part-ii-b')]),
-    ('CG1', ("Is it true that you had no capital gains in 2025 other than capital gain distributions in box 2a of Form 1099-DIV,"
+    ('CG1', ("Is it true that you had no capital gains or losses in 2025 other than capital gain distributions in box 2a of Form 1099-DIV,"
              " and that you had no sale in 2025 of stock, bonds, funds or other property that you must report on Form 8949 or"
              " Schedule D (even one with no gain or loss)? Sales inside an IRA or 401(k) do not count, and neither does a loss on"
              " a personal item unless you received a Form 1099-S for it or you report it on Form 8949."),
@@ -94,9 +94,9 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
     ('CG1B', 'Is it true that you had no capital losses in 2025 (for example, no loss from selling stock, funds or other property)?',
      [('exception1.no-capital-losses', 'pos', 'base')]),
     ('CG1C', 'Is it true that you did not defer any capital gain in 2025 by investing in a qualified opportunity fund?',
-     [('exception1.no-qof-deferral', 'pos', 'base')]),
+     [('exception1.no-qof-deferral', 'pos', 'box2a')]),
     ('CG1D', 'Is it true that none of your 2025 Forms 1099-DIV or substitute statements shows an amount in box 2b, 2c or 2d?',
-     [('exception1.no-boxes-2b-2c-2d', 'pos', 'base')]),
+     [('exception1.no-boxes-2b-2c-2d', 'pos', 'box2a')]),
     ('CG2', 'Do you have a capital loss carried over from 2024 or an earlier year?',
      [('schedule-d-boundary.no-inbound-capital-loss-carryovers', 'abs', 'base')]),
     ('CR1', 'Do you claim the refundable adoption credit, a credit for federal tax on fuels, or any other payment or credit on Schedule 3, line 13?',
@@ -118,9 +118,10 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
 ]
 
 DIV_BOX4 = miq.QUESTION["f1099div.box4-withholding"]
-RETURNS = {
+RETURNS: dict[str, Callable[[], list[dict[str, object]]]] = {
     "base": lambda: c.base_return(),
     "div-b7": lambda: c.add_foreign_tax_1099div(c.base_return(), [30.0]),
+    "box2a": lambda: c._record_members(c.base_return(), P + "f1099div.2a", [40.0], tag="b2a"),
     "f1098e": lambda: c.add_student_loan_interest_1098e(c.base_return(), [500.0]),
     "part-ii-b": lambda: c.part_ii_b_return(box4=300.0, box6=200.0),
 }
@@ -199,7 +200,7 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
         got = lines_with(loaded(f"withhold:{ret}:{fact}"))
         self.assertTrue(got, "withholding the fact blocks at least one line")
         named = 0
-        extra = {DIV_BOX4} if ret == "div-b7" else set()  # that builder predates v71 and lacks the 1099-DIV box 4 answer
+        extra = {DIV_BOX4} if ret in ("div-b7", "box2a") else set()  # those builders predate v71 and lack the 1099-DIV box 4 answer
         extra |= {SENTENCE[FACTS[proof][0]] for proof in PROOFS.get(fact, ()) if proof in FACTS}
         extra |= {_question_of(also) for also in ALSO_ASKED.get(fact, ())}
         for line, reasons in got.items():
@@ -218,7 +219,8 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
 for _gid, _text, _members in GROUPS:
     # SS1 is never waited for: nothing on record can have a lump-sum election.
     # M2 waits only when a lot is owed, and this return is due a refund (test_estimated_payments_live.py).
-    if _gid not in {"SS1", "M2"}:
+    # CG1B is read only when answered: a loss is covered by whether anything was sold.
+    if _gid not in {"SS1", "M2", "CG1B"}:
         _add_group_test(_gid, _members[0][0], _members[0][2])
 
 

@@ -46,10 +46,11 @@ def test_noncovered_answer_targets(world: SimpleNamespace, case: str) -> None:
     acts = world.cases[case]
     model, _ = _saved(acts, case)
     line, = (s["resolved"] for s in model["sections"] if s["field"]["id"] == ccr.P + "schedule-d.line-9")
-    if case == "one_wage":
+    if case != "late_member_unclosed":  # nothing was sold, so the list needs no answer
+        expected = ["no"] if case == "one_wage" else []
         assert [f["value"] for a in acts if (f := a["payload"].get("finding"))
-                and f["fact_id"].startswith(CLOSURE + "|")] == ["no"]
-        assert (line["disposition"], line["value"]) == ("closure_backed_zero", 0)
+                and f["fact_id"].startswith(CLOSURE + "|")] == expected
+        assert (line["disposition"], line["value"]) == ("computed_zero", 0)
         assert not line.get("questionRefs")
     else:
         assert line["disposition"] == "blocked"

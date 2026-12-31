@@ -19,6 +19,13 @@ pytestmark = pytest.mark.live
 
 # Reversing one of these changes the return through a listed assumption about the same thing.
 SAID_BY = {
+    # Nothing was sold, and there was no other capital gain or loss.
+    **dict.fromkeys((
+        "exception1.no-capital-losses", "exception1.no-qof-deferral", "exception1.no-boxes-2b-2c-2d",
+        "f1099b.noncovered-sold.source-closure", "f1099b.code-b-sold.source-closure", "f8949.no1099b-sold.source-closure",
+        "schedule-d-boundary.no-form8949-sources", "schedule-d-boundary.no-lines-18-19-sources",
+        "schedule-d-boundary.no-other-schedule-d-sources",
+    ), "exception1.only-box2a-capital-gains"),
     "income-exclusions.no-form-2555": "ctc.sch8812.no-form-2555-line45-or-line50-amount",
     "income-exclusions.no-form-4563": "ctc.form-4563-filed",
     "income-exclusions.no-excluded-puerto-rico-income": "ctc.puerto-rico-income-excluded",

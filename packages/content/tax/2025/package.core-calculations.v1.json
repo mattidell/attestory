@@ -638,10 +638,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule-d-required.conclusion-binding",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.schedule-d.line-1b",
       "version": "v4"
     },
@@ -7764,12 +7760,6 @@
       "id": "tax.us.2025.schedule-d-boundary.vocabulary",
       "role": "fact-type-bundle",
       "schema": "bundle.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.schedule-d-required.conclusion-binding",
-      "role": "checked-conclusion-binding",
-      "schema": "checked-conclusion-binding.v1",
       "version": "v1"
     },
     {
@@ -16225,9 +16215,69 @@
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.said-basis-not-reported",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.said-wrong-basis",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.said-without-1099-b",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.said-form-8949",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.said-loss",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.said-other-gain",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.capital-gains.said-deferred",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.capital-gains.said-box-2b-2c-2d",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.on-record",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.none",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "4d75843ca4d6e94d7556f82f53c88daa0486b8ca0479f84a3ff8edac43ed4425",
+  "package_checksum": "a72a9a666618540114779514a7acc11e24b30f72859c3a4d3eb7b0afd103fb18",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

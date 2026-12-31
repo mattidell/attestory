@@ -102,9 +102,9 @@ def test_an_unanswered_family_is_saved_as_an_assumption(tmp_path: Path, set_firs
         (INT, f"demo.pc.{INT}.g0"),
     ]
     line = next(s for s in recorded.view["sections"]
-                if s["field"]["binds_symbol"] == "tax.us.2025.schedule-d.line-2")
-    assert [row["family"] for row in line["resolved"]["assumedClosures"]] == [GROUPED]
-    assert line["resolved"]["assumedClosures"][0]["question"]
+                if s["field"]["id"] == "tax.us.2025.form1040.line-2b")
+    [assumed] = [row for row in line["resolved"]["assumedClosures"] if row["family"] == INT]
+    assert assumed["question"]
     assert not line["resolved"].get("reasons")
     line["resolved"]["assumedClosures"] = []
     with pytest.raises(PresentationModelError, match="assumedClosures"):

@@ -10,15 +10,12 @@
   },
   "publishes": "tax.us.2025.schedule-d.line-1b",
   "requires": [
-    "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal",
-    "tax.us.2025.f1099b.covered-w-st-basis-subtotal",
-    "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal",
-    "tax.us.2025.f1099b.code-b-st-gain",
-    "tax.us.2025.f1099b.covered-w-st-txn.admission-check"
+    "tax.us.2025.sales.none"
   ],
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.sales.none",
       "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal",
       "tax.us.2025.f1099b.covered-w-st-basis-subtotal",
       "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal",
@@ -33,37 +30,95 @@
   ],
   "pins": [],
   "when": {
-    "op": "require_closed",
-    "source_set": "tax.us.2025.f1099b.covered-w-st"
-  },
-  "value": {
-    "op": "add",
+    "op": "any",
     "args": [
       {
-        "op": "add",
-        "args": [
-          {
-            "op": "subtract",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal"
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099b.covered-w-st-basis-subtotal"
-            }
-          },
-          {
-            "op": "ref",
-            "name": "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal"
-          }
-        ]
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.sales.none"
+        },
+        "right": 1
       },
       {
-        "op": "ref",
-        "name": "tax.us.2025.f1099b.code-b-st-gain"
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.covered-w-st-basis-subtotal"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.code-b-st-gain"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.covered-w-st-txn.admission-check"
+              }
+            ]
+          },
+          {
+            "op": "require_closed",
+            "source_set": "tax.us.2025.f1099b.covered-w-st"
+          }
+        ]
       }
     ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.sales.none"
+      },
+      "right": 1
+    },
+    "then": 0,
+    "else": {
+      "op": "add",
+      "args": [
+        {
+          "op": "add",
+          "args": [
+            {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.covered-w-st-basis-subtotal"
+              }
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal"
+            }
+          ]
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.f1099b.code-b-st-gain"
+        }
+      ]
+    }
   },
   "accounts_for": [
     {
@@ -72,13 +127,7 @@
         "id": "tax.us.2025.f1099b.covered-w-st",
         "version": "v2"
       }
-    },
-    {
-      "relationship": "reads_subtotal",
-      "family": {
-        "id": "tax.us.2025.f1099b.covered-w-st",
-        "version": "v2"
-      }
     }
-  ]
+  ],
+  "notes": " $0 when nothing was sold."
 }

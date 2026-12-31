@@ -228,13 +228,12 @@ def test_open_family_is_needed_for_either_absence_answer(answer: str) -> None:
     assert _questions(saved) == {K_QUESTION}
 
 
-def test_sale_subtotal_names_the_closure_linked_on_schedule_d_line3() -> None:
+def test_sale_subtotal_names_its_closure_and_line3_asks_first_whether_anything_was_sold() -> None:
     family = P + "f8949.no1099b-st"
     rule = P + "rule.f8949-no1099b-st-proceeds-subtotal"
-    question = P + "f8949.no1099b-sold.source-closure"
     saved = _saved(CORE, EMPTY)
     assert _missing(saved, rule) == [family + ".member-validation", family]
-    assert _questions(saved, "line-3-h") == {question}
+    assert _questions(saved, "line-3-h") == {P + "exception1.only-box2a-capital-gains"}
 
 
 @pytest.mark.parametrize("state", ["unresolved", "unresolved-open"])

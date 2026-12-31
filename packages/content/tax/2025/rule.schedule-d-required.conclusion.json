@@ -2,17 +2,20 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.exception1.only-box2a-capital-gains",
-      "tax.us.2025.exception1.no-capital-losses",
-      "tax.us.2025.exception1.no-qof-deferral",
-      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+      "tax.us.2025.sales.none",
+      "tax.us.2025.capital-gains.said-deferred",
+      "tax.us.2025.capital-gains.said-box-2b-2c-2d"
     ]
   },
   "id": "tax.us.2025.rule.schedule-d-required.conclusion",
-  "notes": "ADR-0050 Decision 1: checked Schedule-D-required conclusion over Exception-1 components C1-C4. All present and yes -> no; all present and any no -> yes; any missing -> blocked(DEPENDENCY_ABSENT) naming every missing component via conditional_dependency_set.",
+  "notes": "Whether Schedule D is needed. With nothing sold it is not, unless a capital gain distribution in box 2a comes with an amount in box 2b, 2c or 2d, or is put off through a qualified opportunity fund. Those two are read only when box 2a shows something. A sale on record, or anything the person said that points to a gain, a loss or a sale, means it is needed.",
   "pins": [],
   "publishes": "tax.us.2025.schedule-d-required.conclusion",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.sales.none",
+    "tax.us.2025.capital-gains.said-deferred",
+    "tax.us.2025.capital-gains.said-box-2b-2c-2d"
+  ],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -21,100 +24,125 @@
     "tax_year": 2025
   },
   "value": {
-    "else": "yes",
     "op": "choose",
-    "then": "no",
     "when": {
+      "op": "any",
       "args": [
         {
+          "op": "compare",
           "cmp": "eq",
           "left": {
-            "name": "tax.us.2025.exception1.only-box2a-capital-gains",
-            "op": "ref"
+            "op": "ref",
+            "name": "tax.us.2025.sales.none"
           },
-          "op": "categorical_compare",
-          "right": {
-            "fact_type": {
-              "id": "tax.us.2025.exception1.only-box2a-capital-gains",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          }
+          "right": 0
         },
         {
+          "op": "compare",
           "cmp": "eq",
           "left": {
-            "name": "tax.us.2025.exception1.no-capital-losses",
-            "op": "ref"
+            "op": "ref",
+            "name": "tax.us.2025.capital-gains.said-deferred"
           },
-          "op": "categorical_compare",
-          "right": {
-            "fact_type": {
-              "id": "tax.us.2025.exception1.no-capital-losses",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          }
+          "right": 1
         },
         {
+          "op": "compare",
           "cmp": "eq",
           "left": {
-            "name": "tax.us.2025.exception1.no-qof-deferral",
-            "op": "ref"
+            "op": "ref",
+            "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
           },
-          "op": "categorical_compare",
-          "right": {
-            "fact_type": {
-              "id": "tax.us.2025.exception1.no-qof-deferral",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          }
-        },
-        {
-          "cmp": "eq",
-          "left": {
-            "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
-            "op": "ref"
-          },
-          "op": "categorical_compare",
-          "right": {
-            "fact_type": {
-              "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          }
+          "right": 1
         }
-      ],
-      "op": "all"
+      ]
+    },
+    "then": "yes",
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.dividends.2a-subtotal"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.dividends.2a-subtotal"
+            },
+            "right": 0
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.exception1.no-qof-deferral"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.exception1.no-qof-deferral"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.exception1.no-qof-deferral",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
+        },
+        "then": "no",
+        "else": "yes"
+      },
+      "else": "no"
     }
   },
   "version": "v1",
-  "when": {
-    "condition": true,
-    "members": [
-      {
-        "name": "tax.us.2025.exception1.only-box2a-capital-gains",
-        "op": "ref"
-      },
-      {
-        "name": "tax.us.2025.exception1.no-capital-losses",
-        "op": "ref"
-      },
-      {
-        "name": "tax.us.2025.exception1.no-qof-deferral",
-        "op": "ref"
-      },
-      {
-        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
-        "op": "ref"
-      }
-    ],
-    "op": "conditional_dependency_set"
-  }
+  "when": true
 }

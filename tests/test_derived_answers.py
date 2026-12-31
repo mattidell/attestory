@@ -42,6 +42,7 @@ EXC = (
 M1 = "Did you receive a Form 1098"
 FTC = "Do you want to claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit"
 EXC_Q = "box 2b, 2c or 2d"
+SOLD_Q = "you had no capital gains or losses in 2025 other than"
 LINE12E = P + "deductions.line-12e"
 LINE8A = P + "schedule-a.line8a"
 CREDIT = P + "schedule3.line1-direct-ftc"
@@ -99,6 +100,8 @@ def _acts(kind: str) -> list[dict[str, object]]:
         return miq.drop(_return(), *EXC)
     if kind == "exc-box2a":
         return miq.drop(ccr._record_members(_return(), P + "f1099div.2a", [40.0], tag="b2a"), *EXC)
+    if kind == "exc-box2a-only":
+        return miq.drop(ccr._record_members(_return(), P + "f1099div.2a", [40.0], tag="b2a"), *EXC[1:])
     raise KeyError(kind)
 
 
@@ -226,6 +229,11 @@ def test_foreign_tax_above_the_limit_waits_on_the_choice() -> None:
         assert (row["code"], row["missing"]) == ("DEPENDENCY_INVALID", [ELECTION])
 
 
-def test_exception_1_still_asks() -> None:
-    for kind, fragment in (("exc-silent", EXC_Q), ("exc-box2a", EXC_Q)):
-        assert _asks(go(kind), fragment), kind
+def test_exception_1_asks_first_whether_anything_was_sold() -> None:
+    for kind in ("exc-silent", "exc-box2a"):
+        assert _asks(go(kind), SOLD_Q), kind
+        assert _asks(go(kind), EXC_Q) == [], kind
+
+
+def test_exception_1_asks_about_boxes_2b_to_2d_beside_box_2a() -> None:
+    assert _asks(go("exc-box2a-only"), EXC_Q)

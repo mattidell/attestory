@@ -1564,7 +1564,7 @@ class PresentationGoldenT4(unittest.TestCase):
             ("line-8b-h", "demo.sdw.t1.close.tax-us-2025-f1099b-covered-w-lt"),
         ):
             resolved = sections[line_id]["resolved"]
-            self.assertEqual(resolved["disposition"], "closure_backed_zero", resolved)
+            self.assertEqual(resolved["disposition"], "computed_zero", resolved)
             self.assertEqual(resolved["value"], 0, resolved)
             pin_ids = {p["id"] for p in resolved["act"]["finding"]["pins"]}
             self.assertTrue(

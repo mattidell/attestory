@@ -10,7 +10,7 @@ import copy
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, cast
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
@@ -31,7 +31,7 @@ NEW = {
     LINE_9: "Your total income: lines 1a, 2b, 3b, 4b, 6b, 7, and 8 added together.",
     LINE_13A + ":blocked": "Your qualified business income deduction has no value yet. It is waiting for an answer about business, rental, partnership or farm income, about box 5 of your Forms 1099-DIV, about a loss of that kind left over from 2024, or about your income.",
     LINE_13A + ":guard": "This line isn't worked out for business, farm, rental, partnership, S corporation, estate or trust income, and you said you have some.",
-    LINE_1A_H: "You said you have no short-term sales reported directly on Schedule D, so line 1a, column (h), is zero.",
+    LINE_1A_H: "Schedule D line 1a, column (h), is zero because nothing of this kind was sold, or because your short-term proceeds equal your basis.",
     LINE_7: "Schedule D line 7 is zero because lines 1a, 1b, 2, 3, and 6 add to zero.",
 }
 
@@ -104,10 +104,10 @@ def _drop(acts: list[dict[str, object]], fact_type: str) -> list[dict[str, objec
 
 
 def test_wages_schedule_d_and_closed_empty_show_the_sentences() -> None:
-    """Wages-only, the closed-empty Schedule D lines, and Schedule D line 7.
+    """Wages-only, and the Schedule D lines when nothing was sold.
 
     The wages return has no capital-sale statements. Schedule D still
-    publishes: line 1a is a closed-empty zero and line 7 is a computed zero.
+    publishes: lines 1a and 7 are zero because nothing was sold.
     """
     new = _run(ccr.base_return(), "demo.le.t1.wages")
     income = _one(new, LINE_9)
@@ -115,7 +115,7 @@ def test_wages_schedule_d_and_closed_empty_show_the_sentences() -> None:
     assert income["value"] == 50000
     assert income["explain"] == NEW[LINE_9]
     empty = _one(new, LINE_1A_H)
-    assert empty["disposition"] == "closure_backed_zero"
+    assert empty["disposition"] == "computed_zero"
     assert empty["value"] == 0
     assert empty["explain"] == NEW[LINE_1A_H]
     line7 = _one(new, LINE_7)
@@ -243,14 +243,18 @@ def test_open_wage_record_shows_the_blocked_sentence() -> None:
 
 
 def test_open_covered_sales_show_the_blocked_sentences() -> None:
-    """Removing the covered short-term sales closure blocks the lines that read it.
+    """Removing the covered short-term sales closure blocks the lines that read it,
+    unless the person says nothing was sold.
 
     Since core v110 a sale is one object; its closure stands where the proceeds
     closure stood."""
-    model = _present(
-        _drop(ccr.base_return(), "tax.us.2025.f1099b.covered-st.source-closure"),
-        "open-sales",
-    )
+    acts = _drop(ccr.base_return(), "tax.us.2025.f1099b.covered-st.source-closure")
+    assert _one(_present(acts, "open-sales-none"), LINE_16)["disposition"] == "published_value"
+    for act in acts:
+        finding = cast(dict[str, Any], act["payload"]).get("finding", {})
+        if str(finding.get("fact_id", "")).startswith("tax.us.2025.exception1.only-box2a-capital-gains|"):
+            finding["value"] = "no"
+    model = _present(acts, "open-sales")
     tax = _one(model, LINE_16)
     assert tax["disposition"] == "blocked"
     assert tax["explain"] == BLOCKED_16

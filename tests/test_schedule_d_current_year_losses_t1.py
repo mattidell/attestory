@@ -528,7 +528,7 @@ class FamilyClosureUnclosed(unittest.TestCase):
         # Line 1a requires the ST object family closed (require_closed) — blocked
         self.assertEqual(rows[SD_LINE1A]["disposition"], "blocked")
         self.assertEqual(rows[SD_LINE1A]["code"], "DEPENDENCY_ABSENT")
-        self.assertIn("tax.us.2025.f1099b.covered-st", rows[SD_LINE1A].get("missing", []))
+        self.assertIn("tax.us.2025.f1099b.covered-st.closure-check", rows[SD_LINE1A].get("missing", []))
         # Downstream selected preferential base cannot publish a numeric Schedule D amount
         self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "blocked")
 
