@@ -15,7 +15,7 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Form 1040 line 19 publishes zero through an honest closed-empty source family.",
+      "explain": "Your child tax credit and credit for other dependents are zero because you listed no child or other dependent.",
       "render": "0"
     },
     "computed_zero": {

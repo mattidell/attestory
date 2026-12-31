@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.form8863-american-opportunity-denied-before",
-  "question": "Was your American opportunity credit reduced or denied for any year after 2015? Do not count a math or clerical error. Answer no if you filed Form 8862 since then, the credit was allowed, and it has not been reduced or denied again.",
+  "question": "Was your American opportunity credit, or your spouse's if you file jointly, reduced or denied for any year after 2015? Do not count a math or clerical error. Answer no if the credit has been allowed again since, after Form 8862 or other documents showed you qualify, and has not been reduced or denied again.",
   "schema": "input-question.v1",
   "version": "v1"
 }

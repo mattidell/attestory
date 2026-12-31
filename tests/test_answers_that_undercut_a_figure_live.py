@@ -7,15 +7,15 @@ from typing import Any
 import pytest
 
 from tests.test_education_credits_live import _model as _college, _student
-from tests.test_investment_sales_live import GAIN, PRIOR, _run
+from tests.test_investment_sales_live import CORRECTED, GAIN, PRIOR, UNREPORTED, _run
 from tests.test_statements_that_matter_live import _line, _model
 
 pytestmark = pytest.mark.live
 
 CHILD, COLLEGE = "ctc.denied-before", "form8863.american-opportunity-denied-before"
 CHILD_CREDIT, REFUNDED = "form1040.line-19", "form1040.line-29"
-NEVER_DENIED = {CHILD: "Your child tax credit, additional child tax credit or credit for other dependents was never denied",
-                COLLEGE: "Your American opportunity credit was never denied"}
+NEVER_DENIED = {CHILD: "The child tax credit, additional child tax credit or credit for other dependents was never reduced or denied",
+                COLLEGE: "The American opportunity credit was never reduced or denied"}
 NO_TERRITORY = "income-exclusions.no-excluded-puerto-rico-income"
 
 
@@ -30,7 +30,7 @@ def test_a_credit_denied_before_is_held_and_form_8862_explained() -> None:
     for held, line in ((_model((CHILD, "yes"), child=True), CHILD_CREDIT),
                        (_college(60000, (_student(4000),), {COLLEGE: "yes"}), REFUNDED)):
         assert _line(held, line)["disposition"] == "blocked"
-        assert "Form 8862" in _said(_line(held, line)) and "10 years" in _said(_line(held, line))
+        assert "Form 8862" in _said(_line(held, line)) and "10 years after it" in _said(_line(held, line))
 
 
 def test_a_past_denial_matters_only_with_that_credit() -> None:
@@ -42,12 +42,34 @@ def test_a_past_denial_matters_only_with_that_credit() -> None:
     assert _line(_model((CHILD, "yes"), child=True, wages=260000), CHILD_CREDIT)["value"] == 0
 
 
+def test_a_past_denial_does_not_hold_a_credit_worth_nothing() -> None:
+    # A grown child, no tax to reduce and nothing paid back.
+    nothing = _college(10000, (), {CHILD: "yes"}, children=("2008-06-15",))
+    assert [_line(nothing, line)["value"] for line in (CHILD_CREDIT, "form1040.line-28", "form1040.line-24")] == [0, 0, 0]
+    # The American opportunity credit rounds to $0 at this income.
+    rounded = _college(89999, (_student(4000),), {COLLEGE: "yes"})
+    assert _line(rounded, REFUNDED)["value"] == _line(rounded, "schedule3.line-3")["value"] == 0
+
+
+def test_the_part_paid_back_is_held_too() -> None:
+    paid = _model(child=True, wages=20000)
+    assert _line(paid, "form1040.line-28")["value"] > 0
+    assert _line(_model((CHILD, "yes"), child=True, wages=20000), "form1040.line-28")["disposition"] == "blocked"
+
+
+def test_excluded_territory_income_counts_against_the_education_credits() -> None:
+    held = _line(_college(60000, (_student(4000),), {NO_TERRITORY: "no"}), REFUNDED)
+    assert held["disposition"] == "blocked" and "exclude income from Puerto Rico" in _said(held)
+
+
 @pytest.mark.parametrize("fact", ["qualified-tips", "qualified-overtime", "vehicle-loan-interest"])
 def test_excluded_territory_income_counts_against_the_newer_deductions(fact: str) -> None:
     amount = (f"schedule1a.{fact}", 3000)
     assert _line(_model(amount), "form1040.line-13b")["value"] == 3000
     held = _line(_model(amount, (NO_TERRITORY, "no")), "form1040.line-13b")
     assert held["disposition"] == "blocked" and "exclude income from Puerto Rico" in _said(held)
+    # Income alone has already used the deduction up, and more income can't bring it back.
+    assert _line(_model(amount, (NO_TERRITORY, "no"), wages=260000), "form1040.line-13b")["value"] == 0
 
 
 @pytest.mark.parametrize("kind", ["noncovered", "form8949", "form8949-code-b"])
@@ -58,3 +80,15 @@ def test_schedule_d_is_not_filled_in_over_a_sale_it_leaves_out(kind: str) -> Non
     assert "schedule-d" not in _run({**carried, **unhandled})["attached"]
     beside = _run(unhandled, ("f1099b.covered-lt", GAIN))
     assert "schedule-d" not in beside["attached"] and beside["form1040.line-7a"]["disposition"] == "blocked"
+
+
+def test_a_recorded_sale_either_broad_question_is_about_answers_for_it() -> None:
+    """A corrected basis is outside the first question and inside the second, and the sale is recorded."""
+    lines = _run({"schedule-d-boundary.form8949-in-class": "no", "schedule-d-boundary.form8949-code-b-in-class": "yes"},
+                 ("f1099b.code-b-lt", CORRECTED))
+    assert lines["form1040.line-7a"]["value"] == 1800 and {"schedule-d", "f8949"} <= lines["attached"]
+
+
+def test_form_8949_is_not_filled_in_over_a_sale_it_leaves_out() -> None:
+    lines = _run({"schedule-d-boundary.noncovered-in-class": "no"}, ("f8949.no1099b-lt", UNREPORTED))
+    assert not lines["attached"] & {"schedule-d", "f8949"}

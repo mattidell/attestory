@@ -1635,17 +1635,18 @@ Each item is its own reviewed change, and each gets a logic review.
      - Two pairs of questions about a child look alike and are *kept apart:* living with you, and living with
        you in the United States; and a Social Security number for each credit. One answer implies the other
        in one direction only.
-   - *No figure over an answer that undercuts it. Built.* Four places showed an amount though something the
+   - *No figure over an answer that undercuts it. Built.* Several places showed an amount though something the
      person said, or was never asked, could change it. Decided provisionally:
      - The child tax credit, the credit for other dependents and the American opportunity credit now each
-       state that the credit was never denied for an earlier year (26 USC 24(g) and 25A(b)(4)). An answer that
-       it was holds the credit and explains Form 8862 and the 2-year and 10-year bans. It is read only when
-       there is an amount to claim.
-     - The deductions for tips, overtime, car loan interest and people 65 or over shrink with income, and
-       excluded territory income counts in it (26 USC 224(b), 225(b), 163(h)(4) and 151(d)(5)). They wait when
-       some is excluded.
-     - An answer that a sale isn't of a kind this return handles, with none of that kind recorded, holds line
-       7a beside any other sale, and Schedule D is no longer filled in over it.
+       state that the credit was never reduced or denied for an earlier year, or has been allowed again since
+       (26 USC 24(g) and 25A(b)(4)). An answer that it was holds the credit and explains Form 8862 and the
+       bans, which run from the year of the claim. It is read only when an amount is left to use, against tax
+       or paid back.
+     - The education credits and the deductions for tips, overtime, car loan interest and people 65 or over
+       shrink with income, and excluded territory income counts in it (26 USC 25A(d)(3), 224(b), 225(b),
+       163(h)(4) and 151(d)(5)). They wait when some is excluded and an amount is left.
+     - An answer that a sale isn't of a kind this return handles holds line 7a, Schedule D and Form 8949 unless
+       a sale it could be about is recorded. Two of the three questions are about every Form 8949 sale.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2302,6 +2303,9 @@ Each item is its own reviewed change, and each gets a logic review.
 - **Step 6, answers that undercut a figure.** An assumption can only be reversed if it is stated. The denied
   credits were neither asked nor assumed, so nothing on the page could have led the person to them.
   - Gaps that could put a wrong amount in the tax come before statements that are only unneeded.
+  - A guard belongs where the amount is used, after every limit. Placed earlier, it held credits worth $0.
+  - *Planned:* one question for each sale instead of three overlapping ones about all of them, so that true
+    answers can't look contradictory.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

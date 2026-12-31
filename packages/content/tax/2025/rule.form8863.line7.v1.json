@@ -39,76 +39,22 @@
         ]
       },
       "then": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "gt",
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "multiply",
           "left": {
             "op": "ref",
             "name": "tax.us.2025.form8863.line1-american-opportunity"
           },
-          "right": 0
-        },
-        "then": {
-          "op": "choose",
-          "when": {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8863.american-opportunity-denied-before"
-                  }
-                ]
-              },
-              {
-                "op": "categorical_compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form8863.american-opportunity-denied-before"
-                },
-                "right": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.form8863.american-opportunity-denied-before",
-                    "version": "v1"
-                  },
-                  "value": "no"
-                }
-              }
-            ]
-          },
-          "then": {
-            "op": "round",
-            "mode": {
-              "op": "ref",
-              "name": "rounding.convention"
-            },
-            "value": {
-              "op": "multiply",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.line1-american-opportunity"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.form8863.income-share"
-              }
-            }
-          },
-          "else": {
-            "op": "block",
-            "code": "DEPENDENCY_INVALID",
-            "missing": [
-              "tax.us.2025.form8863.american-opportunity-denied-before"
-            ]
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.form8863.income-share"
           }
-        },
-        "else": 0
+        }
       },
       "else": 0
     },
@@ -124,5 +70,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8863, line 7: the American opportunity credit at this income. With a credit to claim, it waits when the person says this credit was denied for an earlier year: Form 8862 is then needed, or the credit is barred (26 USC 25A(b)(4))."
+  "notes": "Form 8863, line 7: the American opportunity credit at this income."
 }

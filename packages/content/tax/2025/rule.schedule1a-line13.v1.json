@@ -47,28 +47,352 @@
     "then": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
               {
-                "op": "ref",
-                "name": "tax.us.2025.deductions.no-income-excluded"
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "parameter",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  },
+                  "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+                },
+                "right": 0
+              },
+              {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "parameter",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          },
+                          "parameter_id": "tax.us.2025.parameter.schedule1a-spouse-counts-2025"
+                        },
+                        "right": 1
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "conditional_dependency_set",
+                            "condition": true,
+                            "members": [
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "categorical_compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                            },
+                            "right": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+                                "version": "v1"
+                              },
+                              "value": "yes"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
-          {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.deductions.no-income-excluded"
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "subtract",
+                        "left": {
+                          "op": "round",
+                          "mode": {
+                            "op": "ref",
+                            "name": "rounding.convention"
+                          },
+                          "value": {
+                            "op": "choose",
+                            "when": {
+                              "op": "compare",
+                              "cmp": "lt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.schedule1a.qualified-tips"
+                              },
+                              "right": {
+                                "op": "parameter",
+                                "key": {
+                                  "op": "ref",
+                                  "name": "filing_status"
+                                },
+                                "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+                              }
+                            },
+                            "then": {
+                              "op": "ref",
+                              "name": "tax.us.2025.schedule1a.qualified-tips"
+                            },
+                            "else": {
+                              "op": "parameter",
+                              "key": {
+                                "op": "ref",
+                                "name": "filing_status"
+                              },
+                              "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+                            }
+                          }
+                        },
+                        "right": {
+                          "op": "multiply",
+                          "left": {
+                            "op": "divide",
+                            "left": {
+                              "op": "max",
+                              "args": [
+                                {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.income.agi"
+                                  },
+                                  "right": {
+                                    "op": "parameter",
+                                    "key": {
+                                      "op": "ref",
+                                      "name": "filing_status"
+                                    },
+                                    "parameter_id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025"
+                                  }
+                                },
+                                0
+                              ]
+                            },
+                            "right": {
+                              "op": "parameter",
+                              "key": "income_step",
+                              "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                            },
+                            "rounding": "down",
+                            "min_decimal_places": 0
+                          },
+                          "right": {
+                            "op": "parameter",
+                            "key": "tips_overtime_per_step",
+                            "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                          }
+                        }
+                      },
+                      0
+                    ]
+                  },
+                  "right": 0
+                },
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.income.line1z-total-wages"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1a.qualified-tips"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.income.line1z-total-wages"
+                  }
+                },
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule1a.qualified-tips-confirmed"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "ne",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1a.qualified-tips-confirmed"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1a.qualified-tips"
+                  }
+                }
+              ]
             },
-            "right": 1
-          }
-        ]
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.schedule1a.qualified-tips-confirmed"
+              ]
+            },
+            "else": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule1a.qualified-tips"
+                        },
+                        "right": {
+                          "op": "parameter",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          },
+                          "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+                        }
+                      },
+                      "then": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule1a.qualified-tips"
+                      },
+                      "else": {
+                        "op": "parameter",
+                        "key": {
+                          "op": "ref",
+                          "name": "filing_status"
+                        },
+                        "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+                      }
+                    }
+                  },
+                  "right": {
+                    "op": "multiply",
+                    "left": {
+                      "op": "divide",
+                      "left": {
+                        "op": "max",
+                        "args": [
+                          {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.income.agi"
+                            },
+                            "right": {
+                              "op": "parameter",
+                              "key": {
+                                "op": "ref",
+                                "name": "filing_status"
+                              },
+                              "parameter_id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025"
+                            }
+                          },
+                          0
+                        ]
+                      },
+                      "right": {
+                        "op": "parameter",
+                        "key": "income_step",
+                        "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                      },
+                      "rounding": "down",
+                      "min_decimal_places": 0
+                    },
+                    "right": {
+                      "op": "parameter",
+                      "key": "tips_overtime_per_step",
+                      "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                    }
+                  }
+                },
+                0
+              ]
+            }
+          },
+          "else": 0
+        },
+        "right": 0
       },
       "then": {
         "op": "choose",
@@ -76,102 +400,23 @@
           "op": "all",
           "args": [
             {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
-                "op": "parameter",
-                "key": {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
                   "op": "ref",
-                  "name": "filing_status"
-                },
-                "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
-              },
-              "right": 0
-            },
-            {
-              "op": "any",
-              "args": [
-                {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "conditional_dependency_set",
-                      "condition": true,
-                      "members": [
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
-                        }
-                      ]
-                    },
-                    {
-                      "op": "categorical_compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
-                      },
-                      "right": {
-                        "op": "category_literal",
-                        "fact_type": {
-                          "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
-                          "version": "v1"
-                        },
-                        "value": "yes"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "parameter",
-                        "key": {
-                          "op": "ref",
-                          "name": "filing_status"
-                        },
-                        "parameter_id": "tax.us.2025.parameter.schedule1a-spouse-counts-2025"
-                      },
-                      "right": 1
-                    },
-                    {
-                      "op": "all",
-                      "args": [
-                        {
-                          "op": "conditional_dependency_set",
-                          "condition": true,
-                          "members": [
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
-                            }
-                          ]
-                        },
-                        {
-                          "op": "categorical_compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
-                          },
-                          "right": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
-                              "version": "v1"
-                            },
-                            "value": "yes"
-                          }
-                        }
-                      ]
-                    }
-                  ]
+                  "name": "tax.us.2025.deductions.no-income-excluded"
                 }
               ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.deductions.no-income-excluded"
+              },
+              "right": 1
             }
           ]
         },
@@ -184,26 +429,144 @@
                 "op": "compare",
                 "cmp": "gt",
                 "left": {
-                  "op": "max",
-                  "args": [
-                    {
-                      "op": "subtract",
-                      "left": {
-                        "op": "round",
-                        "mode": {
+                  "op": "parameter",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  },
+                  "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+                },
+                "right": 0
+              },
+              {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
                           "op": "ref",
-                          "name": "rounding.convention"
+                          "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
                         },
-                        "value": {
-                          "op": "choose",
-                          "when": {
-                            "op": "compare",
-                            "cmp": "lt",
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "parameter",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          },
+                          "parameter_id": "tax.us.2025.parameter.schedule1a-spouse-counts-2025"
+                        },
+                        "right": 1
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "conditional_dependency_set",
+                            "condition": true,
+                            "members": [
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "categorical_compare",
+                            "cmp": "eq",
                             "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
+                            },
+                            "right": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+                                "version": "v1"
+                              },
+                              "value": "yes"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "subtract",
+                        "left": {
+                          "op": "round",
+                          "mode": {
+                            "op": "ref",
+                            "name": "rounding.convention"
+                          },
+                          "value": {
+                            "op": "choose",
+                            "when": {
+                              "op": "compare",
+                              "cmp": "lt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.schedule1a.qualified-tips"
+                              },
+                              "right": {
+                                "op": "parameter",
+                                "key": {
+                                  "op": "ref",
+                                  "name": "filing_status"
+                                },
+                                "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+                              }
+                            },
+                            "then": {
                               "op": "ref",
                               "name": "tax.us.2025.schedule1a.qualified-tips"
                             },
-                            "right": {
+                            "else": {
                               "op": "parameter",
                               "key": {
                                 "op": "ref",
@@ -211,140 +574,140 @@
                               },
                               "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
                             }
-                          },
-                          "then": {
-                            "op": "ref",
-                            "name": "tax.us.2025.schedule1a.qualified-tips"
-                          },
-                          "else": {
-                            "op": "parameter",
-                            "key": {
-                              "op": "ref",
-                              "name": "filing_status"
-                            },
-                            "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
                           }
-                        }
-                      },
-                      "right": {
-                        "op": "multiply",
-                        "left": {
-                          "op": "divide",
+                        },
+                        "right": {
+                          "op": "multiply",
                           "left": {
-                            "op": "max",
-                            "args": [
-                              {
-                                "op": "subtract",
-                                "left": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.income.agi"
-                                },
-                                "right": {
-                                  "op": "parameter",
-                                  "key": {
+                            "op": "divide",
+                            "left": {
+                              "op": "max",
+                              "args": [
+                                {
+                                  "op": "subtract",
+                                  "left": {
                                     "op": "ref",
-                                    "name": "filing_status"
+                                    "name": "tax.us.2025.income.agi"
                                   },
-                                  "parameter_id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025"
-                                }
-                              },
-                              0
-                            ]
+                                  "right": {
+                                    "op": "parameter",
+                                    "key": {
+                                      "op": "ref",
+                                      "name": "filing_status"
+                                    },
+                                    "parameter_id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025"
+                                  }
+                                },
+                                0
+                              ]
+                            },
+                            "right": {
+                              "op": "parameter",
+                              "key": "income_step",
+                              "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                            },
+                            "rounding": "down",
+                            "min_decimal_places": 0
                           },
                           "right": {
                             "op": "parameter",
-                            "key": "income_step",
+                            "key": "tips_overtime_per_step",
                             "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
-                          },
-                          "rounding": "down",
-                          "min_decimal_places": 0
-                        },
-                        "right": {
-                          "op": "parameter",
-                          "key": "tips_overtime_per_step",
-                          "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                          }
                         }
-                      }
-                    },
-                    0
+                      },
+                      0
+                    ]
+                  },
+                  "right": 0
+                },
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.income.line1z-total-wages"
+                    }
                   ]
                 },
-                "right": 0
-              },
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1a.qualified-tips"
+                  },
+                  "right": {
                     "op": "ref",
                     "name": "tax.us.2025.income.line1z-total-wages"
                   }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule1a.qualified-tips"
                 },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.income.line1z-total-wages"
-                }
-              },
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule1a.qualified-tips-confirmed"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "ne",
+                  "left": {
                     "op": "ref",
                     "name": "tax.us.2025.schedule1a.qualified-tips-confirmed"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "ne",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule1a.qualified-tips-confirmed"
-                },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.schedule1a.qualified-tips"
-                }
-              }
-            ]
-          },
-          "then": {
-            "op": "block",
-            "code": "DEPENDENCY_ABSENT",
-            "missing": [
-              "tax.us.2025.schedule1a.qualified-tips-confirmed"
-            ]
-          },
-          "else": {
-            "op": "max",
-            "args": [
-              {
-                "op": "subtract",
-                "left": {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
                   },
-                  "value": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "lt",
-                      "left": {
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule1a.qualified-tips"
+                  }
+                }
+              ]
+            },
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.schedule1a.qualified-tips-confirmed"
+              ]
+            },
+            "else": {
+              "op": "max",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
+                      "op": "choose",
+                      "when": {
+                        "op": "compare",
+                        "cmp": "lt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule1a.qualified-tips"
+                        },
+                        "right": {
+                          "op": "parameter",
+                          "key": {
+                            "op": "ref",
+                            "name": "filing_status"
+                          },
+                          "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
+                        }
+                      },
+                      "then": {
                         "op": "ref",
                         "name": "tax.us.2025.schedule1a.qualified-tips"
                       },
-                      "right": {
+                      "else": {
                         "op": "parameter",
                         "key": {
                           "op": "ref",
@@ -352,64 +715,53 @@
                         },
                         "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
                       }
-                    },
-                    "then": {
-                      "op": "ref",
-                      "name": "tax.us.2025.schedule1a.qualified-tips"
-                    },
-                    "else": {
-                      "op": "parameter",
-                      "key": {
-                        "op": "ref",
-                        "name": "filing_status"
-                      },
-                      "parameter_id": "tax.us.2025.parameter.schedule1a-tips-limit-2025"
                     }
-                  }
-                },
-                "right": {
-                  "op": "multiply",
-                  "left": {
-                    "op": "divide",
+                  },
+                  "right": {
+                    "op": "multiply",
                     "left": {
-                      "op": "max",
-                      "args": [
-                        {
-                          "op": "subtract",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.income.agi"
-                          },
-                          "right": {
-                            "op": "parameter",
-                            "key": {
+                      "op": "divide",
+                      "left": {
+                        "op": "max",
+                        "args": [
+                          {
+                            "op": "subtract",
+                            "left": {
                               "op": "ref",
-                              "name": "filing_status"
+                              "name": "tax.us.2025.income.agi"
                             },
-                            "parameter_id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025"
-                          }
-                        },
-                        0
-                      ]
+                            "right": {
+                              "op": "parameter",
+                              "key": {
+                                "op": "ref",
+                                "name": "filing_status"
+                              },
+                              "parameter_id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025"
+                            }
+                          },
+                          0
+                        ]
+                      },
+                      "right": {
+                        "op": "parameter",
+                        "key": "income_step",
+                        "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                      },
+                      "rounding": "down",
+                      "min_decimal_places": 0
                     },
                     "right": {
                       "op": "parameter",
-                      "key": "income_step",
+                      "key": "tips_overtime_per_step",
                       "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
-                    },
-                    "rounding": "down",
-                    "min_decimal_places": 0
-                  },
-                  "right": {
-                    "op": "parameter",
-                    "key": "tips_overtime_per_step",
-                    "parameter_id": "tax.us.2025.parameter.schedule1a-reductions-2025"
+                    }
                   }
-                }
-              },
-              0
-            ]
-          }
+                },
+                0
+              ]
+            }
+          },
+          "else": 0
         },
         "else": 0
       },

@@ -37,60 +37,138 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.sch8812.part-ii-b-needed"
-      },
-      "right": 1
+      "op": "all",
+      "args": [
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-26"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.line-17"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.line-26"
+          },
+          "right": 0
+        }
+      ]
     },
     "then": {
       "op": "choose",
       "when": {
-        "op": "compare",
-        "cmp": "lte",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.ctc.sch8812.line-17"
-        },
-        "right": {
-          "op": "ref",
-          "name": "tax.us.2025.ctc.sch8812.line-26"
-        }
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.denied-before"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.denied-before"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.ctc.denied-before",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
       },
       "then": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.sch8812.line-17"
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.part-ii-b-needed"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-17"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-26"
+            }
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.line-17"
+          },
+          "else": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.line-26"
+          }
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-17"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-20"
+            }
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.line-17"
+          },
+          "else": {
+            "op": "ref",
+            "name": "tax.us.2025.ctc.sch8812.line-20"
+          }
+        }
       },
       "else": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.sch8812.line-26"
+        "op": "block",
+        "code": "DEPENDENCY_INVALID",
+        "missing": [
+          "tax.us.2025.ctc.denied-before"
+        ]
       }
     },
-    "else": {
-      "op": "choose",
-      "when": {
-        "op": "compare",
-        "cmp": "lte",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.ctc.sch8812.line-17"
-        },
-        "right": {
-          "op": "ref",
-          "name": "tax.us.2025.ctc.sch8812.line-20"
-        }
-      },
-      "then": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.sch8812.line-17"
-      },
-      "else": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.sch8812.line-20"
-      }
-    }
+    "else": 0
   },
   "publishes": "tax.us.2025.ctc.form1040-line28",
   "blocked": {
@@ -107,5 +185,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Line 27 (the additional child tax credit, Form 1040 line 28): the smaller of line 17 and line 20, or, when Part II-B is read (three or more children and line 20 below line 17), the smaller of line 17 and line 26."
+  "notes": "Line 27 (the additional child tax credit, Form 1040 line 28): the smaller of line 17 and line 20, or, when Part II-B is read (three or more children and line 20 below line 17), the smaller of line 17 and line 26. When some of it is paid back, it waits if the person says the credit was reduced or denied for an earlier year: more has then to be shown, on Form 8862, or the credit is barred (26 USC 24(g))."
 }

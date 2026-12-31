@@ -126,7 +126,35 @@
               }
             ]
           },
-          "then": 1,
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.deductions.no-income-excluded"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.deductions.no-income-excluded"
+                  },
+                  "right": 1
+                }
+              ]
+            },
+            "then": 1,
+            "else": 0
+          },
           "else": 0
         },
         "else": {
@@ -351,5 +379,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when income allows a credit, something was paid for a listed student, and nobody claims the person who files, or their spouse on a joint return, as a dependent. The last is the answer that decides the student loan interest deduction. Nothing else about a student is read until this is settled. With no student listed and a claimed child of 18 to 23, that everyone in college is listed is asked, not assumed. So it is when an answer suggests that the person who files or their spouse was in college."
+  "notes": "1 when income allows a credit, something was paid for a listed student, and nobody claims the person who files, or their spouse on a joint return, as a dependent. The last is the answer that decides the student loan interest deduction. Nothing else about a student is read until this is settled. With no student listed and a claimed child of 18 to 23, that everyone in college is listed is asked, not assumed. So it is when an answer suggests that the person who files or their spouse was in college. Excluded territory income counts in the income that reduces the credit (26 USC 25A(d)(3)), so it waits when some is excluded."
 }

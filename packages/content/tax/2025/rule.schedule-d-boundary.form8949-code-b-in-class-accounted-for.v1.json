@@ -10,8 +10,14 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused",
+    "tax.us.2025.f1099b.covered-w-st-count",
+    "tax.us.2025.f1099b.covered-w-lt-count",
+    "tax.us.2025.f1099b.noncovered-st-count",
+    "tax.us.2025.f1099b.noncovered-lt-count",
     "tax.us.2025.f1099b.code-b-st-count",
-    "tax.us.2025.f1099b.code-b-lt-count"
+    "tax.us.2025.f1099b.code-b-lt-count",
+    "tax.us.2025.f8949.no1099b-st-count",
+    "tax.us.2025.f8949.no1099b-lt-count"
   ],
   "pins": [],
   "when": true,
@@ -34,6 +40,42 @@
           "cmp": "eq",
           "left": {
             "op": "ref",
+            "name": "tax.us.2025.f1099b.covered-w-st-count"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099b.covered-w-lt-count"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099b.noncovered-st-count"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099b.noncovered-lt-count"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
             "name": "tax.us.2025.f1099b.code-b-st-count"
           },
           "right": 0
@@ -44,6 +86,24 @@
           "left": {
             "op": "ref",
             "name": "tax.us.2025.f1099b.code-b-lt-count"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f8949.no1099b-st-count"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f8949.no1099b-lt-count"
           },
           "right": 0
         }
@@ -71,10 +131,16 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused",
+      "tax.us.2025.f1099b.covered-w-st-count",
+      "tax.us.2025.f1099b.covered-w-lt-count",
+      "tax.us.2025.f1099b.noncovered-st-count",
+      "tax.us.2025.f1099b.noncovered-lt-count",
       "tax.us.2025.f1099b.code-b-st-count",
-      "tax.us.2025.f1099b.code-b-lt-count"
+      "tax.us.2025.f1099b.code-b-lt-count",
+      "tax.us.2025.f8949.no1099b-st-count",
+      "tax.us.2025.f8949.no1099b-lt-count"
     ]
   },
   "citations": [],
-  "notes": "\"yes\" unless the person said a sale is not of a kind this return handles and no sale of that kind is recorded."
+  "notes": "\"yes\" unless the person said a sale is not of a kind this return handles and no sale it could be about is recorded. Two of the three questions are about every sale on Form 8949."
 }

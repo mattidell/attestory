@@ -7,5 +7,5 @@
     "version": "v1"
   },
   "value": "yes",
-  "explanation": "You said your American opportunity credit was denied for an earlier year. If that is wrong, change your answer. If it is right, you generally have to attach Form 8862 to claim it again, and you can't claim it for 2 years after a final finding that you recklessly or intentionally disregarded the rules, or for 10 years after a finding of fraud. This calculation does not cover either case."
+  "explanation": "You said the American opportunity credit was reduced or denied for an earlier year. If that is wrong, change your answer. If it is right, you generally have to attach Form 8862 to claim it again. If the final finding was that the claim recklessly or intentionally disregarded the rules, the credit is barred for the 2 years after the year of that claim, and for 10 years after it if the finding was fraud. This calculation does not cover either case."
 }

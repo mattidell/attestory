@@ -4597,7 +4597,7 @@
         "version": "v1"
       },
       "mode": "optional_default",
-      "posture_scope": "child-and-earned-income-credits",
+      "posture_scope": "children-and-dependents",
       "symbol": "tax.us.2025.form8863.american-opportunity-denied-before"
     }
   ],
@@ -16501,7 +16501,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "525b57d8bee91e8ec83769e5580a27b2294410b5579920a3986a8d3f8081f158",
+  "package_checksum": "79a56c991f11aa3668dd337125fb78bf0ea2621d16a80fda1e3592e9d73ad6e1",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
