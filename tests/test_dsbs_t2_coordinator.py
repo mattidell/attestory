@@ -286,6 +286,7 @@ class Line3a3bAndLine9Values(unittest.TestCase):
                 InputFinding("tax.us.2025.f1099div.boxes-on-forms", 1, "demo.boxes-on-forms", "input"),
                 InputFinding("tax.us.2025.form8814.no-child-income-on-this-return", "yes", "demo.no-child-income", "input"),
                 InputFinding("tax.us.2025.f1099div.box1b-within-box1a", 1, "demo.box1b-within-box1a", "input"),
+                InputFinding("tax.us.2025.income.nothing-to-divide", 1, "demo.nothing-to-divide", "input"),
                 # Line 9's other lines are zero, so its value is line 3b alone.
                 *(
                     InputFinding(symbol, "0", f"demo.zero.{index}", "input")

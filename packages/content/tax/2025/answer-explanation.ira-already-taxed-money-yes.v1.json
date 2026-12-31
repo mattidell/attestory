@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.ira-already-taxed-money-yes",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.ira.already-taxed-money",
+    "version": "v1"
+  },
+  "value": "yes",
+  "explanation": "You said some of the money in your IRAs was already taxed. If that is wrong, change your answer. If it is right, part of what you took out is not taxed again. Form 8606 works out how much, and this calculation does not cover it."
+}

@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from tests.helpers.separate_return import nothing_divided
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return, _wages
 
@@ -34,6 +35,7 @@ def _run(
     _wages(r, wages, 1000)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
+    nothing_divided(r, status)
     r.answer("birth-date.taxpayer", "1985-06-15")
     for name, facts in (("Child", child), ("Second Child", second)):
         if facts is None:

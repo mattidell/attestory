@@ -1,0 +1,58 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ira.money-taken-out"
+    ]
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.ira.already-taxed-money-resolved",
+  "pins": [],
+  "publishes": "tax.us.2025.ira.already-taxed-money-resolved",
+  "requires": [
+    "tax.us.2025.ira.money-taken-out"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.ira.money-taken-out"
+    },
+    "right": 1
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.ira.already-taxed-money",
+        "version": "v1"
+      },
+      "qualifies": [
+        "no"
+      ],
+      "fails": [
+        "yes"
+      ],
+      "description": "None of the money in your traditional, SEP or SIMPLE IRAs, or your spouse's on a joint return, was already taxed, so all you took out is taxed."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "about-you",
+      "value": "no"
+    }
+  }
+}

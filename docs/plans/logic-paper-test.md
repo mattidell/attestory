@@ -862,8 +862,8 @@ Each item is its own reviewed change, and each gets a logic review.
      asks for the spouse's only on a joint return. Before, someone filing separately who
      answered as asked put their spouse's income and tax on their own return.
      Left open:
-     - *Planned:* in a community property state, spouses who file separately each report half
-       of some income. The app doesn't ask where the person lives, and says nothing about it.
+     - *Fixed* below: in a community property state, spouses who file separately each report half of some
+       income. The app said nothing about it.
      - The IRS disagrees with itself about a spouse who was a nonresident alien when the person
        files separately. The Form 1040 instructions stop the earned income credit, and
        Publication 596 looks only at the person filing. The app follows the instructions.
@@ -1488,8 +1488,8 @@ Each item is its own reviewed change, and each gets a logic review.
        income limit. If the person says there is any, the deduction waits when a plan covers someone,
        because the amounts aren't recorded.
      - The whole amount allowed is deducted. The choice to deduct less isn't offered.
-     - *Planned:* what isn't deducted goes on Form 8606, which can also change how much of an IRA
-       payment in the same year is taxed. The app says neither.
+     - *Fixed* below: what isn't deducted goes on Form 8606, which can also change how much of an IRA payment
+       is taxed. The app said neither.
      - Box 13 of Form W-2 shows whether a plan at work covered someone. The question points to it, and
        box 12 now settles most of them, below.
      - *Planned:* the savings credit asks whose Form W-2 it is even when both spouses are already at the
@@ -1647,6 +1647,20 @@ Each item is its own reviewed change, and each gets a logic review.
        163(h)(4) and 151(d)(5)). They wait when some is excluded and an amount is left.
      - An answer that a sale isn't of a kind this return handles holds line 7a, Schedule D and Form 8949 unless
        a sale it could be about is recorded. Two of the three questions are about every Form 8949 sale.
+   - *Income divided with a spouse, and IRA money already taxed. Built.* Two rules of law could change the
+     income on a return and the app mentioned neither. Decided provisionally:
+     - In a community property state, spouses who file separately each report half of the income that belongs
+       to both (Publication 555). A separate return is asked about it and assumes nothing, because so many
+       people live in those states that neither answer is the ordinary one. A head of household may still be
+       married, which is rare, so there it is assumed and stated. An answer that income is divided holds total
+       income and explains Form 8958.
+     - Money put into an IRA without a deduction isn't taxed again when it comes out (26 USC 408(d), Form
+       8606). With a withdrawal, the return states that none of the money was already taxed. It asks when
+       money was also put in for 2025.
+     - Schedule 1, line 20, now says that what isn't deducted goes on Form 8606. It said "The amount you
+       entered", which has not been true since the deduction was worked out.
+     - *Planned:* registered domestic partners in California, Nevada and Washington file as single and divide
+       income too. Nothing says so.
    - The rest, most-asked first.
 
 ### Logic reviews

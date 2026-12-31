@@ -144,13 +144,17 @@ _SPOUSE_FACTS: dict[str, dict[str, bool | int | str]] = {
     "married_filing_jointly": {
         "tax.us.2025.spouse-over-65": False, "tax.us.2025.spouse-blind": False,
         "tax.us.2025.form8880.spouse-contributions": 0},
-    "married_filing_separately": {"tax.us.2025.standard-deduction.spouse-itemizes": "no"},
+    "married_filing_separately": {
+        "tax.us.2025.standard-deduction.spouse-itemizes": "no",
+        "tax.us.2025.income.divided-under-community-property-law": "no"},
+    "head_of_household": {"tax.us.2025.income.divided-under-community-property-law": "no"},
 }
 
 
 def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str, ...]) -> list[Json]:
     """A joint return's spouse age, blindness and retirement contributions, stated as none when left out,
-    on a separate return, that the spouse doesn't itemize, and with a dependent, that no credit was denied before.
+    on a separate return, that the spouse doesn't itemize and no income is divided with them, with a dependent,
+    that no credit was denied before, and with an IRA withdrawal, that none of the money was already taxed.
 
     The current core reads them on a married return (the base return is single, so it has no
     answer to copy); a scenario written for an earlier core never stated them.
@@ -163,6 +167,8 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
     facts = {fact: value for status, values in _SPOUSE_FACTS.items() if status in said for fact, value in values.items()}
     if any(fact_id.startswith(_DEPENDENT) for fact_id in asserted):
         facts[_DENIED] = "no"
+    if any(fact_id.startswith("tax.us.2025.f1099r.ira-box1-taxable-distribution|") for fact_id in asserted):
+        facts["tax.us.2025.ira.already-taxed-money"] = "no"
     out: list[Json] = []
     for fact_type, value in facts.items():
         fact_id = f"{fact_type}|tax-year=2025"

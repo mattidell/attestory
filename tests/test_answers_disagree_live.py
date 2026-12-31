@@ -15,6 +15,7 @@ from packages.derivation.package_validation import validate_package
 from packages.derivation.presentation.questions.closure_walk import ANSWERS_DISAGREE_SENTENCE
 from packages.derivation.supersession import AdoptedPackage, preview_supersession
 from tests import core_v1
+from tests.helpers.separate_return import nothing_divided
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return
 from tools.package_successor import load_corpus
@@ -38,6 +39,7 @@ def _return(answers: Answers, status: str = "single", *, wages: int = 90000, chi
         r.answer("birth-date.child", "2015-06-15", child)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
+    nothing_divided(r, status)
     r.answer("birth-date.taxpayer", born)
     if status == "married_filing_jointly":
         r.answer("birth-date.spouse", born)

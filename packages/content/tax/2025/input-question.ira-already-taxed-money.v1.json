@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ira.already-taxed-money",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ira-already-taxed-money",
+  "question": "Is any of the money in your traditional, SEP or SIMPLE IRAs money you already paid tax on? It is if you ever put money in that you didn't deduct, for 2025 or an earlier year, or moved after-tax money in from a plan at work, and haven't taken it all out since. Form 8606, line 14, of the last one you filed shows how much. Answer for your spouse's IRAs too if you file jointly.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

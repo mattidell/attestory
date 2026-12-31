@@ -21,7 +21,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Nothing is deducted on this line.",
+      "explain": "None of the money you put into a traditional IRA is deducted, or you put none in. If you put some in, report it on Form 8606 with this return, so that it is not taxed again when you take it out.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "The amount you entered.",
+      "explain": "What you can deduct of the money you put into a traditional IRA. If it is less than you put in, the rest was taxed: report it on Form 8606 with this return, so that it is not taxed again when you take it out.",
       "render": "{value}"
     }
   },

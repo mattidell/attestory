@@ -1,0 +1,65 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status"
+    ]
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.income.divided-under-community-property-law-resolved",
+  "pins": [],
+  "publishes": "tax.us.2025.income.divided-under-community-property-law-resolved",
+  "requires": [
+    "filing_status"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": {
+    "op": "categorical_compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "filing_status"
+    },
+    "right": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.filing-status",
+        "version": "v1"
+      },
+      "value": "head_of_household"
+    }
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.income.divided-under-community-property-law",
+        "version": "v1"
+      },
+      "qualifies": [
+        "no"
+      ],
+      "fails": [
+        "yes"
+      ],
+      "description": "You have no income to divide with a spouse under community property law."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "about-you",
+      "value": "no"
+    }
+  }
+}

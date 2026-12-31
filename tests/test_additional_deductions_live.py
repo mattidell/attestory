@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests.helpers.separate_return import nothing_divided
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return, _wages
 
@@ -27,6 +28,7 @@ def _run(
     _wages(r, wages, wages // 3)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
+    nothing_divided(r, status)
     r.answer("birth-date.taxpayer", "1985-06-15")
     if status == JOINT:
         r.answer("birth-date.spouse", "1985-06-15")
@@ -96,6 +98,7 @@ def test_one_amount_never_waits_for_another_and_separate_returns_ask_nothing() -
         _wages(r, 60000, 9000)
         r.answer("rounding.convention", "half_up", prefix="")
         r.answer("filing-status", status)
+        nothing_divided(r, status)
         r.answer("birth-date.taxpayer", "1985-06-15")
         r.postures(ordinary={"additional-deductions": "off", "about-you": "off"})
         for fact, value in answers.items():

@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests.helpers.separate_return import nothing_divided
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return, _mortgage
 
@@ -42,6 +43,7 @@ def _model(wages: int | None, items: tuple[Item, ...], answers: dict[str, Any] |
             r.answer(KIND, kind, what)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
+    nothing_divided(r, status)
     r.answer("birth-date.taxpayer", "1985-06-15")
     if status.startswith("married"):
         r.answer("birth-date.spouse", "1985-06-15")

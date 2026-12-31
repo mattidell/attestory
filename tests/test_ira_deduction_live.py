@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from tests.helpers.separate_return import nothing_divided
 from tools import reference_outputs as ro
 from tools.generate_stage3_scenarios import P, Return, _wages
 
@@ -42,6 +43,7 @@ def _model(wages: int, answers: dict[str, Any], status: str = "single", *, born:
         _wages(r, wages, 0)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
+    nothing_divided(r, status)
     if born:
         r.answer("birth-date.taxpayer", born)
     if status == JOINT:

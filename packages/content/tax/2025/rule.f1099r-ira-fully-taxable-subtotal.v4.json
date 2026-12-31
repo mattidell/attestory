@@ -33,7 +33,7 @@
     }
   ],
   "id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal",
-  "notes": "Aggregates only current members of the adopted fully taxable IRA-family. Source admission, exact box-1/box-2a equality, code-7 witness, checked combined IRA/SEP/SIMPLE checkbox, and explicit box-2b-not-determined false state occur before this rule. Present-source aggregation does not require, read, or pin closure authority; an empty family publishes zero only through a current literal-true closure admitted by the adopted mapping, and otherwise blocks. The result is Form 1040 line 4b; line 4a is intentionally not published. No IRA subtype selection, basis, rollover, Roth, or special-treatment logic is present. v4 adds a guard: the rule publishes only when the fully taxable IRA family (f1099r.ira-fully-taxable) is closed at the current horizon (require_closed). Why: collect reads closure only when its set is empty; with any member recorded it sums what is present and never asks whether the set is complete, so v3 published a partial line 4b when a family had a recorded amount and an unanswered or stale closure. With the guard, an unclosed family blocks this rule SOURCE_SET_UNCLOSED, naming the first unclosed set in the order listed, and every line that reads it waits. A complete return (every family closed at the current horizon, or closed empty) publishes exactly what v3 did. Residual, not closed here: a closure attested true over an amount that was never recorded still publishes the smaller sum, because the engine cannot tell a blank from 'nothing'. Waits when a box is recorded for a Form 1099-R with no main amount.",
+  "notes": "Aggregates only current members of the adopted fully taxable IRA-family. Source admission, exact box-1/box-2a equality, code-7 witness, checked combined IRA/SEP/SIMPLE checkbox, and explicit box-2b-not-determined false state occur before this rule. Present-source aggregation does not require, read, or pin closure authority; an empty family publishes zero only through a current literal-true closure admitted by the adopted mapping, and otherwise blocks. The result is Form 1040 line 4b; line 4a is intentionally not published. No IRA subtype selection, basis, rollover, Roth, or special-treatment logic is present. v4 adds a guard: the rule publishes only when the fully taxable IRA family (f1099r.ira-fully-taxable) is closed at the current horizon (require_closed). Why: collect reads closure only when its set is empty; with any member recorded it sums what is present and never asks whether the set is complete, so v3 published a partial line 4b when a family had a recorded amount and an unanswered or stale closure. With the guard, an unclosed family blocks this rule SOURCE_SET_UNCLOSED, naming the first unclosed set in the order listed, and every line that reads it waits. A complete return (every family closed at the current horizon, or closed empty) publishes exactly what v3 did. Residual, not closed here: a closure attested true over an amount that was never recorded still publishes the smaller sum, because the engine cannot tell a blank from 'nothing'. Waits when a box is recorded for a Form 1099-R with no main amount. With something taken out, it reads whether any money in the IRAs was already taxed: assumed not, and asked when money was also put in for 2025 (Form 8606).",
   "pins": [
     {
       "id": "rounding.convention",
@@ -55,20 +55,188 @@
     "tax_year": 2025
   },
   "value": {
-    "mode": {
-      "name": "rounding.convention",
-      "op": "ref"
-    },
-    "op": "round",
-    "value": {
-      "args": [
-        {
-          "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
-          "op": "collect",
-          "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "mode": {
+          "name": "rounding.convention",
+          "op": "ref"
+        },
+        "op": "round",
+        "value": {
+          "args": [
+            {
+              "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+              "op": "collect",
+              "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+            }
+          ],
+          "op": "add"
         }
-      ],
-      "op": "add"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ira.money-put-in"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ira.money-put-in"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.already-taxed-money"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.already-taxed-money"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.ira.already-taxed-money",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
+            }
+          ]
+        },
+        "then": {
+          "mode": {
+            "name": "rounding.convention",
+            "op": "ref"
+          },
+          "op": "round",
+          "value": {
+            "args": [
+              {
+                "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+                "op": "collect",
+                "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+              }
+            ],
+            "op": "add"
+          }
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.ira.already-taxed-money"
+          ]
+        }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.already-taxed-money-resolved"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.already-taxed-money-resolved"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.ira.already-taxed-money",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
+            }
+          ]
+        },
+        "then": {
+          "mode": {
+            "name": "rounding.convention",
+            "op": "ref"
+          },
+          "op": "round",
+          "value": {
+            "args": [
+              {
+                "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+                "op": "collect",
+                "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+              }
+            ],
+            "op": "add"
+          }
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.ira.already-taxed-money"
+          ]
+        }
+      }
+    },
+    "else": {
+      "mode": {
+        "name": "rounding.convention",
+        "op": "ref"
+      },
+      "op": "round",
+      "value": {
+        "args": [
+          {
+            "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+            "op": "collect",
+            "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+          }
+        ],
+        "op": "add"
+      }
     }
   },
   "version": "v4",

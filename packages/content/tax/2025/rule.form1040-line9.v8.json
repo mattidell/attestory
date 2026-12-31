@@ -18,7 +18,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line9",
-  "notes": "Form 1040 line 9 v7: prior members plus taxable Social Security (line 6b) exactly once. Line 2a tax-exempt interest remains outside line 9. Preferential income base is unchanged. Core v68 reads the rounded line 2b (tax.us.2025.interest.line-2b), not the Schedule B Part I total, so a total that carries cents is rounded once before this rule adds it; the arithmetic is otherwise unchanged and a whole-dollar value is identical.",
+  "notes": "Form 1040 line 9 v7: prior members plus taxable Social Security (line 6b) exactly once. Line 2a tax-exempt interest remains outside line 9. Preferential income base is unchanged. Core v68 reads the rounded line 2b (tax.us.2025.interest.line-2b), not the Schedule B Part I total, so a total that carries cents is rounded once before this rule adds it; the arithmetic is otherwise unchanged and a whole-dollar value is identical. Waits when income has to be divided with a spouse under community property law, because each then reports part of the other's (Publication 555).",
   "pins": [
     {
       "id": "tax.us.2025.income.line1z-total-wages",
@@ -114,5 +114,14 @@
     "op": "add"
   },
   "version": "v8",
-  "when": true
+  "when": {
+    "op": "conditional_dependency_set",
+    "condition": true,
+    "members": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.income.nothing-to-divide"
+      }
+    ]
+  }
 }
