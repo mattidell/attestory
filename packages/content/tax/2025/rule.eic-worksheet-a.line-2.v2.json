@@ -17,7 +17,7 @@
     }
   ],
   "id": "tax.us.2025.rule.eic-worksheet-a.line-2",
-  "notes": "Worksheet A line 2: the printed 2025 EIC Table row at line 1, keyed by table-key.",
+  "notes": "Worksheet A line 2: the printed 2025 EIC Table row at line 1, keyed by table-key. With earned income over the limit for every child listed it is $0, and no answer about a child is read.",
   "pins": [
     {
       "id": "tax.us.2025.eic.worksheet-a.line-1",
@@ -39,8 +39,7 @@
   ],
   "publishes": "tax.us.2025.eic.worksheet-a.line-2",
   "requires": [
-    "tax.us.2025.eic.worksheet-a.line-1",
-    "tax.us.2025.eic.table-key"
+    "tax.us.2025.eic.worksheet-a.line-1"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -50,28 +49,97 @@
     "tax_year": 2025
   },
   "value": {
-    "else": {
-      "key": {
-        "name": "tax.us.2025.eic.table-key",
-        "op": "ref"
-      },
-      "op": "range_lookup",
-      "table_id": "tax.us.2025.parameter.eic-table-2025",
-      "value": {
-        "name": "tax.us.2025.eic.worksheet-a.line-1",
-        "op": "ref"
-      }
-    },
     "op": "choose",
-    "then": 0,
     "when": {
-      "cmp": "lt",
-      "left": {
-        "name": "tax.us.2025.eic.worksheet-a.line-1",
-        "op": "ref"
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gte",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.eic.worksheet-a.line-1"
+          },
+          "right": {
+            "op": "parameter",
+            "key": "largest_completed",
+            "parameter_id": "tax.us.2025.parameter.eic-2025"
+          }
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.eic.limit-for-children-listed"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gte",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.eic.worksheet-a.line-1"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.eic.limit-for-children-listed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.eic.table-key"
+          }
+        ]
       },
-      "op": "compare",
-      "right": 1
+      "then": {
+        "else": {
+          "key": {
+            "name": "tax.us.2025.eic.table-key",
+            "op": "ref"
+          },
+          "op": "range_lookup",
+          "table_id": "tax.us.2025.parameter.eic-table-2025",
+          "value": {
+            "name": "tax.us.2025.eic.worksheet-a.line-1",
+            "op": "ref"
+          }
+        },
+        "op": "choose",
+        "then": 0,
+        "when": {
+          "cmp": "lt",
+          "left": {
+            "name": "tax.us.2025.eic.worksheet-a.line-1",
+            "op": "ref"
+          },
+          "op": "compare",
+          "right": 1
+        }
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.eic.table-key"
+        ]
+      }
     }
   },
   "version": "v2",

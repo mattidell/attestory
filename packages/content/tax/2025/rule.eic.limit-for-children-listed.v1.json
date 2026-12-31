@@ -1,0 +1,162 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.eic.limit-for-children-listed",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "cmp": "eq",
+      "left": {
+        "name": "filing_status",
+        "op": "ref"
+      },
+      "op": "categorical_compare",
+      "right": {
+        "fact_type": {
+          "id": "tax.us.2025.filing-status",
+          "version": "v1"
+        },
+        "op": "category_literal",
+        "value": "married_filing_jointly"
+      }
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "count",
+          "name": "tax.us.2025.eic.child.relationship",
+          "source_set": "tax.us.2025.eic.child-roster"
+        },
+        "right": 0
+      },
+      "then": {
+        "op": "parameter",
+        "key": "mfj.0.completed",
+        "parameter_id": "tax.us.2025.parameter.eic-2025"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "count",
+            "name": "tax.us.2025.eic.child.relationship",
+            "source_set": "tax.us.2025.eic.child-roster"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "parameter",
+          "key": "mfj.1.completed",
+          "parameter_id": "tax.us.2025.parameter.eic-2025"
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "count",
+              "name": "tax.us.2025.eic.child.relationship",
+              "source_set": "tax.us.2025.eic.child-roster"
+            },
+            "right": 2
+          },
+          "then": {
+            "op": "parameter",
+            "key": "mfj.2.completed",
+            "parameter_id": "tax.us.2025.parameter.eic-2025"
+          },
+          "else": {
+            "op": "parameter",
+            "key": "mfj.3.completed",
+            "parameter_id": "tax.us.2025.parameter.eic-2025"
+          }
+        }
+      }
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "count",
+          "name": "tax.us.2025.eic.child.relationship",
+          "source_set": "tax.us.2025.eic.child-roster"
+        },
+        "right": 0
+      },
+      "then": {
+        "op": "parameter",
+        "key": "other.0.completed",
+        "parameter_id": "tax.us.2025.parameter.eic-2025"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "count",
+            "name": "tax.us.2025.eic.child.relationship",
+            "source_set": "tax.us.2025.eic.child-roster"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "parameter",
+          "key": "other.1.completed",
+          "parameter_id": "tax.us.2025.parameter.eic-2025"
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "count",
+              "name": "tax.us.2025.eic.child.relationship",
+              "source_set": "tax.us.2025.eic.child-roster"
+            },
+            "right": 2
+          },
+          "then": {
+            "op": "parameter",
+            "key": "other.2.completed",
+            "parameter_id": "tax.us.2025.parameter.eic-2025"
+          },
+          "else": {
+            "op": "parameter",
+            "key": "other.3.completed",
+            "parameter_id": "tax.us.2025.parameter.eic-2025"
+          }
+        }
+      }
+    }
+  },
+  "publishes": "tax.us.2025.eic.limit-for-children-listed",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status"
+    ]
+  },
+  "citations": [],
+  "notes": "The income at which the earned income credit ends for as many children as are listed, up to three. The limit only rises with the number of qualifying children, so no answer about a listed child can raise it further (2025 Form 1040 instructions, line 27a, Step 1)."
+}

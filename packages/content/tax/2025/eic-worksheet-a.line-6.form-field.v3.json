@@ -19,7 +19,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Worksheet A line 6 is zero: the worksheet uses line 2, or the smaller of line 2 and the EIC Table amount for line 3.",
+      "explain": "Worksheet A line 6 is zero: your adjusted gross income is over the limit for this credit, line 2 is zero, or the EIC Table amount for line 3 is zero.",
       "render": "0"
     },
     "guard_inapplicable": {

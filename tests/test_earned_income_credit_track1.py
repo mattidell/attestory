@@ -406,14 +406,13 @@ class Credit(unittest.TestCase):
         )
         self.assertGreaterEqual(_value(pubs, L1), Decimal("68675"))
         self.assertLess(_value(pubs, L3), Decimal("68675"))
-        self.assertNotIn(LINE27A, pubs)
-        row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
-        self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [UNSUP_EFFECTIVE])
+        # No child is listed, so an AGI of $67,000 is over the limit whatever the answer is.
+        _assert_zero_names(self, pubs, pubs[L3]["id"])
+        self.assertNotIn(pubs[L1]["id"], _closure(pubs, LINE27A))
 
         pubs, blocked, raw = _credit(
-            "box1-70000-loss-no",
-            wages=70000,
+            "box1-20000-loss-no",
+            wages=20000,
             loss=True,
             answers={UNSUP: "no", L2831_FACT: "yes"},
         )
@@ -423,19 +422,6 @@ class Credit(unittest.TestCase):
         self.assertEqual(row["missing"], ["tax.us.2025.eic.no-unsupported-situations"])
         self.assertIn(pubs[UNSUP_EFFECTIVE]["id"], {pin["id"] for pin in row["pins"]})
         self.assertIn(_finding_id(raw, UNSUP), _closure(pubs, UNSUP_EFFECTIVE))
-
-        pubs, blocked, _raw = _credit(
-            "box1-70000-loss-yes",
-            wages=70000,
-            loss=True,
-            answers={UNSUP: "yes", L2831_FACT: "yes"},
-        )
-        self.assertGreaterEqual(_value(pubs, L1), Decimal("68675"))
-        self.assertLess(_value(pubs, L3), Decimal("68675"))
-        _assert_zero_names(self, pubs, pubs[answer]["id"])
-        self.assertIn(pubs[L1]["id"], _closure(pubs, LINE27A))
-        self.assertEqual(_value(pubs, "tax.us.2025.eic.answer.taxpayer-valid-ssn"), Decimal("1"))
-        self.assertEqual(_eic_missing(blocked), [])
 
         pubs, blocked, _raw = _credit(
             "box1-20000-loss-missing",
@@ -459,6 +445,7 @@ class Credit(unittest.TestCase):
         )
         self.assertLess(_value(pubs, L3), Decimal("19104"))
         _assert_zero_names(self, pubs, pubs[answer]["id"])
+        self.assertIn(pubs[L1]["id"], _closure(pubs, LINE27A))
         self.assertEqual(_value(pubs, "tax.us.2025.eic.answer.taxpayer-valid-ssn"), Decimal("1"))
         self.assertEqual(_eic_missing(blocked), [])
 

@@ -16411,9 +16411,21 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.limit-for-children-listed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.income-over-limit",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "f76c181625443b6413451abde69c3ce4754c60c685197603cfa895ae31ac5739",
+  "package_checksum": "2be97eba57c82a128387781626413be417086c17e28b282fcebcd3bcaa73ab7c",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

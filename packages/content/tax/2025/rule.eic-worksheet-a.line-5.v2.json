@@ -2,6 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.eic.income-over-limit",
       "tax.us.2025.eic.worksheet-a.line-3",
       "tax.us.2025.eic.column.phaseout-threshold",
       "tax.us.2025.eic.table-key"
@@ -18,7 +19,7 @@
     }
   ],
   "id": "tax.us.2025.rule.eic-worksheet-a.line-5",
-  "notes": "Worksheet A line 5: the printed 2025 EIC Table row at line 3, keyed by table-key.",
+  "notes": "Worksheet A line 5: the printed 2025 EIC Table row at line 3, keyed by table-key. With income over the limit for every child listed, nothing else is read.",
   "pins": [
     {
       "id": "tax.us.2025.eic.worksheet-a.line-3",
@@ -46,9 +47,7 @@
   ],
   "publishes": "tax.us.2025.eic.worksheet-a.line-5",
   "requires": [
-    "tax.us.2025.eic.worksheet-a.line-3",
-    "tax.us.2025.eic.column.phaseout-threshold",
-    "tax.us.2025.eic.table-key"
+    "tax.us.2025.eic.income-over-limit"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -58,28 +57,78 @@
     "tax_year": 2025
   },
   "value": {
-    "key": {
-      "name": "tax.us.2025.eic.table-key",
-      "op": "ref"
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.eic.income-over-limit"
+      },
+      "right": 1
     },
-    "op": "range_lookup",
-    "table_id": "tax.us.2025.parameter.eic-table-2025",
-    "value": {
-      "name": "tax.us.2025.eic.worksheet-a.line-3",
-      "op": "ref"
+    "then": 0,
+    "else": {
+      "key": {
+        "name": "tax.us.2025.eic.table-key",
+        "op": "ref"
+      },
+      "op": "range_lookup",
+      "table_id": "tax.us.2025.parameter.eic-table-2025",
+      "value": {
+        "name": "tax.us.2025.eic.worksheet-a.line-3",
+        "op": "ref"
+      }
     }
   },
   "version": "v2",
   "when": {
-    "cmp": "gte",
-    "left": {
-      "name": "tax.us.2025.eic.worksheet-a.line-3",
-      "op": "ref"
-    },
-    "op": "compare",
-    "right": {
-      "name": "tax.us.2025.eic.column.phaseout-threshold",
-      "op": "ref"
-    }
+    "op": "any",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.eic.income-over-limit"
+        },
+        "right": 1
+      },
+      {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.eic.worksheet-a.line-3"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.eic.column.phaseout-threshold"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.eic.table-key"
+              }
+            ]
+          },
+          {
+            "cmp": "gte",
+            "left": {
+              "name": "tax.us.2025.eic.worksheet-a.line-3",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": {
+              "name": "tax.us.2025.eic.column.phaseout-threshold",
+              "op": "ref"
+            }
+          }
+        ]
+      }
+    ]
   }
 }
