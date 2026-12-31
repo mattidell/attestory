@@ -1629,7 +1629,8 @@ Each item is its own reviewed change, and each gets a logic review.
      that only this credit reads, though it can't be had at that income. Decided provisionally:
      - The income limit rises with the number of qualifying children, up to three. When adjusted gross income
        is over the limit for as many children as are listed, the credit is $0 and nothing about them is read
-       for it (Form 1040 instructions, line 27a, Step 1).
+       for it (26 USC 32(b); Form 1040 instructions, line 27a, Step 1). Worksheet A, line 2, is a table amount
+       for earned income alone, so it can still read them when only other income is over the limit.
      - A listed child who turns out not to count can only lower the limit, so the answer holds either way.
      - Two pairs of questions about a child look alike and are *kept apart:* living with you, and living with
        you in the United States; and a Social Security number for each credit. One answer implies the other

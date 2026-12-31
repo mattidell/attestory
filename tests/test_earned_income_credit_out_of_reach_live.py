@@ -16,7 +16,8 @@ CREDIT, LINE_2, LINE_5, LINE_6 = "form1040.line-27a", *(f"form.eic-worksheet-a.l
 ONLY_FOR_THE_CREDIT = "This child lived with you in the United States for more than half of 2025."
 
 
-def _model(wages: int, *children: dict[str, str], status: str = "single", asked: bool = False) -> dict[str, Any]:
+def _model(wages: int, *children: dict[str, str], status: str = "single", asked: bool = False,
+           interest: int = 0) -> dict[str, Any]:
     """One parent, or two on a joint return, whose only income is wages, with each child's own answers."""
     r = Return()
     _wages(r, wages, 0)
@@ -26,13 +27,17 @@ def _model(wages: int, *children: dict[str, str], status: str = "single", asked:
         r.answer("birth-date.child", "2015-06-15", child)
         for fact, value in answers.items():
             r.answer(fact, value, child)
+    if interest:
+        r.member("f1099int.b1", "f1099int.box1-interest", {
+            "payer": r.entity("bank", "interest-payer", "Demo bank"),
+            "statement": r.entity("1099int", "1099int-statement", "Demo 1099-INT")}, interest)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", status)
     r.answer("birth-date.taxpayer", "1985-06-15")
     if status == "married_filing_jointly":
         r.answer("birth-date.spouse", "1985-06-15")
     if asked:
-        r.answer("posture.ordinary-defaults", {"default": "off", "overrides": []})
+        r.answer("posture.ordinary-defaults", {"default": "on", "overrides": [{"scope": "children-and-dependents", "value": "off"}]})
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
     model: dict[str, Any] = saved["model"]
@@ -58,6 +63,13 @@ def test_a_listed_child_who_may_not_count_is_still_asked_about() -> None:
 
 
 def test_over_the_limit_nothing_is_asked_for_the_credit() -> None:
-    assert _line(_model(20000, {}, asked=True), CREDIT)["disposition"] == "blocked"
-    says = str(_model(75000, {}, asked=True)["questionGroups"])
-    assert "valid for the earned income credit" not in says and "live with you in the United States" not in says
+    """Only what is assumed about children is turned off, so income is known and the child's answers are not."""
+    under, over = (_line(_model(wages, {}, asked=True), CREDIT) for wages in (20000, 75000))
+    assert under["disposition"] == "blocked" and "valid for the earned income credit" in str(under["reasons"])
+    assert over["value"] == 0
+
+
+def test_line_2_looks_up_earned_income_by_itself() -> None:
+    """Earned income just under the limit still has a table amount, whatever other income does to the credit."""
+    r = _model(50433, {}, interest=1)
+    assert _line(r, CREDIT)["value"] == 0 and _line(r, LINE_2)["value"] == 3
