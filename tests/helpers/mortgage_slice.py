@@ -44,6 +44,11 @@ _EXPLICIT_IDS = frozenset({
     "tax.us.2025.rule.direct-ftc.declined",
     "tax.us.2025.rule.direct-ftc-scope.some-refunded",
     "tax.us.2025.rule.foreign-tax.on-forms",
+    # Read for line 12e, because excluded income takes part of the deduction with it.
+    "tax.us.2025.rule.deductions.no-income-excluded",
+    "tax.us.2025.rule.ctc.no-puerto-rico-or-4563-exclusion-effective",
+    "tax.us.2025.rule.ctc.puerto-rico-income-excluded",
+    "tax.us.2025.rule.ctc.form-4563-filed",
     "tax.us.2025.parameter.posture-on",
 })
 

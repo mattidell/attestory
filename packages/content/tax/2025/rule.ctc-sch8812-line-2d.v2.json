@@ -2,6 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.ctc.sch8812.line-8",
       "tax.us.2025.ctc.sch8812.line-2a",
       "tax.us.2025.ctc.sch8812.line-2b",
       "tax.us.2025.ctc.sch8812.line-2c"
@@ -14,7 +15,7 @@
     }
   ],
   "id": "tax.us.2025.rule.ctc-sch8812-line-2d",
-  "notes": "Schedule 8812 line 2d: add separately resolved lines 2a, 2b and 2c.",
+  "notes": "Schedule 8812 line 2d: add separately resolved lines 2a, 2b and 2c. Not worked out when line 8 is zero: there is no credit for it to limit.",
   "pins": [
     {
       "id": "tax.us.2025.ctc.sch8812.line-2a",
@@ -37,6 +38,7 @@
   ],
   "publishes": "tax.us.2025.ctc.sch8812.line-2d",
   "requires": [
+    "tax.us.2025.ctc.sch8812.line-8",
     "tax.us.2025.ctc.sch8812.line-2a",
     "tax.us.2025.ctc.sch8812.line-2b",
     "tax.us.2025.ctc.sch8812.line-2c"
@@ -66,5 +68,13 @@
     "op": "add"
   },
   "version": "v2",
-  "when": true
+  "when": {
+    "op": "compare",
+    "cmp": "gt",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.ctc.sch8812.line-8"
+    },
+    "right": 0
+  }
 }

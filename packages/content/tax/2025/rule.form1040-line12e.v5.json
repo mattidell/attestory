@@ -13,7 +13,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line12e",
-  "notes": "Form 1040, line 12e: the larger of the standard deduction and Schedule A, line 17. When everything on record could not come to more than the standard deduction, the standard deduction follows and nothing more is waited for. An answer about Form 1098 that contradicts a recorded one is waited for here.",
+  "notes": "Form 1040, line 12e: the larger of the standard deduction and Schedule A, line 17. When everything on record could not come to more than the standard deduction, the standard deduction follows and nothing more is waited for. An answer about Form 1098 that contradicts a recorded one is waited for here. Waits when income from Puerto Rico or American Samoa is excluded, because that can change the deduction.",
   "pins": [
     {
       "id": "demo.form1040.standard_deduction",
@@ -41,43 +41,77 @@
     "tax_year": 2025
   },
   "value": {
-    "else": {
-      "code": "DEPENDENCY_INVALID",
-      "op": "block"
-    },
     "op": "choose",
-    "then": {
-      "op": "choose",
-      "when": {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.schedule-a.could-exceed-standard"
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.deductions.no-income-excluded"
+            }
+          ]
         },
-        "right": 0
-      },
-      "then": {
-        "op": "ref",
-        "name": "demo.form1040.standard_deduction"
-      },
-      "else": {
-        "op": "max",
-        "args": [
-          {
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
             "op": "ref",
-            "name": "demo.form1040.standard_deduction"
+            "name": "tax.us.2025.deductions.no-income-excluded"
           },
-          {
+          "right": 1
+        }
+      ]
+    },
+    "then": {
+      "else": {
+        "code": "DEPENDENCY_INVALID",
+        "op": "block"
+      },
+      "op": "choose",
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
             "op": "ref",
-            "name": "tax.us.2025.schedule-a.total"
-          }
-        ]
+            "name": "tax.us.2025.schedule-a.could-exceed-standard"
+          },
+          "right": 0
+        },
+        "then": {
+          "op": "ref",
+          "name": "demo.form1040.standard_deduction"
+        },
+        "else": {
+          "op": "max",
+          "args": [
+            {
+              "op": "ref",
+              "name": "demo.form1040.standard_deduction"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-a.total"
+            }
+          ]
+        }
+      },
+      "when": {
+        "name": "tax.us.2025.f1098-inclusion-integrity",
+        "op": "ref"
       }
     },
-    "when": {
-      "name": "tax.us.2025.f1098-inclusion-integrity",
-      "op": "ref"
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
+      ]
     }
   },
   "version": "v5",

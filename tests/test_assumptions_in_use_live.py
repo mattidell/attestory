@@ -28,10 +28,11 @@ SAID_BY = {
         "schedule-d-boundary.noncovered-in-class", "schedule-d-boundary.form8949-in-class",
         "schedule-d-boundary.form8949-code-b-in-class",
     ), "exception1.only-box2a-capital-gains"),
-    "income-exclusions.no-form-2555": "ctc.sch8812.no-form-2555-line45-or-line50-amount",
-    "income-exclusions.no-form-4563": "ctc.form-4563-filed",
-    "income-exclusions.no-excluded-puerto-rico-income": "ctc.puerto-rico-income-excluded",
-    "ctc.no-puerto-rico-or-4563-exclusion": "ctc.puerto-rico-income-excluded",
+    # Income left out on Form 2555 goes on Schedule 1, line 8d.
+    **dict.fromkeys(("income-exclusions.no-form-2555", "ctc.sch8812.no-form-2555-line45-or-line50-amount"),
+                    "w2g-scope.no-sch1-other-income-except-w2g"),
+    **dict.fromkeys(("income-exclusions.no-form-4563", "income-exclusions.no-excluded-puerto-rico-income"),
+                    "ctc.no-puerto-rico-or-4563-exclusion"),
     "eic.not-claimable-as-dependent": "standard-deduction.can-be-claimed-as-dependent",
     "sli-scope.not-claimed-as-dependent": "standard-deduction.can-be-claimed-as-dependent",
     # Someone who was a student is asked whether the list of students is complete.

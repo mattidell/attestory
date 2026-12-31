@@ -9,8 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.ctc.sch8812.line-8",
-    "tax.us.2025.ctc.sch8812.line-11"
+    "tax.us.2025.ctc.sch8812.line-8"
   ],
   "pins": [
     {
@@ -36,21 +35,49 @@
         "op": "ref",
         "name": "tax.us.2025.ctc.sch8812.line-8"
       },
-      "right": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.sch8812.line-11"
-      }
+      "right": 0
     },
     "then": {
-      "op": "subtract",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.sch8812.line-8"
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ctc.sch8812.line-11"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-8"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.sch8812.line-11"
+            }
+          }
+        ]
       },
-      "right": {
-        "op": "ref",
-        "name": "tax.us.2025.ctc.sch8812.line-11"
-      }
+      "then": {
+        "op": "subtract",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ctc.sch8812.line-8"
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.ctc.sch8812.line-11"
+        }
+      },
+      "else": 0
     },
     "else": 0
   },
@@ -58,8 +85,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.ctc.sch8812.line-8",
-      "tax.us.2025.ctc.sch8812.line-11"
+      "tax.us.2025.ctc.sch8812.line-8"
     ]
   },
   "citations": [
@@ -68,5 +94,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Line 12: line 8 minus line 11 when line 8 is more than line 11; otherwise no credit (the form's stop)."
+  "notes": "Line 12: line 8 minus line 11 when line 8 is more than line 11; otherwise no credit (the form's stop). With line 8 zero, nothing about income is read."
 }

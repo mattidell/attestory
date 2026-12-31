@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.income-exclusions-no-excluded-puerto-rico-income-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said you exclude income from Puerto Rico. If that is wrong, change your answer. If it is right, the excluded income can change how much you may deduct, and this calculation does not cover your return."
+}

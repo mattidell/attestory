@@ -9,6 +9,7 @@
   },
   "role": "computation",
   "requires": [
+    "tax.us.2025.ctc.sch8812.line-8",
     "tax.us.2025.ctc.sch8812.line-1",
     "tax.us.2025.ctc.sch8812.line-2d"
   ],
@@ -26,7 +27,15 @@
       "version": "v1"
     }
   ],
-  "when": true,
+  "when": {
+    "op": "compare",
+    "cmp": "gt",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.ctc.sch8812.line-8"
+    },
+    "right": 0
+  },
   "value": {
     "op": "add",
     "args": [
@@ -44,6 +53,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.ctc.sch8812.line-8",
       "tax.us.2025.ctc.sch8812.line-1",
       "tax.us.2025.ctc.sch8812.line-2d"
     ]
@@ -54,5 +64,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Line 3: modified AGI, line 1 plus line 2d."
+  "notes": "Line 3: modified AGI, line 1 plus line 2d. Not worked out when line 8 is zero: there is no credit for it to limit."
 }

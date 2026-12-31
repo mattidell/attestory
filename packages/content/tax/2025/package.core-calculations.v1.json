@@ -2984,6 +2984,18 @@
     {
       "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.income-exclusions-no-excluded-puerto-rico-income-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-4563-no",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ctc-no-puerto-rico-or-4563-exclusion-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -16375,9 +16387,33 @@
       "role": "answer-explanation",
       "schema": "answer-explanation.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.deductions.no-income-excluded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.income-exclusions-no-excluded-puerto-rico-income-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-4563-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ctc-no-puerto-rico-or-4563-exclusion-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "2003603ea06b65aa5f8f2719dfd756bc464532184f66424475c6e3d88d2a5ef9",
+  "package_checksum": "f76c181625443b6413451abde69c3ce4754c60c685197603cfa895ae31ac5739",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
