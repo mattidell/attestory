@@ -1123,8 +1123,8 @@ class ValidationGuards(unittest.TestCase):
         )
 
     def test_a_sale_that_needs_another_adjustment_blocks_path_b(self) -> None:
-        # Lines 3 and 10 block when a sale needs an adjustment the return doesn't
-        # work out, and the Schedule D attachment blocks on those two lines.
+        # Lines 1b, 3 and 10 block when a sale needs an adjustment the return doesn't
+        # work out, and the Schedule D attachment blocks on those lines.
         b = dict(BOUNDARY_PATH_B)
         b["tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"] = "yes"
         report = _run_tmp(_build_acts(w_st=[(1000, 4000, 500)], boundary=b), "demo.sdw.t1.no-other-no")
@@ -1133,7 +1133,7 @@ class ValidationGuards(unittest.TestCase):
         self.assertEqual(rows[SD_ATT]["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(
             rows[SD_ATT]["missing"],
-            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10"],
+            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10", "tax.us.2025.schedule-d.line-1b"],
         )
 
     def test_real_second_code_transaction_needs_another_adjustment(self) -> None:
@@ -1152,13 +1152,13 @@ class ValidationGuards(unittest.TestCase):
             "demo.sdw.t1.real-second-code",
         )
         rows = _by_artifact(report)
-        # The second code does not publish Schedule D. Lines 3 and 10 block
+        # The second code does not publish Schedule D. Lines 1b, 3 and 10 block
         # while the filer says a sale needs another adjustment.
         self.assertEqual(rows[SD_ATT]["disposition"], "blocked", rows[SD_ATT])
         self.assertEqual(rows[SD_ATT]["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(
             rows[SD_ATT]["missing"],
-            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10"],
+            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10", "tax.us.2025.schedule-d.line-1b"],
         )
 
     def test_noncovered_basis_reporting_case_remains_blocked(self) -> None:
@@ -1481,16 +1481,17 @@ class PresentationGolden(unittest.TestCase):
         groups = {g["id"]: g for g in model["citationGroups"]}
 
         # A sale is one transaction record. Each box total cites that record,
-        # not a separate proceeds, basis, and adjustment fact.
-        self.assertEqual(len(sections["line-1b-h"]["citationSites"]), 1)
-        self.assertEqual(len(sections["line-8b-h"]["citationSites"]), 1)
-        self.assertEqual(
-            sections["line-1b-h"]["citationSites"][0]["pinId"],
+        # not a separate proceeds, basis, and adjustment fact. The other two sites
+        # are the answers about Form 8949 that the line checks.
+        self.assertEqual(len(sections["line-1b-h"]["citationSites"]), 3)
+        self.assertEqual(len(sections["line-8b-h"]["citationSites"]), 3)
+        self.assertIn(
             "demo.sdw.t1.finding.w-st-obj-0",
+            [site["pinId"] for site in sections["line-1b-h"]["citationSites"]],
         )
-        self.assertEqual(
-            sections["line-8b-h"]["citationSites"][0]["pinId"],
+        self.assertIn(
             "demo.sdw.t1.finding.w-lt-obj-0",
+            [site["pinId"] for site in sections["line-8b-h"]["citationSites"]],
         )
 
         # The Form 8949 attachment publishes one walkable row-explanation

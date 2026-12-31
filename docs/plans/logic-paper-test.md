@@ -1671,11 +1671,19 @@ Each item is its own reviewed change, and each gets a logic review.
        of the cost on a Form 1099-B? It is about the whole return, not each sale, because one such sale already
        stops Schedule D. "Yes" always stops it, whatever is recorded.
      - It is assumed no and stated when a sale goes on Form 8949. With nothing on Form 8949 it isn't read.
+     - A wash sale goes on Form 8949 too. Schedule D lines 1b and 8b never read any of these answers, so an
+       answer that nothing goes on Form 8949 beside a recorded wash sale still gave a tax. Now they stop there.
      - A recorded sale counts even beside an earlier "no" to having sold that kind.
      - Whether a sale was entered twice is no longer part of a question. A sale on two groups of a Form 1099-B
        is still caught. No other form asks whether it was entered twice.
      - The subtotals no longer wait on the answer. They only add recorded sales up, and the lines that take them ask.
-     - In 35 saved returns lines that waited for a second answer to the same thing now fill in. No amount changed.
+     - An old saved answer carried over only when it was about every sale recorded and no broader answer said
+       otherwise. No amount on a saved return changed and none lost its tax. Some returns with everything
+       answered now fill in lines, and some that contradict themselves or leave the question open hold more.
+     - *Planned:* a recorded sale should settle whether anything goes on Form 8949 even when nothing is assumed.
+     - *Planned:* codes with no adjustment in dollars: a wrong basis on a Form 1099-B that didn't go to the IRS
+       (B), a wrong holding period on the form (T), and a collectible sold at a loss (C). The amounts are right
+       and the code in column (f) is missing.
      - *Planned:* a mark on the sale itself, as a sale reported with its basis already has, so that the page can
        name it.
    - The rest, most-asked first.

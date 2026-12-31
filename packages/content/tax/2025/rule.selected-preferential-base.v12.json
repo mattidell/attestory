@@ -28,11 +28,12 @@
       "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused",
       "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused",
       "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused",
-      "tax.us.2025.sales.said-other-adjustment"
+      "tax.us.2025.sales.said-other-adjustment",
+      "tax.us.2025.sales.on-form-8949"
     ]
   },
   "id": "tax.us.2025.rule.selected-preferential-base",
-  "notes": "Schedule D branch publishes the smaller of line 15 and line 16, or zero when either line is a loss. A blank line is still a missing dependency. The no-Schedule-D branch is unchanged and still publishes Form 1040 line 7a. Core v66 (itemization-cents, Track 2): reads Schedule D line 13 (the box-2a subtotal rounded once) where v5 read the box-2a subtotal, which now carries cents. v7: line 2 and line 9 count as Schedule D activity, and the basis-not-reported boundary is a third arm after Path A and Path B. v8: line 3 and line 10 are Schedule D activity; v80: the form8949-in-class answer (boxes B, C, E and F) admits the return as the v79 answer does. v9: the form8949-code-b-in-class answer admits the return as the v80 answer does, read only when the code B answer is yes. v10: any recorded sale (a sale count above zero) is Schedule D activity, so a sale whose column (h) is zero, or a direct sale with zero proceeds, reaches it. v12: the existing required/no-activity block names exactly the Exception 1 criteria answered no. An answer that Schedule D has a source this return cannot work out blocks and names that answer. With no sale, an answer already on record that there is another gain stops the line the same way. With nothing sold, no statement about a sale is read. A sale the person spoke of but has not recorded stops the line and names the answer. A gain put off through a qualified opportunity fund, or an amount in box 2b, 2c or 2d, stops it beside a sale too. An answer the recorded sales do not account for stops the line and is named. An answer that a sale needs another adjustment stops it.",
+  "notes": "Schedule D branch publishes the smaller of line 15 and line 16, or zero when either line is a loss. A blank line is still a missing dependency. The no-Schedule-D branch is unchanged and still publishes Form 1040 line 7a. Core v66 (itemization-cents, Track 2): reads Schedule D line 13 (the box-2a subtotal rounded once) where v5 read the box-2a subtotal, which now carries cents. v7: line 2 and line 9 count as Schedule D activity. v8: line 3 and line 10 are Schedule D activity. v10: any recorded sale (a sale count above zero) is Schedule D activity, so a sale whose column (h) is zero, or a direct sale with zero proceeds, reaches it. v12: the existing required/no-activity block names exactly the Exception 1 criteria answered no. An answer that Schedule D has a source this return cannot work out blocks and names that answer. With no sale, an answer already on record that there is another gain stops the line the same way. With nothing sold, no statement about a sale is read. A sale the person spoke of but has not recorded stops the line and names the answer. A gain put off through a qualified opportunity fund, or an amount in box 2b, 2c or 2d, stops it beside a sale too. An answer the recorded sales do not account for stops the line and is named. An answer that a sale needs another adjustment stops it.",
   "pins": [],
   "publishes": "tax.us.2025.capital-gains.selected-preferential-base",
   "requires": [
@@ -71,7 +72,8 @@
     "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused",
     "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused",
     "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused",
-    "tax.us.2025.sales.said-other-adjustment"
+    "tax.us.2025.sales.said-other-adjustment",
+    "tax.us.2025.sales.on-form-8949"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -768,20 +770,34 @@
                     "op": "any",
                     "args": [
                       {
-                        "cmp": "eq",
-                        "left": {
-                          "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                          "op": "ref"
-                        },
-                        "op": "categorical_compare",
-                        "right": {
-                          "fact_type": {
-                            "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                            "version": "v1"
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "categorical_compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                            },
+                            "right": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                                "version": "v1"
+                              },
+                              "value": "yes"
+                            }
                           },
-                          "op": "category_literal",
-                          "value": "yes"
-                        }
+                          {
+                            "op": "compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.sales.on-form-8949"
+                            },
+                            "right": 0
+                          }
+                        ]
                       },
                       {
                         "op": "categorical_compare",
@@ -1021,20 +1037,34 @@
                   "op": "any",
                   "args": [
                     {
-                      "cmp": "eq",
-                      "left": {
-                        "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                        "op": "ref"
-                      },
-                      "op": "categorical_compare",
-                      "right": {
-                        "fact_type": {
-                          "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                          "version": "v1"
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "categorical_compare",
+                          "cmp": "eq",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                          },
+                          "right": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                              "version": "v1"
+                            },
+                            "value": "yes"
+                          }
                         },
-                        "op": "category_literal",
-                        "value": "yes"
-                      }
+                        {
+                          "op": "compare",
+                          "cmp": "eq",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.sales.on-form-8949"
+                          },
+                          "right": 0
+                        }
+                      ]
                     },
                     {
                       "op": "categorical_compare",
@@ -1630,20 +1660,34 @@
                 "op": "any",
                 "args": [
                   {
-                    "op": "categorical_compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
-                    },
-                    "right": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                        "version": "v1"
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
                       },
-                      "value": "yes"
-                    }
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.sales.on-form-8949"
+                        },
+                        "right": 0
+                      }
+                    ]
                   },
                   {
                     "op": "conditional_dependency_set",

@@ -191,29 +191,47 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
 
 
 _BOUNDARY = "tax.us.2025.schedule-d-boundary."
-_KINDS = tuple(_BOUNDARY + kind for kind in ("noncovered-in-class", "form8949-in-class", "form8949-code-b-in-class"))
-_NO_OTHER = _BOUNDARY + "no-other-form8949-adjustments"
+_ALWAYS = {"covered", "covered-w"}
+# What each retired answer said every sale was limited to, narrowest first.
+_COVERS: dict[str, set[str]] = {_BOUNDARY + fact: _ALWAYS | more for fact, more in (
+    ("no-other-form8949-adjustments", set()), ("noncovered-in-class", {"noncovered"}),
+    ("form8949-in-class", {"noncovered", "no1099b"}), ("form8949-code-b-in-class", {"noncovered", "no1099b", "code-b"}))}
+_SALE = re.compile(r"tax\.us\.2025\.(?:f1099b|f8949)\.(covered-w|covered|noncovered|code-b|no1099b)-[sl]t-txn")
 OTHER_ADJUSTMENT = _BOUNDARY + "sale-needs-other-adjustment"
 
 
-def _sale_answer(acts: Sequence[Mapping[str, Any]]) -> list[Json]:
-    """``acts``, with the four retired answers about Form 8949 sales as the one that replaced them.
+def sale_answer(acts: Sequence[Mapping[str, Any]]) -> str | None:
+    """Whether a sale needs another adjustment, as far as the four retired answers settle it.
 
-    One "yes, every sale is of these kinds" was enough. A "no" about other adjustments alone
-    said only that some sale was of another kind, which is recorded, so it says nothing now.
+    A "yes, every sale is of these kinds" settles it only for the kinds it was about, and not
+    beside a "no" to a broader question. Otherwise a "no" says some sale needs one. A "no" to
+    the narrowest says only that a sale of another kind is there, which is no answer.
     """
     said: dict[str, str] = {}
+    sold: set[str] = set()
     for act in acts:
         finding = _finding(act.get("payload") or {}) or {}
-        if (kind := _type(str(finding.get("fact_id", "")))) in (*_KINDS, _NO_OTHER):
+        kind = _type(str(finding.get("fact_id", "")))
+        if kind in _COVERS:
             said[kind] = str(finding["value"])
-    kinds = {said[kind] for kind in _KINDS if kind in said}
-    answer = "no" if "yes" in kinds or not kinds and said.get(_NO_OTHER) == "yes" else "yes" if kinds else None
+        elif sale := _SALE.fullmatch(kind):
+            sold.add(sale[1])
+    order = [fact for fact in _COVERS if fact in said]
+    yes = [fact for fact in order if said[fact] == "yes" and sold <= _COVERS[fact]]
+    no = [fact for fact in order if said[fact] == "no" and _COVERS[fact] > _ALWAYS]
+    if yes:
+        return "no" if not no or order.index(yes[-1]) > order.index(no[-1]) else None
+    return "yes" if no else None
+
+
+def _sale_answer(acts: Sequence[Mapping[str, Any]]) -> list[Json]:
+    """``acts``, with the four retired answers about Form 8949 sales as the one that replaced them."""
+    answer = sale_answer(acts)
     out: list[Json] = []
     for act in acts:
         finding = _finding(act.get("payload") or {}) or {}
         fact_id = str(finding.get("fact_id", ""))
-        if _type(fact_id) not in (*_KINDS, _NO_OTHER):
+        if _type(fact_id) not in _COVERS:
             out.append(dict(act))
         elif answer is not None:
             moved = copy.deepcopy(dict(act))

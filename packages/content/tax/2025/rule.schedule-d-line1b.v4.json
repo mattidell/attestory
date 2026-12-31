@@ -91,33 +91,118 @@
     },
     "then": 0,
     "else": {
-      "op": "add",
-      "args": [
-        {
-          "op": "add",
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "count",
+              "name": "tax.us.2025.f1099b.covered-w-st-txn",
+              "source_set": "tax.us.2025.f1099b.covered-w-st"
+            },
+            "right": 0
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          }
+        ]
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+        ]
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
           "args": [
             {
-              "op": "subtract",
+              "op": "compare",
+              "cmp": "gt",
               "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal"
+                "op": "count",
+                "name": "tax.us.2025.f1099b.covered-w-st-txn",
+                "source_set": "tax.us.2025.f1099b.covered-w-st"
               },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099b.covered-w-st-basis-subtotal"
-              }
+              "right": 0
             },
             {
-              "op": "ref",
-              "name": "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal"
+              "op": "not",
+              "value": {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment",
+                    "version": "v1"
+                  },
+                  "value": "no"
+                }
+              }
             }
           ]
         },
-        {
-          "op": "ref",
-          "name": "tax.us.2025.f1099b.code-b-st-gain"
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+          ]
+        },
+        "else": {
+          "op": "add",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099b.covered-w-st-basis-subtotal"
+                  }
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal"
+                }
+              ]
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099b.code-b-st-gain"
+            }
+          ]
         }
-      ]
+      }
     }
   },
   "accounts_for": [
@@ -129,5 +214,5 @@
       }
     }
   ],
-  "notes": " $0 when nothing was sold."
+  "notes": " $0 when nothing was sold. With a wash sale it stops at an answer that nothing goes on Form 8949 or that a sale needs another adjustment."
 }

@@ -11,7 +11,8 @@
   "publishes": "tax.us.2025.schedule-d.line-10",
   "requires": [
     "tax.us.2025.sales.none",
-    "tax.us.2025.sales.said-other-adjustment"
+    "tax.us.2025.sales.said-other-adjustment",
+    "tax.us.2025.sales.on-form-8949"
   ],
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
@@ -21,7 +22,8 @@
       "tax.us.2025.f8949.no1099b-lt-basis-subtotal",
       "tax.us.2025.f8949.no1099b-lt-adjustment-subtotal",
       "tax.us.2025.f8949.no1099b-lt-txn.identity-check",
-      "tax.us.2025.sales.said-other-adjustment"
+      "tax.us.2025.sales.said-other-adjustment",
+      "tax.us.2025.sales.on-form-8949"
     ]
   },
   "citations": [
@@ -363,20 +365,34 @@
                 "op": "any",
                 "args": [
                   {
-                    "op": "categorical_compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
-                    },
-                    "right": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-                        "version": "v1"
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "categorical_compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                        },
+                        "right": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                            "version": "v1"
+                          },
+                          "value": "yes"
+                        }
                       },
-                      "value": "yes"
-                    }
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.sales.on-form-8949"
+                        },
+                        "right": 0
+                      }
+                    ]
                   },
                   {
                     "op": "categorical_compare",

@@ -107,6 +107,22 @@ def test_every_kind_of_sale_rests_on_one_answer_about_adjustments() -> None:
     assert held["form1040.line-7a"]["disposition"] == "blocked" and not {"schedule-d", "f8949"} & held["attached"]
 
 
+WASHED = {**GAIN, "proceeds": 1000, "basis": 3000, "box_1g_wash_sale_adjustment": "yes", "box_1g_wash_sale_disallowed_amount": 500}
+
+
+@pytest.mark.parametrize(("term", "line"), [("st", "schedule-d.line-1b"), ("lt", "schedule-d.line-8b")])
+def test_a_wash_sale_is_a_form_8949_sale_like_the_others(term: str, line: str) -> None:
+    sale = (f"f1099b.covered-w-{term}", {**WASHED, "long_term": "yes" if term == "lt" else "no"})
+    assert _run({}, sale)[line]["value"] == -1500
+    off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "capital-gains", "value": "off"}]},
+           "schedule-d-boundary.no-form8949-sources": "yes"}
+    for answers in ({OTHER_ADJUSTMENT: "yes"}, {"schedule-d-boundary.no-form8949-sources": "yes"}, off):
+        held = _run(answers, sale)
+        assert not {"schedule-d", "f8949"} & held["attached"]
+        for blank in (line, "form1040.line-7a", "form1040.line-15", "form1040.line-16"):
+            assert held[blank]["disposition"] == "blocked", (answers, blank)
+
+
 def test_nothing_on_form_8949_does_not_ask_about_adjustments() -> None:
     off = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "capital-gains", "value": "off"}]}}
     asked = {line: _run({**off, "schedule-d-boundary.no-form8949-sources": said}, ("f1099b.covered-lt", GAIN))["schedule-d.line-8a"]

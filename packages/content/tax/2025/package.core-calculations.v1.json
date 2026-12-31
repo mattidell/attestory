@@ -16394,9 +16394,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sales.on-form-8949",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "18c708f6112595ab2f97ec1c2db687104600f7bcd10f88c412e73394882a501f",
+  "package_checksum": "edbcc07422fbffc2d0c66ad092d4e3d14301c2e78a170b057d34f3bb1463a240",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

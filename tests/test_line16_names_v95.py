@@ -71,10 +71,10 @@ EXPECTED_QUESTIONS: dict[str, str] = {
     FOUR[2]: "Is it true that you had no transaction or adjustment to report on Form 8949?",
     FOUR[3]: (
         "Does any of your sales need an adjustment on Form 8949 other than a wash-sale loss or a "
-        "correction of the cost shown on a Form 1099-B? You need one, for example, for gain on your home "
-        "that isn't taxed, gain put off by buying a replacement, a sale you report for someone else, "
-        "selling costs a Form 1099-B left out, or a loss you can't deduct because you sold "
-        "to a relative."
+        "correction of the cost shown on a Form 1099-B? You need one, for example, for the untaxed part "
+        "of the gain on a home sale you have to report, gain you put off by buying a replacement that "
+        "qualifies, a sale you report for someone else, selling costs a Form 1099-B left out, or a loss "
+        "you can't deduct because you sold to a relative."
     ),
 }
 
