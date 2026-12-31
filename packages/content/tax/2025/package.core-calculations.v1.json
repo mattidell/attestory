@@ -2980,6 +2980,10 @@
     {
       "id": "tax.us.2025.input-question.ssa1099-recipient",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -16365,9 +16369,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "3fc9757dde9545b8d02652b0ee4246f2792e3c8129c28c23f3d354c354c70148",
+  "package_checksum": "2003603ea06b65aa5f8f2719dfd756bc464532184f66424475c6e3d88d2a5ef9",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

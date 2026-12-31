@@ -116,6 +116,11 @@
       "version": "v1"
     },
     {
+      "checksum": "6e187e75437c215419b9870aa62a5983fe7f927ef57c6003f7ef87b3cc28e7b1",
+      "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-no",
+      "version": "v1"
+    },
+    {
       "checksum": "6164e4ab5fa46dcfd39993aa30e179182623df48b23b8d21169637b2e9decf05",
       "id": "tax.us.2025.answer-explanation.schedule-d-boundary-no-form8949-sources-yes",
       "version": "v1"
@@ -4351,7 +4356,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a11192b7ac23aa2651b88036db9ffb88700891d5ce038f50ae2054b3d4aec4b2",
+      "checksum": "b14b0cee6eedde213380ee7e0bf955dad9d6d84f8db9a718c389147fcbb9d744",
       "id": "tax.us.2025.rule.attachment.f8949",
       "version": "v8"
     },
@@ -5156,7 +5161,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bf8f91952bb0b1fbca0bbdbc2c1e9c3126fbef6bb1d25bad7d506f3373b16034",
+      "checksum": "2f1c02d6bcd1d5814dd5a3bd990a9f8f9b48a917cc9aa0808b855fe81c4376db",
       "id": "tax.us.2025.rule.exception1.no-capital-losses-accounted-for",
       "version": "v1"
     },
@@ -8031,7 +8036,7 @@
       "version": "v2"
     },
     {
-      "checksum": "cedb172bf4930fe0810f243b24f98394feb4892f2bd807a63769037fc907b416",
+      "checksum": "a54b461ced0b5878e962c698dff3838b075a8ceb345610f91f9de591df5e53d1",
       "id": "tax.us.2025.rule.sales.none",
       "version": "v1"
     },
@@ -8386,7 +8391,7 @@
       "version": "v4"
     },
     {
-      "checksum": "e834284287767a93ee930488136fd08bfad56178ecb05a4b6dba187f05c3879e",
+      "checksum": "c4a4d1d0fd3c4c96f32b16f31e003e3b263b5fbe6dc9058de9841bea32bd1b22",
       "id": "tax.us.2025.rule.schedule-d-required.conclusion",
       "version": "v1"
     },
@@ -8741,7 +8746,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1f3530636417cbb2e892be712d3e3370dfd624921c36f520963ca62b03ae39c9",
+      "checksum": "d6bc569d2b133785e15060a43d298ffe6f6e16deeff366b89a76cf08808115e4",
       "id": "tax.us.2025.rule.selected-preferential-base",
       "version": "v12"
     },
@@ -9848,7 +9853,7 @@
   ],
   "packages": [
     {
-      "checksum": "3fc9757dde9545b8d02652b0ee4246f2792e3c8129c28c23f3d354c354c70148",
+      "checksum": "2003603ea06b65aa5f8f2719dfd756bc464532184f66424475c6e3d88d2a5ef9",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

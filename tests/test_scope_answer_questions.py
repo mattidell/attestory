@@ -219,9 +219,8 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
 for _gid, _text, _members in GROUPS:
     # SS1 is never waited for: nothing on record can have a lump-sum election.
     # M2 waits only when a lot is owed, and this return is due a refund (test_estimated_payments_live.py).
-    # CG1B and CG1C are read only when answered: whether anything was sold covers a loss,
-    # and having no opportunity fund covers a gain put off through one.
-    if _gid not in {"SS1", "M2", "CG1B", "CG1C"}:
+    # CG1B is read only when answered: a loss is covered by whether anything was sold.
+    if _gid not in {"SS1", "M2", "CG1B"}:
         _add_group_test(_gid, _members[0][0], _members[0][2])
 
 

@@ -1603,14 +1603,14 @@ Each item is its own reviewed change, and each gets a logic review.
    - *What the person said against the sales on record. Built.* One recorded gain was taken to answer for
      everything the person said about sales. Decided provisionally:
      - An answer that there was a loss needs a recorded sale that brought in less than its basis, before a
-       wash-sale loss is disallowed. A small loss inside a larger gain counts.
+       wash-sale loss is disallowed, or a loss carried over from 2024. A small loss inside a larger gain counts.
      - An answer that something goes on Form 8949 needs a recorded sale of a kind that does. A sale reported
        straight on Schedule D is not one.
      - Otherwise the return holds and names the answer, and so does a gain put off or an amount in box 2b, 2c
-       or 2d. Schedule D is no longer filled in over any of the four.
+       or 2d. Every such answer is named together, and neither Schedule D nor Form 8949 is filled in over one.
      - One recorded sale of the right kind is enough. The app can't tell whether there was a second.
-     - Having no qualified opportunity fund settles whether a gain was put off through one, so with a gain a
-       fund paid that is no longer a statement of its own.
+     - Having no qualified opportunity fund doesn't settle whether a gain was put off. A gain a fund paid in
+       2025 can be put off by investing in 2026. *Kept apart.*
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2247,6 +2247,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - That a sale is on record shows some sale happened. It doesn't show that the loss the person spoke of is
     the one recorded. Each answer is now judged once, by what would have to be on record for it to be true.
   - An answer is judged only when the person gave it. An assumed answer is never held against the record.
+  - *Planned:* beside an answer that a gain was put off, the return still lists that the person has no
+    qualified opportunity fund. An assumption an answer makes unlikely should be asked, not kept.
   - *Planned:* the other direction. A recorded loss beside "no capital losses", or a Form 8949 sale beside
     "nothing on Form 8949", should correct the answer or ask, and only the second does now.
 

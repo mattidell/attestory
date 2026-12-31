@@ -28,6 +28,43 @@
           "right": 1
         },
         {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.capital-loss-carryover.short-term"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.capital-loss-carryover.long-term"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.capital-loss-carryover.short-term"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.capital-loss-carryover.long-term"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
           "op": "conditional_dependency_set",
           "condition": true,
           "members": [
@@ -73,5 +110,5 @@
     ]
   },
   "citations": [],
-  "notes": "\"yes\" unless the person said they had a capital loss and no recorded sale was at a loss. Read beside a recorded sale."
+  "notes": "\"yes\" unless the person said they had a capital loss, none was carried over from 2024, and no recorded sale was at a loss. Read beside a recorded sale."
 }

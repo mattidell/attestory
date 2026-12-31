@@ -97,6 +97,12 @@ EXPECTED_NO_EXPLANATIONS: dict[str, str] = {
         "must file Schedule D. If that is wrong, change your answer. If it is right, this "
         "calculation does not cover your return."
     ),
+    FOUR[2]: (
+        "You said you have a transaction or adjustment to report on Form 8949. If that is wrong, "
+        "change your answer. If it is right, record the sale it is for. A sale whose basis the "
+        "broker reported to the IRS, with nothing to adjust, goes straight on Schedule D here, so "
+        "it does not need Form 8949."
+    ),
 }
 
 

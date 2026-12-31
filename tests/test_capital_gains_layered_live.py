@@ -67,10 +67,10 @@ def test_the_same_return_without_defaults_asks_whether_anything_was_sold_first(t
     assert _asked(report) & set(ASKED) == {C1}
 
 
-def test_with_nothing_sold_box2a_still_asks_the_question_about_it(tmp_path: Path) -> None:
-    """Selling nothing covers a loss (C2), and having no opportunity fund covers a gain put off (C3)."""
+def test_with_nothing_sold_box2a_still_asks_the_two_questions_about_it(tmp_path: Path) -> None:
+    """A loss is covered by the answer that nothing was sold, so C2 is not asked."""
     report = _run(_cgd_t2_acts(components={"C1": "yes", "C2": None, "C3": None, "C4": None}), "demo.cg.box2a-c1", tmp_path)
-    assert _asked(report) & set(ASKED) == {C4}
+    assert _asked(report) & set(ASKED) == {C3, C4}
 
 
 def _covered_sale(root: Path) -> dict[str, Any]:

@@ -70,13 +70,55 @@
           "right": 0
         },
         {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.sales.said-loss"
-          },
-          "right": 0
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.sales.said-loss"
+              },
+              "right": 0
+            },
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.capital-loss-carryover.short-term"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.capital-loss-carryover.long-term"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.capital-loss-carryover.short-term"
+                  },
+                  "right": 0
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.capital-loss-carryover.long-term"
+                  },
+                  "right": 0
+                }
+              ]
+            }
+          ]
         },
         {
           "op": "compare",
@@ -141,5 +183,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when nothing was sold: no sale is recorded, nothing the person said points to one, and they say, or it is assumed, that their only capital gains are in box 2a of a Form 1099-DIV. Every amount from a sale is then $0, and nothing else is asked or assumed about sales."
+  "notes": "1 when nothing was sold: no sale is recorded, nothing the person said points to one, and they say, or it is assumed, that their only capital gains are in box 2a of a Form 1099-DIV. Every amount from a sale is then $0, and nothing else is asked or assumed about sales. A loss the person spoke of points to a sale only when none was carried over from 2024."
 }

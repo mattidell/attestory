@@ -68,7 +68,7 @@ def test_one_statement_covers_everything_about_sales() -> None:
 def test_a_gain_a_fund_paid_brings_only_what_can_change_it() -> None:
     model = _model(distribution=500)
     assert _line(model, LINE_7A)["value"] == 500
-    assert _listed(model, ABOUT_SALES) == [] and _listed(model, ABOUT_DISTRIBUTIONS) == [ABOUT_DISTRIBUTIONS[1]]
+    assert _listed(model, ABOUT_SALES) == [] and _listed(model, ABOUT_DISTRIBUTIONS) == list(ABOUT_DISTRIBUTIONS)
 
 
 @pytest.mark.parametrize("answers", [
