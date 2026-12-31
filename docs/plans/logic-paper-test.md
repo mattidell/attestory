@@ -1619,7 +1619,8 @@ Each item is its own reviewed change, and each gets a logic review.
        there is a credit to limit.
      - Income excluded as from Puerto Rico or American Samoa matters to everyone, but not because of that
        limit. It takes a share of the standard deduction with it, and of itemized ones that belong to no
-       particular income (Publication 570). That isn't worked out here, so line 12e now holds and says why. Before, only the unneeded limit held the return.
+       particular income (Publication 570). That isn't worked out here, so line 12e now holds and says why.
+       Before, only the unneeded limit held the return.
      - Form 2555 still matters to everyone, because income left out on it lowers total income. The statement
        about the less common parts of Schedule 1, line 8, always covered it, and now says so. An amount
        entered for other adjustments could hold its housing deduction (line 50), so that is stated then.

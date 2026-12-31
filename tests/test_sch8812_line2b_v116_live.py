@@ -24,6 +24,7 @@ pytestmark = pytest.mark.live
 EVIDENCE = rr.REPO / "docs/phases/engine-breadth/milestones/sch8812-line2b-evidence"
 CORE = rr.resolve_core("v1")
 ALL_COMPONENTS = {"2a", "2b", "2c", "2d"}
+LINE_8 = "tax.us.2025.ctc.sch8812.line-8"
 
 
 def _probe() -> Any:
@@ -63,6 +64,10 @@ def _ready(acts: Any, run_id: str) -> list[dict[str, Any]]:
 def _assert_lines(saved: dict[str, Any], components: set[str], *, magi: bool) -> None:
     assert saved["outcome"] == "success", saved.get("error")
     lines = _probe().ruled_lines(saved)
+    credit = _by_symbol(saved).get(LINE_8)
+    if credit is None or credit["value"] == "0":
+        assert lines == {}  # the income limit is worked out only for a credit there is
+        return
     assert {line: value for line, value in lines.items() if line != "3"} == dict.fromkeys(components, "0")
     assert ("3" in lines) is magi
     if magi:
@@ -81,13 +86,14 @@ def _input_pins(finding: dict[str, Any]) -> set[str]:
 def _assert_effective(findings: dict[str, Any], line: str) -> set[str]:
     """A line reads its effective answer, and line 2b also the filing check. Return what the answer reads."""
     probe = _probe()
+    credit = findings[LINE_8]["id"]
     if line != "2b":
         answer = findings[probe.P + "ctc.no-puerto-rico-or-4563-exclusion-effective"]
-        assert _input_pins(findings[probe.LINES[line]]) == {answer["id"]}
+        assert _input_pins(findings[probe.LINES[line]]) == {credit, answer["id"]}
         return _input_pins(answer)
     answer = findings[probe.P + "ctc.sch8812.no-form-2555-amounts-effective"]
     contrary = findings[probe.P + "ctc.sch8812.form-2555-indicated"]["id"]
-    assert _input_pins(findings[probe.LINES[line]]) == {answer["id"], contrary}
+    assert _input_pins(findings[probe.LINES[line]]) == {credit, answer["id"], contrary}
     return _input_pins(answer) - {contrary}
 
 
@@ -95,9 +101,10 @@ def _assert_subtotal_and_magi_pins(saved: dict[str, Any]) -> None:
     probe = _probe()
     findings = _by_symbol(saved)
     line2d = findings[probe.LINES["2d"]]
-    assert _input_pins(line2d) == {findings[probe.LINES[line]]["id"] for line in ("2a", "2b", "2c")}
+    credit = findings[LINE_8]["id"]
+    assert _input_pins(line2d) == {credit} | {findings[probe.LINES[line]]["id"] for line in ("2a", "2b", "2c")}
     assert _input_pins(findings[probe.LINES["3"]]) == {
-        findings[probe.P + "ctc.sch8812.line-1"]["id"], line2d["id"],
+        credit, findings[probe.P + "ctc.sch8812.line-1"]["id"], line2d["id"],
     }
 
 
