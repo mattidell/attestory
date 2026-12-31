@@ -83,6 +83,7 @@ class Fixture(unittest.TestCase):
             InputFinding("rounding.convention", "half_up", "f.f1040.rounding", "input"),
             InputFinding(TOTAL_INCOME_SYMBOL, total_income, "f.f1040.total-income", "input"),
             InputFinding(LINE26_SYMBOL, line26, "f.f1040.line26", "input"),
+            InputFinding("tax.us.2025.ira.already-taxed-answer-stands", 1, "f.f1040.ira-answer-stands", "input"),
         ]
 
 

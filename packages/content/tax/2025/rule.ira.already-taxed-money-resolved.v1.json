@@ -41,7 +41,7 @@
       "fails": [
         "yes"
       ],
-      "description": "None of the money in your traditional, SEP or SIMPLE IRAs, or your spouse's on a joint return, was already taxed, so all you took out is taxed."
+      "description": "None of the money in the IRAs you took money out of was already taxed, so all of it is taxed."
     },
     "combine": "all",
     "children": [],

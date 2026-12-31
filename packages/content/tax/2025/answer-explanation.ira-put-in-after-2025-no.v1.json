@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.ira-put-in-after-2025-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.ira.put-in-after-2025",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said none of the money in the IRAs was already taxed, and that some of the money put in during 2025 isn't deducted. Both can't be right for the same person: money put in without a deduction was already taxed. Check both answers. If one spouse took money out and only the other put some in, this calculation does not cover it."
+}

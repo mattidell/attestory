@@ -148,6 +148,8 @@ _SPOUSE_FACTS: dict[str, dict[str, bool | int | str]] = {
         "tax.us.2025.standard-deduction.spouse-itemizes": "no",
         "tax.us.2025.income.divided-under-community-property-law": "no"},
     "head_of_household": {"tax.us.2025.income.divided-under-community-property-law": "no"},
+    "single": {"tax.us.2025.income.divided-under-community-property-law": "no"},
+    "qualifying_surviving_spouse": {"tax.us.2025.income.divided-under-community-property-law": "no"},
 }
 
 

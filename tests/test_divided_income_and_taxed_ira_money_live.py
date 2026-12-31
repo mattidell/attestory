@@ -13,14 +13,15 @@ from tools.generate_stage3_scenarios import Return, _wages
 pytestmark = pytest.mark.live
 
 DIVIDED, TAXED, PUT_IN = "income.divided-under-community-property-law", "ira.already-taxed-money", "ira.taxpayer-contributions"
-NOTHING_TO_DIVIDE = "You have no income to divide with a spouse under community property law."
-NONE_TAXED = "None of the money in your traditional, SEP or SIMPLE IRAs, or your spouse's on a joint return, was already taxed"
+NOTHING_TO_DIVIDE = "You have no income to divide with a spouse, a former spouse or a registered domestic partner"
+NONE_TAXED = "None of the money in the IRAs you took money out of was already taxed"
+OUTSIDE, COVERED = "ira.undeducted-money-outside-withdrawals", "ira.taxpayer-covered-at-work"
 INCOME, IRA = "form1040.line-9", "form1040.line-4b"
 
 
-def _model(status: str = "single", *, withdrawn: int = 0, **answers: Any) -> dict[str, Any]:
+def _model(status: str | None = "single", *, withdrawn: int = 0, wages: int = 60000, asked: bool = False, **answers: Any) -> dict[str, Any]:
     r = Return()
-    _wages(r, 60000, 0)
+    _wages(r, wages, 0)
     if withdrawn:
         keys = {"payer": r.entity("ira", "ira-payer", "Demo IRA"), "statement": r.entity("1099r", "1099r-statement", "Demo 1099-R")}
         for fact, value in (("ira-box2a-taxable-amount", withdrawn), ("ira-sep-simple-checkbox", True),
@@ -28,12 +29,15 @@ def _model(status: str = "single", *, withdrawn: int = 0, **answers: Any) -> dic
             r.answer("f1099r." + fact, value, keys)
         r.member("f1099r.ira-fully-taxable", "f1099r.ira-box1-taxable-distribution", keys, withdrawn)
     r.answer("rounding.convention", "half_up", prefix="")
-    r.answer("filing-status", status)
+    if status:
+        r.answer("filing-status", status)
+    if asked:
+        r.answer("posture.ordinary-defaults", {"default": "off", "overrides": []})
     r.answer("birth-date.taxpayer", "1985-06-15")
     if status == "married_filing_jointly":
         r.answer("birth-date.spouse", "1985-06-15")
     for fact, value in answers.items():
-        r.answer({"divided": DIVIDED, "taxed": TAXED, "put_in": PUT_IN}[fact], value)
+        r.answer({"divided": DIVIDED, "taxed": TAXED, "put_in": PUT_IN, "outside": OUTSIDE, "covered": COVERED}[fact], value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
     model: dict[str, Any] = saved["model"]
@@ -56,11 +60,18 @@ def test_divided_income_holds_the_return_and_says_why(status: str) -> None:
     assert held["disposition"] == "blocked" and "Form 8958" in _said(held)
 
 
-def test_only_a_return_that_could_have_a_spouse_to_divide_with_mentions_it() -> None:
-    assert NOTHING_TO_DIVIDE in str(_model("head_of_household")["assumptionTree"])
-    for status in ("single", "married_filing_jointly", "qualifying_surviving_spouse"):
-        model = _model(status, divided="yes")
-        assert _line(model, INCOME)["value"] == 60000 and NOTHING_TO_DIVIDE not in str(model["assumptionTree"])
+def test_every_return_but_a_joint_one_says_that_none_is_divided() -> None:
+    for status in ("single", "head_of_household", "qualifying_surviving_spouse", "married_filing_jointly"):
+        model = _model(status)
+        assert _line(model, INCOME)["value"] == 60000
+        assert (NOTHING_TO_DIVIDE in str(model["assumptionTree"])) is (status != "married_filing_jointly")
+    assert _line(_model("married_filing_jointly", divided="yes"), INCOME)["value"] == 60000
+
+
+def test_someone_single_can_still_have_income_to_divide() -> None:
+    """After a divorce during the year, or as a registered domestic partner."""
+    held = _line(_model("single", divided="yes"), INCOME)
+    assert held["disposition"] == "blocked" and "still show the full amounts" in _said(held)
 
 
 def test_a_withdrawal_states_that_none_of_the_money_was_already_taxed() -> None:
@@ -74,5 +85,22 @@ def test_a_withdrawal_states_that_none_of_the_money_was_already_taxed() -> None:
 
 def test_money_put_in_the_same_year_makes_it_a_question() -> None:
     asked = _line(_model(withdrawn=5000, put_in=1000), IRA)
-    assert asked["disposition"] == "blocked" and "already paid tax on" in _said(asked)
+    assert asked["disposition"] == "blocked" and "Before the 2025 withdrawals" in _said(asked)
     assert _line(_model(withdrawn=5000, put_in=1000, taxed="no"), IRA)["value"] == 5000
+
+
+@pytest.mark.parametrize(("status", "asked"), [(None, False), ("single", True)], ids=["no-filing-status", "nothing-assumed"])
+def test_an_answer_about_the_money_settles_the_withdrawal_by_itself(status: str | None, asked: bool) -> None:
+    assert _line(_model(status, withdrawn=5000, taxed="no", asked=asked), IRA)["value"] == 5000
+
+
+def test_money_put_in_and_not_deducted_contradicts_none_already_taxed() -> None:
+    """Covered at work with $95,000, none of the $1,000 is deducted, so it was already taxed unless it went in later."""
+    agi = "form1040.line-11a"
+    given: dict[str, Any] = {"withdrawn": 5000, "wages": 95000, "put_in": 1000, "covered": "yes", "taxed": "no"}
+    asked = _line(_model(**given), agi)
+    assert asked["disposition"] == "blocked" and "Can all of that part be left out" in _said(asked)
+    assert _line(_model(**given, outside="yes"), agi)["value"] == 100000
+    assert "Change the answer" in _said(_line(_model(**given, outside="no"), agi))
+    # With all of it deducted there is nothing to ask.
+    assert _line(_model(**{**given, "wages": 60000, "covered": "no"}), agi)["value"] == 64000

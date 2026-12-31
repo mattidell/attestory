@@ -7,5 +7,5 @@
     "version": "v1"
   },
   "value": "yes",
-  "explanation": "You said some of the money in your IRAs was already taxed. If that is wrong, change your answer. If it is right, part of what you took out is not taxed again. Form 8606 works out how much, and this calculation does not cover it."
+  "explanation": "You said some of the money in the IRAs was already taxed. If that is wrong, change your answer. If it is right, part of what was taken out is not taxed again. Form 8606 works out how much, and this calculation does not cover it."
 }

@@ -1651,16 +1651,19 @@ Each item is its own reviewed change, and each gets a logic review.
      income on a return and the app mentioned neither. Decided provisionally:
      - In a community property state, spouses who file separately each report half of the income that belongs
        to both (Publication 555). A separate return is asked about it and assumes nothing, because so many
-       people live in those states that neither answer is the ordinary one. A head of household may still be
-       married, which is rare, so there it is assumed and stated. An answer that income is divided holds total
-       income and explains Form 8958.
+       people live in those states that neither answer is the ordinary one. On any other return but a
+       joint one it is assumed and stated, since it can still happen after a divorce during the year, for a
+       head of household who is still married, or for registered domestic partners. An answer that it is
+       divided holds total income and explains Form 8958. The lines that repeat the person's forms, such as
+       wages and tax withheld, still show the full amounts, and it says so.
      - Money put into an IRA without a deduction isn't taxed again when it comes out (26 USC 408(d), Form
        8606). With a withdrawal, the return states that none of the money was already taxed. It asks when
-       money was also put in for 2025.
+       money was also put in for 2025. If some of that isn't deducted, an answer that none was taxed can't be
+       right unless the money went in during 2026 or is the other spouse's. The return then asks that.
      - Schedule 1, line 20, now says that what isn't deducted goes on Form 8606. It said "The amount you
        entered", which has not been true since the deduction was worked out.
-     - *Planned:* registered domestic partners in California, Nevada and Washington file as single and divide
-       income too. Nothing says so.
+     - *Planned:* a Form 1099-R with box 2b checked, a rollover, a conversion and a gift to charity from an IRA
+       are not taken.
    - The rest, most-asked first.
 
 ### Logic reviews

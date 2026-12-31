@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.income-divided-under-community-property-law",
-  "question": "Do you have to divide income with your spouse under community property law? You usually do if either of you had your permanent home in Arizona, California, Idaho, Louisiana, Nevada, New Mexico, Texas, Washington or Wisconsin in 2025 while you were married. Each of you then reports half of the income that belongs to both, such as pay, whoever's name is on the form. Answer no if neither of you lived in one of those states, if state law or an agreement between you makes all your income separate, or if you lived apart all year and your income is only your own under the special rules in Publication 555.",
+  "question": "Do you have to divide income with a spouse, a former spouse or a registered domestic partner under community property law? You usually do if either of you had your permanent home in Arizona, California, Idaho, Louisiana, Nevada, New Mexico, Texas, Washington or Wisconsin, or in a country with such a law, during any part of 2025 while you were together in law. Each of you then reports half of the income that belongs to both, such as pay, whoever's name is on the form. Registered domestic partners do this in California, Nevada and Washington. Answer no if that doesn't describe you, if state law or an agreement between you makes all your income separate, or if the special rules in Publication 555 leave each of you with your own income, which they can when you lived apart all year or your spouse is a nonresident alien.",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -27,7 +27,7 @@
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "You took nothing out of a traditional, SEP or SIMPLE IRA."
+      "explain": "You have no fully taxable withdrawal from a traditional, SEP or SIMPLE IRA."
     },
     "blocked": {
       "render": "",

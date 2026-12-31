@@ -3028,6 +3028,14 @@
     {
       "id": "tax.us.2025.answer-explanation.ira-already-taxed-money-yes",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-undeducted-money-outside-withdrawals-no",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -16565,13 +16573,43 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ira.money-put-in",
+      "id": "tax.us.2025.rule.ira.taxpayer-said-put-in",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-said-put-in",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.said-none-already-taxed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-undeducted-money-outside-withdrawals-no",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.already-taxed-answer-stands",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
     }
   ],
-  "package_checksum": "cd462d363e84aebe39bb356f0586345d40d4342be48106aaa32df7addad5a272",
+  "package_checksum": "552a66627649661c1661b980016ecb3607bd1ccee486d0ec643ac25a169e407e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -21,20 +21,47 @@
   },
   "version": "v1",
   "when": {
-    "op": "categorical_compare",
-    "cmp": "eq",
-    "left": {
-      "op": "ref",
-      "name": "filing_status"
-    },
-    "right": {
-      "op": "category_literal",
-      "fact_type": {
-        "id": "tax.us.2025.filing-status",
-        "version": "v1"
+    "op": "all",
+    "args": [
+      {
+        "op": "not",
+        "value": {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "filing_status"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.filing-status",
+              "version": "v1"
+            },
+            "value": "married_filing_jointly"
+          }
+        }
       },
-      "value": "head_of_household"
-    }
+      {
+        "op": "not",
+        "value": {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "filing_status"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.filing-status",
+              "version": "v1"
+            },
+            "value": "married_filing_separately"
+          }
+        }
+      }
+    ]
   },
   "layered": {
     "node": {
@@ -48,7 +75,7 @@
       "fails": [
         "yes"
       ],
-      "description": "You have no income to divide with a spouse under community property law."
+      "description": "You have no income to divide with a spouse, a former spouse or a registered domestic partner under community property law."
     },
     "combine": "all",
     "children": [],
