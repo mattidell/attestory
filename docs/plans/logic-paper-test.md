@@ -1600,6 +1600,17 @@ Each item is its own reviewed change, and each gets a logic review.
      - It covers losses as well as gains, and a gain from a Schedule K-1, an installment sale or the like.
      - Kept apart, because selling nothing doesn't settle them: a loss carried over from 2024, digital
        assets and qualified opportunity funds, Form 4797, and tax withheld on a Form 1099-B with no sale.
+   - *What the person said against the sales on record. Built.* One recorded gain was taken to answer for
+     everything the person said about sales. Decided provisionally:
+     - An answer that there was a loss needs a recorded sale that brought in less than its basis, before a
+       wash-sale loss is disallowed. A small loss inside a larger gain counts.
+     - An answer that something goes on Form 8949 needs a recorded sale of a kind that does. A sale reported
+       straight on Schedule D is not one.
+     - Otherwise the return holds and names the answer, and so does a gain put off or an amount in box 2b, 2c
+       or 2d. Schedule D is no longer filled in over any of the four.
+     - One recorded sale of the right kind is enough. The app can't tell whether there was a second.
+     - Having no qualified opportunity fund settles whether a gain was put off through one, so with a gain a
+       fund paid that is no longer a statement of its own.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2224,15 +2235,20 @@ Each item is its own reviewed change, and each gets a logic review.
     listed "you had no losses" beside an answer that there was one. *Fixed* above.
   - A line should wait only for what can change it. Line 25b chose between two identical sums by whether
     anything was sold. *Fixed*: it reads the lists of sales only when a sale is recorded.
-  - *Planned:* what the person said against the sales on record. One recorded gain is taken to answer for a
-    loss, or a transaction for Form 8949, that the person says they had, and Schedule D is still filled in
-    beside a gain they say they put off or a special amount, though lines 7a and 16 hold.
-  - *Planned:* an answer that there is another Schedule D gain settles whether there was one, and "no
-    qualified opportunity fund" settles whether a gain was put off. Both are still asked.
+  - What the person said was not compared with the sales on record. *Fixed* below.
+  - *Planned:* an answer that there is another Schedule D gain settles whether there was one, but the return
+    still asks. Letting it settle that brought back three questions about lists of sales instead of one.
   - *Planned:* someone who turns off "my lists are complete" and sold nothing is still asked to confirm
     two lists of wash sales, and Form 8949 and Schedule D still show as waiting for the other lists.
   - *Planned:* the same count for the other topics. Form 2555, Form 4563 and Puerto Rico income take
     seven of the 63.
+- **Step 6, said and recorded.** An answer and a record can each be complete and still not be about the same
+  thing.
+  - That a sale is on record shows some sale happened. It doesn't show that the loss the person spoke of is
+    the one recorded. Each answer is now judged once, by what would have to be on record for it to be true.
+  - An answer is judged only when the person gave it. An assumed answer is never held against the record.
+  - *Planned:* the other direction. A recorded loss beside "no capital losses", or a Form 8949 sale beside
+    "nothing on Form 8949", should correct the answer or ask, and only the second does now.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

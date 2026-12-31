@@ -8,7 +8,7 @@
     ]
   },
   "id": "tax.us.2025.rule.schedule-d-required.conclusion",
-  "notes": "Whether Schedule D is needed. With nothing sold it is not, unless a capital gain distribution in box 2a comes with an amount in box 2b, 2c or 2d, or is put off through a qualified opportunity fund. Those two are read only when box 2a shows something. A sale on record, or anything the person said that points to a gain, a loss or a sale, means it is needed.",
+  "notes": "Whether Schedule D is needed. With nothing sold it is not, unless a capital gain distribution in box 2a comes with an amount in box 2b, 2c or 2d, or is put off through a qualified opportunity fund. Those two are read only when box 2a shows something. A sale on record, or anything the person said that points to a gain, a loss or a sale, means it is needed. Having no qualified opportunity fund settles whether a gain was put off through one.",
   "pins": [],
   "publishes": "tax.us.2025.schedule-d-required.conclusion",
   "requires": [
@@ -95,7 +95,7 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.exception1.no-qof-deferral"
+                  "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof"
                 },
                 {
                   "op": "ref",
@@ -108,12 +108,12 @@
               "cmp": "eq",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.exception1.no-qof-deferral"
+                "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof"
               },
               "right": {
                 "op": "category_literal",
                 "fact_type": {
-                  "id": "tax.us.2025.exception1.no-qof-deferral",
+                  "id": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof",
                   "version": "v1"
                 },
                 "value": "yes"
