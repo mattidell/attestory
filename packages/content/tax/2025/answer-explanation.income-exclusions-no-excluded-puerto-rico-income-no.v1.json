@@ -7,5 +7,5 @@
     "version": "v1"
   },
   "value": "no",
-  "explanation": "You said you exclude income from Puerto Rico. If that is right, only part of your deduction counts, and this calculation does not cover your return. If it is wrong, change your answer."
+  "explanation": "You said you exclude income from Puerto Rico. If that is wrong, change your answer. If it is right, the excluded income can change how much you may deduct, and this calculation does not cover your return."
 }

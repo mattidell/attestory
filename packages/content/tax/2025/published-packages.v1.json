@@ -26,7 +26,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c381f5a39aec68f3ad65843f8bb2b64bc06cba6a6b5f834bea672d3f90abacae",
+      "checksum": "e59427c1464eaac6c1ef7741cec235b135deecd075a0428337af2c2309367f14",
       "id": "tax.us.2025.answer-explanation.ctc-no-puerto-rico-or-4563-exclusion-no",
       "version": "v1"
     },
@@ -81,7 +81,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bce59a4ef6d674356f12e6411c461b20ad57d28653d8e9ef531c456dc23a60a6",
+      "checksum": "48383391d7dd00b676fc1c597899a057fc7c9bb48eb80e770a3c85c8f9a90c3d",
       "id": "tax.us.2025.answer-explanation.income-exclusions-no-excluded-puerto-rico-income-no",
       "version": "v1"
     },
@@ -91,7 +91,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3453dbc2e2650fdaa99b65f06cc14099e9fd18cb089f4118b55b0aac8b7d5e68",
+      "checksum": "e88326a7234e8e71793d7969f60e8864ba66c0312df0025fc2bc56f19681da04",
       "id": "tax.us.2025.answer-explanation.income-exclusions-no-form-4563-no",
       "version": "v1"
     },
@@ -4816,7 +4816,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d3c095e743b59eada4187da184538b8a5b024c1c327be05dde24a172973c2ff5",
+      "checksum": "423b0ae2c58cb0b1744a70dc9a85a7960343db7c8ef30efeff8f303e2d000bab",
       "id": "tax.us.2025.rule.deductions.no-income-excluded",
       "version": "v1"
     },
@@ -6556,7 +6556,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6101d062a80adc8774df1113f1e61c81ab46c1435b500e55efcb213354500e55",
+      "checksum": "98ccac6365f0b3fc8463d0ce3a8f9ebd918a8546fbcb03f1b7dc7d290a29bac4",
       "id": "tax.us.2025.rule.form1040-line12e",
       "version": "v5"
     },

@@ -1618,8 +1618,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - The income limit on the child tax credit and the credit for other dependents is worked out only when
        there is a credit to limit.
      - Income excluded as from Puerto Rico or American Samoa matters to everyone, but not because of that
-       limit. It takes a share of the deduction with it (Publication 570). That share isn't worked out here,
-       so line 12e now holds and says why. Before, only the unneeded limit held the return.
+       limit. It takes a share of the standard deduction with it, and of itemized ones that belong to no
+       particular income (Publication 570). That isn't worked out here, so line 12e now holds and says why. Before, only the unneeded limit held the return.
      - Form 2555 still matters to everyone, because income left out on it lowers total income. The statement
        about the less common parts of Schedule 1, line 8, always covered it, and now says so. An amount
        entered for other adjustments could hold its housing deduction (line 50), so that is stated then.
@@ -2271,6 +2271,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - A choice nobody has to make was listed as open on every return. *Fixed* above.
   - *Planned:* Schedule D is still filled in with a loss carried over, no sale recorded, and an answer that
     a sale isn't of a kind this return handles. Lines 7a and 16 hold.
+  - *Planned:* Schedule 1-A, line 13, works out tips and overtime without adding excluded income back. The
+    hold on line 12e keeps it out of the tax, but line 13b still shows the amount.
   - *Planned:* the choice to claim the foreign tax is still listed when there is no tax to reduce.
   - *Planned:* the same check on returns with children, a joint return and itemized deductions.
 
