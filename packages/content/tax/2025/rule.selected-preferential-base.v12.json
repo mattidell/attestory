@@ -47,11 +47,7 @@
     "tax.us.2025.sales.said-basis-not-reported",
     "tax.us.2025.sales.said-wrong-basis",
     "tax.us.2025.sales.said-without-1099-b",
-    "tax.us.2025.sales.said-form-8949",
-    "tax.us.2025.sales.said-loss",
     "tax.us.2025.sales.said-other-gain",
-    "tax.us.2025.capital-gains.said-deferred",
-    "tax.us.2025.capital-gains.said-box-2b-2c-2d",
     "tax.us.2025.capital-loss-carryover.short-term",
     "tax.us.2025.capital-loss-carryover.long-term",
     "tax.us.2025.schedule-d.line-1b",
@@ -2116,28 +2112,65 @@
       {
         "op": "choose",
         "when": {
-          "op": "all",
+          "op": "any",
           "args": [
             {
               "op": "all",
               "args": [
                 {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.sales.none"
-                  },
-                  "right": 0
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.sales.none"
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.sales.on-record"
+                      },
+                      "right": 0
+                    }
+                  ]
                 },
                 {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.sales.on-record"
-                  },
-                  "right": 0
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused"
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused"
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
+                      },
+                      "right": 0
+                    }
+                  ]
                 }
               ]
             },
@@ -2145,31 +2178,225 @@
               "op": "all",
               "args": [
                 {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused"
-                  },
-                  "right": 0
+                  "op": "not",
+                  "value": {
+                    "op": "any",
+                    "args": [
+                      {
+                        "cmp": "gt",
+                        "left": {
+                          "name": "tax.us.2025.capital-loss-carryover.short-term",
+                          "op": "ref"
+                        },
+                        "op": "compare",
+                        "right": 0
+                      },
+                      {
+                        "cmp": "gt",
+                        "left": {
+                          "name": "tax.us.2025.capital-loss-carryover.long-term",
+                          "op": "ref"
+                        },
+                        "op": "compare",
+                        "right": 0
+                      },
+                      {
+                        "cmp": "ne",
+                        "left": {
+                          "name": "tax.us.2025.schedule-d.line-1b",
+                          "op": "ref"
+                        },
+                        "op": "compare",
+                        "right": 0
+                      },
+                      {
+                        "cmp": "ne",
+                        "left": {
+                          "name": "tax.us.2025.schedule-d.line-8b",
+                          "op": "ref"
+                        },
+                        "op": "compare",
+                        "right": 0
+                      },
+                      {
+                        "cmp": "ne",
+                        "left": {
+                          "name": "tax.us.2025.schedule-d.line-2",
+                          "op": "ref"
+                        },
+                        "op": "compare",
+                        "right": 0
+                      },
+                      {
+                        "cmp": "ne",
+                        "left": {
+                          "name": "tax.us.2025.schedule-d.line-3",
+                          "op": "ref"
+                        },
+                        "op": "compare",
+                        "right": 0
+                      },
+                      {
+                        "cmp": "ne",
+                        "left": {
+                          "name": "tax.us.2025.schedule-d.line-9",
+                          "op": "ref"
+                        },
+                        "op": "compare",
+                        "right": 0
+                      },
+                      {
+                        "cmp": "ne",
+                        "left": {
+                          "name": "tax.us.2025.schedule-d.line-10",
+                          "op": "ref"
+                        },
+                        "op": "compare",
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099b.covered-st-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099b.covered-lt-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099b.covered-w-st-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099b.covered-w-lt-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099b.noncovered-st-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099b.noncovered-lt-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099b.code-b-st-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099b.code-b-lt-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f8949.no1099b-st-count"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f8949.no1099b-lt-count"
+                        },
+                        "right": 0
+                      }
+                    ]
+                  }
                 },
                 {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused"
-                  },
-                  "right": 0
-                },
-                {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
-                  },
-                  "right": 0
+                  "op": "not",
+                  "value": {
+                    "op": "any",
+                    "args": [
+                      {
+                        "cmp": "eq",
+                        "left": {
+                          "name": "tax.us.2025.schedule-d-required.conclusion",
+                          "op": "ref"
+                        },
+                        "op": "categorical_compare",
+                        "right": {
+                          "fact_type": {
+                            "id": "tax.us.2025.schedule-d-required.conclusion",
+                            "version": "v1"
+                          },
+                          "op": "category_literal",
+                          "value": "no"
+                        }
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused"
+                        },
+                        "right": 1
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused"
+                        },
+                        "right": 1
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
+                        },
+                        "right": 1
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -2189,151 +2416,473 @@
           "then": {
             "op": "choose",
             "when": {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.sales.said-loss"
-              },
-              "right": 1
+              "op": "not",
+              "value": {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.exception1.no-capital-losses-accounted-for"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.exception1.no-capital-losses",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
+              }
             },
             "then": {
               "op": "choose",
               "when": {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.capital-gains.said-deferred"
-                },
-                "right": 1
+                "op": "not",
+                "value": {
+                  "op": "categorical_compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources-accounted-for"
+                  },
+                  "right": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "version": "v1"
+                    },
+                    "value": "yes"
+                  }
+                }
               },
               "then": {
                 "op": "choose",
                 "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                  },
-                  "right": 1
+                  "op": "not",
+                  "value": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.exception1.no-qof-deferral",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
                 },
                 "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.only-box2a-capital-gains",
-                    "tax.us.2025.exception1.no-capital-losses",
-                    "tax.us.2025.exception1.no-qof-deferral",
-                    "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-qof-deferral",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-qof-deferral"
+                    ]
+                  }
                 },
                 "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.only-box2a-capital-gains",
-                    "tax.us.2025.exception1.no-capital-losses",
-                    "tax.us.2025.exception1.no-qof-deferral"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                    ]
+                  }
                 }
               },
               "else": {
                 "op": "choose",
                 "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                  },
-                  "right": 1
+                  "op": "not",
+                  "value": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.exception1.no-qof-deferral",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
                 },
                 "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.only-box2a-capital-gains",
-                    "tax.us.2025.exception1.no-capital-losses",
-                    "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.exception1.no-qof-deferral",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.exception1.no-qof-deferral"
+                    ]
+                  }
                 },
                 "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.only-box2a-capital-gains",
-                    "tax.us.2025.exception1.no-capital-losses"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-capital-losses"
+                    ]
+                  }
                 }
               }
             },
             "else": {
               "op": "choose",
               "when": {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.capital-gains.said-deferred"
-                },
-                "right": 1
+                "op": "not",
+                "value": {
+                  "op": "categorical_compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources-accounted-for"
+                  },
+                  "right": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "version": "v1"
+                    },
+                    "value": "yes"
+                  }
+                }
               },
               "then": {
                 "op": "choose",
                 "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                  },
-                  "right": 1
+                  "op": "not",
+                  "value": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.exception1.no-qof-deferral",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
                 },
                 "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.only-box2a-capital-gains",
-                    "tax.us.2025.exception1.no-qof-deferral",
-                    "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-qof-deferral",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-qof-deferral"
+                    ]
+                  }
                 },
                 "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.only-box2a-capital-gains",
-                    "tax.us.2025.exception1.no-qof-deferral"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                    ]
+                  }
                 }
               },
               "else": {
                 "op": "choose",
                 "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                  },
-                  "right": 1
+                  "op": "not",
+                  "value": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.exception1.no-qof-deferral",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
                 },
                 "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.only-box2a-capital-gains",
-                    "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-qof-deferral",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-qof-deferral"
+                    ]
+                  }
                 },
                 "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.only-box2a-capital-gains"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.only-box2a-capital-gains"
+                    ]
+                  }
                 }
               }
             }
@@ -2341,154 +2890,449 @@
           "else": {
             "op": "choose",
             "when": {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.sales.said-loss"
-              },
-              "right": 1
+              "op": "not",
+              "value": {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.exception1.no-capital-losses-accounted-for"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.exception1.no-capital-losses",
+                    "version": "v1"
+                  },
+                  "value": "yes"
+                }
+              }
             },
             "then": {
               "op": "choose",
               "when": {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.capital-gains.said-deferred"
-                },
-                "right": 1
+                "op": "not",
+                "value": {
+                  "op": "categorical_compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources-accounted-for"
+                  },
+                  "right": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "version": "v1"
+                    },
+                    "value": "yes"
+                  }
+                }
               },
               "then": {
                 "op": "choose",
                 "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                  },
-                  "right": 1
+                  "op": "not",
+                  "value": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.exception1.no-qof-deferral",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
                 },
                 "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.no-capital-losses",
-                    "tax.us.2025.exception1.no-qof-deferral",
-                    "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-qof-deferral",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-qof-deferral"
+                    ]
+                  }
                 },
                 "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.no-capital-losses",
-                    "tax.us.2025.exception1.no-qof-deferral"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                    ]
+                  }
                 }
               },
               "else": {
                 "op": "choose",
                 "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                  },
-                  "right": 1
+                  "op": "not",
+                  "value": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.exception1.no-qof-deferral",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
                 },
                 "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.no-capital-losses",
-                    "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.exception1.no-qof-deferral",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.exception1.no-qof-deferral"
+                    ]
+                  }
                 },
                 "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.no-capital-losses"
-                  ]
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-capital-losses",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-capital-losses"
+                    ]
+                  }
                 }
               }
             },
             "else": {
               "op": "choose",
               "when": {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.capital-gains.said-deferred"
-                },
-                "right": 1
+                "op": "not",
+                "value": {
+                  "op": "categorical_compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources-accounted-for"
+                  },
+                  "right": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "version": "v1"
+                    },
+                    "value": "yes"
+                  }
+                }
               },
               "then": {
                 "op": "choose",
                 "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                  },
-                  "right": 1
-                },
-                "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.no-qof-deferral",
-                    "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  ]
-                },
-                "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.no-qof-deferral"
-                  ]
-                }
-              },
-              "else": {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                  },
-                  "right": 1
-                },
-                "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                  ]
-                },
-                "else": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
+                  "op": "not",
+                  "value": {
+                    "op": "categorical_compare",
                     "cmp": "eq",
                     "left": {
                       "op": "ref",
-                      "name": "tax.us.2025.sales.said-form-8949"
+                      "name": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
                     },
-                    "right": 1
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.exception1.no-qof-deferral",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                },
+                "then": {
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
                   },
                   "then": {
                     "op": "block",
                     "code": "DEPENDENCY_ABSENT",
                     "missing": [
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-qof-deferral",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-qof-deferral"
+                    ]
+                  }
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
                       "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "not",
+                  "value": {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.exception1.no-qof-deferral-accounted-for"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.exception1.no-qof-deferral",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                },
+                "then": {
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-qof-deferral",
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-qof-deferral"
+                    ]
+                  }
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "not",
+                    "value": {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.exception1.no-boxes-2b-2c-2d-accounted-for"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.exception1.no-boxes-2b-2c-2d"
                     ]
                   },
                   "else": {
@@ -2546,584 +3390,13 @@
                           ]
                         },
                         "else": {
-                          "op": "block",
-                          "code": "DEPENDENCY_ABSENT",
-                          "missing": [
-                            "tax.us.2025.exception1.no-qof-deferral",
-                            "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "any",
-            "args": [
-              {
-                "cmp": "gt",
-                "left": {
-                  "name": "tax.us.2025.capital-loss-carryover.short-term",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "cmp": "gt",
-                "left": {
-                  "name": "tax.us.2025.capital-loss-carryover.long-term",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "cmp": "ne",
-                "left": {
-                  "name": "tax.us.2025.schedule-d.line-1b",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "cmp": "ne",
-                "left": {
-                  "name": "tax.us.2025.schedule-d.line-8b",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "cmp": "ne",
-                "left": {
-                  "name": "tax.us.2025.schedule-d.line-2",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "cmp": "ne",
-                "left": {
-                  "name": "tax.us.2025.schedule-d.line-3",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "cmp": "ne",
-                "left": {
-                  "name": "tax.us.2025.schedule-d.line-9",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "cmp": "ne",
-                "left": {
-                  "name": "tax.us.2025.schedule-d.line-10",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.covered-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.covered-lt-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.covered-w-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.covered-w-lt-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.noncovered-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.noncovered-lt-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.code-b-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099b.code-b-lt-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f8949.no1099b-st-count"
-                },
-                "right": 0
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f8949.no1099b-lt-count"
-                },
-                "right": 0
-              }
-            ]
-          },
-          "then": true,
-          "else": {
-            "op": "choose",
-            "when": {
-              "op": "any",
-              "args": [
-                {
-                  "cmp": "eq",
-                  "left": {
-                    "name": "tax.us.2025.schedule-d-required.conclusion",
-                    "op": "ref"
-                  },
-                  "op": "categorical_compare",
-                  "right": {
-                    "fact_type": {
-                      "id": "tax.us.2025.schedule-d-required.conclusion",
-                      "version": "v1"
-                    },
-                    "op": "category_literal",
-                    "value": "no"
-                  }
-                },
-                {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources-refused"
-                  },
-                  "right": 1
-                },
-                {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources-refused"
-                  },
-                  "right": 1
-                },
-                {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof-refused"
-                  },
-                  "right": 1
-                }
-              ]
-            },
-            "then": true,
-            "else": {
-              "op": "choose",
-              "when": {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.sales.said-other-gain"
-                },
-                "right": 1
-              },
-              "then": {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.sales.said-loss"
-                  },
-                  "right": 1
-                },
-                "then": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.capital-gains.said-deferred"
-                    },
-                    "right": 1
-                  },
-                  "then": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.only-box2a-capital-gains",
-                        "tax.us.2025.exception1.no-capital-losses",
-                        "tax.us.2025.exception1.no-qof-deferral",
-                        "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      ]
-                    },
-                    "else": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.only-box2a-capital-gains",
-                        "tax.us.2025.exception1.no-capital-losses",
-                        "tax.us.2025.exception1.no-qof-deferral"
-                      ]
-                    }
-                  },
-                  "else": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.only-box2a-capital-gains",
-                        "tax.us.2025.exception1.no-capital-losses",
-                        "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      ]
-                    },
-                    "else": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.only-box2a-capital-gains",
-                        "tax.us.2025.exception1.no-capital-losses"
-                      ]
-                    }
-                  }
-                },
-                "else": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.capital-gains.said-deferred"
-                    },
-                    "right": 1
-                  },
-                  "then": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.only-box2a-capital-gains",
-                        "tax.us.2025.exception1.no-qof-deferral",
-                        "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      ]
-                    },
-                    "else": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.only-box2a-capital-gains",
-                        "tax.us.2025.exception1.no-qof-deferral"
-                      ]
-                    }
-                  },
-                  "else": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.only-box2a-capital-gains",
-                        "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      ]
-                    },
-                    "else": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.only-box2a-capital-gains"
-                      ]
-                    }
-                  }
-                }
-              },
-              "else": {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.sales.said-loss"
-                  },
-                  "right": 1
-                },
-                "then": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.capital-gains.said-deferred"
-                    },
-                    "right": 1
-                  },
-                  "then": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.no-capital-losses",
-                        "tax.us.2025.exception1.no-qof-deferral",
-                        "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      ]
-                    },
-                    "else": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.no-capital-losses",
-                        "tax.us.2025.exception1.no-qof-deferral"
-                      ]
-                    }
-                  },
-                  "else": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.no-capital-losses",
-                        "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      ]
-                    },
-                    "else": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.no-capital-losses"
-                      ]
-                    }
-                  }
-                },
-                "else": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.capital-gains.said-deferred"
-                    },
-                    "right": 1
-                  },
-                  "then": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.no-qof-deferral",
-                        "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      ]
-                    },
-                    "else": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.no-qof-deferral"
-                      ]
-                    }
-                  },
-                  "else": {
-                    "op": "choose",
-                    "when": {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.capital-gains.said-box-2b-2c-2d"
-                      },
-                      "right": 1
-                    },
-                    "then": {
-                      "op": "block",
-                      "code": "DEPENDENCY_ABSENT",
-                      "missing": [
-                        "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                      ]
-                    },
-                    "else": {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.sales.said-form-8949"
-                        },
-                        "right": 1
-                      },
-                      "then": {
-                        "op": "block",
-                        "code": "DEPENDENCY_ABSENT",
-                        "missing": [
-                          "tax.us.2025.schedule-d-boundary.no-form8949-sources"
-                        ]
-                      },
-                      "else": {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "eq",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.sales.said-basis-not-reported"
-                          },
-                          "right": 1
-                        },
-                        "then": {
-                          "op": "block",
-                          "code": "DEPENDENCY_ABSENT",
-                          "missing": [
-                            "tax.us.2025.f1099b.noncovered-sold.source-closure"
-                          ]
-                        },
-                        "else": {
                           "op": "choose",
                           "when": {
                             "op": "compare",
                             "cmp": "eq",
                             "left": {
                               "op": "ref",
-                              "name": "tax.us.2025.sales.said-wrong-basis"
+                              "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused"
                             },
                             "right": 1
                           },
@@ -3131,7 +3404,7 @@
                             "op": "block",
                             "code": "DEPENDENCY_ABSENT",
                             "missing": [
-                              "tax.us.2025.f1099b.code-b-sold.source-closure"
+                              "tax.us.2025.schedule-d-boundary.noncovered-in-class"
                             ]
                           },
                           "else": {
@@ -3141,7 +3414,7 @@
                               "cmp": "eq",
                               "left": {
                                 "op": "ref",
-                                "name": "tax.us.2025.sales.said-without-1099-b"
+                                "name": "tax.us.2025.schedule-d-boundary.form8949-in-class-refused"
                               },
                               "right": 1
                             },
@@ -3149,16 +3422,34 @@
                               "op": "block",
                               "code": "DEPENDENCY_ABSENT",
                               "missing": [
-                                "tax.us.2025.f8949.no1099b-sold.source-closure"
+                                "tax.us.2025.schedule-d-boundary.form8949-in-class"
                               ]
                             },
                             "else": {
-                              "op": "block",
-                              "code": "DEPENDENCY_ABSENT",
-                              "missing": [
-                                "tax.us.2025.exception1.no-qof-deferral",
-                                "tax.us.2025.exception1.no-boxes-2b-2c-2d"
-                              ]
+                              "op": "choose",
+                              "when": {
+                                "op": "compare",
+                                "cmp": "eq",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+                                },
+                                "right": 1
+                              },
+                              "then": {
+                                "op": "block",
+                                "code": "DEPENDENCY_ABSENT",
+                                "missing": [
+                                  "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+                                ]
+                              },
+                              "else": {
+                                "op": "block",
+                                "code": "DEPENDENCY_ABSENT",
+                                "missing": [
+                                  "tax.us.2025.exception1.only-box2a-capital-gains"
+                                ]
+                              }
                             }
                           }
                         }
@@ -3169,7 +3460,8 @@
               }
             }
           }
-        }
+        },
+        "else": true
       }
     ]
   }

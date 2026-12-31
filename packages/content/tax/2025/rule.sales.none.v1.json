@@ -15,7 +15,10 @@
     "tax.us.2025.sales.said-without-1099-b",
     "tax.us.2025.sales.said-form-8949",
     "tax.us.2025.sales.said-loss",
-    "tax.us.2025.sales.said-other-gain"
+    "tax.us.2025.sales.said-other-gain",
+    "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
+    "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
+    "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
   ],
   "pins": [],
   "when": true,
@@ -128,6 +131,33 @@
             "name": "tax.us.2025.sales.said-other-gain"
           },
           "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-d-boundary.form8949-in-class-refused"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
+          },
+          "right": 1
         }
       ]
     },
@@ -179,7 +209,10 @@
       "tax.us.2025.sales.said-without-1099-b",
       "tax.us.2025.sales.said-form-8949",
       "tax.us.2025.sales.said-loss",
-      "tax.us.2025.sales.said-other-gain"
+      "tax.us.2025.sales.said-other-gain",
+      "tax.us.2025.schedule-d-boundary.noncovered-in-class-refused",
+      "tax.us.2025.schedule-d-boundary.form8949-in-class-refused",
+      "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class-refused"
     ]
   },
   "citations": [],

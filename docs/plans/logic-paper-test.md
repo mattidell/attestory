@@ -1608,6 +1608,8 @@ Each item is its own reviewed change, and each gets a logic review.
        straight on Schedule D is not one.
      - Otherwise the return holds and names the answer, and so does a gain put off or an amount in box 2b, 2c
        or 2d. Every such answer is named together, and neither Schedule D nor Form 8949 is filled in over one.
+     - An answer that some sale isn't of a kind this return handles points to a sale, so it holds a return
+       with none recorded. Before, a line could settle over it.
      - One recorded sale of the right kind is enough. The app can't tell whether there was a second.
      - Having no qualified opportunity fund doesn't settle whether a gain was put off. A gain a fund paid in
        2025 can be put off by investing in 2026. *Kept apart.*

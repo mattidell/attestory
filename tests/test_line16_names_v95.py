@@ -256,6 +256,8 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
         assert json.dumps(_states(model), sort_keys=True) == json.dumps(frozen, sort_keys=True)
         assert _section(model, "form1040.line-16")["resolved"]["value"] == 3875
         return
+    if case == "personal-loss":
+        expected = [*expected, FOUR[2]]  # the person said something goes on Form 8949 too
     asked = list(FOUR) if case == "personal-loss" else [FOUR[2]] if case == "boundary-unanswered" else expected
     if case == "personal-loss": assert _findings(acts, FOUR[2])[-1]["value"] == "no"
     if case == "boundary-unanswered": assert _findings(acts, FOUR[2]) == []

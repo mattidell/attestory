@@ -6561,7 +6561,7 @@
       "version": "v2"
     },
     {
-      "checksum": "c487aa6c51704dad0983fb505e36f5a70ab13e313814fc9d7cc39ef6898ed29e",
+      "checksum": "507113ca260ea52aa0c62427c39b1c8596d12ce1e80fe4522cdee3ff128ba636",
       "id": "tax.us.2025.rule.form1040-line16",
       "version": "v9"
     },
@@ -8036,7 +8036,7 @@
       "version": "v2"
     },
     {
-      "checksum": "a54b461ced0b5878e962c698dff3838b075a8ceb345610f91f9de591df5e53d1",
+      "checksum": "67d299d4679ee9527854ecf85b5d395c874c83fb74deedf869e3def7d5732994",
       "id": "tax.us.2025.rule.sales.none",
       "version": "v1"
     },
@@ -8746,7 +8746,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d6bc569d2b133785e15060a43d298ffe6f6e16deeff366b89a76cf08808115e4",
+      "checksum": "11050e0063b4d6ce7008578274de1c7d123933513ff5067080580a480056a1dd",
       "id": "tax.us.2025.rule.selected-preferential-base",
       "version": "v12"
     },

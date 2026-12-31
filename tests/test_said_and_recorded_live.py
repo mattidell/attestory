@@ -63,12 +63,24 @@ def test_a_loss_carried_over_answers_for_a_loss(sales: tuple[Sale, ...]) -> None
     assert said["form1040.line-7a"]["value"] == unsaid["form1040.line-7a"]["value"]
 
 
-def test_every_answer_left_out_is_named_together() -> None:
-    lines = _run({NO_LOSS: "no", NOTHING_ON_8949: "no", NO_DEFERRAL: "no", NO_SPECIAL: "no"}, GAINED)
+@pytest.mark.parametrize("sales", [(), (GAINED,)], ids=["alone", "beside-a-gain"])
+def test_every_answer_left_out_is_named_together(sales: tuple[Sale, ...]) -> None:
+    lines = _run({NO_LOSS: "no", NOTHING_ON_8949: "no", NO_DEFERRAL: "no", NO_SPECIAL: "no"}, *sales)
     for line in LINES:
         says = " ".join(sentence for _, sentence in _says(lines, line))
         for name in ("no capital losses in 2025", "to report on Form 8949", "did not defer any capital gain", "box 2b, 2c or 2d"):
             assert name in says, (line, name)
+
+
+@pytest.mark.parametrize("fact", [NOTHING_ON_8949, *(f"schedule-d-boundary.{kind}-in-class" for kind in (
+    "noncovered", "form8949", "form8949-code-b"))])
+def test_a_loss_carried_over_answers_for_nothing_else(fact: str) -> None:
+    lines = _run({**CARRIED, NO_LOSS: "no", fact: "no"})
+    for line in LINES:
+        assert lines[line]["disposition"] == "blocked"
+        says = " ".join(sentence for _, sentence in _says(lines, line))
+        assert "Form 8949" in says or "basis was not reported" in says, says
+        assert "no capital losses in 2025" not in says
 
 
 def test_form_8949_is_not_filled_in_over_a_gain_put_off() -> None:
