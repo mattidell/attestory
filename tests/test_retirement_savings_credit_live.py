@@ -379,3 +379,15 @@ def test_years_filed_apart_are_asked_when_nothing_is_assumed() -> None:
     [asked] = _line(_model(60000, said, status="married_filing_jointly"))["says"]
     assert asked.startswith("How much did you take out") and "didn't file a joint return, such as before you married" in asked
     assert _line(_model(60000, {**said, MY_APART: 100}, status="married_filing_jointly")) == {"value": 90, "says": []}
+
+
+def test_a_student_is_not_asked_what_they_put_in() -> None:
+    said = {**OFF, MINE: 0, SPOUSE_STUDENT: "no"}
+    assert _line(_model(60000, said, status="married_filing_jointly")) == {"value": 0, "says": []}
+    assert _assumed(_model(35000, {STUDENT: "no"})) == set()
+
+
+def test_all_three_questions_about_money_taken_out_cover_the_same_time() -> None:
+    for name in ("distributions", "taxpayer-distributions-apart", "spouse-distributions-apart"):
+        question = core_v1.load_content(f"input-question.form8880-{name}.json")["question"]
+        assert "from January 1, 2023, until your 2025 return is due, counting any extension" in question, name

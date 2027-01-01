@@ -2442,10 +2442,14 @@ Each item is its own reviewed change, and each gets a logic review.
     a test that every question's "yes" changes or stops a line, or says why it doesn't.
 
 - **Step 6, money a spouse took out.** An independent reviewer compared 24 returns with their own
-  Form 8880, and a second check by the author compared 120. Found and fixed:
+  Form 8880, and a second check by the author compared 120. Found, and fixed unless marked:
   - Amounts that are part of a total have to be checked against it, in every order they can be
     entered. Amounts that don't overlap need no check. Where facts can be split so that they don't
     overlap, they should be.
+  - The two new questions left out when the time ends, so money taken out after the return was due
+    could be counted. All three now say the same.
+  - *Planned:* money taken out while filing apart that covers what was put in settles the credit at
+    $0, and being a student is still asked. So it is for less than 50 cents put in.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
