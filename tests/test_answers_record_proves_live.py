@@ -240,6 +240,14 @@ def test_line2a_adds_up_box_8() -> None:
         assert "2a" not in new["blocked"] and new["values"][LINE_2A] == amount
 
 
+def test_line2a_rests_on_every_box_8_recorded() -> None:
+    expected = _recorded_ids(_complete(CASES["l2a-two"]()), P + "f1099int.box8-tax-exempt-interest")
+    assert len(expected) == 2
+    found = run("l2a-two")["findings"]
+    assert expected <= _pins(found["f1099int.b8-recorded-amount"], "input")
+    assert expected <= _pins(found["interest.b8-tax-exempt-subtotal"], "input")
+
+
 def test_an_open_list_of_box_8_asks_only_its_completeness() -> None:
     for case in ("l2a-125-open", "l2a-none-open"):
         assert _asks(run(case), "2a", C_B8), case

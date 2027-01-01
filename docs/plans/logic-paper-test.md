@@ -1770,7 +1770,8 @@ Each item is its own reviewed change, and each gets a logic review.
        unfinished list stops the line and says why.
      - "No, I haven't recorded every amount in box 8 of Form 1099-INT" was passed over by the
        assumption that there was no such interest. It now stops line 2a.
-     - A permanent test does the same for every question. A new one whose answer changes nothing
+     - A permanent test does the same for 139 of them and 54 of the 55 lists, and names the
+       exceptions. It compares figures, not messages. A new question whose answer changes nothing
        on an ordinary return fails until someone says when it matters.
      Still open:
      - *Planned:* an unfinished list of interest that belongs to someone else doesn't stop line 2b.
@@ -1778,6 +1779,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* an unfinished list of ordinary sales doesn't stop line 7a while nothing else says
        something was sold. It is asked only once something was.
      - *Planned:* a schedule that waits doesn't say why. The lines on it do.
+     - *Planned:* "have you recorded every amount in box 1 of every Form 1098?" is a true yes for
+       someone whose only Form 1098 shows points and no interest. Nothing then asks for the points.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2473,6 +2476,8 @@ Each item is its own reviewed change, and each gets a logic review.
   add a rule. Dropping one removes the chance to disagree.
   - About 30 more questions looked ignored until the return had the situation they are about. So
     the test names that situation, which is also the best short account of when each one matters.
+  - Review found three questions about age that passed only because the answer clashed with the date
+    of birth. An answer has to be tested where it is the only one.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

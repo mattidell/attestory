@@ -125,7 +125,8 @@ EARLY = (_ira_withdrawal("1"), _said(ira__already_taxed_money="no", ira__early_w
 CARE = _said(form2441__expenses=2000)
 
 
-def _situation(status: str = "single", wages: int = 48000, *records: Recorder, born: str = "1985-06-15") -> Callable[[], Return]:
+def _situation(status: str = "single", wages: int = 48000, *records: Recorder, born: str | None = "1985-06-15",
+               spouse_born: str | None = "1985-06-15") -> Callable[[], Return]:
     def build() -> Return:
         r = Return()
         if wages >= 200000:
@@ -134,9 +135,10 @@ def _situation(status: str = "single", wages: int = 48000, *records: Recorder, b
             _w2(r, "0", wages, 5000)
         r.answer("rounding.convention", "half_up", prefix="")
         r.answer("filing-status", status)
-        r.answer("birth-date.taxpayer", born)
-        if status == JOINT:
-            r.answer("birth-date.spouse", "1985-06-15")
+        if born:
+            r.answer("birth-date.taxpayer", born)
+        if spouse_born and status == JOINT:
+            r.answer("birth-date.spouse", spouse_born)
         if status == SEPARATE:
             r.answer("income.divided-under-community-property-law", "no")
             r.answer("standard-deduction.spouse-itemizes", "no")
@@ -162,9 +164,12 @@ SAVERS = _situation(JOINT, 48000, _said(form8880__taxpayer_contributions=1500, f
 
 # The situation a question is about, when its answer changes nothing in the ordinary one.
 SITUATIONS: dict[str, Callable[[], Return]] = {
-    **dict.fromkeys(("birth-date.spouse", "ira.spouse-contributions", "spouse-blind", "spouse-over-65",
+    **dict.fromkeys(("birth-date.spouse", "ira.spouse-contributions", "spouse-blind",
                      "form8880.spouse-contributions", "form8880.spouse-not-student"), COUPLE),
-    **dict.fromkeys(("eic.age-25-under-65", "eic.main-home-in-us"), LOW_WAGES),
+    "eic.main-home-in-us": LOW_WAGES,
+    # Asked only without the date of birth, which answers them and would disagree.
+    "taxpayer-over-65": _situation(born=None), "spouse-over-65": _situation(JOINT, spouse_born=None),
+    "eic.age-25-under-65": _situation("single", 18000, born=None),
     **dict.fromkeys(("ctc.denied-before", "eic.no-unsupported-situations", "eic.not-nonresident-alien",
                      "eic.not-qualifying-child-of-another", "eic.taxpayer-valid-ssn", "odc.taxpayer-tin",
                      "form8880.taxpayer-contributions", "senior-deduction.taxpayer-valid-ssn",
@@ -284,10 +289,11 @@ def _answered(name: str, value: Any, situation: Callable[[], Return]) -> Json:
 
 @pytest.mark.parametrize("name", [name for name in _questions() if name not in CHANGES_NO_LINE])
 def test_each_answer_changes_or_stops_a_line(name: str) -> None:
-    one, other = _values(name)
     situation = SITUATIONS.get(name, ORDINARY)
-    assert _answered(name, one, situation) != _answered(name, other, situation), (
-        f"{name}: {one!r} and {other!r} give the same return. Add the situation it is about to SITUATIONS, or drop it.")
+    # The figure, or whether there is one. Another reason for the same wait is not a change.
+    one, other = ({line: shown[:2] for line, shown in _answered(name, value, situation).items()} for value in _values(name))
+    assert one != other, (
+        f"{name}: {_values(name)} give the same return. Add the situation it is about to SITUATIONS, or drop it.")
 
 
 @cache
