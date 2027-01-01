@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form8880.spouse-distributions-apart",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form8880-spouse-distributions-apart",
+  "question": "How much did your spouse take out of retirement plans and ABLE accounts from January 1, 2023, until your 2025 return is due, counting any extension, in a year for which the two of you didn't file a joint return, such as before you married? Enter only theirs: it lowers only their part of this credit. Leave out the same things as in the question about the years you filed together, such as rollovers. For money taken out in 2026, go by how you will file for 2026. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

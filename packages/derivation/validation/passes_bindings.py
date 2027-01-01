@@ -63,6 +63,8 @@ EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
     "tax.us.2025.form8880.taxpayer-contributions",
     "tax.us.2025.form8880.spouse-contributions",
     "tax.us.2025.form8880.distributions",
+    "tax.us.2025.form8880.taxpayer-distributions-apart",
+    "tax.us.2025.form8880.spouse-distributions-apart",
     "tax.us.2025.schedule1a.qualified-tips",
     "tax.us.2025.schedule1a.qualified-overtime",
     "tax.us.2025.schedule1a.vehicle-loan-interest",

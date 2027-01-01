@@ -598,8 +598,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Someone who can be claimed as a dependent is taken to be claimed. Form 8880 rules
        out only a person who is. The dependent answer is one for both spouses, so on a
        joint return a "yes" about either gives neither the credit.
-     - On a joint return what both took out counts against each. The form leaves out a year
-       the two didn't file together, and the app doesn't ask about it.
+     - On a joint return what both took out counts against each, apart from years they didn't
+       file together: see *Money a spouse took out*, below.
      - Pay put into a plan at work is in box 12 of Form W-2. The person added it up at
        first, and now it is recorded on each form, as its own topic below.
      - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added
@@ -1744,6 +1744,23 @@ Each item is its own reviewed change, and each gets a logic review.
        the whole dollars on lines 4b and 5b.
      - *Planned:* the Simplified Method Worksheet, code 3, annuities outside a plan (code D with another), Form
        RRB-1099-R, the box for a rollover on line 5c, and the exclusion for retired public safety officers.
+   - *Money a spouse took out, for the Saver's Credit. Built.* Money taken out of a retirement plan
+     counted against both spouses, even from a year they filed apart or before they married. The
+     law counts it against both only when they also filed together for the year it was received
+     (26 USC 25B(d)(2)(D)). Someone who had put in $1,000 got $0 instead of $100 because of a
+     withdrawal their spouse made before the marriage. Now:
+     - One question covers the years the two filed together, and counts against both. One for each
+       spouse covers the years they filed apart, and counts only against that spouse.
+     - Each spouse's own is read only on a joint return, and only for a spouse who put money in and
+       isn't ruled out already, such as by being a student.
+     - The first draft asked how much *of the total* each took out apart. Review found that an amount
+       entered without the total was ignored, that the three could disagree, and that one could imply
+       another. Three separate amounts can't do any of that.
+     Decided provisionally:
+     - Nobody is asked first. The return assumes $0, says so, and tells couples who married after
+       2022 to check it.
+     - Money taken out in 2026 goes by how the two will file for 2026, as the law says, though they
+       may not know yet.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2423,6 +2440,16 @@ Each item is its own reviewed change, and each gets a logic review.
   written for one worksheet, and its words covered the whole return.
   - Reversing each statement is the check, and it has to be run with the answer given, not only assumed. *Planned:*
     a test that every question's "yes" changes or stops a line, or says why it doesn't.
+
+- **Step 6, money a spouse took out.** An independent reviewer compared 24 returns with their own
+  Form 8880, and a second check by the author compared 120. Found, and fixed unless marked:
+  - Amounts that are part of a total have to be checked against it, in every order they can be
+    entered. Amounts that don't overlap need no check. Where facts can be split so that they don't
+    overlap, they should be.
+  - The two new questions left out when the time ends, so money taken out after the return was due
+    could be counted. All three now say the same.
+  - *Planned:* money taken out while filing apart that covers what was put in settles the credit at
+    $0, and being a student is still asked. So it is for less than 50 cents put in.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

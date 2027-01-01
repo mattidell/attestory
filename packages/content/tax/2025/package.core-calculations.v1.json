@@ -3024,6 +3024,14 @@
     {
       "id": "tax.us.2025.answer-explanation.ss-benefits-scope-no-pension-annuity-line5b-no",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-taxpayer-distributions-apart",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-spouse-distributions-apart",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4248,6 +4256,24 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.form8880.distributions"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8880.taxpayer-distributions-apart",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form8880.taxpayer-distributions-apart"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.form8880.spouse-distributions-apart",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.form8880.spouse-distributions-apart"
     },
     {
       "fact_type": {
@@ -16670,9 +16696,33 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-taxpayer-distributions-apart",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form8880-spouse-distributions-apart",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.taxpayer-taken-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form8880.spouse-taken-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "8e25da8934bddb00c96d106b55123202f322e628f12d32b88868a37164911def",
+  "package_checksum": "c3c4fe245564c0aaa1158ec44b47b988f9cf40af0a28f4a7660a558cb8cdd0c1",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

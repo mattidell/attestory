@@ -335,3 +335,59 @@ def test_a_taxable_scholarship_says_that_the_person_or_their_spouse_was_a_studen
     both = {MINE: 1000, THEIRS: 1000, **said}
     assert set(_asks(_model(60000, both, status="married_filing_jointly"))) == {ASKS_ME, ASKS_SPOUSE}
     assert _line(_model(60000, {**both, SPOUSE_STUDENT: "no"}, status="married_filing_jointly"))["value"] == 100
+
+
+MY_APART, THEIR_APART = F + "taxpayer-distributions-apart", F + "spouse-distributions-apart"
+
+
+@pytest.mark.parametrize(("answers", "credit"), [
+    ({MINE: 1000, TAKEN: 5000}, 0),
+    ({MINE: 1000, THEIR_APART: 5000}, 100),                        # the spouse's own, from before they married
+    ({MINE: 1000, MY_APART: 400}, 60),                             # the filer's own always counts against the filer
+    ({MINE: 1000, TAKEN: 100, MY_APART: 200, THEIR_APART: 5000}, 70),
+    ({MINE: 1000, THEIRS: 1000, THEIR_APART: 5000}, 100), ({MINE: 1000, THEIRS: 1000, MY_APART: 5000}, 100),
+    # The example on Form 8880: $5,000 taken out while filing together counts against both, $2,000 only against the spouse.
+    ({MINE: 6000, THEIRS: 8000, TAKEN: 5000, THEIR_APART: 2000}, 200),
+    ({MINE: 6000, THEIRS: 7500, TAKEN: 5000, THEIR_APART: 2000}, 150),
+    ({"ira.taxpayer-contributions": 2500, MINE: 300, MY_APART: 600}, 200),  # what else was put in counts once it is needed
+    ({"ira.taxpayer-contributions": 2500, MINE: 300, MY_APART: 900}, 190),
+    ({MINE: 1000, TAKEN: 100.3, MY_APART: 100.3}, 80),             # one line 4, rounded once
+])
+def test_money_a_spouse_took_out_counts_only_for_a_year_filed_together(answers: dict[str, Any], credit: int) -> None:
+    """26 USC 25B(d)(2)(D)."""
+    assert _line(_model(60000, answers, status="married_filing_jointly")) == {"value": credit, "says": []}
+
+
+def test_pay_put_into_a_plan_less_what_was_taken_out_apart() -> None:
+    assert _line(_model(60000, {MY_APART: 600}, status="married_filing_jointly", plans=((2500, "no"),)))["value"] == 190
+    assert _line(_model(60000, {MY_APART: 500}, status="married_filing_jointly", plans=((2500, "no"),)))["value"] == 200
+
+
+def test_years_filed_apart_are_read_only_for_someone_whose_credit_they_can_change() -> None:
+    def assumed(answers: dict[str, Any], status: str = "married_filing_jointly") -> set[str]:
+        model = _model(60000 if status != "single" else 35000, answers, status=status)
+        return {fact.removesuffix("-distributions-apart") for fact in _assumed(model) if fact.endswith("-apart")}
+
+    assert assumed({MINE: 1000}) == assumed({MINE: 1000, TAKEN: 500}) == {"taxpayer"}
+    assert assumed({MINE: 1000, THEIRS: 1000}) == {"taxpayer", "spouse"}
+    assert assumed({MINE: 1000, THEIRS: 1000, SPOUSE_STUDENT: "no"}) == {"taxpayer"}
+    assert assumed({MINE: 1000}, "single") == assumed({MINE: 1000, TAKEN: 1000}) == assumed({}) == set()
+
+
+def test_years_filed_apart_are_asked_when_nothing_is_assumed() -> None:
+    said = {**OFF, MINE: 1000, THEIRS: 0, TAKEN: 0, STUDENT: "yes"}
+    [asked] = _line(_model(60000, said, status="married_filing_jointly"))["says"]
+    assert asked.startswith("How much did you take out") and "didn't file a joint return, such as before you married" in asked
+    assert _line(_model(60000, {**said, MY_APART: 100}, status="married_filing_jointly")) == {"value": 90, "says": []}
+
+
+def test_a_student_is_not_asked_what_they_put_in() -> None:
+    said = {**OFF, MINE: 0, SPOUSE_STUDENT: "no"}
+    assert _line(_model(60000, said, status="married_filing_jointly")) == {"value": 0, "says": []}
+    assert _assumed(_model(35000, {STUDENT: "no"})) == set()
+
+
+def test_all_three_questions_about_money_taken_out_cover_the_same_time() -> None:
+    for name in ("distributions", "taxpayer-distributions-apart", "spouse-distributions-apart"):
+        question = core_v1.load_content(f"input-question.form8880-{name}.json")["question"]
+        assert "from January 1, 2023, until your 2025 return is due, counting any extension" in question, name

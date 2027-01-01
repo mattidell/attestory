@@ -1,0 +1,127 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.form8880.taxpayer-taken-out",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status",
+    "rounding.convention",
+    "tax.us.2025.form8880.taxpayer-counted"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.form8880.taxpayer-counted"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.form8880.taxpayer-counted"
+        },
+        "right": 1
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "conditional_dependency_set",
+      "condition": true,
+      "members": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.form8880.distributions"
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lt",
+        "left": {
+          "op": "parameter",
+          "key": {
+            "op": "ref",
+            "name": "filing_status"
+          },
+          "parameter_id": "tax.us.2025.parameter.people-on-return"
+        },
+        "right": 2
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "ref",
+          "name": "tax.us.2025.form8880.distributions"
+        }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.form8880.taxpayer-distributions-apart"
+            }
+          ]
+        },
+        "then": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "add",
+            "args": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.distributions"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.taxpayer-distributions-apart"
+              }
+            ]
+          }
+        },
+        "else": 0
+      }
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.form8880.taxpayer-taken-out",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status",
+      "rounding.convention",
+      "tax.us.2025.form8880.taxpayer-counted"
+    ]
+  },
+  "citations": [],
+  "notes": "Form 8880, line 4, for the person who files: everything taken out, by either spouse in a year for which they filed a joint return, and by this person in a year for which they did not (26 USC 25B(d)(2)(D))."
+}
