@@ -19,7 +19,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Worksheet A line 3 publishes a computed zero.",
+      "explain": "Worksheet A, line 3, is $0 because your adjusted gross income is $0.",
       "render": "0"
     },
     "guard_inapplicable": {

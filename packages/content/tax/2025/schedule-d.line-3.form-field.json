@@ -39,7 +39,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "Inapplicable."
+      "explain": "Schedule D, line 3, is blank because a sale of this kind isn't entered the way its Form 1099-B shows it. Check that it is recorded once, and as the right kind."
     }
   }
 }

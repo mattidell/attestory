@@ -11,7 +11,7 @@
       "render": "{value}"
     },
     "computed_zero": {
-      "explain": "Form 1040 line 24 publishes a computed zero.",
+      "explain": "Your total tax is $0: line 22 and line 23 are both $0.",
       "render": "0"
     },
     "closure_backed_zero": {

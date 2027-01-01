@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.form1040.line-20",
     "version": "v1"
   },
-  "description": "Form 1040 line 20: nonrefundable credits from Schedule 3 line 8 for the bounded direct foreign-tax-credit class.",
+  "description": "Form 1040, line 20: other nonrefundable credits, from Schedule 3, line 8.",
   "dispositions": {
     "blocked": {
       "codes": [
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Form 1040 line 20 equals Schedule 3 line 8 (direct foreign tax credit without Form 1116 for the bounded class).",
+      "explain": "Your other nonrefundable credits, from Schedule 3, line 8.",
       "render": "{value}"
     }
   },

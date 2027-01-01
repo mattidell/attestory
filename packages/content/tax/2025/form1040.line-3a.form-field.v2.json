@@ -10,13 +10,16 @@
   },
   "line": "3a",
   "label": "Qualified dividends",
-  "description": "Form 1040 (2025), line 3a: qualified dividends. Composes from Form 1099-DIV box 1b over the closed tax.us.2025.f1099div.1b family, gated on that family's closure only (ADR-0035 decisions 1-2, per-box closure independence).",
+  "description": "Form 1040, line 3a: qualified dividends, from box 1b of the Forms 1099-DIV.",
   "binds_symbol": "tax.us.2025.dividends.qualified-total",
-  "citation": { "id": "tax.us.2025.citation.form1040.line-3a", "version": "v1" },
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line-3a",
+    "version": "v1"
+  },
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "A current derived finding publishes this qualified-dividend amount; its lineage pins the box-1b subtotal."
+      "explain": "Your qualified dividends, from box 1b of your Forms 1099-DIV."
     },
     "computed_zero": {
       "render": "0",
@@ -29,7 +32,12 @@
     "blocked": {
       "render": "",
       "explain": "Qualified dividends is blocked because the box-1b family is unclosed or its dependencies are missing.",
-      "codes": ["DEPENDENCY_ABSENT", "DEPENDENCY_INVALID", "CATEGORICAL_DOMAIN_MISMATCH", "SOURCE_SET_UNCLOSED"]
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ]
     },
     "guard_inapplicable": {
       "render": "",

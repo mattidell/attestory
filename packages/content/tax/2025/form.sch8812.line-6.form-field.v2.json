@@ -15,7 +15,7 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Schedule 8812 line 6 publishes zero through an honest closed-empty source family.",
+      "explain": "Schedule 8812, line 6, is 0 because you listed no child or relative.",
       "render": "0"
     },
     "computed_zero": {

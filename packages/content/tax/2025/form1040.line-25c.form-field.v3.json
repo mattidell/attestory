@@ -16,7 +16,7 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Form 1040 line 25c publishes zero through an honest closed-empty source family.",
+      "explain": "You have no other tax withheld, such as on a Form W-2G.",
       "render": "0"
     },
     "computed_zero": {

@@ -24,7 +24,7 @@
       "render": "0"
     },
     "guard_inapplicable": {
-      "explain": "No value is published for line 25b because a scope or eligibility component is not satisfied.",
+      "explain": "Line 25b is blank because the tax withheld on one of your Forms 1099 isn't settled. Check box 4 of each one.",
       "render": ""
     },
     "published_value": {

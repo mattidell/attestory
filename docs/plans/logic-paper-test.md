@@ -1779,8 +1779,15 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* an unfinished list of ordinary sales doesn't stop line 7a while nothing else says
        something was sold. It is asked only once something was.
      - *Planned:* a schedule that waits doesn't say why. The lines on it do.
-     - *Planned:* "have you recorded every amount in box 1 of every Form 1098?" is a true yes for
-       someone whose only Form 1098 shows points and no interest. Nothing then asks for the points.
+     - "Have you recorded every amount in box 1 of every Form 1098?" was a true yes for someone whose
+       only Form 1098 shows points and no interest, and nothing then asked for the points. *Fixed*
+       below.
+   - *Plain words on lines. Built.* A line explains why it is $0 or blank, and 29 of those sentences
+     used the app's own words, such as "publishes zero through an honest closed-empty source family".
+     Line 20 called itself the foreign tax credit when it is every credit from Schedule 3, line 8.
+     Each now says what is on the return, and a test keeps the app's words out of any sentence that
+     can be shown. About 80 more files have such words where they can't be shown; those stay.
+     - The question about Forms 1098 asks for every form, even one with only points.
    - The rest, most-asked first.
 
 ### Logic reviews

@@ -1,9 +1,8 @@
 """Selectable line explanations on the current core are not generic sentences.
 
 Core v78 replaced the v77 generic sentences (``STOCK``) wherever the bound rule
-can select them. On the current core (v1) every form field keeps that, except
-the four Schedule D fields in ``KNOWN_GENERIC``, which later cores added with
-the stock "Inapplicable." sentence. The v77-to-v78 comparison (banned words,
+can select them. On the current core (v1) every form field keeps that, and none
+of those sentences uses the app's own words (``JARGON``). The v77-to-v78 comparison (banned words,
 two-sentence limit and double negatives on replaced text) compared two removed
 cores and is retired (docs/archive/stage-2a3-retired/core-b.md).
 """
@@ -57,14 +56,10 @@ STOCK = frozenset({
 ROUTE_ONLY = re.compile(r"^No line \S+ value exists for this route\.?$")
 BARE_PUBLISHED = re.compile(r"^published .+$", re.IGNORECASE)
 BARE_PUBLISHED_KEEP = re.compile(r"because|equals|always|zero|closed", re.IGNORECASE)
-# Known gap on the current core: Schedule D lines 2, 3, 9 and 10 (added after
-# v78) explain a selectable inapplicable guard with the stock "Inapplicable.".
-KNOWN_GENERIC = frozenset({
-    ("tax.us.2025.schedule-d.line-2", "guard_inapplicable"),
-    ("tax.us.2025.schedule-d.line-3", "guard_inapplicable"),
-    ("tax.us.2025.schedule-d.line-9", "guard_inapplicable"),
-    ("tax.us.2025.schedule-d.line-10", "guard_inapplicable"),
-})
+# Words about how the app works. A line that can be shown says what is on the return instead.
+JARGON = re.compile(
+    r"\bhonest\b|source.(?:family|set)|closed-empty|\bclosure|\bpublish|\bdisposition|\bguard|\battest|\blineage"
+    r"|\bderived\b|\bfinding|\bbounded\b|\bproducer|\bcomputed zero|\bhorizon|\binapplicable\b|\bgates?\b", re.IGNORECASE)
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -206,7 +201,6 @@ def test_selectable_explains_are_not_generic_sentences() -> None:
     package = core_v1.load_content(core_v1.PACKAGE.name)
     rules = _rules(package, index)
     failures: list[str] = []
-    generic: set[tuple[str, str]] = set()
     for member in package["members"]:
         if member["role"] != "form-field":
             continue
@@ -214,10 +208,8 @@ def test_selectable_explains_are_not_generic_sentences() -> None:
         rule = rules[field["binds_symbol"]]
         for code in DISPOSITIONS:
             text = field["dispositions"][code]["explain"]
-            if not _selects(rule, code, rules) or _classify(text, 1) != "generic":
+            if not _selects(rule, code, rules):
                 continue
-            generic.add((member["id"], code))
-            if (member["id"], code) not in KNOWN_GENERIC:
-                failures.append(f"{member['id']} {code} is generic: {text}")
+            if _classify(text, 1) == "generic" or JARGON.search(text):
+                failures.append(f"{member['id']} {code}: {text}")
     assert failures == []
-    assert generic == KNOWN_GENERIC

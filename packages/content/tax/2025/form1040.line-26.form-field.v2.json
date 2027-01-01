@@ -15,7 +15,7 @@
       "render": "0"
     },
     "closure_backed_zero": {
-      "explain": "Form 1040 line 26 publishes zero through an honest closed-empty source family.",
+      "explain": "You made no estimated tax payments for 2025 and applied no 2024 overpayment.",
       "render": "0"
     },
     "blocked": {

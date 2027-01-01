@@ -19,7 +19,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Schedule 8812 line 20 publishes a computed zero.",
+      "explain": "Schedule 8812, line 20, is $0 because your earned income isn't more than $2,500.",
       "render": "0"
     },
     "guard_inapplicable": {

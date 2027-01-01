@@ -19,7 +19,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Schedule 8812 line 4 publishes a computed zero.",
+      "explain": "Schedule 8812, line 4, is 0 because no child you listed counts for the child tax credit.",
       "render": "0"
     },
     "guard_inapplicable": {

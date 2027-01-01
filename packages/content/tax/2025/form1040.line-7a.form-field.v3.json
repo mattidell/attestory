@@ -27,11 +27,11 @@
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "A current derived finding publishes a zero because the box-2a family is attested closed on its current horizon with no recorded members, under Exception-1 eligibility."
+      "explain": "You have no capital gain or loss."
     },
     "blocked": {
       "render": "",
-      "explain": "Line 7a has no value yet. Whether you recorded any sale decides its route, so it waits for your answers about each kind of sale. With a sale recorded, line 7a is the Schedule D amount and waits for Schedule D. With none, it waits for your Exception 1 answers and for your box 2a capital gain distributions to be complete.",
+      "explain": "Line 7a has no value yet. It waits for whether you sold anything. If you did, it also waits for Schedule D. If not, it waits for the capital gain distributions in box 2a of your Forms 1099-DIV, and for whether you need Schedule D for any other reason.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID",
