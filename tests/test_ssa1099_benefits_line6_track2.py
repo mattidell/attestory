@@ -1735,8 +1735,8 @@ class TestSsaVerificationRepair(unittest.TestCase):
                 },
             )
         )
-        # The rest of the form goes with it: benefits left on record would ask for box 5.
-        for suffix in ("box3", "box4"):
+        # The rest of the form goes with it: anything left on record would ask for box 5.
+        for suffix in ("box3", "box4", "recipient"):
             retracted: dict[str, object] = {"finding_id": f"demo.ssa.finding.{suffix}.late"}
             acts3.append(_act(len(acts3), "finding-retracted", retracted))
         _, model3 = _run(

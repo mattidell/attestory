@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "The total of box 5 on your Forms SSA-1099 and RRB-1099.",
+      "explain": "The total of box 5 on your Forms SSA-1099 and RRB-1099. A form that does not say whose it is counts as yours.",
       "render": "{value}"
     }
   },

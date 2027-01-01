@@ -20,7 +20,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your Form 1099 and Form SSA-1099 federal income tax withholding on line 25b is zero because none is recorded or the completed withholding amounts round to zero.",
+      "explain": "The federal income tax withheld on your Forms 1099, SSA-1099 and RRB-1099 is zero because none is recorded or the completed withholding amounts round to zero.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -28,7 +28,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Form 1040 line 25b is the total of the 1099-document withholding amounts, with cents included, rounded once to whole dollars: Forms 1099-INT, 1099-DIV and 1099-R box 4, Form 1099-G box 4, Form SSA-1099 box 6, and Form 1099-B box 4 backup withholding. That total includes backup withholding from a Form 1099-B with no closed sale, excluding an amount already entered, with or without a sale. The total includes Form 1099-K box 4.",
+      "explain": "Form 1040 line 25b is the total of the 1099-document withholding amounts, with cents included, rounded once to whole dollars: Forms 1099-INT, 1099-DIV and 1099-R box 4, Form 1099-G box 4, Form SSA-1099 box 6, RRB-1099 box 10, and Form 1099-B box 4 backup withholding. That total includes backup withholding from a Form 1099-B with no closed sale, excluding an amount already entered, with or without a sale. The total includes Form 1099-K box 4.",
       "render": "{value}"
     }
   },

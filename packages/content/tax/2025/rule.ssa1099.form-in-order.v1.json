@@ -145,7 +145,53 @@
           ]
         }
       },
-      "else": 1
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ssa1099.box3-recorded"
+              },
+              "right": 0
+            },
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ssa1099.box3-benefits-paid"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ssa1099.box5-net-benefits"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.ssa1099.box3-benefits-paid"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ssa1099.box5-net-benefits"
+          ]
+        },
+        "else": 1
+      }
     },
     "else": {
       "op": "block",
@@ -165,5 +211,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 for a Form SSA-1099 or Form RRB-1099 that belongs on this return and adds up. One marked as the spouse's belongs only on a joint return. Box 5 is what counts; when boxes 3 and 4 are recorded too, it has to be box 3 minus box 4."
+  "notes": "1 for a Form SSA-1099 or Form RRB-1099 that belongs on this return and adds up. One marked as the spouse's belongs only on a joint return. Box 5 is what counts; when boxes 3 and 4 are recorded too, it has to be box 3 minus box 4, and it can't be more than box 3."
 }

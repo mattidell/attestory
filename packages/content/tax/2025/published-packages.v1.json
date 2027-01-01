@@ -1526,7 +1526,7 @@
       "version": "v2"
     },
     {
-      "checksum": "ccfb47790ed84f82dd8bb8d086d2f6276e9c480b744996275035b561eecbf1c9",
+      "checksum": "74653b005b31c71924b543149be49d669b4e28fcf39d4b3b339a119d7f044de8",
       "id": "tax.us.2025.closure-mapping.ssa1099-benefits",
       "version": "v3"
     },
@@ -1671,7 +1671,7 @@
       "version": "v1"
     },
     {
-      "checksum": "262f657ad917688ac07394a91ea39a5ea1c3b1e5c1b2240320c3329ab9e72bc2",
+      "checksum": "c82b6d6e0b295ca4e0ff090532097c6670d3f9461649b24641b2102f1c30f113",
       "id": "tax.us.2025.f1098e.1",
       "version": "v1"
     },
@@ -2416,7 +2416,7 @@
       "version": "v2"
     },
     {
-      "checksum": "cc72d039b8197aa78a777ec22d540f2706767e0be5376fd5304611bb9f66be86",
+      "checksum": "e55779623cdd8bb45122a268a0ace5cf7d5256cda6e347c566e3554926009b21",
       "id": "tax.us.2025.form1040.line-25b",
       "version": "v8"
     },
@@ -2506,7 +2506,7 @@
       "version": "v3"
     },
     {
-      "checksum": "2ecaa05a75e6540a552f8cc09d3e6ffd7b8f44640af26c2ba118b70d98679642",
+      "checksum": "31ecfab62d61e55f697a051f0968734947817f817c091ba2658c4984efe394fb",
       "id": "tax.us.2025.form1040.line-6a",
       "version": "v3"
     },
@@ -3751,7 +3751,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8d1036a0eed5672f7df391db35c54e15d0f68a55f938dfc347483ad9afb5e0be",
+      "checksum": "53dd5896feed456bb90975471c09b757aedc99831e2b34acb046d4287ab93f38",
       "id": "tax.us.2025.input-question.ssa1099-box5",
       "version": "v1"
     },
@@ -9201,12 +9201,12 @@
       "version": "v1"
     },
     {
-      "checksum": "cf0325ae8740a9b9c99b9733333b634e8f853081062f592aefaebc0b37c4c29e",
+      "checksum": "2e8fe5f07374227b2705575622b03fbd1016b8c040a43f28eb4784f5ba2fcd42",
       "id": "tax.us.2025.rule.ssa1099.boxes-on-forms",
       "version": "v1"
     },
     {
-      "checksum": "cbd13b85c697d5e53dda9e29ef7658ddce5c5eb13a4dd4552c4fd54d1256e2f6",
+      "checksum": "d80e8f04ad495431f48ee87ecc7fdc1e06973d89388ddcc921359b53a7385574",
       "id": "tax.us.2025.rule.ssa1099.form-in-order",
       "version": "v1"
     },
@@ -9626,7 +9626,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ed0ae7bd5c4b7b16af0620976b3a4ee38dd2a42e6f445d7c52695f5432b98b69",
+      "checksum": "07275aa946a243e89d52391ddc83b43d2588c0bf395cd6f20282503b8689bd03",
       "id": "tax.us.2025.schedule1.line-21",
       "version": "v2"
     },
@@ -9871,7 +9871,7 @@
       "version": "v2"
     },
     {
-      "checksum": "88917597e3472fa8048a43517ac989821a9346f9d899737e9bc8fa67bf86a63b",
+      "checksum": "a4cd67642f95aff4c5d3200b758b22b0206f63d336a275e8d7b445b7d20dea7c",
       "id": "tax.us.2025.ssa1099.box6.vocabulary",
       "version": "v1"
     },

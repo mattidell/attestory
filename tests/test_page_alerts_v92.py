@@ -52,7 +52,7 @@ LOSS = (
 )
 ALERT_CAUSES = ("missing-instruction", "missing-field-citation")
 CLOSURE_QUESTION = (
-    "Have you recorded every Form SSA-1099 and Form RRB-1099 you (and your spouse, on a joint return) received for 2025?"
+    "Have you recorded box 5 of every Form SSA-1099 and Form RRB-1099 you (and your spouse, on a joint return) received for 2025?"
 )
 OLD_HORIZON = "demo.ssa.h0"
 

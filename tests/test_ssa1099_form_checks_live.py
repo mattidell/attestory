@@ -70,8 +70,8 @@ def test_a_spouses_form_waits_on_any_other_return_and_is_named(status: str) -> N
     assert _line(model, WAGES) == (60000, [])
 
 
-@pytest.mark.parametrize("boxes", [(10000, 500, 10000), (10000, 0, 1000), (500, 800, 0)])
-def test_boxes_that_do_not_agree_wait_and_name_the_form(boxes: tuple[int, int, int]) -> None:
+@pytest.mark.parametrize("boxes", [(10000, 500, 10000), (10000, 0, 1000), (500, 800, 0), (500, None, 9000)])
+def test_boxes_that_do_not_agree_wait_and_name_the_form(boxes: tuple[int, int | None, int]) -> None:
     model = _model("single", MINE, ("taxpayer", *boxes))
     value, [(form, sentence)] = _line(model, BENEFITS)
     assert value is None and form == "Demo SSA-1099 1" and sentence.startswith(BOX_5)
@@ -102,7 +102,7 @@ def test_a_list_not_known_to_be_complete_is_what_is_asked_about() -> None:
 @pytest.mark.parametrize("form", [(None, None, None, 9000), ("taxpayer", 9500, None, 9000), (None, None, 500, 9000)],
                          ids=["box-5-alone", "no-box-4", "no-box-3"])
 def test_box_5_is_enough(form: Form) -> None:
-    for status in ("single", JOINT):
+    for status in ("single", SEPARATE, JOINT):
         model = _model(status, form)
         assert (_line(model, BENEFITS), _line(model, WITHHELD)) == ((9000, []), (100, []))
 
@@ -114,3 +114,8 @@ def test_railroad_benefits_are_recorded_not_ruled_out() -> None:
     assert "no Form SSA-1042S and no foreign social security statement" in statements and "You received no Form RRB-1099" not in statements
     [field] = [s["field"] for s in model["sections"] if s["field"]["id"] == P + BENEFITS]
     assert "RRB-1099" in field["dispositions"]["published_value"]["explain"]
+
+
+def test_a_form_known_only_by_whose_it_is_asks_for_box_5() -> None:
+    model = _model("single", MINE, ("taxpayer", None, None, 0), withheld=(100, None), box_5=False)
+    assert _line(model, BENEFITS)[1][0][1].startswith(BOX_5)

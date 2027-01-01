@@ -1710,8 +1710,8 @@ Each item is its own reviewed change, and each gets a logic review.
      kept a form out instead of saying what the return can't do. Decided provisionally:
      - Form SSA-1099 no longer records what kind of form it is, a lump-sum election, or a second withholding box
        that had to be $0. Box 5 is enough: boxes 3 and 4 are optional, and checked against box 5 when both are
-       there. Whose form it is matters only when it is the spouse's on a return that isn't joint, so a form with
-       nobody named is the filer's.
+       there. Box 5 can't be more than a recorded box 3. Whose form it is matters only when it is the spouse's on a
+       return that isn't joint, so a form with nobody named is the filer's, and line 6a says so.
      - Form RRB-1099 is recorded the same way. Its box 5 is the railroad benefits treated as social security and
        goes on line 6a (Form 1040 instructions). The return no longer states that there is none.
      - The lump-sum election is the person's choice and nothing is assumed about it. Line 6b says it may lower the
@@ -1720,6 +1720,7 @@ Each item is its own reviewed change, and each gets a logic review.
        September 2004 were left out of box 1. The form was refused, and its whole deduction lost. Line 21 now says
        there may be more to deduct.
      - *Planned:* a form with more repaid than paid, whose negative box 5 offsets other forms (Publication 915).
+     - *Planned:* the box on line 6d for a separate return isn't settled when there are no benefits.
      - *Planned:* Form 1099-G still records an old withholding box that can only be $0.
    - The rest, most-asked first.
 
