@@ -190,40 +190,6 @@ def test_complete_return_publishes_every_part() -> None:
 # --- the sets a guarded requirement read already holds: pinned live ---------------------------------
 
 
-def _add_member_with_companion(acts: list[dict[str, object]], family: str, value: float, *, tag: str,
-                               companion: str) -> list[dict[str, object]]:
-    """``_add_member`` (closure left unanswered) plus a same-statement ``False`` companion asserted
-    on the member's own entities, for a family whose member validation requires one."""
-    families, mappings, fact_types, _ = _package_index()
-    fam, mapping = families[family], mappings[family]
-    ftype = fact_types[fam["member_predicate"]["fact_type"]]
-    out = _strip_closure(acts, mapping["closure_fact_type"]["id"])
-    for type_id in (ftype["id"], mapping["closure_fact_type"]["id"], companion):
-        _adopt(out, type_id)
-    horizons = _horizons(out, family)
-    if not horizons:
-        genesis = f"demo.ac.{tag}.g0"
-        _add(out, "horizon-genesis", {"family": {"id": family, "version": fam["version"]},
-                                      "scope": {"tax-year": YEAR, "subject": "demo.primary"}, "horizon_id": genesis})
-        horizons = [genesis]
-    declared: list[tuple[str, str]] = []
-    for key in ftype["identity_keys"]:
-        if key["kind"] == "entity":
-            eid = f"demo.ac.{tag}.{key['name']}"
-            _introduce(out, eid, key["entity_kind"])
-            declared.append((key["name"], eid))
-        else:
-            declared.append((key["name"], key["values"][0]))
-    _assert(out, f"demo.ac.{tag}.companion", companion, tuple(d for d in declared if d[0] != "tax-year"), False)
-    _add(out, "member-transition", {
-        "family": {"id": family, "version": fam["version"]},
-        "scope": {"tax-year": YEAR, "subject": "demo.primary"},
-        "member": {"action": "assert", "finding": _attested(f"demo.ac.{tag}.member", fact_id_for(ftype["id"], tuple(declared)), value)},
-        "successor": {"id": f"demo.ac.{tag}.h1", "predecessor": horizons[-1]},
-    })
-    return out
-
-
 # set -> (closed trigger or None, attachment symbol, symbol its requirement reads that is held)
 HELD_BY_REQUIREMENT = {
     "f1099div.1a": (None, "scheduleb.disposition", "dividends.ordinary-total"),
@@ -239,10 +205,7 @@ def _held_case(suffix: str) -> Result:
     if trigger is not None:
         acts = _add_member(acts, P + trigger, 1000.0, close=True, tag="t" + trigger.replace(".", "-"))
     tag = suffix.replace(".", "-")
-    if suffix == "f1098e.1":
-        acts = _add_member_with_companion(acts, P + suffix, 1000.0, tag=tag, companion=P + "f1098e.box2-checked-authority")
-    else:
-        acts = _add_member(acts, P + suffix, 1000.0, close=False, tag=tag)
+    acts = _add_member(acts, P + suffix, 1000.0, close=False, tag=tag)
     return _run(acts, f"demo.ac.held.{tag}", "v1")
 
 

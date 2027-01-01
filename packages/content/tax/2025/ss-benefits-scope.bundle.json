@@ -172,7 +172,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Social Security Benefits Worksheet completeness component: No RRB-1099, SSA-1042S, or foreign social-benefit statement is present for the bounded ordinary SSA-1099 class. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks.",
+      "title": "No Form SSA-1042S or foreign social security statement was received. Form RRB-1099 is recorded like a Form SSA-1099.",
       "value_schema": {
         "enum": [
           "yes",

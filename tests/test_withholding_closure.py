@@ -231,7 +231,7 @@ def _family_return(key: str, n: int, amounts: list[float | None], mode: str) -> 
         _unemployment_withholding(acts, amounts, close=False)
         _social_security_withholding(acts, [])
     elif key == "ssa":
-        _social_security(acts, [12000.0, 8000.0][:n], witness=None)
+        _social_security(acts, [12000.0, 8000.0][:n])
         _unemployment_withholding(acts, [])
         _social_security_withholding(acts, amounts, close=False)
     else:
@@ -246,7 +246,7 @@ def _all_families(*, closed: set[str], joint: bool = False) -> list[dict[str, ob
     acts = _base(wages=80000.0 if joint else 50000.0, w2_withheld=7000.0 if joint else 4500.0, joint=joint)
     _unemployment(acts, [5000.0, 4000.0], authority=None)
     _unemployment_withholding(acts, [500.0, 400.0], close=False)
-    _social_security(acts, [12000.0, 8000.0], witness=None)
+    _social_security(acts, [12000.0, 8000.0])
     _social_security_withholding(acts, [800.0, 500.0], close=False)
     _interest(acts, [(500.0, 50.0), (300.0, 30.0)])
     _dividends(acts, [(400.0, 40.0), (200.0, 20.0)])

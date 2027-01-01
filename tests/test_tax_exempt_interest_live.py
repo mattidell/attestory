@@ -38,8 +38,7 @@ def _run(answers: dict[str, Any], *, box8: float = 0, wages: int = 48000, benefi
         r.member("f1099int.b8", "f1099int.box8-tax-exempt-interest", keys, box8)
     if benefits:
         keys = {"statement": r.entity("ssa", "ssa1099-statement", "Demo SSA-1099")}
-        boxes = {"box3-benefits-paid": benefits, "box4-repayment": 0, "box6-withholding": 0,
-                 "recipient": "taxpayer", "statement-kind": "ssa-1099", "lump-sum-election": False}
+        boxes = {"box3-benefits-paid": benefits, "box4-repayment": 0, "recipient": "taxpayer"}
         for box, amount in boxes.items():
             r.answer(f"ssa1099.{box}", amount, keys)
         r.member("ssa1099.benefits", "ssa1099.box5-net-benefits", keys, benefits)

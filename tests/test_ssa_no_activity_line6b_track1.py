@@ -29,11 +29,8 @@ from tests.test_ssa1099_benefits_line6_track2 import (
     BOX3,
     BOX4,
     BOX5,
-    BOX6,
     CLOSURE,
     FAMILY,
-    KIND,
-    LUMP,
     RECIPIENT,
     SCOPE_KEY,
     SCOPE_TOKENS,
@@ -539,10 +536,7 @@ class TestObligation8LateMemberAndReclosure(unittest.TestCase):
         for fact_type, value, suffix in (
             (BOX3, 4000.0, "box3"),
             (BOX4, 0.0, "box4"),
-            (BOX6, 0, "box6"),
             (RECIPIENT, "taxpayer", "recipient"),
-            (KIND, "ssa-1099", "kind"),
-            (LUMP, False, "lump"),
         ):
             extra.append(_act(0, "assertion", {
                 "finding": _attested(
@@ -903,10 +897,7 @@ class TestUnclosedNonemptyReplacesTheSupersededPrototype(unittest.TestCase):
         for fact_type, value, suffix in (
             (BOX3, 4000.0, "box3"),
             (BOX4, 0.0, "box4"),
-            (BOX6, 0, "box6"),
             (RECIPIENT, "taxpayer", "recipient"),
-            (KIND, "ssa-1099", "kind"),
-            (LUMP, False, "lump"),
         ):
             late.append(_act(0, "assertion", {
                 "finding": _attested(
@@ -956,10 +947,7 @@ class TestUnclosedNonemptyReplacesTheSupersededPrototype(unittest.TestCase):
         for fact_type, value, suffix in (
             (BOX3, 4000.0, "box3"),
             (BOX4, 0.0, "box4"),
-            (BOX6, 0, "box6"),
             (RECIPIENT, "taxpayer", "recipient"),
-            (KIND, "ssa-1099", "kind"),
-            (LUMP, False, "lump"),
         ):
             late.append(_act(0, "assertion", {
                 "finding": _attested(

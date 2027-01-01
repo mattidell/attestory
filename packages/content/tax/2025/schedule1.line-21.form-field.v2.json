@@ -21,7 +21,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "A current derived finding publishes a computed zero: either the worksheet's MAGI phaseout ratio reaches 1.000, or a legal-zero eligibility component is answered against deduction.",
+      "explain": "Your student loan interest deduction is $0, because of your income, an answer about you or the loans, or rounding. If box 2 of a Form 1098-E is checked, loan fees or capitalized interest on a loan from before September 2004 were left out of box 1, and may add to it (Publication 970).",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Your student loan interest deduction has been calculated from the completed Form 1098-E interest records and eligibility answers.",
+      "explain": "Your student loan interest deduction, from box 1 of your Forms 1098-E and your answers about the loans. If box 2 is checked, loan fees or capitalized interest on a loan from before September 2004 were left out of box 1, and you may be able to deduct more (Publication 970).",
       "render": "{value}"
     }
   },

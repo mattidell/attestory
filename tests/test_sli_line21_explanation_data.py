@@ -370,7 +370,6 @@ class R4IdenticalLabelsStayDistinct(unittest.TestCase):
             keys2 = (("lender", "demo.track2.lender.twin2"), ("statement", "demo.track2.statement.twin2"),
                      ("tax-year", "2025"))
             for name, keys, amount in (("twin1", keys1, 1100.0), ("twin2", keys2, 1300.0)):
-                track14._append_source(ws.log, ws.registry, t5.BOX2, keys, False, f"track2-box2-{name}")
                 track14._append_source(ws.log, ws.registry, t5.BOX1, keys, amount, f"track2-box1-{name}")
                 ws.statement_keys[name] = keys
                 ws.statement[name] = fact_id_for(t5.BOX1, keys)
@@ -477,7 +476,6 @@ class LateMember(unittest.TestCase):
             self.assertEqual(first_row["statementLabel"]["lender"], "Cedar Servicing")
 
             keys = t5.Return.STATEMENT_KEYS["birch"]
-            track14._append_source(ws.log, ws.registry, t5.BOX2, keys, False, "late-box2-birch")
             track14._append_source(ws.log, ws.registry, t5.BOX1, keys, 800.0, "late-box1-birch")
             ws.statement_keys["birch"] = keys
             ws.statement["birch"] = fact_id_for(t5.BOX1, keys)

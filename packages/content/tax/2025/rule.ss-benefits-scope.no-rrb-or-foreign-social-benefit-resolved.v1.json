@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You received no Form RRB-1099, Form SSA-1042S, or foreign social-benefit statement."
+      "description": "You received no Form SSA-1042S and no foreign social security statement."
     },
     "combine": "all",
     "children": [],

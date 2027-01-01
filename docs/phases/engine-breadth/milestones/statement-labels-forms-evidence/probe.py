@@ -115,7 +115,7 @@ def return_with_amounts(key: str, amounts: tuple[float | None, ...]) -> rr.Acts:
     if key == "g":
         _unemployment(acts, [6000.0, 4000.0, 2000.0][:size], authority=None)
     if key == "ssa":
-        _social_security(acts, [12000.0, 8000.0, 4000.0][:size], witness=None)
+        _social_security(acts, [12000.0, 8000.0, 4000.0][:size])
     if key in {"int", "div", "ira"}:
         income = [10000.0, 5000.0, 2500.0] if key == "ira" else [500.0, 300.0, 200.0]
         add_income = {"int": _interest, "div": _dividends, "ira": _retirements}[key]

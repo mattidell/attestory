@@ -22,7 +22,6 @@ from tests.test_refund_or_amount_owed_track1 import USER, _finish
 P = "tax.us.2025."
 FAMILY = P + "f1098e.1"
 BOX1 = P + "f1098e.box1-student-loan-interest"
-BOX2 = P + "f1098e.box2-checked-authority"
 CLOSURE = FAMILY + ".source-closure"
 TARGET_SYMBOL = P + "income.agi"
 WITNESS_TAILS = (
@@ -54,7 +53,6 @@ def _below_floor_acts() -> list[dict[str, Any]]:
     _introduce(acts, lender, "tax.us.student-loan-lender")
     _introduce(acts, stmt, "tax.us.1098e-statement")
     keys = (("lender", lender), ("statement", stmt))
-    _assert(acts, "demo.f1098e.t8.box2.bf", BOX2, keys, False)
     head = _head(acts, FAMILY)
     successor = _transition(
         acts, (FAMILY, "v1"), head, "demo.f1098e.t8.h1",

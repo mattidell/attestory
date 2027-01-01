@@ -34,7 +34,7 @@ BESIDE: dict[str, dict[str, Any]] = {
         "f1099r.ira-box2a-taxable-amount": 1000, "f1099r.distribution-code": "7"},
     "ssa1099.box5-net-benefits": {
         "ssa1099.box3-benefits-paid": 1000, "ssa1099.box4-repayment": 0,
-        "ssa1099.recipient": "taxpayer", "ssa1099.statement-kind": "ssa-1099", "ssa1099.lump-sum-election": False},
+        "ssa1099.recipient": "taxpayer"},
 }
 BOXES = [
     (W2, "w2-box2", "w2.box2-withholding"), (W2, "w2-box4", "w2.box4-social-security"),

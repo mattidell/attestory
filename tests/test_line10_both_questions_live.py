@@ -108,13 +108,6 @@ def _starts() -> dict[str, rr.Acts]:
     h._add(sli_v1, "entity-introduced", {
         "entity": {"schema": "entity.v1", "id": stmt_id, "kind": "tax.us.1098e-statement", "label": "Demo 1098-E"},
     })
-    h._add(sli_v1, "assertion", {
-        "finding": h._attested(
-            "demo.l10.f1098e.box2.0",
-            f"{P}f1098e.box2-checked-authority|lender={lender_id},statement={stmt_id},tax-year=2025",
-            False,
-        ),
-    })
     h._add(sli_v1, "member-transition", {
         "family": {"id": P + "f1098e.1", "version": "v1"},
         "scope": {"tax-year": h.YEAR, "subject": "demo.primary"},

@@ -383,26 +383,6 @@ def domain_companion_presence_pairs() -> dict[str, str | list[str]]:
             "tax.us.2025.f1099div.box8-country-companion",
             "tax.us.2025.f1099div.box1a-ordinary",
         ],
-        # Form SSA-1099 ordinary benefits route: each box-5 member requires
-        # same-statement box-3, box-4, box-6, recipient, statement-kind, and
-        # lump-sum-election companions. Box 3/4/5 equality is enforced in
-        # domain equality admission separately from presence.
-        "tax.us.2025.ssa1099.box5-net-benefits": [
-            "tax.us.2025.ssa1099.box3-benefits-paid",
-            "tax.us.2025.ssa1099.box4-repayment",
-            "tax.us.2025.ssa1099.box6-withholding",
-            "tax.us.2025.ssa1099.recipient",
-            "tax.us.2025.ssa1099.statement-kind",
-            "tax.us.2025.ssa1099.lump-sum-election",
-        ],
-        # Form 1098-E box-1 route (T0-2 component 8 / T0-3): each box-1
-        # statement member requires an explicit same-statement box-2
-        # checked/unchecked companion. A checked box 2 is rejected without
-        # silently narrowing or overstating the worksheet's total-interest
-        # figure (mirrors the f1099g box-1/box-4 pattern).
-        "tax.us.2025.f1098e.box1-student-loan-interest": (
-            "tax.us.2025.f1098e.box2-checked-authority"
-        ),
     }
 
 
@@ -415,11 +395,6 @@ def domain_companion_value_domains() -> dict[str, frozenset[object]]:
     """
     return {
         "tax.us.2025.f1099g.box4-federal-withholding-authority": frozenset({None, 0, 0.0}),
-        "tax.us.2025.f1098e.box2-checked-authority": frozenset({None, False}),
-        "tax.us.2025.ssa1099.box6-withholding": frozenset({None, 0, 0.0}),
-        "tax.us.2025.ssa1099.statement-kind": frozenset({"ssa-1099"}),
-        "tax.us.2025.ssa1099.lump-sum-election": frozenset({False}),
-        "tax.us.2025.ssa1099.recipient": frozenset({"taxpayer", "spouse"}),
     }
 
 
@@ -443,17 +418,9 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
     withholding: dict[str, dict[str, Any]] = {
         "presence_pairs": {
             "tax.us.2025.f1099g.box1-unemployment": None,
-            "tax.us.2025.ssa1099.box5-net-benefits": [
-                "tax.us.2025.ssa1099.box3-benefits-paid",
-                "tax.us.2025.ssa1099.box4-repayment",
-                "tax.us.2025.ssa1099.recipient",
-                "tax.us.2025.ssa1099.statement-kind",
-                "tax.us.2025.ssa1099.lump-sum-election",
-            ],
         },
         "value_domains": {
             "tax.us.2025.f1099g.box4-federal-withholding-authority": None,
-            "tax.us.2025.ssa1099.box6-withholding": None,
         },
     }
     w2g: dict[str, dict[str, Any]] = {

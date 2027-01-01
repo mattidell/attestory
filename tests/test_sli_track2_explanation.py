@@ -17,7 +17,6 @@ from packages.kernel.facts import fact_id_for
 from tests.support import act, demo_entity
 from tests.helpers.sli_worksheet import Outcome, run_worksheet
 
-BOX2 = track5.BOX2
 BOX1 = track5.BOX1
 REPLACED = track5.REPLACED
 
@@ -143,7 +142,6 @@ class Track2Explanation(unittest.TestCase):
                 "twin2": (("lender", "demo.track2.lender.twin2"), ("statement", "demo.track2.statement.twin2"), ("tax-year", "2025")),
             }
             for name, amount in (("twin1", 1100.0), ("twin2", 1300.0)):
-                track14._append_source(ws.log, ws.registry, BOX2, keys[name], False, f"track2-box2-{name}")
                 track14._append_source(ws.log, ws.registry, BOX1, keys[name], amount, f"track2-box1-{name}")
                 ws.statement_keys[name] = keys[name]
                 ws.statement[name] = fact_id_for(BOX1, keys[name])

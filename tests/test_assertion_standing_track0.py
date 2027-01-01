@@ -1294,7 +1294,9 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
     def _ssa_fixture(self, statement: str) -> tuple[Any, list[dict[str, Any]], str]:
         from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
 
+        # No tax family declares a companion on this form now, so the relation is declared here.
         registry = tax_registry()
+        registry.companion_presence_pairs = {"tax.us.2025.ssa1099.box5-net-benefits": ["tax.us.2025.ssa1099.box4-repayment"]}
         bundle = json.loads(
             (Path(TAX_CONTENT_DIR) / "ssa1099.bundle.v2.json").read_text("utf-8")
         )
@@ -1314,12 +1316,9 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
                 "kind": "tax.us.ssa1099-statement", "label": "Demo SSA statement"}}),
             act(2, "assertion", {"finding": ssa("demo-ssa2-b3", "box3-benefits-paid", 1000)}),
             act(3, "assertion", {"finding": ssa("demo-ssa2-b4", "box4-repayment", 0)}),
-            act(4, "assertion", {"finding": ssa("demo-ssa2-b6", "box6-withholding", 0)}),
-            act(5, "assertion", {"finding": ssa("demo-ssa2-recip", "recipient", "taxpayer")}),
-            act(6, "assertion", {"finding": ssa("demo-ssa2-kind", "statement-kind", "ssa-1099")}),
-            act(7, "assertion", {"finding": ssa("demo-ssa2-lump", "lump-sum-election", False)}),
-            act(8, "horizon-genesis", {"family": family, "scope": scope, "horizon_id": "demo-ssa2-h0"}),
-            act(9, "member-transition", {
+            act(4, "assertion", {"finding": ssa("demo-ssa2-recip", "recipient", "taxpayer")}),
+            act(5, "horizon-genesis", {"family": family, "scope": scope, "horizon_id": "demo-ssa2-h0"}),
+            act(6, "member-transition", {
                 "family": family, "scope": scope,
                 "member": {"action": "assert", "finding": ssa("demo-ssa2-b5", "box5-net-benefits", 1000)},
                 "successor": {"id": "demo-ssa2-h1", "predecessor": "demo-ssa2-h0"}}),
@@ -1332,7 +1331,7 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
         by carrying the enforcer's own message through."""
         registry, acts, _ = self._ssa_fixture("demo-ssa-statement-2")
         with self.assertRaises(FindingModelError) as caught:
-            project(tuple(acts + [retraction(10, "demo-ssa2-b4")]), registry)
+            project(tuple(acts + [retraction(7, "demo-ssa2-b4")]), registry)
         message = str(caught.exception)
         self.assertIn("cannot retract finding demo-ssa2-b4", message)
         self.assertIn("no assertion could create", message)
@@ -1348,7 +1347,7 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
         self.assertEqual(
             _current_value_for_fact(state, f"tax.us.2025.ssa1099.box4-repayment|{suffix}"), 0
         )
-        corrected = project(tuple(acts + [act(10, "assertion", {"finding": {
+        corrected = project(tuple(acts + [act(7, "assertion", {"finding": {
             "schema": "finding.v1", "id": "demo-ssa3-b3-corrected",
             "fact_id": f"tax.us.2025.ssa1099.box3-benefits-paid|{suffix}",
             "value": 1000, "basis": "attested", "evidence_ids": []}})]), registry)
@@ -1471,10 +1470,6 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
 # type belongs to. Every participant is read from the production registry;
 # nothing here invents a relation.
 _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
-    ("companion-presence f1098e box1/box2",
-     ("tax.us.2025.f1098e.box1-student-loan-interest",
-      "tax.us.2025.f1098e.box2-checked-authority"),
-     "tax.us.2025.f1098e.1"),
     ("companion-presence f1099div box7/box8+box1a",
      ("tax.us.2025.f1099div.box7-foreign-tax-paid",
       "tax.us.2025.f1099div.box8-country-companion",
@@ -1484,15 +1479,6 @@ _RELATION_GROUPS: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("tax.us.2025.f1099g.box1-unemployment",
       "tax.us.2025.f1099g.box4-federal-withholding-authority"),
      "tax.us.2025.f1099g.box1"),
-    ("companion-presence ssa1099 box5/six witnesses",
-     ("tax.us.2025.ssa1099.box5-net-benefits",
-      "tax.us.2025.ssa1099.box3-benefits-paid",
-      "tax.us.2025.ssa1099.box4-repayment",
-      "tax.us.2025.ssa1099.box6-withholding",
-      "tax.us.2025.ssa1099.recipient",
-      "tax.us.2025.ssa1099.statement-kind",
-      "tax.us.2025.ssa1099.lump-sum-election"),
-     "tax.us.2025.ssa1099.benefits"),
     ("subset f1099div box1b <= box1a",
      ("tax.us.2025.f1099div.box1b-qualified",
       "tax.us.2025.f1099div.box1a-ordinary"),
@@ -1712,7 +1698,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         declared -= {F1099K_BOX4_UNREAD_WITNESS, BOX4, AMOUNT_NEEDED, STATEMENT_UNMATCHED}
         covered = {t for _, types, _ in _RELATION_GROUPS for t in types}
         self.assertEqual(declared, covered)
-        self.assertEqual(len(declared), 20)
+        self.assertEqual(len(declared), 11)
 
     def test_every_fixture_is_admissible_before_any_retraction(self) -> None:
         """Each relation really is reachable on real content: if a fixture
@@ -1743,7 +1729,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         member_fenced = {t for t, o in observed.items() if o == "refused-5"}
         invariant_fenced = {t for t, o in observed.items() if o == "refused-6"}
         self.assertEqual(member_fenced, set(self.registry.family_member_predicates) & set(observed))
-        self.assertEqual(len(member_fenced) + len(invariant_fenced), 20)
+        self.assertEqual(len(member_fenced) + len(invariant_fenced), 11)
         # No participant is retractable directly: set A, restricted to
         # relation participants, is empty.
         self.assertEqual([t for t, o in observed.items() if o == "admitted"], [])
@@ -1752,7 +1738,6 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         # before T0-C; the fifteen below are fenced by the sixth refusal
         # specifically, and are the product-meaning result of deliverable 3.
         self.assertEqual(sorted(member_fenced), [
-            "tax.us.2025.f1098e.box1-student-loan-interest",
             "tax.us.2025.f1099div.box12-exempt-interest-dividends",
             "tax.us.2025.f1099div.box13-private-activity-bond-interest",
             "tax.us.2025.f1099div.box1a-ordinary",
@@ -1762,28 +1747,20 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
             "tax.us.2025.f1099g.box1-unemployment",
             "tax.us.2025.f1099int.box8-tax-exempt-interest",
             "tax.us.2025.f1099int.box9-private-activity-bond-interest",
-            "tax.us.2025.ssa1099.box5-net-benefits",
         ])
         self.assertEqual(sorted(invariant_fenced), [
-            "tax.us.2025.f1098e.box2-checked-authority",
             "tax.us.2025.f1099div.box8-country-companion",
             "tax.us.2025.f1099g.box4-federal-withholding-authority",
-            "tax.us.2025.ssa1099.box3-benefits-paid",
-            "tax.us.2025.ssa1099.box4-repayment",
-            "tax.us.2025.ssa1099.box6-withholding",
-            "tax.us.2025.ssa1099.lump-sum-election",
-            "tax.us.2025.ssa1099.recipient",
-            "tax.us.2025.ssa1099.statement-kind",
         ])
 
     def test_no_order_of_retractions_reaches_any_participant(self) -> None:
         """Set B is empty. Retraction sequences are prefix-closed - a
         sequence is admitted only if its first act is - and every length-1
         retraction is refused above, so no longer order can exist. The
-        richest relation's 42 ordered pairs are executed as the empirical
+        two ordered pairs of one declared relation are executed as the empirical
         backstop for that argument."""
-        label, types, family = next(g for g in _RELATION_GROUPS if "ssa1099" in g[0])
-        self.assertIn("ssa1099", label)
+        label, types, family = next(g for g in _RELATION_GROUPS if "f1099g" in g[0])
+        self.assertIn("f1099g", label)
         acts, finding_ids, _, nxt = self._build(types, family)
         admitted_pairs = [
             (a, b)
@@ -1797,9 +1774,9 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         order of *retractions*' rather than 'unreachable'. Withdrawing the
         subordinate through the declared member-transition route - the same
         route refusal 5 names - makes every companion retractable."""
-        label, types, family = next(g for g in _RELATION_GROUPS if "ssa1099" in g[0])
+        label, types, family = next(g for g in _RELATION_GROUPS if "f1099g" in g[0])
         acts, finding_ids, fact_ids, nxt = self._build(types, family)
-        subordinate = "tax.us.2025.ssa1099.box5-net-benefits"
+        subordinate = "tax.us.2025.f1099g.box1-unemployment"
         removal = act(nxt, "member-transition", {
             "family": {"id": family, "version": "v1"}, "scope": {"tax-year": "2025"},
             "member": {"action": "remove", "fact_id": fact_ids[subordinate]},
@@ -1817,7 +1794,7 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         """The other mitigation, and the reason the third set is narrower
         than 'the user cannot change this answer': only withdrawal-to-no-
         answer is blocked. Every fenced participant can still be corrected."""
-        label, types, family = next(g for g in _RELATION_GROUPS if "ssa1099" in g[0])
+        label, types, family = next(g for g in _RELATION_GROUPS if "f1099g" in g[0])
         acts, _, fact_ids, nxt = self._build(types, family)
         for type_id in types:
             if type_id in self.registry.family_member_predicates:

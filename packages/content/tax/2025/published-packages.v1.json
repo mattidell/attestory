@@ -341,11 +341,6 @@
       "version": "v1"
     },
     {
-      "checksum": "683c0792f24754903025142abf825f3d49282cd989d7bc4116f68eea1498e654",
-      "id": "tax.us.2025.citation-name.f1098e.box2-checked-authority",
-      "version": "v1"
-    },
-    {
       "checksum": "e8075951845f031e22c3be96b9428fd93371642b2ed9fb8a9021e9e8533877db",
       "id": "tax.us.2025.citation-name.f1098e.no-employer-educational-assistance-interest",
       "version": "v1"
@@ -546,7 +541,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f544234ead49d724e3f66e17349b9cbcca740c47b663594278f429ea37e2bccd",
+      "checksum": "a0966dfc257120ad3193ce90ad5823fb98ce6fbb0ba850625fd23915955c0347",
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-rrb-or-foreign-social-benefit",
       "version": "v1"
     },
@@ -571,18 +566,8 @@
       "version": "v1"
     },
     {
-      "checksum": "82a2080ee53677a3f232ada5efd5f753939cc7f4e0c7fd779e790e20d642675e",
-      "id": "tax.us.2025.citation-name.ssa1099.lump-sum-election",
-      "version": "v1"
-    },
-    {
       "checksum": "fb1e4e535ac145e02f414a2e528fb268f4eeb353c6ebaa6808f371c3880b51a3",
       "id": "tax.us.2025.citation-name.ssa1099.recipient",
-      "version": "v1"
-    },
-    {
-      "checksum": "4643dce9da4424f607cd444c9ac2e5db091f14b8d5582e77888beb4f2dbfa2b5",
-      "id": "tax.us.2025.citation-name.ssa1099.statement-kind",
       "version": "v1"
     },
     {
@@ -1536,12 +1521,12 @@
       "version": "v2"
     },
     {
-      "checksum": "f17fbfb6d7ffd6702eb7bfa2613622d0c2a8645e24863d0819ca65b2e9b2d9a0",
+      "checksum": "d3e9ee82270f783baf54d1c5c87e01cfaa20545e376319b353c055e330478215",
       "id": "tax.us.2025.closure-mapping.ssa1099-b6",
       "version": "v2"
     },
     {
-      "checksum": "44f420b557dda115d1d5e109a5e04ffe1cae886883bcc9b1dc212be89735bd7e",
+      "checksum": "74653b005b31c71924b543149be49d669b4e28fcf39d4b3b339a119d7f044de8",
       "id": "tax.us.2025.closure-mapping.ssa1099-benefits",
       "version": "v3"
     },
@@ -1686,12 +1671,12 @@
       "version": "v1"
     },
     {
-      "checksum": "262f657ad917688ac07394a91ea39a5ea1c3b1e5c1b2240320c3329ab9e72bc2",
+      "checksum": "c82b6d6e0b295ca4e0ff090532097c6670d3f9461649b24641b2102f1c30f113",
       "id": "tax.us.2025.f1098e.1",
       "version": "v1"
     },
     {
-      "checksum": "c79c7fc9ccf8f278d6536828c1e1f4466f9d3e5b114f8546d45d8ff6bc1e7122",
+      "checksum": "03f5ffcde456684e5c5160d0dd76028ba6106d7c8a6a226afe9b3d988316c4f6",
       "id": "tax.us.2025.f1098e.vocabulary",
       "version": "v1"
     },
@@ -2431,7 +2416,7 @@
       "version": "v2"
     },
     {
-      "checksum": "cc72d039b8197aa78a777ec22d540f2706767e0be5376fd5304611bb9f66be86",
+      "checksum": "e55779623cdd8bb45122a268a0ace5cf7d5256cda6e347c566e3554926009b21",
       "id": "tax.us.2025.form1040.line-25b",
       "version": "v8"
     },
@@ -2521,12 +2506,12 @@
       "version": "v3"
     },
     {
-      "checksum": "ff017238027b5c9cd5aea6c0abee3a6f6f626ae9bfc4caa19449ede00fefc88d",
+      "checksum": "31ecfab62d61e55f697a051f0968734947817f817c091ba2658c4984efe394fb",
       "id": "tax.us.2025.form1040.line-6a",
       "version": "v3"
     },
     {
-      "checksum": "6f23efd7265dfbc061dfe3a4098db1b083030ae5f977b098db63cc00c6394dfb",
+      "checksum": "0851a4c6339429b8b39ac7f613f7ea4285288e307866083b470bc3860c0962f7",
       "id": "tax.us.2025.form1040.line-6b",
       "version": "v3"
     },
@@ -3756,7 +3741,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ec7b9ddff00a7cacc4068e2d863a8180f926e9fa9b36ae69accdafdb0683697a",
+      "checksum": "b04239e7fe2bebf6fa5d4b7f12094acdf6b831dd1efda900d03acd0a0b25362e",
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-rrb-or-foreign-social-benefit",
       "version": "v1"
     },
@@ -3766,17 +3751,17 @@
       "version": "v1"
     },
     {
-      "checksum": "b578b1cba7ab4d99dc24644442c129de531d5c193266d851be40802be4d13b8c",
+      "checksum": "53dd5896feed456bb90975471c09b757aedc99831e2b34acb046d4287ab93f38",
       "id": "tax.us.2025.input-question.ssa1099-box5",
       "version": "v1"
     },
     {
-      "checksum": "6a95c123cc541cc2a1a5d15b5e7e1f334cc3ba572341b0b29c2cd2eef71ca388",
+      "checksum": "b76c2c97fc6683c95f65602a1c4292a7b2542a41372292b6afa86be5ead4ca8b",
       "id": "tax.us.2025.input-question.ssa1099-box6",
       "version": "v1"
     },
     {
-      "checksum": "c06611bbe59b9f61271b904766367abe565bbc5411fae0de0a82e28aa2b2b944",
+      "checksum": "c50a892e13d5102effdea14e40607f4973421e746e7b7dcb23b5e033b5f52b20",
       "id": "tax.us.2025.input-question.ssa1099-recipient",
       "version": "v1"
     },
@@ -9166,7 +9151,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4948ce7acb9e2fcfd7b547a75dfeea8cd3256070ef1035e811a86d666f81b893",
+      "checksum": "93059c8472468de3a1599b5dc5a0893dae8fbbca372eefbdc4250eaa302eb382",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-lump-sum-election-on-record",
       "version": "v1"
     },
@@ -9181,7 +9166,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a6904fdc17cfe5bf04b007faa9462a0c340787226d2deb1a94642625e42936ed",
+      "checksum": "74164fe8503af90ffab219df6a1df17459173ce2e8b765ca1e0eafdefaad474f",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
       "version": "v1"
     },
@@ -9206,12 +9191,22 @@
       "version": "v1"
     },
     {
-      "checksum": "cf0325ae8740a9b9c99b9733333b634e8f853081062f592aefaebc0b37c4c29e",
+      "checksum": "df19a9c794d27b41b3bb9cd27083a937350f1df27f09243b51653e3018b03e00",
+      "id": "tax.us.2025.rule.ssa1099.box3-recorded",
+      "version": "v1"
+    },
+    {
+      "checksum": "50ea1ee6ef6dda848ba64add076c47f240b8d3100f40f61244b30fde6aff4608",
+      "id": "tax.us.2025.rule.ssa1099.box4-recorded",
+      "version": "v1"
+    },
+    {
+      "checksum": "2e8fe5f07374227b2705575622b03fbd1016b8c040a43f28eb4784f5ba2fcd42",
       "id": "tax.us.2025.rule.ssa1099.boxes-on-forms",
       "version": "v1"
     },
     {
-      "checksum": "3e568f1851133fb4d0c054b9b4644dacd68d4bb0fafab7092458c58583fc480e",
+      "checksum": "d80e8f04ad495431f48ee87ecc7fdc1e06973d89388ddcc921359b53a7385574",
       "id": "tax.us.2025.rule.ssa1099.form-in-order",
       "version": "v1"
     },
@@ -9631,7 +9626,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a459a4f078733d8bbfb821adc944254e0dfd878dd370bbdc118f5ba988552086",
+      "checksum": "07275aa946a243e89d52391ddc83b43d2588c0bf395cd6f20282503b8689bd03",
       "id": "tax.us.2025.schedule1.line-21",
       "version": "v2"
     },
@@ -9861,27 +9856,27 @@
       "version": "v1"
     },
     {
-      "checksum": "be8d3fa240ae9916a3a14322fbe19efc06a24dcf6014001df47fa4eb45ef66fd",
+      "checksum": "ebf1c5c6eb41bd504bf58b8bbd587f81d6fd41f72fd50db217d489c01e811955",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "1df73540f780da83d26d6aa51afdef186d14f4d60afb6ffe301459e9d48c2719",
+      "checksum": "acd6a2d262b97779f155fb1b6cbc40c87624dda8d9065280fefe1b111f5ec8d7",
       "id": "tax.us.2025.ssa1099.b6",
       "version": "v1"
     },
     {
-      "checksum": "221caeec5726c65d3f935c8a83a626424c8d5d7e2804e64c91550085c097b95c",
+      "checksum": "1c83ea41ef4f79da72ce6835a23161fdb752de00b3c793a357a2eb4ab685dd45",
       "id": "tax.us.2025.ssa1099.benefits",
       "version": "v2"
     },
     {
-      "checksum": "88917597e3472fa8048a43517ac989821a9346f9d899737e9bc8fa67bf86a63b",
+      "checksum": "a4cd67642f95aff4c5d3200b758b22b0206f63d336a275e8d7b445b7d20dea7c",
       "id": "tax.us.2025.ssa1099.box6.vocabulary",
       "version": "v1"
     },
     {
-      "checksum": "4103bbea52db939ae23b96b344719cb2476f2c86a313399b79a91c07fccbc9fb",
+      "checksum": "9d79d7729e4f7899a992b0dd0e61a732e957ad41385413dbe56f8f9e7c03cb8b",
       "id": "tax.us.2025.ssa1099.vocabulary",
       "version": "v2"
     },
@@ -9998,7 +9993,7 @@
   ],
   "packages": [
     {
-      "checksum": "40101e17ef6e810d9b02a21ad4f0d1ded24e07cad238bcd2c744aadce5101d36",
+      "checksum": "7eabfa01cccf7ae8007d8086988c5f99b73221b66687b36a2142a0f502b5ba3b",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

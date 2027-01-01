@@ -29,7 +29,6 @@ TRACK6B_GENERATOR = ROOT / "tools/presentation_harness/examples/generate_track6b
 _P = "tax.us.2025."
 _F1098E_FAMILY = _P + "f1098e.1"
 _F1098E_BOX1 = _P + "f1098e.box1-student-loan-interest"
-_F1098E_BOX2 = _P + "f1098e.box2-checked-authority"
 _F1098E_CLOSURE = _F1098E_FAMILY + ".source-closure"
 _F1098E_WITNESS_TAILS = (
     "no-related-person-interest",
@@ -105,8 +104,6 @@ def _v1_f1098e_acts(
                                    "kind": "tax.us.1098e-statement", "label": spec.stmt}},
         })
         keys = (("lender", spec.lender), ("statement", spec.stmt))
-        box2 = getattr(spec, "box2", False)
-        _assert(acts, f"demo.f1098e.box2.{idx}", _F1098E_BOX2, keys, box2)
         head = _transition(
             acts, (_F1098E_FAMILY, "v1"), head, f"demo.f1098e.h{idx + 1}",
             f"demo.f1098e.box1.{idx}", _F1098E_BOX1, keys, spec.box1,

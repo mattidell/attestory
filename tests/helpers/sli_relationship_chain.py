@@ -158,7 +158,7 @@ def build_track10_chain(
     def f1098e_with_s3(**kwargs: Any) -> Any:
         statements = list(kwargs.get("statements") or [])
         statements.append(generator.Statement(
-            lender="demo.lender.reader.s3", stmt="demo.statement.reader.s3", box1=125.0, box2=False,
+            lender="demo.lender.reader.s3", stmt="demo.statement.reader.s3", box1=125.0,
         ))
         kwargs["statements"] = statements
         return original_f1098e(**kwargs)

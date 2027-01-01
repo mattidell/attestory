@@ -120,7 +120,7 @@ def family_return(key: str, n: int, amounts: list[float | None], *, joint: bool 
         _unemployment_withholding(acts, amounts, close=False)
         _social_security_withholding(acts, [])
     elif key == "ssa":
-        _social_security(acts, [12000.0, 8000.0][:n], witness=None)
+        _social_security(acts, [12000.0, 8000.0][:n])
         _unemployment_withholding(acts, [])
         _social_security_withholding(acts, amounts, close=False)
     else:

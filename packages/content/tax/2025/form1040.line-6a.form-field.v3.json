@@ -13,15 +13,15 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "line 6a is blocked because a worksheet or source dependency is incomplete",
+      "explain": "Line 6a waits for box 5 of each Form SSA-1099 or RRB-1099, for whose form it is, or for your confirmation that every form is entered.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "closure-backed zero for Form 1040 line 6a",
+      "explain": "You have no Form SSA-1099 or RRB-1099.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Your Social Security benefits on line 6a are zero because no Forms SSA-1099 or RRB-1099 are recorded or the box 5 amounts on the completed forms round to zero.",
+      "explain": "You have no Form SSA-1099 or RRB-1099, or box 5 adds up to zero.",
       "render": "0"
     },
     "guard_inapplicable": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Line 6a is your total Social Security benefits from box 5 of your Forms SSA-1099.",
+      "explain": "The total of box 5 on your Forms SSA-1099 and RRB-1099. A form that does not say whose it is counts as yours.",
       "render": "{value}"
     }
   },

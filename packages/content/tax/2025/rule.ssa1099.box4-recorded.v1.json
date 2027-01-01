@@ -1,0 +1,30 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ssa1099.box4-recorded",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.ssa1099.box5-net-benefits",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "shared_key_count",
+    "fact_type": "tax.us.2025.ssa1099.box4-repayment",
+    "key": "statement"
+  },
+  "publishes": "tax.us.2025.ssa1099.box4-recorded",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "1 when box 4 is recorded for the same form."
+}

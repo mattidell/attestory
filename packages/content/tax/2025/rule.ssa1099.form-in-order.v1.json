@@ -13,7 +13,9 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.ssa1099.box5-net-benefits"
+    "tax.us.2025.ssa1099.box5-net-benefits",
+    "tax.us.2025.ssa1099.box3-recorded",
+    "tax.us.2025.ssa1099.box4-recorded"
   ],
   "pins": [],
   "when": true,
@@ -22,6 +24,15 @@
     "when": {
       "op": "any",
       "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "link_count",
+            "links": "tax.us.2025.ssa1099.recipient"
+          },
+          "right": 0
+        },
         {
           "op": "collect_categorical_all_equal",
           "name": "tax.us.2025.ssa1099.recipient",
@@ -66,47 +77,120 @@
         "op": "all",
         "args": [
           {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.ssa1099.box3-benefits-paid"
-              },
-              {
-                "op": "ref",
-                "name": "tax.us.2025.ssa1099.box4-repayment"
-              }
-            ]
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ssa1099.box3-recorded"
+            },
+            "right": 0
           },
           {
             "op": "compare",
-            "cmp": "eq",
+            "cmp": "gt",
             "left": {
-              "op": "subtract",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.ssa1099.box3-benefits-paid"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.ssa1099.box4-repayment"
-              }
-            },
-            "right": {
               "op": "ref",
-              "name": "tax.us.2025.ssa1099.box5-net-benefits"
-            }
+              "name": "tax.us.2025.ssa1099.box4-recorded"
+            },
+            "right": 0
           }
         ]
       },
-      "then": 1,
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ssa1099.box3-benefits-paid"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ssa1099.box4-repayment"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "subtract",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ssa1099.box3-benefits-paid"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ssa1099.box4-repayment"
+                }
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.ssa1099.box5-net-benefits"
+              }
+            }
+          ]
+        },
+        "then": 1,
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ssa1099.box5-net-benefits"
+          ]
+        }
+      },
       "else": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.ssa1099.box5-net-benefits"
-        ]
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ssa1099.box3-recorded"
+              },
+              "right": 0
+            },
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ssa1099.box3-benefits-paid"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ssa1099.box5-net-benefits"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.ssa1099.box3-benefits-paid"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ssa1099.box5-net-benefits"
+          ]
+        },
+        "else": 1
       }
     },
     "else": {
@@ -121,9 +205,11 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.ssa1099.box5-net-benefits"
+      "tax.us.2025.ssa1099.box5-net-benefits",
+      "tax.us.2025.ssa1099.box3-recorded",
+      "tax.us.2025.ssa1099.box4-recorded"
     ]
   },
   "citations": [],
-  "notes": "1 for a Form SSA-1099 that belongs on this return and adds up. The spouse's belongs only on a joint return, and box 5 is box 3 minus box 4."
+  "notes": "1 for a Form SSA-1099 or Form RRB-1099 that belongs on this return and adds up. One marked as the spouse's belongs only on a joint return. Box 5 is what counts; when boxes 3 and 4 are recorded too, it has to be box 3 minus box 4, and it can't be more than box 3."
 }

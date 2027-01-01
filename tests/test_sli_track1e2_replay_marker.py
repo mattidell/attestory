@@ -55,7 +55,6 @@ MARKER = INCLUSION_APPLICABILITY_UNESTABLISHED
 MARKER_VALUE = "sli.statement-inclusion.applicability-unestablished"
 FIRST_STATEMENT_KEYS = (("lender", "demo.track14.lender.cedar"),
                         ("statement", "demo.track14.statement.2025"), ("tax-year", "2025"))
-BOX2 = "tax.us.2025.f1098e.box2-checked-authority"
 
 
 def _coordinator_scenario() -> tuple[tempfile.TemporaryDirectory[str], ActLog, Any, dict[str, Any]]:
@@ -100,7 +99,6 @@ def _coordinator_scenario() -> tuple[tempfile.TemporaryDirectory[str], ActLog, A
             f"Riverside College, BSc, {tag}", f"track1e2-{tag}-school",
         )
         statement_keys = (("lender", entities[3][0]), ("statement", entities[4][0]), ("tax-year", "2025"))
-        track14._append_source(log, registry, BOX2, statement_keys, False, f"track1e2-{tag}-box2")
         statement = track14._append_source(log, registry, STATEMENT_TYPE, statement_keys, amount,
                                            f"track1e2-{tag}-box1")
         claims = record_submission_durably(log, {

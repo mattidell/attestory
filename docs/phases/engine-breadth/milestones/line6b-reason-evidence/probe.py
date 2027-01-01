@@ -119,9 +119,7 @@ def base(status: str, *, benefits: bool = True, closed: bool = True,
         fw._introduce(acts, "demo.l6b.ssa.statement", "tax.us.ssa1099-statement")
         for fact, value, tag in (
             (fw.SSA_B3, 12000.0, "box3"), (fw.SSA_B4, 0.0, "box4"),
-            (fw.SSA_B6_WITNESS, 0.0, "box6-witness"),
             (fw.SSA_RECIPIENT, "taxpayer", "recipient"),
-            (fw.SSA_KIND, "ssa-1099", "kind"), (fw.SSA_LUMP, False, "election"),
         ):
             fw._assert(acts, "demo.l6b.ssa." + tag, fact, keys, value)
         fw._transition(acts, (fw.SSA_FAMILY, "v1"), head, successor,

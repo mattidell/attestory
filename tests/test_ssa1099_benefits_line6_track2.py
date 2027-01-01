@@ -35,10 +35,7 @@ FAMILY = "tax.us.2025.ssa1099.benefits"
 BOX3 = "tax.us.2025.ssa1099.box3-benefits-paid"
 BOX4 = "tax.us.2025.ssa1099.box4-repayment"
 BOX5 = "tax.us.2025.ssa1099.box5-net-benefits"
-BOX6 = "tax.us.2025.ssa1099.box6-withholding"
 RECIPIENT = "tax.us.2025.ssa1099.recipient"
-KIND = "tax.us.2025.ssa1099.statement-kind"
-LUMP = "tax.us.2025.ssa1099.lump-sum-election"
 CLOSURE = "tax.us.2025.ssa1099.source-closure"
 MFS = "tax.us.2025.mfs-lived-apart-all-year"
 LINE6A = "tax.us.2025.social-security.line6a"
@@ -389,17 +386,11 @@ def _ssa_acts(
         ov = {}
         if statement_overrides and index < len(statement_overrides):
             ov = statement_overrides[index]
-        kind_val = cast(str, ov.get("kind", "ssa-1099"))
-        lump_val = cast(bool, ov.get("lump_sum_election", False))
         recip_val = cast(str, ov.get("recipient", recipient))
-        box6_val = cast(float | None, ov.get("box6", 0))
         members: tuple[tuple[str, object, str], ...] = (
             (BOX3, b3, "box3"),
             (BOX4, b4, "box4"),
-            (BOX6, box6_val, "box6"),
             (RECIPIENT, recip_val, "recipient"),
-            (KIND, kind_val, "kind"),
-            (LUMP, lump_val, "lump"),
             (BOX5, b5, "box5"),
         )
         for member_fact_type, member_value, member_suffix in members:
@@ -1456,10 +1447,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         for fact_type, value, suffix in (
             (BOX3, 500.0, "box3"),
             (BOX4, 0, "box4"),
-            (BOX6, 0, "box6"),
             (RECIPIENT, "taxpayer", "recipient"),
-            (KIND, "ssa-1099", "kind"),
-            (LUMP, False, "lump"),
         ):
             acts.append(
                 _act(
@@ -1653,10 +1641,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         for fact_type, value, suffix in (
             (BOX3, 4000.0, "box3"),
             (BOX4, 0.0, "box4"),
-            (BOX6, 0, "box6"),
             (RECIPIENT, "taxpayer", "recipient"),
-            (KIND, "ssa-1099", "kind"),
-            (LUMP, False, "lump"),
         ):
             acts2.append(
                 _act(
@@ -1750,8 +1735,8 @@ class TestSsaVerificationRepair(unittest.TestCase):
                 },
             )
         )
-        # The rest of the form goes with it: benefits left on record would ask for box 5.
-        for suffix in ("box3", "box4"):
+        # The rest of the form goes with it: anything left on record would ask for box 5.
+        for suffix in ("box3", "box4", "recipient"):
             retracted: dict[str, object] = {"finding_id": f"demo.ssa.finding.{suffix}.late"}
             acts3.append(_act(len(acts3), "finding-retracted", retracted))
         _, model3 = _run(
@@ -1788,10 +1773,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         self.assertEqual(_published_numeric(model4, "line-6b"), 0)
 
     def test_admission_rejects_out_of_class_statements(self) -> None:
-        """RRB/foreign, lump-sum, box-6 withholding, and non-taxpayer/spouse
-        recipient all hard-reject at the real production admission boundary
-        (content vocabulary layer, ``FindingModelError``) — not the removed
-        isolated helper. With excess repayment, lines 6a and 6b wait."""
+        """A recipient besides the filer and the spouse is refused when it is recorded. With excess repayment, lines 6a and 6b wait."""
         from packages.kernel.findings import FindingModelError
 
         def _one_statement_acts(**override: object) -> list[dict[str, object]]:
@@ -1803,26 +1785,6 @@ class TestSsaVerificationRepair(unittest.TestCase):
                     statement_overrides=[override],
                 )
             )
-
-        with self.assertRaisesRegex(
-            FindingModelError, "does not conform to tax.us.2025.ssa1099.statement-kind"
-        ):
-            _run(_one_statement_acts(kind="rrb-1099"), run_id="demo.ssa.repair.rrb")
-
-        with self.assertRaisesRegex(
-            FindingModelError,
-            "does not conform to tax.us.2025.ssa1099.lump-sum-election",
-        ):
-            _run(
-                _one_statement_acts(lump_sum_election=True),
-                run_id="demo.ssa.repair.lump-sum",
-            )
-
-        with self.assertRaisesRegex(
-            FindingModelError,
-            "does not conform to tax.us.2025.ssa1099.box6-withholding",
-        ):
-            _run(_one_statement_acts(box6=50), run_id="demo.ssa.repair.box6")
 
         with self.assertRaisesRegex(
             FindingModelError, "does not conform to tax.us.2025.ssa1099.recipient"

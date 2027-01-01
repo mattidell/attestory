@@ -2014,10 +2014,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1098e.box2-checked-authority",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.f1098e.no-employer-educational-assistance-interest",
       "version": "v1"
     },
@@ -2182,15 +2178,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.ssa1099.lump-sum-election",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.ssa1099.recipient",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ssa1099.statement-kind",
       "version": "v1"
     },
     {
@@ -10904,12 +10892,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1098e.box2-checked-authority",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.f1098e.no-employer-educational-assistance-interest",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -11156,19 +11138,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.ssa1099.lump-sum-election",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.ssa1099.recipient",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ssa1099.statement-kind",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -16506,9 +16476,21 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.box3-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ssa1099.box4-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "40101e17ef6e810d9b02a21ad4f0d1ded24e07cad238bcd2c744aadce5101d36",
+  "package_checksum": "7eabfa01cccf7ae8007d8086988c5f99b73221b66687b36a2142a0f502b5ba3b",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

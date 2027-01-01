@@ -112,10 +112,7 @@ def with_benefits(acts: list[dict[str, Any]], amount: float, *, election: str, r
     fw._introduce(built, "demo.pa.ssa.stmt.0", "tax.us.ssa1099-statement")
     fw._assert(built, "demo.pa.ssa.b3.0", fw.SSA_B3, keys, amount)
     fw._assert(built, "demo.pa.ssa.b4.0", fw.SSA_B4, keys, 0.0)
-    fw._assert(built, "demo.pa.ssa.witness.0", fw.SSA_B6_WITNESS, keys, 0.0)
     fw._assert(built, "demo.pa.ssa.recipient.0", fw.SSA_RECIPIENT, keys, "taxpayer")
-    fw._assert(built, "demo.pa.ssa.kind.0", fw.SSA_KIND, keys, "ssa-1099")
-    fw._assert(built, "demo.pa.ssa.lump.0", fw.SSA_LUMP, keys, False)
     fw._transition(
         built, (fw.SSA_FAMILY, "v1"), head, successor,
         "demo.pa.ssa.b5.0", fw.SSA_B5, keys, amount,

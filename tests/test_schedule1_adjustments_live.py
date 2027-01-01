@@ -33,8 +33,7 @@ def _start(wages: int, status: str = "single", born: str = "1985-06-15") -> Retu
 
 def _social_security(r: Return, benefits: int) -> None:
     keys = {"statement": r.entity("ssa", "ssa1099-statement", "Demo SSA-1099")}
-    for fact, value in (("box3-benefits-paid", benefits), ("box4-repayment", 0), ("box6-withholding", 0),
-                        ("recipient", "taxpayer"), ("statement-kind", "ssa-1099"), ("lump-sum-election", False)):
+    for fact, value in (("box3-benefits-paid", benefits), ("box4-repayment", 0), ("recipient", "taxpayer")):
         r.answer(f"ssa1099.{fact}", value, keys)
     r.member("ssa1099.benefits", "ssa1099.box5-net-benefits", keys, benefits)
 
