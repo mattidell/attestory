@@ -2377,6 +2377,8 @@ Each item is its own reviewed change, and each gets a logic review.
     tax shows without it and nothing says so.
   - A code says what the payer knew, not what the tax is. The question beside it has to be open enough to catch
     what the payer couldn't know, or a true "no" gives a wrong tax.
+  - Working out one tax takes it off the list of taxes nobody has worked out. What comes off has to be exactly
+    what is worked out. Stopping a series of equal payments brings back tax with no withdrawal this year.
   - *Planned:* a person with only a pension or a Roth Form 1099-R is asked for its withholding, then told to enter
     an IRA amount or remove the form. Nothing says yet where that form goes.
   - *Planned:* the other forms with boxes that accept one value: Form SSA-1099 and Form 1098-E.

@@ -3656,7 +3656,7 @@
       "version": "v1"
     },
     {
-      "checksum": "eb04d9892317e88fe819a5265f66b0911d50ebb75cd2bd5faf2e85bf8783c071",
+      "checksum": "fc7b013a895fece126befc67cd741ef76b35f0f835474bba9908d81e88982670",
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
       "version": "v1"
     },
@@ -4391,7 +4391,7 @@
       "version": "v1"
     },
     {
-      "checksum": "cb30c00985400f03c9815bc0ceb034cd814b5cda18161bcdd4b7a3adea2f1025",
+      "checksum": "21b2f5214aef011b15acfa7ea8a3433f8dbfbc77f122f5d645a5530cce970fe3",
       "id": "tax.us.2025.refund-or-amount-owed-questions.vocabulary",
       "version": "v1"
     },
@@ -7661,7 +7661,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0bd9a06aded84d5b46b947df417eeda55d3be278a1a1c5f1eff557ddc7d7c29b",
+      "checksum": "3c5c153409bd5d24080fc1ceeb0b074f3ce2fc1ff675b439882914042a8b0197",
       "id": "tax.us.2025.rule.ira.already-taxed-money-resolved",
       "version": "v1"
     },
@@ -7776,7 +7776,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4efcb15f75f8bf704b27388e589d66c2b1bdf00d0e449d9dfb6a4c98f15289c9",
+      "checksum": "a7cb3ea595e525eb60c6000b4ad83940fa2cafdb62a180737042a94cba0ebb30",
       "id": "tax.us.2025.rule.ira.withdrawal-not-all-taxed-resolved",
       "version": "v1"
     },
@@ -8771,7 +8771,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c5a3fdbf09df6168a794aa7098ffe70fd3fe8824aa35f34459b34209af156967",
+      "checksum": "58ab1492db74406f669992e0e79f16af4f7e071af43e464f489e8f70f850c313",
       "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-resolved",
       "version": "v1"
     },

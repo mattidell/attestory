@@ -16,7 +16,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The return has none of the other taxes on Schedule 2, Part II, besides the extra tax on early IRA withdrawals (line 8), Additional Medicare Tax on wages (line 11) and net investment income tax (line 12), which are worked out.",
+      "title": "The return has none of the other taxes on Schedule 2, Part II, besides the extra tax on 2025 IRA withdrawals with code 1 or S (line 8), Additional Medicare Tax on wages (line 11) and net investment income tax (line 12), which are worked out.",
       "value_schema": {
         "enum": [
           "yes",

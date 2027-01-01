@@ -15,7 +15,7 @@ pytestmark = pytest.mark.live
 DIVIDED, TAXED, PUT_IN = "income.divided-under-community-property-law", "ira.already-taxed-money", "ira.taxpayer-contributions"
 SPOUSE_PUT_IN = "ira.spouse-contributions"
 NOTHING_TO_DIVIDE = "You have no income to divide with a spouse, a former spouse or a registered domestic partner"
-NONE_TAXED = "None of the money in the IRAs you took money out of was already taxed"
+NONE_TAXED = "None of the money in the traditional, SEP and SIMPLE IRAs of anyone who took money out was already taxed"
 OUTSIDE, COVERED = "ira.undeducted-money-outside-withdrawals", "ira.taxpayer-covered-at-work"
 INCOME, IRA = "form1040.line-9", "form1040.line-4b"
 

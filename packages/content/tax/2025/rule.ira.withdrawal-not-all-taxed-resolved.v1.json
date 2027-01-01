@@ -41,7 +41,7 @@
       "fails": [
         "yes"
       ],
-      "description": "None of the money you took out of an IRA is left out of your 2025 income, such as by a rollover, a gift straight to a charity, a move to a health savings account, or a disaster distribution spread over three years."
+      "description": "Apart from any money already taxed, nothing you took out of an IRA is left out of your 2025 income, such as by a rollover, a gift straight to a charity, a move to a health savings account, or a disaster distribution spread over three years."
     },
     "combine": "all",
     "children": [],

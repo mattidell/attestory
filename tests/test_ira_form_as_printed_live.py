@@ -14,7 +14,7 @@ from tools.generate_stage3_scenarios import Return, _wages
 pytestmark = pytest.mark.live
 
 IRA, EXTRA, TAXES, AGI = "form1040.line-4b", "schedule2.line-8", "schedule2.line-21", "form1040.line-11a"
-NONE_LEFT_OUT = "None of the money you took out of an IRA is left out of your 2025 income"
+NONE_LEFT_OUT = "Apart from any money already taxed, nothing you took out of an IRA is left out of your 2025 income"
 Form = tuple[float | None, str | None, int | None]
 
 
@@ -104,3 +104,8 @@ def test_the_extra_tax_is_rounded_once() -> None:
 def test_each_assumption_says_only_what_its_own_answer_settles() -> None:
     known = str(_model((5000, "7", None), basis="yes")["assumptionTree"])
     assert "so all of it is taxed" not in known and NONE_LEFT_OUT in known
+
+
+def test_stopping_equal_payments_is_covered_with_no_withdrawal() -> None:
+    """It brings back tax on earlier years' payments, so no 2025 form need show it."""
+    assert "stopping or changing a series of equal payments" in str(_model()["assumptionTree"])
