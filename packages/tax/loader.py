@@ -590,18 +590,10 @@ def domain_declaration_signal_contradictions() -> list[dict[str, str]]:
 
     Production projection (``live_coordinate_run`` → ``project``) must install
     these on its registry. ``tax_registry()`` installs the same list for domain
-    loaders and direct registry-path tests.
+    loaders and direct registry-path tests. There are none now: no answer
+    repeats what the recorded forms say.
     """
-    return [
-        # Path A (no-f1099int-tax-exempt = yes) contradicts any current non-null
-        # box-8 tax-exempt interest member. Path B uses declaration = no with a
-        # closed box-8 family instead of silently ignoring box-8 amounts.
-        {
-            "declaration_fact_type": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
-            "declaration_value": "yes",
-            "signal_fact_type": "tax.us.2025.f1099int.box8-tax-exempt-interest",
-        },
-    ]
+    return []
 
 
 def install_domain_declaration_signal_contradictions(

@@ -39,9 +39,6 @@ BOX12_CLOSURE = "tax.us.2025.f1099div.12.source-closure"
 BOX12_FAMILY = "tax.us.2025.f1099div.12"
 LINE2A = "tax.us.2025.rule.form1040-line2a"
 
-SCOPE_TOKENS = (
-    "no-f1099int-tax-exempt",
-)
 
 def _load(name: str) -> dict[str, Any]:
     return core_v1.load_content(name)
@@ -86,15 +83,10 @@ def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]
     }
 
 
-def _scope_id(token: str) -> str:
-    return f"tax.us.2025.line2a-scope.{token}"
-
-
 def _b12_acts(
     *,
     box12_values: list[float] | None = None,
     close_box12: bool = True,
-    scope: dict[str, str] | None = None,
     box1a: float | None = 0,
     box1b: float | None = 0,
     box2a: float | None = None,
@@ -102,9 +94,6 @@ def _b12_acts(
 ) -> list[dict[str, object]]:
     """Build a production-shaped act log on the current core with box-12 facts."""
     box12_values = [100.0] if box12_values is None else box12_values
-    scope_vals = {token: "yes" for token in SCOPE_TOKENS}
-    if scope:
-        scope_vals.update(scope)
 
     acts = _cgd_t2_acts(
         wages=wages,
@@ -189,18 +178,6 @@ def _b12_acts(
                     "demo.b12.closure.box12",
                     f"{BOX12_CLOSURE}|family-horizon={horizon},tax-year=2025",
                     True,
-                )
-            },
-        )
-
-    for token, value in scope_vals.items():
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    f"demo.b12.scope.{token}",
-                    f"{_scope_id(token)}|tax-year=2025",
-                    value,
                 )
             },
         )
@@ -475,31 +452,6 @@ class LiveEvidenceCases(unittest.TestCase):
             _b12_acts(box12_values=[100], close_box12=False),
             "demo.b12.p6-open",
         )
-        self.assertEqual(_section(model, "line-2a")["resolved"]["disposition"], "blocked")
-
-    def test_answering_that_int_interest_exists_uses_the_closed_int_family(self) -> None:
-        _, model = _run(
-            _b12_acts(box12_values=[80], scope={"no-f1099int-tax-exempt": "no"}),
-            "demo.b12.scope-int-family",
-        )
-        self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 80)
-
-    def test_n6_missing_scope_declaration_blocks(self) -> None:
-        acts = _b12_acts(box12_values=[80])
-        # Drop one scope assertion.
-        acts = [
-            act
-            for act in acts
-            if not (
-                act["kind"] == "assertion"
-                and "line2a-scope.no-f1099int-tax-exempt" in json.dumps(act["payload"])
-            )
-        ]
-        # Re-number committed_against for adoption tail.
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-            act["act_id"] = f"demo.b12.n6.act.{index:03d}"
-        _, model = _run(acts, "demo.b12.n6")
         self.assertEqual(_section(model, "line-2a")["resolved"]["disposition"], "blocked")
 
     def test_p_line2a_does_not_change_line9(self) -> None:

@@ -80,10 +80,6 @@ WORKSHEET_DEPENDENCY_SYMBOLS = (
     "tax.us.2025.social-security.line6a",
 )
 
-# The answer rule.form1040-line2a requires to publish tax-exempt-interest.line2a-total.
-LINE2A_SCOPE_TOKENS = (
-    "no-f1099int-tax-exempt",
-)
 LINE2A_TOTAL = "tax.us.2025.tax-exempt-interest.line2a-total"
 
 
@@ -132,8 +128,8 @@ def build_acts(
     ``drop_tokens`` removes an ``ss-benefits-scope`` declaration's assertion
     act outright — the only way to measure "genuinely absent" rather than
     "answered no". ``drop_fact_types`` does the same for any other
-    fully-qualified fact type id (e.g. the ``line2a-scope`` family, which
-    lives outside the ``ss-benefits-scope`` vocabulary).
+    fully-qualified fact type id (one outside the ``ss-benefits-scope``
+    vocabulary).
     """
     acts = _ssa_acts(**kwargs)
     acts.pop()  # The current adoption follows the completed record.
@@ -1008,11 +1004,10 @@ class TestIncomeIsReadOnlyWithBenefits(unittest.TestCase):
         self.assertEqual(members, set(WORKSHEET_DEPENDENCY_SYMBOLS[:8]))
 
     def test_a_missing_income_answer_matters_only_with_benefits(self) -> None:
-        drop_ids = {f"tax.us.2025.line2a-scope.{token}" for token in LINE2A_SCOPE_TOKENS}
         for case, disposition in ((CLOSED_EMPTY, "published"), (CLOSED_NONEMPTY, "blocked")):
             with self.subTest(disposition):
-                acts = build_acts(drop_fact_types=tuple(drop_ids), **case)
-                report, _model, refusal = execute(acts, f"track1.line2a-scope-absent.{disposition}")
+                acts = build_acts(drop_fact_types=("tax.us.2025.f1099int.b8.source-closure",), **case)
+                report, _model, refusal = execute(acts, f"track1.box-8-open.{disposition}")
                 self.assertIsNone(refusal)
                 [row] = worksheet_rows(report)
                 self.assertEqual(row["disposition"], disposition)

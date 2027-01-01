@@ -29,9 +29,6 @@ SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 
 FAMILY_ID = "tax.us.2025.f1098"
-NO_MORTGAGE_STATEMENT_FLAG = "tax.us.2025.f1098-scope.no-mortgage-statement"
-MORTGAGE_STATEMENT_EFFECTIVE = "tax.us.2025.f1098-scope.mortgage-statement-effective"
-MORTGAGE_STATEMENT_RULE = "tax.us.2025.rule.f1098-scope.mortgage-statement-effective"
 STANDARD_DEDUCTION_SINGLE = 15750.0
 
 AUTHORITY = (
@@ -91,8 +88,6 @@ def _f1098_acts(
     authority_overrides: dict[str, str] | None = None,
     second_statement_interest: float | None = None,
     wages: float = 90000,
-    assert_scope_flag: bool = True,
-    scope_flag_value: bool = False,
     assert_schedule1a_amounts: bool = True,
     wash_sale_version: str = "v1",
 ) -> list[dict[str, object]]:
@@ -118,7 +113,6 @@ def _f1098_acts(
         )
 
     add("bundle-adoption", {"bundle": _load("f1098.bundle.json")})
-    add("bundle-adoption", {"bundle": _load("f1098-scope.bundle.json")})
     add("bundle-adoption", {"bundle": _load("qbi-schedule1a-scope.bundle.json")})
 
     statements: list[tuple[str, str, float]] = []
@@ -202,18 +196,6 @@ def _f1098_acts(
         },
     )
 
-    if assert_scope_flag:
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    "demo.f1098.no-mortgage-statement-flag",
-                    f"{NO_MORTGAGE_STATEMENT_FLAG}|tax-year=2025",
-                    scope_flag_value,
-                )
-            },
-        )
-
     if assert_schedule1a_amounts:
         for fact in SCHEDULE1A_AMOUNTS:
             add("assertion", {"finding": _attested(f"demo.{fact.rsplit('.', 1)[-1]}", f"{fact}|tax-year=2025", 0)})
@@ -285,8 +267,6 @@ def _path_a_acts(*, wages: float = 90000, wash_sale_version: str = "v1") -> list
     return _f1098_acts(
         interest=None,
         wages=wages,
-        assert_scope_flag=True,
-        scope_flag_value=True,
         wash_sale_version=wash_sale_version,
     )
 
@@ -297,7 +277,6 @@ def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], di
         note=run_id,
         actor=USER,
         withhold=(
-            NO_MORTGAGE_STATEMENT_FLAG,
             *SCHEDULE1A_AMOUNTS,
         ),
     ))
@@ -444,7 +423,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertGreaterEqual(float(_published_numeric(model, "line-16")), 0.0)
         self.assertLess(float(_published_numeric(model, "line-16")), float(line15))
 
-    def test_path_a_no_statement_declared_reaches_line15_and_line16(self) -> None:
+    def test_path_a_no_statement_reaches_line15_and_line16(self) -> None:
         acts = _path_a_acts(wages=90000)
         report, model = _run(acts, "demo.f1098.t2.path-a")
         rows = _by_artifact(report)
@@ -465,49 +444,11 @@ class TestF1098Line12eTrack2(unittest.TestCase):
     def test_open_unanswered_family_blocks_line12e_and_cascade(self) -> None:
         report, model = _run(_no_f1098_acts(), "demo.f1098.t2.open-unanswered")
         rows = _by_artifact(report)
-        scope = rows[MORTGAGE_STATEMENT_RULE]
-        self.assertEqual(scope["disposition"], "blocked")
-        self.assertEqual(scope["code"], "SOURCE_SET_UNCLOSED")
         line12e = rows["tax.us.2025.rule.form1040-line12e"]
         self.assertEqual(line12e["disposition"], "blocked")
-        self.assertIn(MORTGAGE_STATEMENT_EFFECTIVE, line12e["missing"])
+        self.assertIn("tax.us.2025.schedule-a.could-exceed-standard", line12e["missing"])
         for line in ("line-12e", "line-1040-14", "line-15", "line-16"):
             self.assertEqual(_disposition(model, line), "blocked")
-
-    def test_closed_statement_proves_receipt_without_the_scope_answer(self) -> None:
-        acts = _qualified_f1098_acts(interest=20000.0, assert_scope_flag=False)
-        report, model = _run(acts, "demo.f1098.t2.receipt-proved")
-        rows = _by_artifact(report)
-        scope = rows[MORTGAGE_STATEMENT_RULE]
-        self.assertEqual(scope["disposition"], "published")
-        self.assertNotIn("demo.f1098.no-mortgage-statement-flag", {pin["id"] for pin in scope["pins"]})
-        self.assertEqual(_published_numeric(model, "line-12e"), 20000.0)
-
-    def test_no_statement_answer_conflicts_with_a_closed_statement(self) -> None:
-        """A contradictory scope declaration stops the deduction."""
-        acts = _qualified_f1098_acts(
-            interest=40000.0,
-            assert_scope_flag=True,
-            scope_flag_value=True,
-        )
-        report, model = _run(acts, "demo.f1098.t2.scope-contradiction")
-
-        rows = _by_artifact(report)
-        scope_row = rows[MORTGAGE_STATEMENT_RULE]
-        self.assertEqual(scope_row["disposition"], "blocked")
-        self.assertEqual(scope_row["code"], "LAYER_CONFLICT")
-        line12e_row = rows["tax.us.2025.rule.form1040-line12e"]
-        self.assertEqual(line12e_row["disposition"], "blocked")
-        self.assertEqual(line12e_row["code"], "DEPENDENCY_ABSENT")
-        self.assertIn(MORTGAGE_STATEMENT_EFFECTIVE, line12e_row["missing"])
-
-        self.assertEqual(_disposition(model, "line-12e"), "blocked")
-
-        # The independently-derived Schedule A figure is unaffected - it
-        # still derives $40,000 and Schedule A is still marked required;
-        # the contradiction is caught at mortgage-statement-effective, not by silencing line8a.
-        line8a_row = rows[LINE8A_RULE]
-        self.assertEqual(line8a_row["disposition"], "published")
 
     def test_missing_schedule1a_amounts_block_line13b(self) -> None:
         """Omitting the Schedule 1-A amounts blocks line 13b with DEPENDENCY_ABSENT
@@ -571,13 +512,8 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         packages = {(p["id"], p["version"]) for p in registry["packages"]}
         self.assertIn((package["id"], package["version"]), packages)
 
-        # Check the scope declaration is registered without a package default.
         member_ids = {m["id"] for m in package["members"]}
-        self.assertIn("tax.us.2025.f1098-scope.vocabulary", member_ids)
-        self.assertIn(MORTGAGE_STATEMENT_RULE, member_ids)
         self.assertNotIn("tax.us.2025.parameter.default-true", member_ids)
-        input_binding_symbols = {b["symbol"] for b in package.get("input_bindings", [])}
-        self.assertNotIn("tax.us.2025.f1098-scope.no-mortgage-statement", input_binding_symbols)
         conflict_symbols = {c["symbol"] for c in package.get("conflict_semantics", [])}
         self.assertNotIn("tax.us.2025.deductions.line-12e", conflict_symbols)
 

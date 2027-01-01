@@ -466,11 +466,6 @@
       "version": "v1"
     },
     {
-      "checksum": "dc36eab9fcb623bb264b94f4043a47d44a6c2614baee2eb0ddc395b23560eb82",
-      "id": "tax.us.2025.citation-name.line2a-scope.no-f1099int-tax-exempt",
-      "version": "v1"
-    },
-    {
       "checksum": "7032a1fcc9acf80f1d5c0b4a442cab33a41e7042f1c5c8aa575a38cb2986f6ea",
       "id": "tax.us.2025.citation-name.line38-scope.no-estimated-tax-penalty",
       "version": "v1"
@@ -1673,11 +1668,6 @@
     {
       "checksum": "3542a1177cc39a2403fee5635075010624f8019429eab98519a5343381267fff",
       "id": "tax.us.2025.f1098-report-local-bridge",
-      "version": "v1"
-    },
-    {
-      "checksum": "6015bc0dd2b47860a85dae3b405f1442c3bc95d038e1261e5090244c05cac247",
-      "id": "tax.us.2025.f1098-scope.vocabulary",
       "version": "v1"
     },
     {
@@ -2926,11 +2916,6 @@
       "version": "v1"
     },
     {
-      "checksum": "3f0ffcf785b4d2b2f1437ad391fd792c1b908c91ebc392fc5b66a6dda51c42ca",
-      "id": "tax.us.2025.input-question.f1098-scope-no-mortgage-statement",
-      "version": "v1"
-    },
-    {
       "checksum": "aeb51dd61fae30efc17990356f93ac1bcbbbd189ab61e651857e7c55c3dfeea0",
       "id": "tax.us.2025.input-question.f1098e-interest-that-qualifies",
       "version": "v1"
@@ -3423,11 +3408,6 @@
     {
       "checksum": "f04e6102fbe07f69684e2f466176283bc041597cab8c65cf9bb1a43b901d387a",
       "id": "tax.us.2025.input-question.line26-estimated-payments",
-      "version": "v1"
-    },
-    {
-      "checksum": "85e9c9a4c7c56b984356bdb6ea89fa5edd2d4b3f832dee1008511d891a85d408",
-      "id": "tax.us.2025.input-question.line2a-scope-no-f1099int-tax-exempt",
       "version": "v1"
     },
     {
@@ -3951,7 +3931,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d0320c27fdbcbf15158675406c318abb723bdeff9a36572f19b0cb843e8e295b",
+      "checksum": "a2759b54a2bc9d1b27e22e76cf168e94071bb1eb510e89abbec97e0879936b48",
       "id": "tax.us.2025.line2a-scope.vocabulary",
       "version": "v1"
     },
@@ -5401,16 +5381,6 @@
       "version": "v2"
     },
     {
-      "checksum": "74f4dc3ebb9cefc00353c6736474b1b069da8945eb7bd5bcbc7738f4d65ff4fa",
-      "id": "tax.us.2025.rule.f1098-scope.mortgage-statement-effective",
-      "version": "v1"
-    },
-    {
-      "checksum": "b2e93d46e0dfdb2a27f76b06ec3e3b713119a8867a97c89b312523eae1762718",
-      "id": "tax.us.2025.rule.f1098-scope.statement-recorded",
-      "version": "v1"
-    },
-    {
       "checksum": "9cf6dd2664d2853f9af9596f9531eb4c25a34aa0b3a42f0a0d18dde416bc8575",
       "id": "tax.us.2025.rule.f1098-statement-count",
       "version": "v1"
@@ -6271,7 +6241,7 @@
       "version": "v1"
     },
     {
-      "checksum": "20bdf0c0b2e55faef2e9feede826ed8c46de0996aba271a644d7153d2a214f31",
+      "checksum": "a1753d6627d0e13a284e69cb78d66495437b1e68531bf060e867cf76aea40f04",
       "id": "tax.us.2025.rule.f1099int.b8-recorded-amount",
       "version": "v1"
     },
@@ -6716,7 +6686,7 @@
       "version": "v1"
     },
     {
-      "checksum": "98ccac6365f0b3fc8463d0ce3a8f9ebd918a8546fbcb03f1b7dc7d290a29bac4",
+      "checksum": "59213cac56e2d6128b26655f63ee421ab92b967a8c030bb13a0acebc1e35bd51",
       "id": "tax.us.2025.rule.form1040-line12e",
       "version": "v5"
     },
@@ -6816,7 +6786,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bcce9c47cdf76fbdf6219cf3c9842611ffc66d762722a5796045c812464b1d5b",
+      "checksum": "2a05f500ab50f28be2678d1b4e4947a9d38850922310d57521e09c7d3acca0d9",
       "id": "tax.us.2025.rule.form1040-line2a",
       "version": "v5"
     },
@@ -7206,7 +7176,7 @@
       "version": "v1"
     },
     {
-      "checksum": "caf255de6602a6d2276d3073f704ed1abe1d3742ad960c671ce9500dc645c197",
+      "checksum": "de049532f660848a811d6e25e530477170c2061f81b3b152165d98ff4c4f904d",
       "id": "tax.us.2025.rule.form6251.f1099int-box9-amount",
       "version": "v1"
     },
@@ -7888,16 +7858,6 @@
     {
       "checksum": "7756e3c14f8cdea39d3bcbd4a51156c2e8704819d9d054301dd1f94870c5c878",
       "id": "tax.us.2025.rule.line16-scope.no-added-tax-resolved",
-      "version": "v1"
-    },
-    {
-      "checksum": "37e63c966bfca7712030ebedabdcac31a11a9ac47f7b60771a23c7ede948090a",
-      "id": "tax.us.2025.rule.line2a-scope.f1099int-box8-proof",
-      "version": "v1"
-    },
-    {
-      "checksum": "d6f6e968e6a558838f0f37c55cffb1783d838857a828b9ec98e84feb80f8ec57",
-      "id": "tax.us.2025.rule.line2a-scope.no-f1099int-tax-exempt-resolved",
       "version": "v1"
     },
     {
@@ -9331,7 +9291,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6622ee014bff9c026b3145255c3a6bae37cb886a402dd700e7fc808a734c665a",
+      "checksum": "b95f44beb7a7624291dfaae179b29e1f3980ab4d3b857e09b921813a71eaec2b",
       "id": "tax.us.2025.rule.ss-benefits-worksheet",
       "version": "v5"
     },
@@ -10148,7 +10108,7 @@
   ],
   "packages": [
     {
-      "checksum": "c3c4fe245564c0aaa1158ec44b47b988f9cf40af0a28f4a7660a558cb8cdd0c1",
+      "checksum": "e25187dcfb48437502b47881280ba99bf9480eebbb0abdaa90c9d45cc5f72955",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

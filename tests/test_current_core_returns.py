@@ -59,14 +59,6 @@ class BaseReturn(unittest.TestCase):
 
 
 class HelperDiscipline(unittest.TestCase):
-    def test_a_member_that_contradicts_a_base_declaration_raises(self) -> None:
-        # Box 8 members recorded without changing the base's "no tax-exempt interest" answer.
-        acts = c._record_members(c.base_return(), P + "f1099int.b8", [100.40], tag="b8")
-        with self.assertRaises(AssertionError) as raised:
-            _run(acts, "contradiction")
-        self.assertIn(c.LINE2A_NO_INT_SCOPE, str(raised.exception))
-        self.assertIn("adder", str(raised.exception))
-
     def test_a_second_call_on_the_same_return_raises(self) -> None:
         acts = c.add_student_loan_interest_1098e(c.base_return(), [100.40])
         with self.assertRaises(AssertionError) as raised:

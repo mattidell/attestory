@@ -17,7 +17,7 @@
   },
   "citations": [],
   "publishes": "tax.us.2025.f1099int.b8-recorded-amount",
-  "notes": "Presence evidence for line 2a: the sum of the current Form 1099-INT box 8 members, read without closure (ADR 0085), and 0 when none is current. Only the line 2a effective answer reads it; line 2a's amount still reads the closed box 8 subtotal. Its 0 is never an answer.",
+  "notes": "The sum of box 8 of the Forms 1099-INT entered so far, 0 when none is. It does not say that all of them are entered.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",

@@ -235,15 +235,12 @@ def test_the_part_cannot_be_more_than_the_tax_exempt_interest_beside_it(bonds: t
 def test_an_amount_with_no_tax_exempt_interest_beside_it_waits_and_zero_does_not() -> None:
     line = _run(300000, 100000, bonds=(None, 5, 0, None))["amt"]
     assert line["disposition"] == "blocked" and "box 9 of each Form 1099-INT" in str(line)
-    denied = {"line2a-scope.no-f1099int-tax-exempt": "yes"}
-    line = _run(300000, 100000, denied, bonds=(None, 5, 0, None))["amt"]
-    assert line["disposition"] == "blocked" and "box 9 of each Form 1099-INT" in str(line)
 
 
-def test_saying_there_is_no_tax_exempt_interest_answers_box_9() -> None:
+def test_having_no_tax_exempt_interest_answers_box_9() -> None:
     off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "f1099int.b9", "value": "off"}]}}
     assert _run(300000, 100000, off, bonds=(9000, None, 0, None))["amt"]["disposition"] == "blocked"
-    assert "value" in _run(300000, 100000, {**off, "line2a-scope.no-f1099int-tax-exempt": "yes"})["amt"]
+    assert "value" in _run(300000, 100000, off)["amt"]
 
 
 def test_premium_on_these_bonds_comes_off() -> None:

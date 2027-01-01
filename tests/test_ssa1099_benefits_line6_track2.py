@@ -171,8 +171,8 @@ def _ssa_acts(
     add("bundle-adoption", {"bundle": _load("ssa1099.bundle.v2.json")})
     add("bundle-adoption", {"bundle": _load("ss-benefits-scope.bundle.json")})
     add("bundle-adoption", {"bundle": _load("income-exclusions.bundle.json")})
-    # Line 2a residual scopes + closed-empty box-12 so tax-exempt line 2a
-    # publishes zero for the worksheet W4 pin without Path B INT box-8.
+    # Line 2a's other amounts, and box 12 closed empty, so that line 2a
+    # publishes zero for the worksheet's line 4.
     if not any(
         act.get("kind") == "bundle-adoption"
         and cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("bundle", {})).get("id")
@@ -180,21 +180,6 @@ def _ssa_acts(
         for act in acts
     ):
         add("bundle-adoption", {"bundle": _load("line2a-scope.bundle.json")})
-    line2a_scope_tokens = (
-        "no-f1099int-tax-exempt",
-    )
-    for token in line2a_scope_tokens:
-        fid = f"tax.us.2025.line2a-scope.{token}"
-        # skip if already asserted by upstream corpus
-        already = any(
-            str(cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("finding", {})).get("fact_id", "")).startswith(fid + "|")
-            for act in acts
-        )
-        if not already:
-            add(
-                "assertion",
-                {"finding": _attested(f"demo.ssa.line2a.{token}", f"{fid}|tax-year=2025", "yes")},
-            )
     div12_family = "tax.us.2025.f1099div.12"
     if not any(
         act.get("kind") == "bundle-adoption"
@@ -882,16 +867,6 @@ class TestSsaWorksheetLive(unittest.TestCase):
         self.assertEqual(refs.count(LINE6B), 1)
         self.assertNotIn(LINE2A, refs)
         self.assertIn("tax.us.2025.ira.distributions.line4b", refs)
-
-    def test_line2a_drops_ss_residual(self) -> None:
-        rule = _load("rule.form1040-line2a.v3.json")
-        self.assertNotIn(
-            "tax.us.2025.line2a-scope.no-taxable-social-security", rule["requires"]
-        )
-        pin_ids = {p["id"] for p in rule["pins"]}
-        self.assertNotIn(
-            "tax.us.2025.line2a-scope.no-taxable-social-security", pin_ids
-        )
 
     def test_all_filing_statuses_close_line16(self) -> None:
         """Every plan-supported filing status reaches line 16 without LOOKUP_MISS."""

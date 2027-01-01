@@ -1,7 +1,7 @@
 """A declaration and an amount that contradicts it are never both current.
 
-The pair is "no tax-exempt interest on any Form 1099-INT" answered yes, and an
-amount in box 8 of one. Whichever comes second is refused, in one batch or two.
+The pair is a demo answer, "no tax-exempt interest on any Form 1099-INT", and an
+amount in box 8 of one. The tax content declares no such pair now. Whichever comes second is refused, in one batch or two.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from packages.kernel.findings import FindingModelError, project
 from packages.tax.loader import tax_registry
 from tests import core_v1
 
-NONE_EXEMPT = "tax.us.2025.line2a-scope.no-f1099int-tax-exempt"
+NONE_EXEMPT = "demo.dsbs.t3.no-tax-exempt-interest"
 BOX8 = "tax.us.2025.f1099int.box8-tax-exempt-interest"
 PAYER = "demo.dsbs.t3.payer.alpha"
 STATEMENT = "demo.dsbs.t3.stmt.alpha-1"
@@ -70,10 +70,17 @@ class InterlockFixture(unittest.TestCase):
 
     def setUp(self) -> None:
         self.registry = tax_registry()
-        line2a_bundle = core_v1.load_content("line2a-scope.bundle.json")
+        self.registry.declaration_signal_contradictions.append({
+            "declaration_fact_type": NONE_EXEMPT, "declaration_value": "yes", "signal_fact_type": BOX8})
+        declaration_bundle = {
+            "schema": "bundle.v1", "id": "demo.dsbs.t3.vocabulary", "version": "v1", "label": "Demo answer",
+            "fact_types": [{
+                "schema": "fact-type.v1", "id": NONE_EXEMPT, "version": "v1", "title": "No tax-exempt interest",
+                "nature": "determinable", "identity_keys": [{"kind": "literal", "name": "tax-year", "values": ["2025"]}],
+                "value_schema": {"enum": ["yes", "no"]}, "supersession": {"policy": "free"}}]}
         box8_bundle = core_v1.load_content("f1099int-box8.bundle.json")
         self.base: tuple[dict[str, Any], ...] = (
-            _act(0, "bundle-adoption", {"bundle": line2a_bundle}),
+            _act(0, "bundle-adoption", {"bundle": declaration_bundle}),
             _act(1, "bundle-adoption", {"bundle": box8_bundle}),
             _act(2, "entity-introduced", {"entity": {
                 "schema": "entity.v1", "id": PAYER, "kind": "tax.us.interest-payer", "label": "Demo payer",

@@ -32,9 +32,6 @@ INCLUSION_KEYS = (("borrowing", BORROWING), ("payer", LENDER), ("statement", STA
 
 POSTURE_ORDINARY = "tax.us.2025.posture.ordinary-defaults"
 POSTURE_SOURCE = "tax.us.2025.posture.source-completeness"
-NO_MORTGAGE_STATEMENT = "tax.us.2025.f1098-scope.no-mortgage-statement"
-MORTGAGE_SCOPE_SYMBOL = "tax.us.2025.f1098-scope.mortgage-statement-effective"
-MORTGAGE_SCOPE_RULE = "tax.us.2025.rule.f1098-scope.mortgage-statement-effective"
 
 # (rule_id, published_symbol, shared_fact, local_fact, default_value, alt_value)
 EFFECTIVE_SPECS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
@@ -131,49 +128,6 @@ def _linked_borrowing_acts(
         _assert(acts, f"demo.shared.{index}", fact_type, BORROWING_KEYS, value)
     if ordinary_posture is not None:
         _assert(acts, "demo.posture.ordinary", POSTURE_ORDINARY, (), ordinary_posture)
-    return acts
-
-
-def _scope_acts(
-    *,
-    with_statement: bool = False,
-    closed: bool = True,
-    scope_answer: bool | None = None,
-    ordinary_posture: dict[str, Any] | None = None,
-    source_posture: dict[str, Any] | None = None,
-) -> list[dict[str, Any]]:
-    acts: list[dict[str, Any]] = []
-    for name in (
-        "core_calculations.bundle.v4.json",
-        "f1098.bundle.json",
-        "f1098-scope.bundle.json",
-        "workspace-posture.bundle.json",
-    ):
-        _add(acts, "bundle-adoption", {"bundle": core_v1.load_content(name)})
-    _assert(acts, "demo.filing-status", "tax.us.2025.filing-status", (), "single")
-    family = "tax.us.2025.f1098"
-    version = core_v1.member_version(family)
-    horizon = "demo.f1098.h0"
-    _add(acts, "horizon-genesis", {
-        "family": {"id": family, "version": version},
-        "scope": dict(SCOPE_KEY),
-        "horizon_id": horizon,
-    })
-    if with_statement:
-        _introduce(acts, LENDER, "tax.us.mortgage-lender")
-        _introduce(acts, STATEMENT, "tax.us.1098-statement")
-        horizon = _transition(
-            acts, (family, version), horizon, "demo.f1098.h1",
-            "demo.f1098.box1.a", f"{family}.box1-mortgage-interest", STMT_KEYS, 18000.0,
-        )
-    if closed:
-        _close(acts, f"{family}.source-closure", horizon, "demo.f1098.closure")
-    if scope_answer is not None:
-        _assert(acts, "demo.scope.answer", NO_MORTGAGE_STATEMENT, (), scope_answer)
-    if ordinary_posture is not None:
-        _assert(acts, "demo.posture.ordinary", POSTURE_ORDINARY, (), ordinary_posture)
-    if source_posture is not None:
-        _assert(acts, "demo.posture.source", POSTURE_SOURCE, (), source_posture)
     return acts
 
 
@@ -317,90 +271,3 @@ def test_posture_on_with_proceeds_use_answers_effective_support_count() -> None:
     )
     count = _published_by_prefix(run, "tax.us.2025.mortgage.effective-proceeds-support-count")
     assert count is not None and count["value"] == "1"
-
-
-def test_mortgage_statement_effective_layered_paths() -> None:
-    # 1. Closed empty, unanswered, posture off -> DEPENDENCY_ABSENT naming the node and the absent child.
-    off = run_mortgage_slice(
-        _scope_acts(with_statement=False, closed=True, ordinary_posture={"default": "off", "overrides": []}), "demo.scope.off")
-    disp = _disposition_for(off, MORTGAGE_SCOPE_RULE)
-    assert disp["disposition"] == "blocked"
-    assert disp["code"] == "DEPENDENCY_ABSENT"
-    assert disp["missing"] == [NO_MORTGAGE_STATEMENT, "tax.us.2025.f1098-scope.statement-recorded"]
-
-    # 2. Closed empty, unanswered, posture on -> standing_default true, pins posture.
-    on = run_mortgage_slice(
-        _scope_acts(
-            with_statement=False,
-            closed=True,
-            ordinary_posture={"default": "off", "overrides": [{"scope": "mortgage-interest", "value": "on"}]},
-        ),
-        "demo.scope.on",
-    )
-    finding = _published_by_prefix(on, MORTGAGE_SCOPE_SYMBOL)
-    assert finding is not None and finding["value"] == "true"
-    assert finding["resolution"]["level"] == "standing_default"
-    assert finding["resolution"]["posture"]["scope"] == "mortgage-interest"
-    assert any(pin["role"] == "input" and pin["id"] == "demo.posture.ordinary" for pin in finding["pins"])
-
-    # 3. Closed with statement, unanswered, posture on -> granular false (proved, not assumed).
-    proved = run_mortgage_slice(
-        _scope_acts(
-            with_statement=True,
-            closed=True,
-            ordinary_posture={"default": "on", "overrides": []},
-        ),
-        "demo.scope.proved",
-    )
-    finding = _published_by_prefix(proved, MORTGAGE_SCOPE_SYMBOL)
-    assert finding is not None and finding["value"] == "false"
-    assert finding["resolution"]["level"] == "granular"
-    assert "posture" not in finding["resolution"]
-
-    # 4. Closed with statement, explicit true -> LAYER_CONFLICT (Decision 5 regression).
-    conflict = run_mortgage_slice(
-        _scope_acts(with_statement=True, closed=True, scope_answer=True),
-        "demo.scope.conflict",
-    )
-    disp = _disposition_for(conflict, MORTGAGE_SCOPE_RULE)
-    assert disp["disposition"] == "blocked"
-    assert disp["code"] == "LAYER_CONFLICT"
-    assert disp["resolution"]["conflict"]["shortcut"]["source"] == NO_MORTGAGE_STATEMENT
-    assert [c["source"] for c in disp["resolution"]["conflict"]["children"]] == [
-        "tax.us.2025.f1098-scope.statement-recorded"
-    ]
-
-    # 5. Closed with statement, explicit false -> shortcut false, child recorded as derived.
-    agreed = run_mortgage_slice(
-        _scope_acts(with_statement=True, closed=True, scope_answer=False),
-        "demo.scope.agreed",
-    )
-    finding = _published_by_prefix(agreed, MORTGAGE_SCOPE_SYMBOL)
-    assert finding is not None and finding["value"] == "false"
-    assert finding["resolution"]["level"] == "shortcut"
-
-    # 6. Open family, unanswered -> SOURCE_SET_UNCLOSED.
-    unclosed = run_mortgage_slice(
-        _scope_acts(with_statement=False, closed=False, source_posture={"default": "off", "overrides": []}), "demo.scope.open")
-    disp = _disposition_for(unclosed, MORTGAGE_SCOPE_RULE)
-    assert disp["disposition"] == "blocked"
-    assert disp["code"] == "SOURCE_SET_UNCLOSED"
-
-    # 7. Both postures on, open empty family -> source-completeness closes family for
-    #    statement-recorded and ordinary-defaults supplies true, pinning ordinary-defaults.
-    both_on = run_mortgage_slice(
-        _scope_acts(
-            with_statement=False,
-            closed=False,
-            ordinary_posture={"default": "on", "overrides": []},
-            source_posture={"default": "on", "overrides": []},
-        ),
-        "demo.scope.both-on",
-    )
-    finding = _published_by_prefix(both_on, MORTGAGE_SCOPE_SYMBOL)
-    assert finding is not None and finding["value"] == "true"
-    assert finding["resolution"]["level"] == "standing_default"
-    assert any(pin["role"] == "input" and pin["id"] == "demo.posture.ordinary" for pin in finding["pins"])
-    recorded_disp = _disposition_for(both_on, "tax.us.2025.rule.f1098-scope.statement-recorded")
-    assert recorded_disp["disposition"] == "inapplicable"
-    assert any(pin["role"] == "input" and pin["id"] == "demo.posture.source" for pin in recorded_disp["pins"])

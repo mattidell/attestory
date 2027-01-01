@@ -62,8 +62,6 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('schedule1-part1-scope.no-f1099g-other-payment-classes', 'abs', 'base')]),
     ('S1E', 'Did you repay any unemployment compensation in 2025?',
      [('schedule1-part1-scope.no-unemployment-repayment', 'abs', 'base')]),
-    ('L2A1', 'Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?',
-     [('line2a-scope.no-f1099int-tax-exempt', 'abs', 'base')]),
     ('DEP1', 'Can someone else claim you (or your spouse, on a joint return) as a dependent on their 2025 return?',
      [('standard-deduction.can-be-claimed-as-dependent', 'pos', 'base')]),
     ('DEP2', 'Is someone else claiming you (or your spouse, on a joint return) as a dependent on their 2025 return?',
@@ -105,8 +103,6 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('ss-benefits-scope.no-lump-sum-election', 'abs', 'base')]),
     ('SS2', 'Did you receive a Form SSA-1042S or any foreign social security statement in 2025?',
      [('ss-benefits-scope.no-rrb-or-foreign-social-benefit', 'abs', 'base')]),
-    ('M1', 'Did you receive a Form 1098 mortgage interest statement for 2025?',
-     [('f1098-scope.no-mortgage-statement', 'abs', 'base')]),
     ('M2', 'Did you pay less on time for 2025, through withholding and estimated tax payments, than both 90% of your 2025 tax and 100% of your 2024 tax (110% of your 2024 tax if your 2024 adjusted gross income was more than $150,000, or more than $75,000 if you are married filing separately for 2025)?',
      [('line38-scope.no-estimated-tax-penalty', 'abs', 'base')]),
     ('M5', "Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a Roth IRA or an annuity early, tax for stopping or changing a series of equal payments from an IRA or a plan before you were allowed to, or tax for a household employee? Do not count the extra tax on a 2025 withdrawal with code 1 or S in box 7 of a Form 1099-R, Additional Medicare Tax on wages or net investment income tax.",
@@ -176,7 +172,7 @@ def run(case: str, core: str = "v73") -> str:
         ret, _, facts = rest.partition(":")
         acts = withheld(facts.split(","), ret)
     elif kind == "box2+scope":
-        acts = drop(c.base_return(), P + "w2.box2-withholding", P + "line2a-scope.no-f1099int-tax-exempt")
+        acts = drop(c.base_return(), P + "w2.box2-withholding", P + "schedule1-part1-scope.no-unemployment-repayment")
     else:
         raise KeyError(case)
     return json.dumps(run_model(acts, f"demo.saq.{abs(hash(case)) % 10**8}.{core}", core), sort_keys=True)
@@ -227,11 +223,11 @@ for _gid, _text, _members in GROUPS:
 class SeveralFactsOfOneGroup(unittest.TestCase):
     def test_two_groups_missing_together_name_both_sorted_where_a_line_waits_on_both(self) -> None:
         a = [f for f, _, _ in dict((g, ms) for g, _, ms in GROUPS)["S1C"]]
-        b = ["line2a-scope.no-f1099int-tax-exempt"]
+        b = ["schedule1-part1-scope.no-unemployment-repayment"]
         got = lines_with(loaded("withhold:base:" + ",".join(a + b)))
-        both = sorted([SENTENCE["S1C"], SENTENCE["L2A1"]])
+        both = sorted([SENTENCE["S1C"], SENTENCE["S1E"]])
         self.assertIn(both, got.values())
-        self.assertLessEqual({tuple(r) for r in got.values() if r}, {tuple(both), (SENTENCE["S1C"],), (SENTENCE["L2A1"],)})
+        self.assertLessEqual({tuple(r) for r in got.values() if r}, {tuple(both), (SENTENCE["S1C"],), (SENTENCE["S1E"],)})
         self.assertTrue(all(got.values()))
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
@@ -240,11 +236,11 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_names_both(self) -> None:
-        acts = drop(c.base_return(), "rounding.convention", P + "line2a-scope.no-f1099int-tax-exempt")
+        acts = drop(c.base_return(), "rounding.convention", P + "schedule1-part1-scope.no-unemployment-repayment")
         got = lines_with(run_model_json(acts, "demo.saq.rounding-and-scope"))
         rounding = ("This return rounds every amount to whole dollars: under 50 cents is dropped, and 50 cents or more goes up. "
                     "It has no other way to round. Confirm this to go on.")
-        self.assertEqual({sentence for reasons in got.values() for sentence in reasons or ()}, {rounding, SENTENCE["L2A1"]})
+        self.assertEqual({sentence for reasons in got.values() for sentence in reasons or ()}, {rounding, SENTENCE["S1E"]})
 
 
 def run_model_json(acts: list[dict[str, object]], name: str) -> dict[str, Any]:
@@ -254,14 +250,12 @@ def run_model_json(acts: list[dict[str, object]], name: str) -> dict[str, Any]:
 class MixedWithAnAmount(unittest.TestCase):
     def test_a_line_waiting_on_a_missing_amount_and_a_scope_answer_names_both_sorted(self) -> None:
         got = lines_with(loaded("box2+scope"))
-        w2, scope = miq.QUESTION["w2.box2-withholding"], SENTENCE["L2A1"]
+        w2, scope = miq.QUESTION["w2.box2-withholding"], SENTENCE["S1E"]
         self.assertEqual(got["25a"], [w2])
-        self.assertEqual(got["2a"], [scope])
+        self.assertEqual(got["9"], [scope])
         both = sorted([w2, scope])
         self.assertEqual(got["33"], both)
         self.assertEqual(got["37"], both)
-
-
 
 
 class Declaration(unittest.TestCase):
@@ -282,8 +276,8 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 41)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 41)
+        self.assertEqual(len(GROUPS), 39)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 39)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -313,11 +307,9 @@ class Declaration(unittest.TestCase):
 # owner's open question on question polarity (docs/plans/question-rationale/).
 IS_IT_TRUE = {"CG1", "CG1B", "CG1C", "CG1D", "EXC2"}
 BRANCHES_ON_NO = {
-    "line2a-scope.no-f1099int-tax-exempt",         # no -> the closed Form 1099-INT box 8 subtotal (Path B)
     "standard-deduction.can-be-claimed-as-dependent",  # yes -> line 4c worksheet, no -> line 3 + line 4b
     "sli-scope.not-claimed-as-dependent",          # no -> legal zero deduction
     "sli-scope.legally-obligated-for-interest",    # no -> legal zero deduction
-    "f1098-scope.no-mortgage-statement",           # boolean: true -> itemized path, false -> statement path
     "eic.taxpayer-valid-ssn",                      # no -> the earned income credit answer publishes 0 (or blocks)
     "eic.not-nonresident-alien",                   # no -> credit not available
     "eic.not-qualifying-child-of-another",         # no -> credit $0
@@ -405,8 +397,8 @@ class Polarity(unittest.TestCase):
         repeats = [facts for facts in asked.values() if len(facts) > 1 and not all(f.endswith("-txn") for f in facts)]
         self.assertEqual(repeats, [])
 
-    def test_there_are_40_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 40)
+    def test_there_are_38_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 38)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:
@@ -431,8 +423,6 @@ class Polarity(unittest.TestCase):
 
     def test_an_abs_fact_title_says_something_is_absent_and_a_pos_title_does_not_unless_listed(self) -> None:
         for fact, pol in self.facts():
-            if fact == "f1098-scope.no-mortgage-statement":
-                continue
             title = self.titles[fact].split(" Contributed categorical")[0].lower()
             has_word = any(word in title or title.startswith(word.strip()) for word in ABSENCE_WORDS)
             with self.subTest(fact=fact, pol=pol):
@@ -442,18 +432,6 @@ class Polarity(unittest.TestCase):
                     self.assertTrue(has_word, title)
                 elif fact not in POS_TITLE_HAS_ABSENCE_WORD:
                     self.assertFalse(has_word, title)
-
-    def test_the_boolean_fact_is_true_exactly_when_no_statement_is_recorded(self) -> None:
-        fact = "f1098-scope.no-mortgage-statement"
-        pol = [p for _, _, ms in GROUPS for f, p, _ in ms if f == fact]
-        self.assertEqual(pol, ["abs"])
-        bodies = {m["id"]: self.corpus[(m["id"], m["version"])] for m in self.package["members"]}
-        line12e = json.dumps(bodies[P + "rule.form1040-line12e"])
-        # Line 12e reads the fact through its effective answer, which reads the fact.
-        self.assertIn(P + "f1098-scope.mortgage-statement-effective", line12e)
-        effective = next(body for body in bodies.values()
-                         if body.get("publishes") == P + "f1098-scope.mortgage-statement-effective")
-        self.assertIn(P + fact, json.dumps(effective))
 
 
 class BindingMap(unittest.TestCase):

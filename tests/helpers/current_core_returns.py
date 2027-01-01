@@ -33,7 +33,6 @@ from tests import core_v1
 from tests import test_collect_closure as cc
 from tests import test_other_dependents_credit_track1 as odc
 from tests import test_w2g_gambling as w2g
-from tests.test_w2g_gambling import _set_answer
 from tests.test_form_1099_withholding import (
     YEAR,
     _add,
@@ -67,7 +66,6 @@ SCH1_LINE21 = P + "schedule1.line21-sli-deduction"
 BOX8_SUBTOTAL = P + "interest.b8-tax-exempt-subtotal"
 BOX12_SUBTOTAL = P + "dividends.12-subtotal"
 
-LINE2A_NO_INT_SCOPE = P + "line2a-scope.no-f1099int-tax-exempt"
 BOX7_COUNTRY_COMPANION = P + "f1099div.box8-country-companion"
 BOX7_ORDINARY_COMPANION = P + "f1099div.box1a-ordinary"
 DIRECT_FTC_ELECTION = P + "direct-ftc.election"
@@ -322,17 +320,13 @@ def add_tax_exempt_interest_1099int(acts: list[dict[str, object]], amounts: Sequ
 
     Box 9 (specified private activity bond interest) is recorded as absent (null) on each
     statement, the only values the fact type admits besides zero. The box 8 family is closed
-    after the last statement. The base's line 2a scope answer "no Form 1099-INT tax-exempt
-    interest" is changed to "no" (it is the filer's own answer, contradicted by the statements),
-    which selects the route that reads the box 8 subtotal. Reaches Form 1040 line 2a. Each
-    statement also has a box 4 answer of 0 (``_pair_box4``).
+    after the last statement. Reaches Form 1040 line 2a. Each statement also has a box 4
+    answer of 0 (``_pair_box4``).
 
     All amounts go in one call: a second call on the same return raises ``AssertionError``.
     Does not change ``acts``; returns a new act list.
     """
-    acts = copy.deepcopy(acts)
-    _set_answer(acts, LINE2A_NO_INT_SCOPE, "no")
-    acts = _record_members(acts, P + "f1099int.b8", amounts, tag="b8")
+    acts = _record_members(copy.deepcopy(acts), P + "f1099int.b8", amounts, tag="b8")
     acts = _pair_zero(acts, P + "f1099int.b9", tag="b8", suffix="p", count=len(amounts))
     return _pair_box4(acts, P + "f1099int.b4", tag="b8", count=len(amounts))
 
@@ -451,7 +445,6 @@ def part_ii_b_return(*, box4: float, box6: float, wages: float = 15000.0, childr
 LOSSES_FAMILY = P + "gambling.losses"
 LOSS = P + "gambling.loss"
 LOSSES_CLOSURE = P + "gambling.losses.source-closure"
-NO_MORTGAGE_STATEMENT = P + "f1098-scope.no-mortgage-statement"
 
 # A Form 1098 purchase mortgage as the current core reads it: the statement's box companions, the
 # eight per-statement authority answers, and the filer's circumstance answers.
@@ -529,14 +522,13 @@ def add_mortgage_itemizer(acts: list[dict[str, object]], interest: float) -> lis
     """A Form 1098 statement of ``interest`` that makes the filer an itemizer through Schedule A line 8a.
 
     Records the statement by member-transition (family closed), its box companions, authority and
-    circumstance answers, and the scope answer "a statement exists". Does not change ``acts``.
+    circumstance answers. Does not change ``acts``.
     """
     out = cc._add_member(copy.deepcopy(acts), P + "f1098", interest, close=True, tag="gl")
     keys = "payer=demo.cc.gl.payer,statement=demo.cc.gl.statement,tax-year=2025"
     for i, (short, value) in enumerate(_F1098_COMPANIONS):
         cc._adopt(out, _F1098 + short)
         _add(out, "assertion", {"finding": _attested(f"demo.gl.f1098.{i}", f"{_F1098}{short}|{keys}", value)})
-    _set_answer(out, NO_MORTGAGE_STATEMENT, False)
     return _renumbered(out)
 
 

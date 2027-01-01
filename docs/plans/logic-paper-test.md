@@ -1761,6 +1761,26 @@ Each item is its own reviewed change, and each gets a logic review.
        2022 to check it.
      - Money taken out in 2026 goes by how the two will file for 2026, as the law says, though they
        may not know yet.
+   - *Answers that changed nothing. Built.* "Yes, I had a taxable pension" once changed nothing on
+     most returns. So every question about the whole return, 141 of them, was answered each way in
+     a situation it is about, and every list was called unfinished. Three were heard and ignored:
+     - "Did you receive a Form 1098?" and "Did you receive tax-exempt interest on a Form 1099-INT?"
+       A yes with no form entered kept the standard deduction, or $0 on line 2a, and said nothing.
+       Both repeat another question, "have you recorded every one?", so both are gone. An
+       unfinished list stops the line and says why.
+     - "No, I haven't recorded every amount in box 8 of Form 1099-INT" was passed over by the
+       assumption that there was no such interest. It now stops line 2a.
+     - A permanent test does the same for 139 of them and 54 of the 55 lists, and names the
+       exceptions. It compares figures, not messages. A new question whose answer changes nothing
+       on an ordinary return fails until someone says when it matters.
+     Still open:
+     - *Planned:* an unfinished list of interest that belongs to someone else doesn't stop line 2b.
+       It can only make the tax too high.
+     - *Planned:* an unfinished list of ordinary sales doesn't stop line 7a while nothing else says
+       something was sold. It is asked only once something was.
+     - *Planned:* a schedule that waits doesn't say why. The lines on it do.
+     - *Planned:* "have you recorded every amount in box 1 of every Form 1098?" is a true yes for
+       someone whose only Form 1098 shows points and no interest. Nothing then asks for the points.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2438,8 +2458,8 @@ Each item is its own reviewed change, and each gets a logic review.
   - The other forms with boxes that accept one value were Form SSA-1099 and Form 1098-E. *Fixed* above.
 - **Step 6, an answer nothing reads.** A question is a promise that the answer matters. The pension question was
   written for one worksheet, and its words covered the whole return.
-  - Reversing each statement is the check, and it has to be run with the answer given, not only assumed. *Planned:*
-    a test that every question's "yes" changes or stops a line, or says why it doesn't.
+  - Reversing each statement is the check, and it has to be run with the answer given, not only assumed.
+    *Fixed* above: a test now does it for every question.
 
 - **Step 6, money a spouse took out.** An independent reviewer compared 24 returns with their own
   Form 8880, and a second check by the author compared 120. Found, and fixed unless marked:
@@ -2450,6 +2470,14 @@ Each item is its own reviewed change, and each gets a logic review.
     could be counted. All three now say the same.
   - *Planned:* money taken out while filing apart that covers what was put in settles the credit at
     $0, and being a student is still asked. So it is for less than 50 cents put in.
+
+- **Step 6, answers that changed nothing.** A question can be ignored because a second question
+  asks the same thing and the rules listen to that one. Checking the two against each other would
+  add a rule. Dropping one removes the chance to disagree.
+  - About 30 more questions looked ignored until the return had the situation they are about. So
+    the test names that situation, which is also the best short account of when each one matters.
+  - Review found three questions about age that passed only because the answer clashed with the date
+    of birth. An answer has to be tested where it is the only one.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

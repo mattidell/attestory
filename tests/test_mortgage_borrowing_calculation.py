@@ -1211,7 +1211,7 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
                             observed_publications: list[dict[str, Any]] | None = None,
                             engine: str = "live") -> tuple[dict[str, Any], dict[str, Any]]:
     """Run the mortgage successor over a genuinely empty or unclosed source family."""
-    acts = cast(list[dict[str, Any]], _f1098_acts(interest=None, scope_flag_value=True))
+    acts = cast(list[dict[str, Any]], _f1098_acts(interest=None))
     acts = _upgrade_bundles_in_place(acts)
     if omit_closure:
         acts = [row for row in acts if not (

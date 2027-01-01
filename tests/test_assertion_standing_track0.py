@@ -1808,21 +1808,6 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
                 state = project(tuple(acts + [correction]), self.registry)
                 self.assertIn("demo-f-corrected", state.findings)
 
-    def test_declaration_signal_declarations_are_retractable_directly(self) -> None:
-        """The declaration/signal enforcer is monotonically permissive under
-        retraction: removing a value can only make the declaration absent,
-        never make it equal to the contradicting literal. Both declared
-        rules' declaration fact types are retractable directly - the only
-        facts reached by this deliverable that are."""
-        rules = getattr(self.registry, "declaration_signal_contradictions", [])
-        self.assertTrue(rules)
-        for rule in rules:
-            declaration = rule["declaration_fact_type"]
-            with self.subTest(declaration=declaration):
-                self.assertIn(declaration, self.fact_types)
-                acts, finding_ids, _, nxt = self._build((declaration,), "unused")
-                self.assertEqual(self._attempt(acts, nxt, [finding_ids[declaration]]), "admitted")
-
 
 class TestNoAssertionReachableStateBecameUnreachable(Track0Base):
     """T0-C deliverable 4. The sixth refusal narrows what a *retraction*

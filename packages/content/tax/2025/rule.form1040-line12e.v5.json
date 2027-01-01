@@ -13,16 +13,10 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line12e",
-  "notes": "Form 1040, line 12e: the larger of the standard deduction and Schedule A, line 17. When everything on record could not come to more than the standard deduction, the standard deduction follows and nothing more is waited for. An answer about Form 1098 that contradicts a recorded one is waited for here. Waits when income from Puerto Rico or American Samoa is excluded, because that can change the deduction.",
+  "notes": "Form 1040, line 12e: the larger of the standard deduction and Schedule A, line 17. When everything on record could not come to more than the standard deduction, the standard deduction follows and nothing more is waited for. Waits when income from Puerto Rico or American Samoa is excluded, because that can change the deduction.",
   "pins": [
     {
       "id": "demo.form1040.standard_deduction",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.f1098-scope.mortgage-statement-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -118,16 +112,6 @@
   "when": {
     "op": "all",
     "args": [
-      {
-        "op": "conditional_dependency_set",
-        "condition": true,
-        "members": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.f1098-scope.mortgage-statement-effective"
-          }
-        ]
-      },
       {
         "op": "conditional_dependency_set",
         "condition": true,

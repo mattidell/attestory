@@ -21,7 +21,6 @@ from packages.derivation.package_validation import (
     validate_package,
 )
 from packages.derivation.production_resolver import PublicationSurface
-from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR, domain_companion_presence_pairs, tax_registry
 from tests import core_v1
 from tests.helpers.current_core_upgrade import base_return
@@ -41,7 +40,6 @@ BOX12_CLOSURE = "tax.us.2025.f1099div.12.source-closure"
 BOX12_FAMILY = "tax.us.2025.f1099div.12"
 LINE2A = "tax.us.2025.rule.form1040-line2a"
 
-ALL_SCOPE_TOKENS = ("no-f1099int-tax-exempt",)
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -87,10 +85,6 @@ def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]
         "basis": "attested",
         "evidence_ids": [],
     }
-
-
-def _scope_id(token: str) -> str:
-    return f"tax.us.2025.line2a-scope.{token}"
 
 
 def _renumber(acts: list[dict[str, object]]) -> list[dict[str, object]]:
@@ -139,23 +133,16 @@ def _b8_acts(
     box12_values: list[float] | None = None,
     close_box12: bool = True,
     path: str = "B",
-    scope: dict[str, str] | None = None,
     wages: float = 90000,
 ) -> list[dict[str, object]]:
     """Production-shaped act log on core v1 for the multi-family line-2a route.
 
-    path="A": no-f1099int-tax-exempt=yes (box-8 optional / unused).
-    path="B": no-f1099int-tax-exempt=no and box-8 closed.
+    path="A": no Form 1099-INT box 8; path="B": some, and the list closed.
     """
     if box8_values is None:
         box8_values = [80.0] if path == "B" else []
     if box12_values is None:
         box12_values = [] if path == "B" else [100.0]
-
-    scope_vals = {token: "yes" for token in ALL_SCOPE_TOKENS}
-    scope_vals["no-f1099int-tax-exempt"] = "yes" if path == "A" else "no"
-    if scope:
-        scope_vals.update(scope)
 
     stripped_families = {BOX8_FAMILY, BOX12_FAMILY}
     stripped_prefixes = (
@@ -163,7 +150,6 @@ def _b8_acts(
         BOX8_CLOSURE + "|",
         BOX12_AMOUNT + "|",
         BOX12_CLOSURE + "|",
-        "tax.us.2025.line2a-scope.",
     )
     acts: list[dict[str, object]] = []
     for raw in base_return():
@@ -187,18 +173,6 @@ def _b8_acts(
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
-
-    for token, value in scope_vals.items():
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    f"demo.b8.scope.{token}",
-                    f"{_scope_id(token)}|tax-year=2025",
-                    value,
-                )
-            },
-        )
 
     # Box 12 family
     box12_ver = core_v1.member_version(BOX12_FAMILY)
@@ -600,7 +574,7 @@ class LiveEvidenceCases(unittest.TestCase):
 
     def test_p4_path_a_box12_only(self) -> None:
         _, model = _run(
-            _b8_acts(box8_values=[], box12_values=[100], path="A", close_box8=False),
+            _b8_acts(box8_values=[], box12_values=[100], path="A"),
             "demo.b8.p4",
         )
         self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 100)
@@ -718,113 +692,12 @@ class LiveEvidenceCases(unittest.TestCase):
         _, model = _run(acts, "demo.b8.p9")
         self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 95)
 
-    def test_p10_path_switch_displaces(self) -> None:
-        """One act log: Path A → Path B by correcting the INT absence declaration."""
-        acts = _b8_acts(
-            box8_values=[], box12_values=[100], path="A", close_box8=False
-        )
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-        _, path_a = _run(acts, "demo.b8.p10-a")
-        sec_a = _section(path_a, "line-2a")
-        self.assertEqual(sec_a["resolved"]["value"], 100)
-        id_a = _derived_id(sec_a)
-
-        acts.append(
-            _act(
-                len(acts),
-                "assertion",
-                {
-                    "finding": _attested(
-                        "demo.b8.scope.no-f1099int.switched",
-                        f"{_scope_id('no-f1099int-tax-exempt')}|tax-year=2025",
-                        "no",
-                    )
-                },
-            )
-        )
-        b_only = _b8_acts(box8_values=[80], box12_values=[], path="B", close_box12=False)
-        for act in b_only:
-            kind = str(act.get("kind"))
-            pl_raw = act.get("payload")
-            pl: dict[str, Any] = pl_raw if isinstance(pl_raw, dict) else {}
-            if kind == "package-adoption":
-                continue
-            if kind == "bundle-adoption":
-                # Keep INT box-8 bundle if not already present.
-                bundle_raw = pl.get("bundle")
-                bundle = bundle_raw if isinstance(bundle_raw, dict) else None
-                bid = str(bundle.get("id") or "") if bundle is not None else ""
-                if "f1099int" in bid or "box8" in json.dumps(bundle or {}).lower():
-                    acts.append(dict(act))
-                continue
-            if kind == "horizon-genesis":
-                family_raw = pl.get("family")
-                family = family_raw if isinstance(family_raw, dict) else {}
-                fam = str(family.get("id") or "")
-                if fam == BOX8_FAMILY:
-                    acts.append(dict(act))
-                continue
-            if kind == "entity-introduced":
-                ent_raw = pl.get("entity")
-                ent = ent_raw if isinstance(ent_raw, dict) else {}
-                eid = str(ent.get("id") or "")
-                if eid.startswith("demo.b8."):
-                    acts.append(dict(act))
-                continue
-            if kind == "member-transition":
-                family_raw = pl.get("family")
-                family = family_raw if isinstance(family_raw, dict) else {}
-                fam = str(family.get("id") or "")
-                if fam == BOX8_FAMILY:
-                    acts.append(dict(act))
-                continue
-            if kind == "assertion":
-                finding_raw = pl.get("finding")
-                finding = finding_raw if isinstance(finding_raw, dict) else {}
-                fact_id = str(finding.get("fact_id") or "")
-                if fact_id.startswith(BOX8_AMOUNT) or fact_id.startswith(BOX8_CLOSURE):
-                    acts.append(dict(act))
-                continue
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-            act["act_id"] = f"demo.b8.act.{index:03d}"
-
-        _, path_b = _run(acts, "demo.b8.p10-b")
-        sec_b = _section(path_b, "line-2a")
-        self.assertEqual(sec_b["resolved"]["value"], 180)
-        id_b = _derived_id(sec_b)
-        self.assertNotEqual(id_a, id_b, "path switch must re-derive line 2a")
-        self.assertIn("demo.b8.scope.no-f1099int.switched", json.dumps(path_b))
-
-    def test_path_a_with_nonempty_box8_fails_honestly(self) -> None:
-        # Path A yes + non-empty box-8 → declaration/signal contradiction.
-        acts = _b8_acts(box8_values=[80], box12_values=[100], path="A")
-        with self.assertRaises(FindingModelError) as ctx:
-            with TemporaryDirectory() as tmp:
-                live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id="demo.b8.path-a-contradiction",
-                    governance_pins=[],
-                    surface=_surface(),
-                    output_name="out.json",
-                )
-        message = str(ctx.exception).lower()
-        self.assertIn("contradiction", message)
-        self.assertIn("no-f1099int", message.replace("_", "-") or message)
-
     def test_p11_line2a_changes_line9_and_taxable_income_unchanged(self) -> None:
         _, with_te = _run(
             _b8_acts(box8_values=[80], box12_values=[100], path="B"), "demo.b8.p11-pos"
         )
         _, without = _run(
-            _b8_acts(box8_values=[], box12_values=[], path="A", close_box8=False),
+            _b8_acts(box8_values=[], box12_values=[], path="A"),
             "demo.b8.p11-zero",
         )
         self.assertEqual(_section(with_te, "line-2a")["resolved"]["value"], 180)

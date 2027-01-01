@@ -5,14 +5,11 @@ sale audit harness; an answer a case drops is withheld from the finish, so the b
 return cannot supply it. The v110 comparisons were retired in Stage 2A-3.
 Synthetic ``demo.*`` returns only.
 
-- Line 2a: current Form 1099-INT box 8 members summing above 0 answer the
-  tax-exempt interest question; a recorded zero or no member still asks it;
-  a proving member with the box 8 family open asks only its completeness.
+- Line 2a: box 8 of the Forms 1099-INT is added up, and an open list asks only
+  its completeness.
 - Other dependents: nobody is asked whether there are any. The children and
   relatives listed answer it, and an open list asks only its completeness.
-- Form 1098: an answer of "no statement" beside a recorded statement is a
-  ``LAYER_CONFLICT`` that line 12e waits on; with the family open the return
-  asks only completeness.
+- Form 1098: the same. Nobody is asked whether they received one.
 """
 from __future__ import annotations
 
@@ -32,16 +29,12 @@ from tools import recorded_replay as rr
 pytestmark = pytest.mark.live
 
 P = "tax.us.2025."
-SCOPE = P + "f1098-scope.no-mortgage-statement"
-INT = P + "line2a-scope.no-f1099int-tax-exempt"
 CLOSURE = {
     "f1098": P + "f1098.source-closure",
     "b8": P + "f1099int.b8.source-closure",
     "child": P + "eic.child-roster.source-closure",
     "relative": P + "odc.relative-roster.source-closure",
 }
-Q_1098 = "Did you receive a Form 1098"
-Q_2A = "tax-exempt interest on a Form 1099-INT"
 C_1098 = "Have you recorded every mortgage interest amount in box 1"
 C_B8 = "Have you recorded every tax-exempt interest amount"
 C_CHILD = "Have you listed every child who could count for a credit"
@@ -154,21 +147,15 @@ def _mortgage(joint: bool = False) -> Acts:
 
 CASES: dict[str, Callable[[], Acts]] = {
     "base": _base,
-    "m1-none-silent": lambda: _drop(_base(), SCOPE),
-    "m1-stmt-silent": lambda: _drop(_mortgage(), SCOPE),
-    "m1-stmt-agreed": _mortgage,
-    "m1-stmt-contradict": lambda: _set(_mortgage(), SCOPE, True),
-    "m1-joint-stmt-silent": lambda: _drop(_mortgage(joint=True), SCOPE),
-    "m1-stmt-open-contradict": lambda: _set(_drop(_mortgage(), CLOSURE["f1098"]), SCOPE, True),
-    "m1-none-open-silent": lambda: _drop(_base(), SCOPE, CLOSURE["f1098"]),
-    "l2a-none-silent": lambda: _drop(_base(), INT),
-    "l2a-125-silent": lambda: _drop(_box8([125.0]), INT),
-    "l2a-125-agreed": lambda: _box8([125.0]),
-    "l2a-0-silent": lambda: _drop(_box8([0.0]), INT),
-    "l2a-two-silent": lambda: _drop(_box8([0.0, 40.0]), INT),
-    "l2a-none-open-answered": lambda: _drop(_base(), CLOSURE["b8"]),
-    "l2a-none-open-silent": lambda: _drop(_base(), INT, CLOSURE["b8"]),
-    "l2a-125-open-silent": lambda: _drop(_box8([125.0]), INT, CLOSURE["b8"]),
+    "m1-stmt": _mortgage,
+    "m1-joint-stmt": lambda: _mortgage(joint=True),
+    "m1-stmt-open": lambda: _drop(_mortgage(), CLOSURE["f1098"]),
+    "m1-none-open": lambda: _drop(_base(), CLOSURE["f1098"]),
+    "l2a-125": lambda: _box8([125.0]),
+    "l2a-0": lambda: _box8([0.0]),
+    "l2a-two": lambda: _box8([0.0, 40.0]),
+    "l2a-none-open": lambda: _drop(_base(), CLOSURE["b8"]),
+    "l2a-125-open": lambda: _drop(_box8([125.0]), CLOSURE["b8"]),
     "ctc-child": _odc,
     "ctc-relative": lambda: _odc(child=False, relative=True),
     "ctc-both": lambda: _odc(relative=True),
@@ -247,29 +234,23 @@ def _asks(result: dict[str, Any], line: str, text: str) -> bool:
 # ---- each answer's paths -------------------------------------------------------
 
 
-def test_line2a_proved_by_box8_above_zero_is_not_asked() -> None:
-    for case, amount in (("l2a-125-silent", "125"), ("l2a-two-silent", "40")):
+def test_line2a_adds_up_box_8() -> None:
+    for case, amount in (("l2a-125", "125"), ("l2a-two", "40"), ("l2a-0", "0")):
         new = run(case)
         assert "2a" not in new["blocked"] and new["values"][LINE_2A] == amount
-        assert new["values"]["line2a-scope.no-f1099int-tax-exempt-resolved"] == "no"
-    agreed = run("l2a-125-agreed")
-    assert agreed["values"][LINE_2A] == run("l2a-125-silent")["values"][LINE_2A] == "125"
 
 
-def test_line2a_unproved_still_asks() -> None:
-    for case in ("l2a-none-silent", "l2a-0-silent", "l2a-none-open-silent"):
-        assert _asks(run(case), "2a", Q_2A), case
+def test_line2a_rests_on_every_box_8_recorded() -> None:
+    expected = _recorded_ids(_complete(CASES["l2a-two"]()), P + "f1099int.box8-tax-exempt-interest")
+    assert len(expected) == 2
+    found = run("l2a-two")["findings"]
+    assert expected <= _pins(found["f1099int.b8-recorded-amount"], "input")
+    assert expected <= _pins(found["interest.b8-tax-exempt-subtotal"], "input")
 
 
-def test_line2a_proving_member_with_family_open_asks_completeness_only() -> None:
-    new = run("l2a-125-open-silent")
-    assert _asks(new, "2a", C_B8) and not _asks(new, "2a", Q_2A)
-
-
-def test_line2a_answered_with_family_open_still_publishes() -> None:
-    """The derived-answers hold case: the answered path reads nothing of the record."""
-    result = run("l2a-none-open-answered")
-    assert result["blocked"] == {} and result["values"][LINE_2A] == "0"
+def test_an_open_list_of_box_8_asks_only_its_completeness() -> None:
+    for case in ("l2a-125-open", "l2a-none-open"):
+        assert _asks(run(case), "2a", C_B8), case
 
 
 def test_listed_dependents_count_without_a_further_question() -> None:
@@ -285,26 +266,14 @@ def test_an_open_list_of_dependents_asks_only_its_completeness() -> None:
         assert _asks(run(case), "8812-6", question), case
 
 
-def test_form1098_contradiction_blocks_again() -> None:
-    new = run("m1-stmt-contradict")
-    assert len(new["blocked"]) == 24 and LINE_12E not in new["values"]
-    assert new["rows"]["f1098-scope.mortgage-statement-effective"] == ("blocked", "LAYER_CONFLICT")
-    assert new["rows"]["form1040-line12e"] == ("blocked", "DEPENDENCY_ABSENT")
-    # Decision 10: the conflict block shows the generic text, not a question.
-    assert not _asks(new, "12e", Q_1098) and not _asks(new, "12e", C_1098)
-    # With the family open the closure is what is asked.
-    assert _asks(run("m1-stmt-open-contradict"), "12e", C_1098)
-
-
 def test_form1098_paths() -> None:
-    """Recorded statement (single or joint), agreed, nothing recorded, and family open with nothing recorded."""
-    for case in ("m1-stmt-silent", "m1-stmt-agreed", "m1-joint-stmt-silent"):
+    """One recorded statement, single or joint, and an open list."""
+    for case in ("m1-stmt", "m1-joint-stmt"):
         result = run(case)
         assert result["blocked"] == {} and result["values"][LINE_12E] == "40000", case
-    assert _asks(run("m1-none-silent"), "12e", Q_1098)
-    # Decision 9: nothing recorded, family open, unanswered asks completeness only.
-    open_new = run("m1-none-open-silent")
-    assert _asks(open_new, "12e", C_1098) and not _asks(open_new, "12e", Q_1098)
+    for case in ("m1-stmt-open", "m1-none-open"):
+        new = run(case)
+        assert _asks(new, "12e", C_1098) and LINE_12E not in new["values"], case
 
 
 def test_answered_base_publishes() -> None:
@@ -315,39 +284,8 @@ def test_answered_base_publishes() -> None:
         assert base["values"][line] == "0", line
 
 
-def test_provenance_of_each_effective_answer() -> None:
-    base = run("base")["findings"]
-    acts = _complete(CASES["base"]())
-    for symbol, fact in (("line2a-scope.no-f1099int-tax-exempt-resolved", INT),
-                         ("f1098-scope.mortgage-statement-effective", SCOPE)):
-        expected = _recorded_ids(acts, fact)
-        assert len(expected) == 1
-        assert _pins(base[symbol], "input") == expected
-
-    proved = run("l2a-two-silent")["findings"]
-    box8 = proved["f1099int.b8-recorded-amount"]
-    expected = _recorded_ids(_complete(CASES["l2a-two-silent"]()), P + "f1099int.box8-tax-exempt-interest")
-    assert len(expected) == 2
-    assert expected <= _pins(box8, "input")
-    proof = proved["line2a-scope.f1099int-box8-proof"]
-    assert _pins(proof, "input") == {box8["id"]}
-    assert _pins(proved["line2a-scope.no-f1099int-tax-exempt-resolved"], "input") == {proof["id"]}
-
-    stmt_findings = run("m1-stmt-silent")["findings"]
-    statement = stmt_findings["f1098-scope.mortgage-statement-effective"]
-    recorded = stmt_findings["f1098-scope.statement-recorded"]
-    acts = _complete(CASES["m1-stmt-silent"]())
-    member_ids = _recorded_ids(acts, P + "f1098.box1-mortgage-interest")
-    closure_ids = _recorded_ids(acts, CLOSURE["f1098"])
-    assert len(member_ids) == len(closure_ids) == 1
-    assert _pins(recorded, "input") == member_ids | closure_ids
-    assert _pins(statement, "input") == {recorded["id"]}
-    assert P + "f1098" in _pins(recorded, "package")
-
-
 def test_rows_on_the_answered_path_are_published() -> None:
     rows = run("base")["rows"]
     for rule in ("form1040-line2a", "form1040-line12e", "ctc-sch8812-line-6", "odc-dependent-present",
-                 "line2a-scope.no-f1099int-tax-exempt-resolved",
-                 "f1098-scope.mortgage-statement-effective", "f1099int.b8-recorded-amount"):
+                 "f1099int-b8-subtotal", "f1098-inclusion-integrity"):
         assert rows[rule][0] == "published", rule
