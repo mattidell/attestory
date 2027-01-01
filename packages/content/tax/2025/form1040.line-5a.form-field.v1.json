@@ -41,7 +41,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "Line 5a is left blank, because everything you were paid is on line 5b, or you were paid nothing."
+      "explain": "Line 5a is left blank, because you were paid nothing, or everything you were paid is taxed and on line 5b. If it was one payment rather than a pension, enter the same amount on line 5a too."
     }
   }
 }

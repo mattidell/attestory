@@ -14,140 +14,160 @@
   },
   "requires": [
     "tax.us.2025.f1099r.pension-box1",
-    "tax.us.2025.f1099r.pension-taxable-recorded"
+    "tax.us.2025.f1099r.pension-taxable-recorded",
+    "tax.us.2025.f1099r.pension-also-ira"
   ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "any",
-      "args": [
-        {
-          "op": "collect_categorical_all_equal",
-          "name": "tax.us.2025.f1099r.distribution-code",
-          "value": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1099r.distribution-code",
-              "version": "v1"
-            },
-            "value": "1"
-          }
-        },
-        {
-          "op": "collect_categorical_all_equal",
-          "name": "tax.us.2025.f1099r.distribution-code",
-          "value": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1099r.distribution-code",
-              "version": "v1"
-            },
-            "value": "2"
-          }
-        },
-        {
-          "op": "collect_categorical_all_equal",
-          "name": "tax.us.2025.f1099r.distribution-code",
-          "value": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1099r.distribution-code",
-              "version": "v1"
-            },
-            "value": "4"
-          }
-        },
-        {
-          "op": "collect_categorical_all_equal",
-          "name": "tax.us.2025.f1099r.distribution-code",
-          "value": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1099r.distribution-code",
-              "version": "v1"
-            },
-            "value": "7"
-          }
-        },
-        {
-          "op": "collect_categorical_all_equal",
-          "name": "tax.us.2025.f1099r.distribution-code",
-          "value": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1099r.distribution-code",
-              "version": "v1"
-            },
-            "value": "G"
-          }
-        }
-      ]
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099r.pension-also-ira"
+      },
+      "right": 0
     },
     "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.f1099r.pension-box1"
+      ]
+    },
+    "else": {
       "op": "choose",
       "when": {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.f1099r.pension-taxable-recorded"
-        },
-        "right": 0
-      },
-      "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.f1099r.pension-taxable-amount"
+        "op": "any",
+        "args": [
+          {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1099r.distribution-code",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1099r.distribution-code",
+                "version": "v1"
+              },
+              "value": "1"
+            }
+          },
+          {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1099r.distribution-code",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1099r.distribution-code",
+                "version": "v1"
+              },
+              "value": "2"
+            }
+          },
+          {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1099r.distribution-code",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1099r.distribution-code",
+                "version": "v1"
+              },
+              "value": "4"
+            }
+          },
+          {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1099r.distribution-code",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1099r.distribution-code",
+                "version": "v1"
+              },
+              "value": "7"
+            }
+          },
+          {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1099r.distribution-code",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1099r.distribution-code",
+                "version": "v1"
+              },
+              "value": "G"
+            }
+          }
         ]
       },
-      "else": {
+      "then": {
         "op": "choose",
         "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-taxable-amount"
-                }
-              ]
-            },
-            {
-              "op": "compare",
-              "cmp": "lte",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-taxable-amount"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-box1"
-              }
-            }
-          ]
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-taxable-recorded"
+          },
+          "right": 0
         },
-        "then": 1,
-        "else": {
+        "then": {
           "op": "block",
           "code": "DEPENDENCY_ABSENT",
           "missing": [
             "tax.us.2025.f1099r.pension-taxable-amount"
           ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "lte",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-box1"
+                }
+              }
+            ]
+          },
+          "then": 1,
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.f1099r.pension-taxable-amount"
+            ]
+          }
         }
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.f1099r.distribution-code"
+        ]
       }
-    },
-    "else": {
-      "op": "block",
-      "code": "DEPENDENCY_ABSENT",
-      "missing": [
-        "tax.us.2025.f1099r.distribution-code"
-      ]
     }
   },
   "publishes": "tax.us.2025.f1099r.pension-form-in-order",
@@ -155,9 +175,10 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f1099r.pension-box1",
-      "tax.us.2025.f1099r.pension-taxable-recorded"
+      "tax.us.2025.f1099r.pension-taxable-recorded",
+      "tax.us.2025.f1099r.pension-also-ira"
     ]
   },
   "citations": [],
-  "notes": "1 for a Form 1099-R for a pension, an annuity or a plan at work with a code this return works out (1, 2, 4, 7 or G) and a taxable amount no larger than box 1. Code 3, disability, can belong on line 1h instead (Form 1040 instructions, lines 5a and 5b)."
+  "notes": "1 for a Form 1099-R for a pension, an annuity or a plan at work with a code this return works out (1, 2, 4, 7 or G) and a taxable amount no larger than box 1. A form entered for an IRA too would count twice, so it stops. Code 3, disability, can belong on line 1h instead (Form 1040 instructions, lines 5a and 5b)."
 }

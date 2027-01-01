@@ -41,7 +41,7 @@
       "fails": [
         "yes"
       ],
-      "description": "Apart from any money already taxed, nothing you took out of an IRA, a pension or a plan at work is left out of your 2025 income, such as by a rollover, a gift straight to a charity, a move to a health savings account, a disaster distribution spread over three years, or health insurance premiums of a retired public safety officer."
+      "description": "Apart from any money already taxed and what a Form 1099-R shows as not taxed, nothing you took out of an IRA, a pension or a plan at work is left out of your 2025 income, such as by a rollover, a gift straight to a charity, a move to a health savings account, a disaster distribution spread over three years, or health insurance premiums of a retired public safety officer."
     },
     "combine": "all",
     "children": [],

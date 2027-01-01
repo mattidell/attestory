@@ -1,0 +1,30 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.pension-also-ira",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "shared_key_count",
+    "fact_type": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "key": "statement"
+  },
+  "publishes": "tax.us.2025.f1099r.pension-also-ira",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "How many times the same form is also entered as one for an IRA."
+}

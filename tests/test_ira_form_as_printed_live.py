@@ -14,7 +14,7 @@ from tools.generate_stage3_scenarios import Return, _wages
 pytestmark = pytest.mark.live
 
 IRA, EXTRA, TAXES, AGI = "form1040.line-4b", "schedule2.line-8", "schedule2.line-21", "form1040.line-11a"
-NONE_LEFT_OUT = "Apart from any money already taxed, nothing you took out of an IRA, a pension or a plan at work is left out of your 2025 income"
+NONE_LEFT_OUT = "Apart from any money already taxed and what a Form 1099-R shows as not taxed, nothing you took out of an IRA, a pension or a plan at work is left out of your 2025 income"
 Form = tuple[float | None, str | None, int | None]
 
 

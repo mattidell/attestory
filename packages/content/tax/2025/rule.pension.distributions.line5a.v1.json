@@ -10,20 +10,32 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.f1099r.pension-gross",
-    "tax.us.2025.pension.distributions.line5b"
+    "tax.us.2025.pension.shown-on-line-5a"
   ],
   "pins": [],
   "when": {
-    "op": "compare",
-    "cmp": "gt",
-    "left": {
-      "op": "ref",
-      "name": "tax.us.2025.f1099r.pension-gross"
-    },
-    "right": {
-      "op": "ref",
-      "name": "tax.us.2025.pension.distributions.line5b"
-    }
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.pension.distributions.line5b"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.pension.shown-on-line-5a"
+        },
+        "right": 0
+      }
+    ]
   },
   "value": {
     "op": "ref",
@@ -34,7 +46,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f1099r.pension-gross",
-      "tax.us.2025.pension.distributions.line5b"
+      "tax.us.2025.pension.shown-on-line-5a"
     ]
   },
   "citations": [
@@ -43,5 +55,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040, line 5a: everything paid, shown only when some of it is not taxed. A fully taxable pension goes on line 5b alone."
+  "notes": "Form 1040, line 5a: everything paid, shown when some of it is not taxed or was rolled over directly. A fully taxable pension goes on line 5b alone."
 }

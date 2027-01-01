@@ -1727,16 +1727,21 @@ Each item is its own reviewed change, and each gets a logic review.
      they had a taxable pension got a tax without it, and nothing said so. Decided provisionally:
      - A form is box 1, its taxable amount, the code in box 7 and tax withheld. The taxable amount is box 2a. When
        the payer left it blank, the question says how to find it: all of box 1 if no already taxed money went in,
-       or else the Simplified Method Worksheet. It is never assumed.
+       from the worker or from the person they survive, or else a worksheet. It is never assumed.
+     - A form also entered as one for an IRA would count twice, so it stops.
      - Codes 1, 2, 4, 7 and G are worked out. Code 3, disability, can belong on line 1h, so it stops and asks.
-     - Line 5b adds the taxable amounts. Line 5a shows everything paid only when some of it isn't taxed. Line 5b
-       counts in total income, the social security worksheet, the income that limits the IRA deduction, and the
-       Saver's Credit's check for money taken out.
+     - Line 5b adds the taxable amounts. Line 5a shows everything paid when some of it isn't taxed or was rolled
+       over directly. The form can't tell one payment from a pension, so a blank line 5a says what to do. Line 5b
+       counts in total income, the social security worksheet and the income that limits the IRA deduction.
+     - The Saver's Credit asks what was taken out when a form shows money paid out, taxed or not, but not for a
+       direct rollover (Form 8880, line 4).
      - Code 1 brings the 10% extra tax on the taxed part, like an IRA. Leaving the job in or after the year a
        person turned 55 is one of the reasons the question names.
      - One statement covers what the forms can't show about IRAs and plans together, and "yes" stops both lines.
      - The old question now asks about a pension that came with no Form 1099-R, such as one from abroad. It is
        still assumed none and stated. "Yes" stops total income on every return.
+     - *Planned:* the extra tax on line 8 is worked out from amounts with cents, so it can differ by $1 from 10% of
+       the whole dollars on lines 4b and 5b.
      - *Planned:* the Simplified Method Worksheet, code 3, annuities outside a plan (code D with another), Form
        RRB-1099-R, the box for a rollover on line 5c, and the exclusion for retired public safety officers.
    - The rest, most-asked first.

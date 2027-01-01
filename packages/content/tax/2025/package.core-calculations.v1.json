@@ -16552,6 +16552,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099r.pension-also-ira",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.f1099r.pension-form-in-order",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -16583,6 +16589,30 @@
     },
     {
       "id": "tax.us.2025.rule.pension.early-withdrawals",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-on-line-5a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.pension.shown-on-line-5a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.pension.paid-out-total",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -16642,7 +16672,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "8e808edbb441f70821fd7040f1673c2e110df8233c2d7a9c03ebb828b7df33bc",
+  "package_checksum": "8e25da8934bddb00c96d106b55123202f322e628f12d32b88868a37164911def",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

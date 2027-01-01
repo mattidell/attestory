@@ -432,7 +432,7 @@
                         },
                         {
                           "op": "ref",
-                          "name": "tax.us.2025.pension.distributions.line5b"
+                          "name": "tax.us.2025.pension.paid-out-total"
                         }
                       ]
                     },
@@ -448,7 +448,7 @@
                           },
                           {
                             "op": "ref",
-                            "name": "tax.us.2025.pension.distributions.line5b"
+                            "name": "tax.us.2025.pension.paid-out-total"
                           }
                         ]
                       },
