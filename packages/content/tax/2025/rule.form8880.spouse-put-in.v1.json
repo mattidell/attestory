@@ -47,7 +47,7 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.form8880.distributions"
+                "name": "tax.us.2025.form8880.spouse-taken-out"
               }
             ]
           },
@@ -68,7 +68,7 @@
                 },
                 "value": {
                   "op": "ref",
-                  "name": "tax.us.2025.form8880.distributions"
+                  "name": "tax.us.2025.form8880.spouse-taken-out"
                 }
               }
             },
@@ -107,7 +107,7 @@
                 "members": [
                   {
                     "op": "ref",
-                    "name": "tax.us.2025.form8880.distributions"
+                    "name": "tax.us.2025.form8880.spouse-taken-out"
                   }
                 ]
               },
@@ -122,7 +122,7 @@
                   },
                   "value": {
                     "op": "ref",
-                    "name": "tax.us.2025.form8880.distributions"
+                    "name": "tax.us.2025.form8880.spouse-taken-out"
                   }
                 },
                 "right": 0
@@ -171,7 +171,7 @@
                   },
                   "value": {
                     "op": "ref",
-                    "name": "tax.us.2025.form8880.distributions"
+                    "name": "tax.us.2025.form8880.spouse-taken-out"
                   }
                 }
               },
@@ -270,5 +270,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8880, line 3, for the spouse on a joint return: pay put into plans at work, a traditional IRA, and what else was put in. What else is read only when the first two, less what was taken out, is under the $2,000 limit."
+  "notes": "Form 8880, line 3, for the spouse on a joint return: pay put into plans at work, a traditional IRA, and what else was put in. What else is read only when the first two, less what was taken out (line 4), is under the $2,000 limit."
 }

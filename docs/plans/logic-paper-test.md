@@ -598,8 +598,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Someone who can be claimed as a dependent is taken to be claimed. Form 8880 rules
        out only a person who is. The dependent answer is one for both spouses, so on a
        joint return a "yes" about either gives neither the credit.
-     - On a joint return what both took out counts against each. The form leaves out a year
-       the two didn't file together, and the app doesn't ask about it.
+     - On a joint return what both took out counts against each, apart from years they didn't
+       file together: see *Money a spouse took out*, below.
      - Pay put into a plan at work is in box 12 of Form W-2. The person added it up at
        first, and now it is recorded on each form, as its own topic below.
      - Income left out on Form 2555, Form 4563 or as Puerto Rico income should be added
@@ -1744,6 +1744,21 @@ Each item is its own reviewed change, and each gets a logic review.
        the whole dollars on lines 4b and 5b.
      - *Planned:* the Simplified Method Worksheet, code 3, annuities outside a plan (code D with another), Form
        RRB-1099-R, the box for a rollover on line 5c, and the exclusion for retired public safety officers.
+   - *Money a spouse took out, for the Saver's Credit. Built.* Money taken out of a retirement plan
+     counted against both spouses, even from a year they filed apart or before they married. The
+     law counts it against both only when they also filed together for the year it was received
+     (26 USC 25B(d)(2)(D)). Someone who had put in $1,000 got $0 instead of $100 because of a
+     withdrawal their spouse made before the marriage. Now:
+     - The total is still one question. Two more ask how much of it each spouse took out in a year
+       they didn't file together. Each amount counts only against the one who took it out.
+     - Each is read only on a joint return, when something was taken out and the other spouse put
+       money in, and not when the other spouse reaches the $2,000 limit either way.
+     - The two can't add up to more than the total.
+     Decided provisionally:
+     - Nobody is asked first. The return assumes $0, says so, and tells couples who married after
+       2022 to check it. The assumption can only make the credit smaller.
+     - Money taken out in 2026 goes by how the two will file for 2026, as the law says, though they
+       may not know yet.
    - The rest, most-asked first.
 
 ### Logic reviews

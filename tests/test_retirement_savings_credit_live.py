@@ -335,3 +335,46 @@ def test_a_taxable_scholarship_says_that_the_person_or_their_spouse_was_a_studen
     both = {MINE: 1000, THEIRS: 1000, **said}
     assert set(_asks(_model(60000, both, status="married_filing_jointly"))) == {ASKS_ME, ASKS_SPOUSE}
     assert _line(_model(60000, {**both, SPOUSE_STUDENT: "no"}, status="married_filing_jointly"))["value"] == 100
+
+
+MY_APART, THEIR_APART = F + "taxpayer-distributions-apart", F + "spouse-distributions-apart"
+
+
+@pytest.mark.parametrize(("answers", "credit"), [
+    ({MINE: 1000, TAKEN: 5000}, 0),
+    ({MINE: 1000, TAKEN: 5000, THEIR_APART: 5000}, 100),            # the spouse's own, from before they married
+    ({MINE: 1000, TAKEN: 5000, MY_APART: 5000}, 0),                 # the filer's own always counts against the filer
+    ({MINE: 1000, TAKEN: 5000, THEIR_APART: 4400}, 40),
+    ({MINE: 1000, THEIRS: 1000, TAKEN: 5000, THEIR_APART: 5000}, 100),
+    ({MINE: 1000, THEIRS: 1000, TAKEN: 5000, MY_APART: 5000}, 100),
+    # The example on Form 8880: $5,000 taken out while filing together counts against both, $2,000 only against the spouse.
+    ({MINE: 6000, THEIRS: 8000, TAKEN: 7000, THEIR_APART: 2000}, 200),
+    ({MINE: 6000, THEIRS: 7500, TAKEN: 7000, THEIR_APART: 2000}, 150),
+])
+def test_money_a_spouse_took_out_counts_only_for_a_year_filed_together(answers: dict[str, Any], credit: int) -> None:
+    """26 USC 25B(d)(2)(D)."""
+    assert _line(_model(60000, answers, status="married_filing_jointly")) == {"value": credit, "says": []}
+
+
+def test_years_filed_apart_are_read_only_when_they_can_change_the_credit() -> None:
+    def assumed(answers: dict[str, Any], status: str = "married_filing_jointly") -> set[str]:
+        return {fact for fact in _assumed(_model(60000 if status != "single" else 35000, answers, status=status)) if fact.endswith("-apart")}
+
+    assert assumed({MINE: 1000, TAKEN: 500}) == {"spouse-distributions-apart"}
+    assert assumed({MINE: 1000, THEIRS: 1000, TAKEN: 500}) == {"spouse-distributions-apart", "taxpayer-distributions-apart"}
+    assert assumed({MINE: 1000, TAKEN: 500}, "single") == assumed({MINE: 1000, TAKEN: 0}) == assumed({MINE: 1000}) == set()
+    assert assumed({"ira.taxpayer-contributions": 2500, TAKEN: 500}) == set()
+
+
+def test_years_filed_apart_are_asked_when_nothing_is_assumed() -> None:
+    said = {**OFF, MINE: 1000, THEIRS: 0, TAKEN: 1000, STUDENT: "yes"}
+    [asked] = _line(_model(60000, said, status="married_filing_jointly"))["says"]
+    assert "how much did your spouse take out in a year" in asked
+    assert _line(_model(60000, {**said, THEIR_APART: 1000}, status="married_filing_jointly")) == {"value": 100, "says": []}
+
+
+def test_years_filed_apart_cannot_add_up_to_more_than_was_taken_out() -> None:
+    both = {MINE: 1000, THEIRS: 1000, TAKEN: 500}
+    assert len(_line(_model(60000, {MINE: 1000, TAKEN: 500, THEIR_APART: 600}, status="married_filing_jointly"))["says"]) == 1
+    assert len(_line(_model(60000, {**both, THEIR_APART: 300, MY_APART: 300}, status="married_filing_jointly"))["says"]) == 2
+    assert _line(_model(60000, {**both, THEIR_APART: 250, MY_APART: 250}, status="married_filing_jointly"))["value"] == 150

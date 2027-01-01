@@ -241,6 +241,66 @@
       }
     },
     {
+      "id": "tax.us.2025.form8880.taxpayer-distributions-apart",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "How much of the money taken out of retirement plans and ABLE accounts the person who files took out in a year for which the two did not file a joint return (26 USC 25B(d)(2)(D); Form 8880, line 4). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You took none of it out in a year you and your spouse filed apart. Check this if you married after 2022, or filed separately for any year since: it can raise the credit."
+      }
+    },
+    {
+      "id": "tax.us.2025.form8880.spouse-distributions-apart",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "How much of the money taken out of retirement plans and ABLE accounts the spouse on a joint return took out in a year for which the two did not file a joint return (26 USC 25B(d)(2)(D); Form 8880, line 4). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "Your spouse took none of it out in a year the two of you filed apart. Check this if you married after 2022, or filed separately for any year since: it can raise the credit."
+      }
+    },
+    {
       "id": "tax.us.2025.form8880.taxpayer-not-student",
       "identity_keys": [
         {
