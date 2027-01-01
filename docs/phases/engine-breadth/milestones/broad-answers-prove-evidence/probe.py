@@ -382,7 +382,7 @@ def template(name: str) -> tuple[dict[str, Any], ...]:
     if joint:
         for fact in ("spouse-over-65", "spouse-blind"):
             fw._assert(acts, f"demo.bap.{fact}", P + fact, (), False)
-    fw._social_security(acts, [12000.0], witness=None)
+    fw._social_security(acts, [12000.0])
     acts = ccr._record_members(acts, fw.SSA_B6_FAMILY, [0.0], tag="bapb6",
                                entities={"statement": "demo.fw.ssa.stmt.0"})
     acts = ccr.add_foreign_tax_1099div(acts, [40.0])

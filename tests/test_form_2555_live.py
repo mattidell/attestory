@@ -26,8 +26,7 @@ def _run(answers: dict[str, Any], *, wages: int = 60000, repaid: int = 0) -> dic
     r.answer("birth-date.taxpayer", "1985-06-15")
     if repaid:  # benefits received and paid back in the same year
         keys = {"statement": r.entity("ssa", "ssa1099-statement", "Demo SSA-1099")}
-        for box, amount in {"box3-benefits-paid": repaid, "box4-repayment": repaid, "box6-withholding": 0, "recipient": "taxpayer",
-                            "statement-kind": "ssa-1099", "lump-sum-election": False}.items():
+        for box, amount in {"box3-benefits-paid": repaid, "box4-repayment": repaid, "recipient": "taxpayer"}.items():
             r.answer(f"ssa1099.{box}", amount, keys)
         r.member("ssa1099.benefits", "ssa1099.box5-net-benefits", keys, 0)
     for fact, value in answers.items():

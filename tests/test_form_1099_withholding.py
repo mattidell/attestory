@@ -82,10 +82,7 @@ SSA_FAMILY = "tax.us.2025.ssa1099.benefits"
 SSA_B3 = "tax.us.2025.ssa1099.box3-benefits-paid"
 SSA_B4 = "tax.us.2025.ssa1099.box4-repayment"
 SSA_B5 = "tax.us.2025.ssa1099.box5-net-benefits"
-SSA_B6_WITNESS = "tax.us.2025.ssa1099.box6-withholding"
 SSA_RECIPIENT = "tax.us.2025.ssa1099.recipient"
-SSA_KIND = "tax.us.2025.ssa1099.statement-kind"
-SSA_LUMP = "tax.us.2025.ssa1099.lump-sum-election"
 SSA_B6_FAMILY = "tax.us.2025.ssa1099.b6"
 SSA_B6 = "tax.us.2025.ssa1099.box6-voluntary-withholding"
 SSA_B6_CLOSURE = "tax.us.2025.ssa1099.b6.source-closure"
@@ -134,9 +131,8 @@ def _unemployment_withholding(acts: list[dict[str, object]], amounts: list[float
         _close(acts, G_B4_CLOSURE, head, "demo.fw.g.closure.box4")
 
 
-def _social_security(acts: list[dict[str, object]], benefits: list[float], *, witness: object = 0.0) -> None:
-    """Form SSA-1099 box 3/4/5 statements. ``witness`` is the box-6 absent-or-zero companion
-    core v58 and earlier require beside each box-5 amount (None records none)."""
+def _social_security(acts: list[dict[str, object]], benefits: list[float]) -> None:
+    """Form SSA-1099 box 3/4/5 statements."""
     head = _head(acts, SSA_FAMILY)
     for i, amount in enumerate(benefits):
         stmt = f"demo.fw.ssa.stmt.{i}"
@@ -144,11 +140,7 @@ def _social_security(acts: list[dict[str, object]], benefits: list[float], *, wi
         _introduce(acts, stmt, "tax.us.ssa1099-statement")
         _assert(acts, f"demo.fw.ssa.b3.{i}", SSA_B3, keys, amount)
         _assert(acts, f"demo.fw.ssa.b4.{i}", SSA_B4, keys, 0.0)
-        if witness is not None:
-            _assert(acts, f"demo.fw.ssa.witness.{i}", SSA_B6_WITNESS, keys, witness)
         _assert(acts, f"demo.fw.ssa.recipient.{i}", SSA_RECIPIENT, keys, "taxpayer")
-        _assert(acts, f"demo.fw.ssa.kind.{i}", SSA_KIND, keys, "ssa-1099")
-        _assert(acts, f"demo.fw.ssa.lump.{i}", SSA_LUMP, keys, False)
         head = _transition(acts, (SSA_FAMILY, "v1"), head, f"demo.fw.ssa.h{i + 1}", f"demo.fw.ssa.b5.{i}", SSA_B5, keys, amount)
     _close(acts, "tax.us.2025.ssa1099.source-closure", head, "demo.fw.ssa.closure.benefits")
 
@@ -469,7 +461,7 @@ class UnemploymentWithholding(unittest.TestCase):
 
 def _social_security_return(*, withheld: float | None, retirement: tuple[float, float] | None = None) -> list[dict[str, object]]:
     acts = _base(wages=40000.0, w2_withheld=2500.0)
-    _social_security(acts, [12000.0], witness=None)
+    _social_security(acts, [12000.0])
     if retirement is not None:
         _retirement(acts, *retirement)
     _unemployment_withholding(acts, [])
@@ -528,7 +520,7 @@ class NewFamilyClosures(unittest.TestCase):
         self.assertNotIn(G_SUBTOTAL, run.pubs)
 
         ssa = _base(wages=40000.0, w2_withheld=2500.0)
-        _social_security(ssa, [12000.0], witness=None)
+        _social_security(ssa, [12000.0])
         _unemployment_withholding(ssa, [])
         _social_security_withholding(ssa, [], close=False)
         run = _run(ssa, "demo.fw.unclosed.ssa")

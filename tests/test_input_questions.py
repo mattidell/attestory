@@ -62,7 +62,7 @@ QUESTION = {
     "f1099div.box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-DIV you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0.",
     "f1099r.ira-box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-R you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0.",
     "f1099g.box4-withholding": "Enter the federal income tax withheld in box 4 of each Form 1099-G you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0.",
-    "ssa1099.box6-voluntary-withholding": "Enter the voluntary federal income tax withheld in box 6 of each Form SSA-1099 you (and your spouse, on a joint return) received for 2025. If box 6 is blank, enter $0.",
+    "ssa1099.box6-voluntary-withholding": "Enter the federal income tax withheld on each Form SSA-1099 (box 6) or Form RRB-1099 (box 10) you (and your spouse, on a joint return) received for 2025. If the box is blank, enter $0.",
     "payments.estimated-and-prior-year-applied": "Enter the estimated tax payments you made for 2025, plus any 2024 overpayment you applied to 2025. If there were none, enter $0.",
     "payments.overpayment-applied-to-2026": "Enter how much of your 2025 overpayment you want applied to your 2026 estimated tax. If none, enter $0.",
 }

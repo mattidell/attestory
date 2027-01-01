@@ -59,8 +59,8 @@ QUESTIONS = {
         "you (and your spouse, on a joint return) received for 2025. If box 4 is blank, enter $0."
     ),
     P + "ssa1099.box6-voluntary-withholding": (
-        "Enter the voluntary federal income tax withheld in box 6 of each Form "
-        "SSA-1099 you (and your spouse, on a joint return) received for 2025. If box 6 is blank, enter $0."
+        "Enter the federal income tax withheld on each Form SSA-1099 (box 6) or Form RRB-1099 (box 10) you "
+        "(and your spouse, on a joint return) received for 2025. If the box is blank, enter $0."
     ),
     P + "w2.box2-withholding": (
         "Enter the federal income tax withheld in box 2 of each Form W-2 you "

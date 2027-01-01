@@ -17,7 +17,7 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "closure-backed zero for Form 1040 line 6b",
+      "explain": "You have no social security benefits to tax.",
       "render": "0"
     },
     "computed_zero": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Line 6b is the taxable amount of your Social Security benefits from the Social Security Benefits Worksheet.",
+      "explain": "The taxable part of your social security benefits, from the Social Security Benefits Worksheet. If some of them were paid in 2025 for an earlier year, a lump-sum election may lower it (Publication 915). This return does not work that out.",
       "render": "{value}"
     }
   },

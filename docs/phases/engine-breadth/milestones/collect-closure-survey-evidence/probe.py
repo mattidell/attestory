@@ -227,7 +227,7 @@ def existing_builder(family: str, close: bool) -> list[dict[str, object]] | None
         acts = _strip_closure(_strip_closure(acts, MAPS[family]["closure_fact_type"]["id"]), MAPS["tax.us.2025.f1099r.box4"]["closure_fact_type"]["id"])
         _retirements(acts, [(10000.0, None)])
     elif family == "tax.us.2025.ssa1099.benefits":
-        _social_security(acts, [12000.0], witness=None)
+        _social_security(acts, [12000.0])
     else:
         return None
     return acts if close else _strip_closure(acts, MAPS[family]["closure_fact_type"]["id"])

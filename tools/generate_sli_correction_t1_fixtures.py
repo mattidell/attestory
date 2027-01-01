@@ -51,7 +51,6 @@ USER = "demo.user.filer"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 BOX1 = "tax.us.2025.f1098e.box1-student-loan-interest"
-BOX2 = "tax.us.2025.f1098e.box2-checked-authority"
 SCHOOL = "tax.us.2025.sli.schooling-situation"
 QUESTIONS = {"loan": "loan-paid-only-school-costs", "enroll": "enrolled-at-least-half-time"}
 ANSWER_TAILS = (
@@ -169,7 +168,6 @@ def _base_log(wages: float, amounts: tuple[tuple[str, float], ...]) -> Path:
                    "Riverside College, BSc, spring 2025", "track5-school-spring")
     for statement, amount in amounts:
         keys = Return.STATEMENT_KEYS[statement]
-        _append_source(log, registry, BOX2, keys, False, f"track5-box2-{statement}")
         _append_source(log, registry, BOX1, keys, amount, f"track5-box1-{statement}")
     _adopt(log)
     # Keep the temporary directory alive for the caller that copies it.

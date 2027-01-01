@@ -68,7 +68,6 @@ BOX8_SUBTOTAL = P + "interest.b8-tax-exempt-subtotal"
 BOX12_SUBTOTAL = P + "dividends.12-subtotal"
 
 LINE2A_NO_INT_SCOPE = P + "line2a-scope.no-f1099int-tax-exempt"
-BOX2_COMPANION = P + "f1098e.box2-checked-authority"
 BOX7_COUNTRY_COMPANION = P + "f1099div.box8-country-companion"
 BOX7_ORDINARY_COMPANION = P + "f1099div.box1a-ordinary"
 DIRECT_FTC_ELECTION = P + "direct-ftc.election"
@@ -402,7 +401,7 @@ def _finding_of(act: Mapping[str, Any]) -> Mapping[str, Any]:
 def add_student_loan_interest_1098e(acts: list[dict[str, object]], amounts: Sequence[float]) -> list[dict[str, object]]:
     """Form 1098-E statements, one per amount of box 1 interest.
 
-    Each statement carries its box 2 companion (the checked-box authority, False) and the
+    Each statement carries the
     five per-statement universal answers (no related-person interest, no qualified employer
     plan interest, no non-qualified loan component, no employer educational assistance, no
     qualified tuition program earnings used), all "yes". The family is closed after the last
@@ -411,7 +410,7 @@ def add_student_loan_interest_1098e(acts: list[dict[str, object]], amounts: Sequ
     All amounts go in one call: a second call on the same return raises ``AssertionError``.
     Does not change ``acts``; returns a new act list.
     """
-    companions: list[tuple[str, object]] = [(BOX2_COMPANION, False)] + [(w, "yes") for w in SLI_WITNESSES]
+    companions: list[tuple[str, object]] = [(w, "yes") for w in SLI_WITNESSES]
     return _record_members(acts, P + "f1098e.1", amounts, tag="sli", companions=companions)
 
 

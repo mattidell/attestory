@@ -100,7 +100,7 @@ def _retracted(acts: Acts, finding_id: str) -> Acts:
 def _all_template() -> tuple[dict[str, Any], ...]:
     """Single, wages 50,000; SSA-1099 benefits 12,000; Form 1099-DIV foreign tax 40; Form 1098-E 800."""
     acts: Acts = derived._return()
-    fw._social_security(acts, [12000.0], witness=None)
+    fw._social_security(acts, [12000.0])
     acts = ccr._record_members(acts, fw.SSA_B6_FAMILY, [0.0], tag="bapb6",
                                entities={"statement": "demo.fw.ssa.stmt.0"})
     acts = ccr.add_foreign_tax_1099div(acts, [40.0])

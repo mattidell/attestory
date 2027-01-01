@@ -37,20 +37,8 @@ class TestSSA1099Track1(unittest.TestCase):
         self.assertIn("tax.us.2025.ssa1099.box3-benefits-paid", fact_types)
         self.assertIn("tax.us.2025.ssa1099.box4-repayment", fact_types)
         self.assertIn("tax.us.2025.ssa1099.box5-net-benefits", fact_types)
-        self.assertIn("tax.us.2025.ssa1099.box6-withholding", fact_types)
         self.assertIn("tax.us.2025.ssa1099.recipient", fact_types)
         self.assertIn("tax.us.2025.ssa1099.source-closure", fact_types)
-
-    def test_box6_withholding_is_restricted_to_zero(self) -> None:
-        fact_types = {ft["id"]: ft for ft in self.bundle["fact_types"]}
-        box6 = fact_types["tax.us.2025.ssa1099.box6-withholding"]
-
-        # Test 0 is valid against the value_schema
-        jsonschema.validate(0, box6["value_schema"])
-
-        # Test any other value is rejected
-        with self.assertRaises(jsonschema.ValidationError):
-            jsonschema.validate(100, box6["value_schema"])
 
     def test_box5_net_benefits_is_nonnegative(self) -> None:
         fact_types = {ft["id"]: ft for ft in self.bundle["fact_types"]}

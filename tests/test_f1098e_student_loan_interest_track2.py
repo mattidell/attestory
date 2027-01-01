@@ -31,7 +31,6 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
 
 BOX1 = "tax.us.2025.f1098e.box1-student-loan-interest"
-BOX2 = "tax.us.2025.f1098e.box2-checked-authority"
 FAMILY_ID = "tax.us.2025.f1098e.1"
 CLOSURE_TYPE = "tax.us.2025.f1098e.1.source-closure"
 
@@ -108,21 +107,12 @@ def _statement_acts(
     lender_id: str,
     statement_id: str,
     amount: float,
-    box2: object = None,
 ) -> tuple[list[dict[str, object]], int]:
-    """Introduce a lender/statement pair (idempotent per lender) and assert box 1/2."""
+    """Introduce a lender/statement pair (idempotent per lender) and assert box 1."""
     acts: list[dict[str, object]] = []
     n = act_offset
     acts.append(_act(n, "entity-introduced", {
         "entity": _entity(statement_id, "tax.us.1098e-statement", f"Synthetic 1098-E statement {index}"),
-    }))
-    n += 1
-    acts.append(_act(n, "assertion", {
-        "finding": _attested(
-            f"demo.sli.finding.box2.{index}",
-            f"{BOX2}|lender={lender_id},statement={statement_id},tax-year=2025",
-            box2,
-        )
     }))
     n += 1
     return acts, n
@@ -155,14 +145,6 @@ class ContractCases(unittest.TestCase):
                 {"identity_keys": fact_type["identity_keys"], "value_schema": fact_type["value_schema"]}
             ).lower()
             self.assertNotIn("void", structural, fact_type["id"])
-
-    def test_box2_admits_only_absent_or_false(self) -> None:
-        bundle = _load("f1098e.bundle.json")
-        auth = next(ft for ft in bundle["fact_types"] if ft["id"] == BOX2)
-        jsonschema.validate(None, auth["value_schema"])
-        jsonschema.validate(False, auth["value_schema"])
-        with self.assertRaises(jsonschema.ValidationError):
-            jsonschema.validate(True, auth["value_schema"])
 
     def test_account_number_is_never_an_identity_key(self) -> None:
         bundle = _load("f1098e.bundle.json")
@@ -197,16 +179,12 @@ class ContractCases(unittest.TestCase):
         for component in PER_STATEMENT_COMPONENTS:
             self.assertIn(component, f1098e)
 
-        # Component 8: box-2 checked authority, embedded in the statement
-        # bundle itself, not a separate scope declaration.
-        self.assertIn(BOX2, f1098e)
-
         # Components 11-12: legal zero, filer-level.
         for component in LEGAL_ZERO_COMPONENTS:
             self.assertIn(component, sli_scope)
 
-        total_new = len(FILER_LEVEL_UNIVERSAL_COMPONENTS) + len(PER_STATEMENT_COMPONENTS) + len(LEGAL_ZERO_COMPONENTS) + 1  # +1 for box2
-        self.assertEqual(total_new, 11)
+        total_new = len(FILER_LEVEL_UNIVERSAL_COMPONENTS) + len(PER_STATEMENT_COMPONENTS) + len(LEGAL_ZERO_COMPONENTS)
+        self.assertEqual(total_new, 10)
 
     def test_excluded_income_is_recorded_in_one_place(self) -> None:
         for name in ("sli-scope.bundle.json", "ss-benefits-scope.bundle.json", "odc-return-questions.bundle.json"):
@@ -224,13 +202,6 @@ class ContractCases(unittest.TestCase):
             self.assertIn("legal zero", sli_scope[component]["title"].lower())
         for fact_type in _load("income-exclusions.bundle.json")["fact_types"]:
             self.assertNotIn("legal zero", fact_type["title"].lower())
-
-    def test_companion_presence_pair_registered(self) -> None:
-        reg = tax_registry()
-        self.assertIn(BOX1, reg.companion_presence_pairs)
-        self.assertEqual(reg.companion_presence_pairs[BOX1], BOX2)
-        self.assertEqual(domain_companion_presence_pairs()[BOX1], BOX2)
-        self.assertEqual(domain_companion_value_domains()[BOX2], frozenset({None, False}))
 
     def _core_vocabulary_ids(self) -> set[str]:
         blob = _load("core_calculations.bundle.json")
@@ -412,72 +383,6 @@ class KernelProjectionCases(unittest.TestCase):
         with self.assertRaises(FindingModelError) as ctx:
             apply_act(state, acts[-1], registry)
         self.assertIn("member-transition", str(ctx.exception))
-
-    def test_n3_box2_checked_true_rejected(self) -> None:
-        acts, n = self._base_acts()
-        lender_id = "demo.sli.lender.checked"
-        statement_id = "demo.sli.stmt.checked"
-        acts.append(_act(n, "entity-introduced", {
-            "entity": _entity(lender_id, "tax.us.student-loan-lender", "Synthetic lender"),
-        }))
-        n += 1
-        acts.append(_act(n, "entity-introduced", {
-            "entity": _entity(statement_id, "tax.us.1098e-statement", "Synthetic statement"),
-        }))
-        n += 1
-        acts.append(_act(n, "assertion", {
-            "finding": _attested(
-                "demo.sli.finding.box2.checked",
-                f"{BOX2}|lender={lender_id},statement={statement_id},tax-year=2025",
-                True,
-            )
-        }))
-        registry = tax_registry()
-        state = initial_state()
-        for act in acts[:-1]:
-            state = apply_act(state, act, registry)
-        with self.assertRaises(FindingModelError):
-            apply_act(state, acts[-1], registry)
-
-    def test_n4_missing_box2_companion_rejected(self) -> None:
-        acts, n = self._base_acts()
-        lender_id = "demo.sli.lender.nocompanion"
-        statement_id = "demo.sli.stmt.nocompanion"
-        acts.append(_act(n, "entity-introduced", {
-            "entity": _entity(lender_id, "tax.us.student-loan-lender", "Synthetic lender"),
-        }))
-        n += 1
-        acts.append(_act(n, "entity-introduced", {
-            "entity": _entity(statement_id, "tax.us.1098e-statement", "Synthetic statement"),
-        }))
-        n += 1
-        # No box-2 assertion at all before the member-transition.
-        acts.append(_act(n, "horizon-genesis", {
-            "family": {"id": FAMILY_ID, "version": "v1"},
-            "scope": {"tax-year": "2025", "subject": "demo.primary"},
-            "horizon_id": "demo.sli.h0",
-        }))
-        n += 1
-        acts.append(_act(n, "member-transition", {
-            "family": {"id": FAMILY_ID, "version": "v1"},
-            "scope": {"tax-year": "2025", "subject": "demo.primary"},
-            "member": {
-                "action": "assert",
-                "finding": _attested(
-                    "demo.sli.finding.box1.nocompanion",
-                    f"{BOX1}|lender={lender_id},statement={statement_id},tax-year=2025",
-                    100.0,
-                ),
-            },
-            "successor": {"id": "demo.sli.h1", "predecessor": "demo.sli.h0"},
-        }))
-        registry = tax_registry()
-        state = initial_state()
-        for act in acts[:-1]:
-            state = apply_act(state, act, registry)
-        with self.assertRaises(FindingModelError) as ctx:
-            apply_act(state, acts[-1], registry)
-        self.assertIn("companion presence violated", str(ctx.exception))
 
     def test_p3_closed_empty_family_is_lawful(self) -> None:
         """A filer with no Form 1098-E statements at all: genesis + closure, no members."""

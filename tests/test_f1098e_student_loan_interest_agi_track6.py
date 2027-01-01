@@ -34,7 +34,6 @@ SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 
 FAMILY_ID = "tax.us.2025.f1098e.1"
 BOX1 = "tax.us.2025.f1098e.box1-student-loan-interest"
-BOX2 = "tax.us.2025.f1098e.box2-checked-authority"
 CLOSURE_TYPE = "tax.us.2025.f1098e.1.source-closure"
 LINE21 = "tax.us.2025.schedule1.line21-sli-deduction"
 LINE26 = "tax.us.2025.schedule1.line26-total-adjustments"
@@ -104,13 +103,11 @@ class Statement:
         lender: str,
         stmt: str,
         box1: float,
-        box2: object = False,
         witnesses: dict[str, str] | None = None,
     ) -> None:
         self.lender = lender
         self.stmt = stmt
         self.box1 = box1
-        self.box2 = box2
         self.witnesses = dict.fromkeys(UNIVERSAL_WITNESS_TOKENS, "yes")
         if witnesses:
             self.witnesses.update(witnesses)
@@ -177,25 +174,6 @@ def _f1098e_acts(
     horizon = f"{horizon_prefix}0"
 
     for index, s in enumerate(stmts):
-        # Companion-presence admission (BOX2, kernel-enforced) requires the
-        # companion already current *before* the subordinate (box1) fact
-        # touches -- enforcement runs per-act against the fully-updated
-        # successor state, so a same-batch-but-later act does not satisfy
-        # it. Mirrors tests/test_ssa1099_benefits_line6_track2.py's own
-        # "assert companions first" ordering for its box5/box3-6 companion
-        # set. Plain "assertion" acts (not "member-transition") keep the
-        # family on the genesis horizon; only the late-member path below
-        # advances the horizon.
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    f"demo.f1098e.box2.{index}",
-                    _member_fact_id(BOX2, s.lender, s.stmt),
-                    s.box2,
-                )
-            },
-        )
         for token, value in s.witnesses.items():
             add(
                 "assertion",
@@ -384,28 +362,6 @@ class TestPathDAtOrAboveCeiling(unittest.TestCase):
         self.assertEqual(_disposition(model, "line-sch1-21"), "computed_zero")
 
 
-# --- (e) box 2 checked -> hard admission-time block ----------------------
-
-
-class TestPathEBox2Checked(unittest.TestCase):
-    def test_box2_checked_is_rejected_at_kernel_admission(self) -> None:
-        """Box 2's value schema admits only null or false, so a checked box is
-        rejected when the finding is admitted, before a box 1 finding bearing
-        it can become current. The message names that fact type. Track 2's
-        kernel case records the same refusal on a shorter log."""
-        statements = [Statement(lender="demo.f1098e.lender.e", stmt="demo.f1098e.stmt.e", box1=1000.0, box2=True)]
-        acts = _finished(_f1098e_acts(statements=statements, close=True, wages=50000), "t6.e.box2-checked")
-        with self.assertRaises(FindingModelError) as ctx:
-            project(tuple(acts), tax_registry())
-        message = str(ctx.exception)
-        # Observed: box 2's own value_schema (anyOf null/false) rejects the
-        # assertion before the companion-presence check is ever reached --
-        # an even harder, earlier admission-time block than the
-        # companion-presence shape f1099g box-1/box-4 exercises.
-        self.assertIn("does not conform to", message)
-        self.assertIn(BOX2, message)
-
-
 # --- (f) universal-component violation ------------------------------------
 
 
@@ -492,7 +448,6 @@ def _late_member_extension(
     ext: list[dict[str, object]] = [
         {"kind": "entity-introduced", "payload": {"entity": {"schema": "entity.v1", "id": late.lender, "kind": "tax.us.student-loan-lender", "label": "Late synthetic lender"}}},
         {"kind": "entity-introduced", "payload": {"entity": {"schema": "entity.v1", "id": late.stmt, "kind": "tax.us.1098e-statement", "label": "Late synthetic Form 1098-E"}}},
-        {"kind": "assertion", "payload": {"finding": _attested("demo.f1098e.late.box2", _member_fact_id(BOX2, late.lender, late.stmt), late.box2)}},
     ]
     for token, value in late.witnesses.items():
         ext.append(

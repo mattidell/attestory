@@ -134,7 +134,6 @@ def _interest(r: Return) -> None:
 def _student_loan(r: Return) -> None:
     keys = {"lender": r.entity("lender", "student-loan-lender", "Demo Student Loans"),
             "statement": r.entity("1098e", "1098e-statement", "Demo Student Loans 1098-E")}
-    r.answer("f1098e.box2-checked-authority", False, keys)
     r.member("f1098e.1", "f1098e.box1-student-loan-interest", keys, 1150)
 
 

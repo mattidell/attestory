@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.citation-name.ss-benefits-scope.no-rrb-or-foreign-social-benefit",
-  "name": "Whether you had no RRB-1099, SSA-1042S, or foreign social-benefit statement",
+  "name": "Whether you had no Form SSA-1042S or foreign social security statement",
   "schema": "citation-name.v1",
   "version": "v1"
 }

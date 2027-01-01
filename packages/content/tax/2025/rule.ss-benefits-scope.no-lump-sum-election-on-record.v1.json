@@ -17,7 +17,7 @@
     "missing": []
   },
   "citations": [],
-  "notes": "1 when nothing on record has a lump-sum election: no answer says the person chose one, and a Form SSA-1099 with one cannot be recorded here. 0 when the person says they chose it.",
+  "notes": "1 unless the person says they chose the lump-sum election. It is a choice, so nothing said means it was not made (26 USC 86(e)).",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",

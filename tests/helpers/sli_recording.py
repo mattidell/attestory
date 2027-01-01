@@ -30,7 +30,6 @@ LOAN = "tax.us.2025.sli.loan-paid-only-school-costs"
 ENROLL = "tax.us.2025.sli.enrolled-at-least-half-time"
 MARKER = "tax.us.2025.sli.statement-inclusion-applicability-unestablished"
 
-BOX2 = "tax.us.2025.f1098e.box2-checked-authority"
 QUESTIONS = {"loan": "loan-paid-only-school-costs", "enroll": "enrolled-at-least-half-time"}
 
 
@@ -142,11 +141,6 @@ class Workspace:
             "cedar": (("lender", entities[4][0]), ("statement", entities[6][0]), ("tax-year", "2025")),
             "birch": (("lender", entities[5][0]), ("statement", entities[7][0]), ("tax-year", "2025")),
         }
-        for name, keys in self.statement_keys.items():
-            append_source(
-                self.log, self.registry, BOX2,
-                keys, False, f"track4-box2-{name}",
-            )
         self.statement = {
             "cedar": append_source(self.log, self.registry, BOX1, self.statement_keys["cedar"],
                                             1250.0, "track4-statement-cedar"),
@@ -364,7 +358,6 @@ def _base_log(
     for statement, amount in amounts:
         statement_keys = Return.STATEMENT_KEYS[statement]
         sources.extend([
-            (BOX2, statement_keys, False, f"track5-box2-{statement}"),
             (BOX1, statement_keys, amount, f"track5-box1-{statement}"),
         ])
 

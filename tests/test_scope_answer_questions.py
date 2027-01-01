@@ -103,7 +103,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('lines29-31-scope.no-other-refundable-credits', 'abs', 'base')]),
     ('SS1', 'Did you choose the lump-sum election for Social Security benefits that relate to an earlier year?',
      [('ss-benefits-scope.no-lump-sum-election', 'abs', 'base')]),
-    ('SS2', 'Did you receive a Form RRB-1099, a Form SSA-1042S, or any foreign social benefit statement in 2025?',
+    ('SS2', 'Did you receive a Form SSA-1042S or any foreign social security statement in 2025?',
      [('ss-benefits-scope.no-rrb-or-foreign-social-benefit', 'abs', 'base')]),
     ('M1', 'Did you receive a Form 1098 mortgage interest statement for 2025?',
      [('f1098-scope.no-mortgage-statement', 'abs', 'base')]),

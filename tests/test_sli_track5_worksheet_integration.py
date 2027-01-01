@@ -13,7 +13,7 @@ import pytest
 from tests import core_v1
 from tests.helpers.rule_slice import blocks, pin_ids, subject_publications
 from tests.helpers.sli_live import run_live
-from tests.helpers.sli_recording import ANSWER_TAILS, BOX1, BOX2, COMMON, REPLACED, SCOPE, USER, Return, append_source
+from tests.helpers.sli_recording import ANSWER_TAILS, BOX1, COMMON, REPLACED, SCOPE, USER, Return, append_source
 from tests.helpers.sli_worksheet import (
     COMBINED_STANDING, COMBINED_STANDING_FILE, LINE21, MARKER_REFUSAL,
     STANDING, STANDING_RULE, QUALIFICATION, QUALIFICATION_RULE, WORKSHEET, WORKSHEET_FILE,
@@ -23,7 +23,7 @@ from tests.helpers.sli_worksheet import (
 
 # Compatibility imports for the remaining student-loan fixtures.
 __all__ = [
-    "BOX1", "BOX2", "COMMON", "Outcome", "REPLACED", "Return", "SCOPE", "STANDING", "STANDING_RULE",
+    "BOX1", "COMMON", "Outcome", "REPLACED", "Return", "SCOPE", "STANDING", "STANDING_RULE",
     "USER", "line21_text", "published", "run_live",
 ]
 

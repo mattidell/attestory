@@ -26,7 +26,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Box 3 (Benefits paid in 2025) on one logical 2025 Form SSA-1099 statement.",
+      "title": "Box 3 of a 2025 Form SSA-1099 or Form RRB-1099: benefits paid. Recorded only to check box 5.",
       "value_schema": {
         "minimum": 0,
         "type": "number"
@@ -59,7 +59,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Box 4 (Benefits repaid to SSA in 2025) on the same logical Form SSA-1099 statement.",
+      "title": "Box 4 of the same form: benefits repaid. Recorded only to check box 5.",
       "value_schema": {
         "minimum": 0,
         "type": "number"
@@ -92,45 +92,10 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Box 5 (Net benefits for 2025) on the same logical Form SSA-1099 statement; must equal box 3 minus box 4 and be nonnegative.",
+      "title": "Box 5 of a 2025 Form SSA-1099, or of a Form RRB-1099, which reports the railroad benefits treated as social security: net benefits (Form 1040 instructions, lines 6a and 6b).",
       "value_schema": {
         "minimum": 0,
         "type": "number"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.ssa1099.box6-withholding",
-      "identity_keys": [
-        {
-          "entity_kind": "tax.us.ssa1099-statement",
-          "kind": "entity",
-          "name": "statement"
-        },
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Box 6 voluntary federal income tax withheld; bounded class admits only absent/zero.",
-      "value_schema": {
-        "enum": [
-          0,
-          0.0,
-          null
-        ],
-        "type": [
-          "number",
-          "null"
-        ]
       },
       "version": "v1"
     },
@@ -155,69 +120,13 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Recipient subject for the logical Form SSA-1099 statement: taxpayer or spouse only.",
+      "title": "Whose form it is: the person who files or their spouse.",
       "value_schema": {
         "enum": [
           "taxpayer",
           "spouse"
         ],
         "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.ssa1099.statement-kind",
-      "identity_keys": [
-        {
-          "entity_kind": "tax.us.ssa1099-statement",
-          "kind": "entity",
-          "name": "statement"
-        },
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Statement-kind witness: ordinary Form SSA-1099 only.",
-      "value_schema": {
-        "const": "ssa-1099",
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.ssa1099.lump-sum-election",
-      "identity_keys": [
-        {
-          "entity_kind": "tax.us.ssa1099-statement",
-          "kind": "entity",
-          "name": "statement"
-        },
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Lump-sum election witness; bounded ordinary class requires explicit false.",
-      "value_schema": {
-        "const": false,
-        "type": "boolean"
       },
       "version": "v1"
     },
@@ -242,7 +151,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Affirmative closure of the ordinary SSA-1099 benefits family at the current membership horizon.",
+      "title": "Every 2025 Form SSA-1099 and Form RRB-1099 is recorded.",
       "value_schema": {
         "type": "boolean"
       },

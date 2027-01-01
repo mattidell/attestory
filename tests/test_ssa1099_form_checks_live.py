@@ -16,9 +16,12 @@ WHOSE, BOX_5 = "Whose is this Form SSA-1099", "Enter the net benefits in box 5 o
 BENEFITS, WITHHELD, WAGES = "form1040.line-6a", "form1040.line-25b", "form1040.line-1a"
 
 
-def _model(status: str, *forms: tuple[str, int, int, int], answers: dict[str, Any] | None = None,
+Form = tuple[str | None, int | None, int | None, int]
+
+
+def _model(status: str, *forms: Form, answers: dict[str, Any] | None = None,
            withheld: tuple[int | None, ...] = (100, 100), box_5: bool = True) -> dict[str, Any]:
-    """Each form is whose it is and boxes 3, 4 and 5. ``withheld`` is box 6 of each; ``box_5`` leaves out the last box 5."""
+    """Each form is whose it is and boxes 3, 4 and 5; ``None`` is not recorded. ``withheld`` is box 6 of each; ``box_5`` leaves out the last box 5."""
     r = Return()
     _wages(r, 60000, 0)
     r.answer("rounding.convention", "half_up", prefix="")
@@ -28,9 +31,9 @@ def _model(status: str, *forms: tuple[str, int, int, int], answers: dict[str, An
         r.answer("birth-date.spouse", "1955-06-15")
     for index, (whose, paid, repaid, net) in enumerate(forms):
         keys = {"statement": r.entity(f"ssa-{index}", "ssa1099-statement", f"Demo SSA-1099 {index}")}
-        for fact, value in (("box3-benefits-paid", paid), ("box4-repayment", repaid), ("box6-withholding", 0),
-                            ("recipient", whose), ("statement-kind", "ssa-1099"), ("lump-sum-election", False)):
-            r.answer(f"ssa1099.{fact}", value, keys)
+        for fact, value in (("box3-benefits-paid", paid), ("box4-repayment", repaid), ("recipient", whose)):
+            if value is not None:
+                r.answer(f"ssa1099.{fact}", value, keys)
         if box_5 or index < len(forms) - 1:
             r.member("ssa1099.benefits", "ssa1099.box5-net-benefits", keys, net)
         if withheld[index] is not None:
@@ -94,3 +97,20 @@ def test_a_list_not_known_to_be_complete_is_what_is_asked_about() -> None:
     off = {"posture.source-completeness": {"default": "on", "overrides": [{"scope": P + "ssa1099.benefits", "value": "off"}]}}
     _, [(_, sentence)] = _line(_model("single", MINE, answers=off), BENEFITS)
     assert not sentence.startswith((WHOSE, BOX_5))
+
+
+@pytest.mark.parametrize("form", [(None, None, None, 9000), ("taxpayer", 9500, None, 9000), (None, None, 500, 9000)],
+                         ids=["box-5-alone", "no-box-4", "no-box-3"])
+def test_box_5_is_enough(form: Form) -> None:
+    for status in ("single", JOINT):
+        model = _model(status, form)
+        assert (_line(model, BENEFITS), _line(model, WITHHELD)) == ((9000, []), (100, []))
+
+
+def test_railroad_benefits_are_recorded_not_ruled_out() -> None:
+    """Box 5 of Form RRB-1099 goes on line 6a like box 5 of Form SSA-1099."""
+    model = _model("single", MINE)
+    statements = str(model["assumptionTree"])
+    assert "no Form SSA-1042S and no foreign social security statement" in statements and "You received no Form RRB-1099" not in statements
+    [field] = [s["field"] for s in model["sections"] if s["field"]["id"] == P + BENEFITS]
+    assert "RRB-1099" in field["dispositions"]["published_value"]["explain"]

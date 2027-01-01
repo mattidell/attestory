@@ -21,7 +21,6 @@ from packages.kernel.findings import FindingModelError
 from tests import core_v1
 from tests import test_collect_closure as cc
 from tests import test_w2g_gambling as w2g
-from tests.test_attachment_closure import _add_member_with_companion
 from tests.test_form_1099_k_income import _handover
 from tests.test_statement_withholding_answer import family_return
 from tests.test_sale_explanation_wording_v107_live import _load as _load_sale_harness
@@ -145,15 +144,11 @@ def _numeric(node: Any) -> Any:
     return node
 
 
-def _members(family: str, amounts: list[float], tag: str, *, base: list[dict[str, object]] | None = None,
-             companion: str | None = None) -> list[dict[str, object]]:
+def _members(family: str, amounts: list[float], tag: str, *, base: list[dict[str, object]] | None = None) -> list[dict[str, object]]:
     """The base return plus one member per amount of ``family``, the family closed after the last."""
     acts = base if base is not None else w2g._w2g_return([])
     for i, amount in enumerate(amounts):
-        if companion is not None:
-            acts = _add_member_with_companion(acts, P + family, amount, tag=f"{tag}{i}", companion=P + companion)
-        else:
-            acts = cc._add_member(acts, P + family, amount, close=i == len(amounts) - 1, tag=f"{tag}{i}")
+        acts = cc._add_member(acts, P + family, amount, close=i == len(amounts) - 1, tag=f"{tag}{i}")
     return acts
 
 

@@ -54,7 +54,6 @@ class Person(t5.Return):
     def enter_statement(self, amount: float) -> None:
         """Enter Cedar's Form 1098-E: box 2 first, then box 1."""
         keys = self.STATEMENT_KEYS["cedar"]
-        track14._append_source(self.log, self.registry, t5.BOX2, keys, False, "track8-box2-cedar")
         self.statement_keys = {"cedar": keys}
         self.statement = {"cedar": track14._append_source(
             self.log, self.registry, t5.BOX1, keys, amount, "track8-box1-cedar")}

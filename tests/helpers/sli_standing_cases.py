@@ -11,7 +11,7 @@ from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import project
 from packages.kernel.horizons import current_horizon_id
 from tests import core_v1
-from tests.helpers.sli_recording import BOX1, BOX2, QUESTIONS, REPLACED, SCOPE, USER, Return, append_source
+from tests.helpers.sli_recording import BOX1, QUESTIONS, REPLACED, SCOPE, USER, Return, append_source
 from tests.support import act, demo_finding
 
 FAMILY = {"id": "tax.us.2025.f1098e.1", "version": "v1"}
@@ -140,7 +140,6 @@ def add_cedar_member(ws: Return, *, reclose: bool) -> None:
     false is the late-unclosed case.
     """
     keys = Return.STATEMENT_KEYS["cedar"]
-    append_source(ws.log, ws.registry, BOX2, keys, False, ws._name("track1-cedar-box2"))
     box1 = fact_id_for(BOX1, keys)
     state = project(ws.acts(), ws.registry)
     predecessor = current_horizon_id(state.horizon_state, FAMILY, SCOPE_KEY)

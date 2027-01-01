@@ -193,7 +193,7 @@ def _gap_return(family: str, *, close: bool) -> list[dict[str, object]]:
                               mappings[P + "f1099r.box4"]["closure_fact_type"]["id"])
         _retirements(acts, [(10000.0, None)])
     elif family == P + "ssa1099.benefits":
-        _social_security(acts, [12000.0], witness=None)
+        _social_security(acts, [12000.0])
     else:
         return _add_member(acts, family, 1000.0, close=close, tag=family.split(".")[-1])
     return acts if close else _strip_closure(acts, mappings[family]["closure_fact_type"]["id"])
@@ -350,7 +350,7 @@ def _complete_return() -> list[dict[str, object]]:
     acts = _strip_closure(acts, mappings[P + "f1099r.ira-fully-taxable"]["closure_fact_type"]["id"])
     acts = _strip_closure(acts, mappings[P + "f1099r.box4"]["closure_fact_type"]["id"])
     _retirements(acts, [(10000.0, None)])
-    _social_security(acts, [12000.0], witness=None)
+    _social_security(acts, [12000.0])
     for suffix in ("f1099int.b1", "f1099div.2a"):
         acts = _add_member(acts, P + suffix, 1000.0, close=True, tag="cr" + suffix.replace(".", "-"))
     return acts
