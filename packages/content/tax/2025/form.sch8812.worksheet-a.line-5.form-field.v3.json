@@ -15,11 +15,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Credit Limit Worksheet A, line 5, is $0 because you have no tax.",
+      "explain": "Credit Limit Worksheet A, line 5, is $0 because there is no tax for the child tax credit or the credit for other dependents to take off.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Credit Limit Worksheet A, line 5, is $0 because no tax is left after the credits on Schedule 3.",
+      "explain": "Credit Limit Worksheet A, line 5, is $0 because no tax is left for the child tax credit or the credit for other dependents to take off.",
       "render": "0"
     },
     "guard_inapplicable": {

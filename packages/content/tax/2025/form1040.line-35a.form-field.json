@@ -23,7 +23,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Form 1040 line 35a is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.",
+      "explain": "Line 35a waits for line 34, and for how much of it goes toward your 2026 tax (line 36). That can't be more than line 34.",
       "render": ""
     },
     "guard_inapplicable": {

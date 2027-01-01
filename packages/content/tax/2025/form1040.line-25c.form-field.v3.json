@@ -16,7 +16,7 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "You have no other tax withheld, such as on a Form W-2G.",
+      "explain": "No other tax withheld is recorded, such as on a Form W-2G.",
       "render": "0"
     },
     "computed_zero": {

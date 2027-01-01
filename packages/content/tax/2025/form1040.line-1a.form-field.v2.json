@@ -27,7 +27,7 @@
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "Line 1a is $0 because you have no Form W-2."
+      "explain": "Line 1a is $0 because no Form W-2 is recorded."
     },
     "blocked": {
       "render": "",

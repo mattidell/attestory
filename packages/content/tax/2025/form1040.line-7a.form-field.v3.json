@@ -27,11 +27,11 @@
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "You have no capital gain or loss."
+      "explain": "Line 7a is $0 because no capital gain or loss is recorded."
     },
     "blocked": {
       "render": "",
-      "explain": "Line 7a has no value yet. It waits for whether you sold anything. If you did, it also waits for Schedule D. If not, it waits for the capital gain distributions in box 2a of your Forms 1099-DIV, and for whether you need Schedule D for any other reason.",
+      "explain": "Line 7a needs more about your capital gains or losses. They can come from sales, from losses carried over from 2024, or from capital gain distributions on a Form 1099-DIV.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID",

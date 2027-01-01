@@ -15,7 +15,7 @@
       "render": "0"
     },
     "closure_backed_zero": {
-      "explain": "You made no estimated tax payments for 2025 and applied no 2024 overpayment.",
+      "explain": "No estimated tax payments for 2025 are recorded, and no 2024 overpayment applied to them.",
       "render": "0"
     },
     "blocked": {
@@ -23,7 +23,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Form 1040 line 26 is blocked because an input it needs is missing or invalid.",
+      "explain": "Line 26 waits for the estimated tax payments you made for 2025 and any 2024 overpayment you applied to them.",
       "render": ""
     },
     "guard_inapplicable": {

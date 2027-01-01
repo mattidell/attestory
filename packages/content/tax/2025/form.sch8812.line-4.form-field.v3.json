@@ -11,7 +11,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Schedule 8812 line 4 is blocked because an input it needs is missing or invalid.",
+      "explain": "Schedule 8812, line 4, waits for your list of children, and for what decides whether each one counts.",
       "render": ""
     },
     "closure_backed_zero": {

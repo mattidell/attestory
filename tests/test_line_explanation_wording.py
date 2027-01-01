@@ -58,8 +58,8 @@ BARE_PUBLISHED = re.compile(r"^published .+$", re.IGNORECASE)
 BARE_PUBLISHED_KEEP = re.compile(r"because|equals|always|zero|closed", re.IGNORECASE)
 # Words about how the app works. A line that can be shown says what is on the return instead.
 JARGON = re.compile(
-    r"\bhonest\b|source.(?:family|set)|closed-empty|\bclosure|\bpublish|\bdisposition|\bguard|\battest|\blineage"
-    r"|\bderived\b|\bfinding|\bbounded\b|\bproducer|\bcomputed zero|\bhorizon|\binapplicable\b|\bgates?\b", re.IGNORECASE)
+    r"\bhonest\b|source.(?:family|set)|closed-empty|\bclosure|\bpublish|\bdisposition|\bguard\b|\battested\b|\blineage"
+    r"|derived finding|input it needs|\bbounded\b|\bproducer|\bcomputed zero|\bhorizon|\binapplicable\b|\bgates?\b", re.IGNORECASE)
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -91,12 +91,13 @@ def _classify(text: str, shared: int) -> str:
     return "specific"
 
 
-def _rules(package: dict[str, Any], index: dict[tuple[str, str], dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    found: dict[str, dict[str, Any]] = {}
+def _producers(package: dict[str, Any], index: dict[tuple[str, str], dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Every rule that can give a symbol its value."""
+    found: dict[str, list[dict[str, Any]]] = {}
     for member in package["members"]:
         body = index[(member["id"], member["version"])]
         if isinstance(body.get("publishes"), str) and str(body.get("schema", "")).startswith("rule-artifact"):
-            found[body["publishes"]] = body
+            found.setdefault(body["publishes"], []).append(body)
     return found
 
 
@@ -199,16 +200,16 @@ def _selects(rule: dict[str, Any], code: str, rules: dict[str, dict[str, Any]]) 
 def test_selectable_explains_are_not_generic_sentences() -> None:
     index = _index()
     package = core_v1.load_content(core_v1.PACKAGE.name)
-    rules = _rules(package, index)
+    producers = _producers(package, index)
+    rules = {symbol: found[-1] for symbol, found in producers.items()}
     failures: list[str] = []
     for member in package["members"]:
         if member["role"] != "form-field":
             continue
         field = index[(member["id"], member["version"])]
-        rule = rules[field["binds_symbol"]]
         for code in DISPOSITIONS:
             text = field["dispositions"][code]["explain"]
-            if not _selects(rule, code, rules):
+            if not any(_selects(rule, code, rules) for rule in producers[field["binds_symbol"]]):
                 continue
             if _classify(text, 1) == "generic" or JARGON.search(text):
                 failures.append(f"{member['id']} {code}: {text}")

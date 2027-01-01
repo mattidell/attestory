@@ -11,7 +11,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Worksheet A line 2 is blocked because an input it needs is missing or invalid.",
+      "explain": "Worksheet A, line 2, waits for line 1, your filing status and the children who count for the earned income credit.",
       "render": ""
     },
     "closure_backed_zero": {

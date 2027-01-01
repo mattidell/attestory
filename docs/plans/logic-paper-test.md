@@ -1782,11 +1782,11 @@ Each item is its own reviewed change, and each gets a logic review.
      - "Have you recorded every amount in box 1 of every Form 1098?" was a true yes for someone whose
        only Form 1098 shows points and no interest, and nothing then asked for the points. *Fixed*
        below.
-   - *Plain words on lines. Built.* A line explains why it is $0 or blank, and 29 of those sentences
+   - *Plain words on lines. Built.* A line explains why it is $0, blank or waiting, and 42 of those sentences
      used the app's own words, such as "publishes zero through an honest closed-empty source family".
      Line 20 called itself the foreign tax credit when it is every credit from Schedule 3, line 8.
      Each now says what is on the return, and a test keeps the app's words out of any sentence that
-     can be shown. About 80 more files have such words where they can't be shown; those stay.
+     can be shown. Many more such sentences can't be shown on any return; those stay.
      - The question about Forms 1098 asks for every form, even one with only points.
    - The rest, most-asked first.
 
@@ -2485,6 +2485,14 @@ Each item is its own reviewed change, and each gets a logic review.
     the test names that situation, which is also the best short account of when each one matters.
   - Review found three questions about age that passed only because the answer clashed with the date
     of birth. An answer has to be tested where it is the only one.
+
+- **Step 6, plain words on lines.** A plain sentence can be false where a vague one was only
+  unhelpful. The first draft said Schedule 8812, line 20, is $0 because of low earned income, which
+  was untrue for anyone with no children. *Fixed.*
+  - A line can be $0 for more than one reason, so its sentence has to be true for each. Where the
+    record is empty it says that nothing is recorded, not that the person has none.
+  - The first word list passed 13 sentences that said a line "is blocked because an input it needs is
+    missing". *Fixed.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
