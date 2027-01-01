@@ -159,10 +159,10 @@ def _probe_models() -> list[tuple[str, dict[str, Any]]]:
     # Track 0 evidence, which loads removed package v81 and no longer builds, and
     # the sale audit harness cannot build a covered Form 1099-B sale on the current
     # core. Line 12e's blocked sentence, which one of them drew, comes from a base
-    # return without its mortgage-statement answer. The statement questions
+    # return whose list of Forms 1098 is open. The statement questions
     # are covered live by tests/test_box7_reason_polish_live.py (box 7) and
     # tests/test_statement_question_labels_live.py (box 4 withholding labels).
-    mortgage = "tax.us.2025.f1098-scope.no-mortgage-statement"
+    mortgage = "tax.us.2025.f1098.source-closure"
     acts = answers._harness().strip(list(ccr.base_return()), mortgage)
     found.append(("line12e/no-mortgage-answer", answers._run("btq-line12e", acts, withhold=(mortgage,))))
 

@@ -1,8 +1,7 @@
 """Two scope answers the record already proves (derived-answers Track 1, core v74).
 
-Form 1098 and the Form 1116 cap are derived: a recorded statement or the box 7 amount
-settles the answer, so the question is not asked. The box 8 answer and the
-other-dependent answer were held at v74; core v111 proves both from the record
+The Form 1116 cap is derived: the box 7 amount settles the answer, so the question is
+not asked. Recorded Forms 1098 and 1099-INT settle theirs, with no question beside them
 (tests/test_answers_record_proves_live.py). Every case runs through
 ``live_coordinate_run`` on the current core (v1); an answer a case drops is withheld
 from the finish. The v73/v74 comparisons and package history were retired in Stage
@@ -30,8 +29,6 @@ from tests.test_refund_or_amount_owed_track1 import _finish
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ccr.P
-SCOPE = P + "f1098-scope.no-mortgage-statement"
-INT = P + "line2a-scope.no-f1099int-tax-exempt"
 ELECTION = P + "direct-ftc.election"
 EXC = (
     P + "exception1.only-box2a-capital-gains",
@@ -39,7 +36,7 @@ EXC = (
     P + "exception1.no-qof-deferral",
     P + "exception1.no-boxes-2b-2c-2d",
 )
-M1 = "Did you receive a Form 1098"
+C_1098 = "Have you recorded every mortgage interest amount in box 1"
 FTC = "Do you want to claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit"
 EXC_Q = "box 2b, 2c or 2d"
 SOLD_Q = "you had no capital gains or losses in 2025 other than"
@@ -68,18 +65,12 @@ def _return(joint: bool = False) -> list[dict[str, object]]:
 def _acts(kind: str) -> list[dict[str, object]]:
     if kind == "base":
         return _return()
-    if kind == "m1-silent":
-        return miq.drop(_return(), SCOPE)
-    if kind == "m1-proved":
-        return miq.drop(ccr.add_mortgage_itemizer(_return(), 40000.0), SCOPE)
-    if kind == "m1-open":
-        return miq.drop(ccr.add_mortgage_itemizer(_return(), 40000.0), SCOPE, P + "f1098.source-closure")
-    if kind == "m1-agreed":
+    if kind == "m1":
         return ccr.add_mortgage_itemizer(_return(), 40000.0)
-    if kind == "m1-contradict":
-        return _set(ccr.add_mortgage_itemizer(_return(), 40000.0), SCOPE, True)
+    if kind == "m1-open":
+        return miq.drop(ccr.add_mortgage_itemizer(_return(), 40000.0), P + "f1098.source-closure")
     if kind == "m1-joint":
-        return miq.drop(ccr.add_mortgage_itemizer(_return(joint=True), 40000.0), SCOPE)
+        return ccr.add_mortgage_itemizer(_return(joint=True), 40000.0)
     if kind == "ftc-30":
         return miq.drop(ccr.add_foreign_tax_1099div(_return(), [30.0]), ELECTION)
     if kind == "ftc-400":
@@ -94,8 +85,6 @@ def _acts(kind: str) -> list[dict[str, object]]:
         return miq.drop(ccr.add_foreign_tax_1099div(_return(joint=True), [700.0]), ELECTION)
     if kind == "ftc-joint-700-yes":
         return ccr.add_foreign_tax_1099div(_return(joint=True), [700.0])
-    if kind == "l2a-proved":
-        return miq.drop(ccr.add_tax_exempt_interest_1099int(_return(), [125.0]), INT)
     if kind == "exc-silent":
         return miq.drop(_return(), *EXC)
     if kind == "exc-box2a":
@@ -166,46 +155,22 @@ def _rows(run: Run, token: str) -> list[dict[str, Any]]:
     return [row for row in run.dispositions if str(row.get("artifact_id", "")).endswith("rule." + token)]
 
 
-def test_line_12e_reads_the_derived_answer() -> None:
-    rule = core_v1.load_content("rule.form1040-line12e.json")
-    assert SCOPE not in rule["requires"]
-    assert "f1098-scope.mortgage-statement-effective" in json.dumps(rule["when"])
+def test_a_recorded_form_1098_reaches_line_12e() -> None:
+    run = go("m1")
+    assert miq.blocked(run.model) == {}
+    assert _dec(run, LINE12E) == Decimal("40000")
+    assert _dec(run, LINE8A) == Decimal("40000")
 
 
-def test_a_recorded_form_1098_publishes_without_the_question_at_the_agreed_amounts() -> None:
-    proved, agreed = go("m1-proved"), go("m1-agreed")
-    assert _asks(proved, M1) == []
-    assert _dec(proved, LINE12E) == Decimal("40000")
-    assert _dec(proved, LINE8A) == Decimal("40000")
-    assert _money(proved) == _money(agreed)
-
-
-def test_no_recorded_form_1098_still_asks_the_question() -> None:
-    assert "12e" in _asks(go("m1-silent"), M1)
-
-
-def test_an_open_form_1098_family_blocks_without_the_question() -> None:
+def test_an_open_form_1098_family_asks_whether_every_one_is_recorded() -> None:
     run = go("m1-open")
-    assert miq.blocked(run.model)
-    assert _asks(run, M1) == []
+    assert "12e" in _asks(run, C_1098)
     assert _dec(run, LINE12E) is None
-
-
-def test_a_contradicting_form_1098_answer_blocks_line_12e_on_the_contradiction() -> None:
-    # Under layered rules, an explicit "no statement" shortcut beside a recorded
-    # Form 1098 statement blocks LAYER_CONFLICT on mortgage-statement-effective.
-    contradicted = go("m1-contradict")
-    scope_row, = _rows(contradicted, "f1098-scope.mortgage-statement-effective")
-    assert (scope_row["disposition"], scope_row.get("code")) == ("blocked", "LAYER_CONFLICT")
-    row, = _rows(contradicted, "form1040-line12e")
-    assert (row["disposition"], row.get("code")) == ("blocked", "DEPENDENCY_ABSENT")
-    assert _dec(contradicted, LINE12E) is None
-    assert _dec(contradicted, LINE8A) == Decimal("40000")
 
 
 def test_a_joint_return_with_one_form_1098_publishes_line_12e() -> None:
     run = go("m1-joint")
-    assert _asks(run, M1) == []
+    assert miq.blocked(run.model) == {}
     assert _dec(run, LINE12E) == Decimal("40000")
     assert _dec(run, LINE8A) == Decimal("40000")
 

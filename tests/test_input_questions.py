@@ -179,7 +179,7 @@ def rounding_missing() -> list[dict[str, object]]:
 
 
 def scope_answer_missing() -> list[dict[str, object]]:
-    return drop(base(), P + "line2a-scope.no-f1099int-tax-exempt")
+    return drop(base(), P + "schedule1-part1-scope.no-unemployment-repayment")
 
 
 def div_b4_unconfirmed() -> list[dict[str, object]]:

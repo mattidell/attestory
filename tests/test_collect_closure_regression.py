@@ -93,13 +93,6 @@ KNOWN_GAP_ATTACHMENTS_V63 = {
     # Schedule 1 reads the student loan worksheet; its deduction rule is held by the guarded
     # sli-worksheet. Pinned live.
     P + "f1098e.1",
-    # Form 1099-INT box 8: no attachment amount. Schedule 1 itemizes only f1099g.1, f1098e.1
-    # and f1099k; box 8 reaches it through the SLI deduction chain that line 2a and the
-    # worksheet already hold. Confirmed live on v66 (tests/test_closure_live_confirmation.py):
-    # alone, no attachment publishes in either run; beside a Form 1098-E (which requires
-    # Schedule 1), the unanswered box 8 withholds the Schedule 1 attachment whole and never
-    # changes it, and the answered attachment does not itemize box 8.
-    P + "f1099int.b8",
     # Schedule 1 reads line 8r. Counting the listed students whose scholarship is income of the
     # student only decides whether to ask the amount, and one is enough to ask. It adds nothing.
     P + "form8863.student-roster",

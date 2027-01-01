@@ -2,8 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.dividends.12-subtotal",
-      "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved"
+      "tax.us.2025.dividends.12-subtotal"
     ]
   },
   "citations": [
@@ -38,19 +37,12 @@
       "origin": "assertion",
       "role": "input",
       "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
     }
   ],
   "publishes": "tax.us.2025.tax-exempt-interest.line2a-total",
   "requires": [
     "rounding.convention",
     "tax.us.2025.dividends.12-subtotal",
-    "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
     "tax.us.2025.tax-exempt-interest.other-amount"
   ],
   "role": "computation",
@@ -82,28 +74,8 @@
                   "op": "ref"
                 },
                 {
-                  "else": {
-                    "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
-                    "op": "ref"
-                  },
-                  "op": "choose",
-                  "then": 0,
-                  "when": {
-                    "cmp": "eq",
-                    "left": {
-                      "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-                      "op": "ref"
-                    },
-                    "op": "categorical_compare",
-                    "right": {
-                      "fact_type": {
-                        "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
-                        "version": "v1"
-                      },
-                      "op": "category_literal",
-                      "value": "yes"
-                    }
-                  }
+                  "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
+                  "op": "ref"
                 },
                 {
                   "op": "ref",
@@ -142,28 +114,8 @@
                 "op": "ref"
               },
               {
-                "else": {
-                  "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
-                  "op": "ref"
-                },
-                "op": "choose",
-                "then": 0,
-                "when": {
-                  "cmp": "eq",
-                  "left": {
-                    "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-                    "op": "ref"
-                  },
-                  "op": "categorical_compare",
-                  "right": {
-                    "fact_type": {
-                      "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
-                      "version": "v1"
-                    },
-                    "op": "category_literal",
-                    "value": "yes"
-                  }
-                }
+                "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
+                "op": "ref"
               },
               {
                 "op": "ref",
@@ -189,28 +141,8 @@
                 "op": "ref"
               },
               {
-                "else": {
-                  "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
-                  "op": "ref"
-                },
-                "op": "choose",
-                "then": 0,
-                "when": {
-                  "cmp": "eq",
-                  "left": {
-                    "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-                    "op": "ref"
-                  },
-                  "op": "categorical_compare",
-                  "right": {
-                    "fact_type": {
-                      "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
-                      "version": "v1"
-                    },
-                    "op": "category_literal",
-                    "value": "yes"
-                  }
-                }
+                "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
+                "op": "ref"
               },
               {
                 "op": "ref",
@@ -235,43 +167,23 @@
         "source_set": "tax.us.2025.f1099div.12"
       },
       {
-        "else": {
-          "args": [
-            {
-              "op": "require_closed",
-              "source_set": "tax.us.2025.f1099int.b8"
-            },
-            {
-              "condition": true,
-              "members": [
-                {
-                  "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
-                  "op": "ref"
-                }
-              ],
-              "op": "conditional_dependency_set"
-            }
-          ],
-          "op": "all"
-        },
-        "op": "choose",
-        "then": true,
-        "when": {
-          "cmp": "eq",
-          "left": {
-            "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt-resolved",
-            "op": "ref"
+        "args": [
+          {
+            "op": "require_closed",
+            "source_set": "tax.us.2025.f1099int.b8"
           },
-          "op": "categorical_compare",
-          "right": {
-            "fact_type": {
-              "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
+          {
+            "condition": true,
+            "members": [
+              {
+                "name": "tax.us.2025.interest.b8-tax-exempt-subtotal",
+                "op": "ref"
+              }
+            ],
+            "op": "conditional_dependency_set"
           }
-        }
+        ],
+        "op": "all"
       }
     ],
     "op": "all"

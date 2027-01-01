@@ -168,11 +168,9 @@ def _base_acts(
     append_wash_sale_v2_empty_authority(acts)
 
     # Form 1098 (mortgage interest): Path A -- no mortgage statement on
-    # record -- declared via the closed-empty family plus the mandatory
-    # scope flag (mirrors tests.test_f1098_mortgage_interest_line12e_track2
+    # record -- declared via the closed-empty family (mirrors tests.test_f1098_mortgage_interest_line12e_track2
     # ``_path_a_acts``).
     add("bundle-adoption", {"bundle": _load_content("f1098.bundle.json")})
-    add("bundle-adoption", {"bundle": _load_content("f1098-scope.bundle.json")})
     add(
         "horizon-genesis",
         {
@@ -187,16 +185,6 @@ def _base_acts(
             "finding": _attested(
                 "demo.probe.f1098.closure",
                 "tax.us.2025.f1098.source-closure|family-horizon=demo.probe.f1098.h0,tax-year=2025",
-                True,
-            )
-        },
-    )
-    add(
-        "assertion",
-        {
-            "finding": _attested(
-                "demo.probe.f1098.no-mortgage-statement",
-                "tax.us.2025.f1098-scope.no-mortgage-statement|tax-year=2025",
                 True,
             )
         },

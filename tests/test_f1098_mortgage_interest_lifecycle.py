@@ -29,7 +29,6 @@ SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 FAMILY_ID = "tax.us.2025.f1098"
 LINE8A = "tax.us.2025.schedule-a.line8a"
-NO_MORTGAGE_STATEMENT = "tax.us.2025.f1098-scope.no-mortgage-statement"
 
 AUTHORITY = [
     "liable-and-paid",
@@ -109,7 +108,6 @@ class TestF1098Lifecycle(unittest.TestCase):
 
         add("bundle-adoption", {"bundle": core_v1.load_content("f1098.bundle.json")})
         add("bundle-adoption", {"bundle": core_v1.load_content("f1098-circumstances.bundle.json")})
-        add("bundle-adoption", {"bundle": core_v1.load_content("f1098-scope.bundle.json")})
         add("bundle-adoption", {"bundle": core_v1.load_content("core_calculations.bundle.json")})
 
         payers = sorted({t[0] for t in statements})
@@ -218,18 +216,6 @@ class TestF1098Lifecycle(unittest.TestCase):
                         )
                     },
                 )
-
-        if statements:
-            add(
-                "assertion",
-                {
-                    "finding": _attested(
-                        "demo.f1098.has-statement",
-                        f"{NO_MORTGAGE_STATEMENT}|tax-year=2025",
-                        False,
-                    )
-                },
-            )
 
         return acts, horizon
 

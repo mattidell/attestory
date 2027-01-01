@@ -1,7 +1,5 @@
 """Line 2a, gambling, additional-deduction and return-level answers on both runners."""
 
-import copy
-from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -10,12 +8,10 @@ import pytest
 
 from packages.derivation.supersession import AdoptedPackage
 from packages.kernel.act_log import ActLog
-from packages.kernel.findings import FindingModelError
 from packages.tax.answer_supersession import Answer, record_answers_durably
 from packages.tax.loader import tax_registry
 from packages.tax.posture_recording import ORDINARY_DEFAULTS
 from tests import core_v1
-from tests.helpers.field_slice import field_model
 from tests.helpers.rule_slice import RuleSlice, run_slice, slice_from_validation
 from tests.test_form1099int_box8_line2a import (
     USER, _attested, _act, _b8_acts, _finding_fact_id, _renumber, _run as _live_run,
@@ -31,20 +27,14 @@ NODES = {
         "form6251.no-other-adjustments",
     ],
 }
-BOX8 = "line2a-scope.no-f1099int-tax-exempt"
-BOX8_FAMILY = P + "f1099int.b8"
-ALL = [BOX8, *(suffix for group in NODES.values() for suffix in group)]
-INT = P + BOX8
-LINE_2A = P + "form1040.line-2a"
+ALL = [suffix for group in NODES.values() for suffix in group]
 
 
 @cache
 def _slice() -> RuleSlice:
     package = core_v1.package()
     validation = core_v1.validation()
-    keep = {P + "rule." + suffix + "-resolved" for suffix in ALL} | {
-        P + "rule.line2a-scope.f1099int-box8-proof", P + "rule.f1099int.b8-recorded-amount",
-    }
+    keep = {P + "rule." + suffix + "-resolved" for suffix in ALL}
     return slice_from_validation(
         package, validation,
         keep=lambda member: member["id"] in keep
@@ -54,12 +44,11 @@ def _slice() -> RuleSlice:
 
 def _acts(
     *, default: str = "on", overrides: dict[str, str] | None = None,
-    answers: dict[str, str] | None = None, box8: list[float] | None = None,
-    close_box8: bool = True, complete: bool = True,
+    answers: dict[str, str] | None = None, box8: list[float] | None = None, complete: bool = True,
 ) -> list[dict[str, Any]]:
     answered = {P + suffix for suffix in ALL}
     acts: list[dict[str, Any]] = []
-    for act in _b8_acts(box8_values=box8 or [], close_box8=close_box8, box12_values=[]):
+    for act in _b8_acts(box8_values=box8 or [], box12_values=[]):
         fact = _finding_fact_id(act).partition("|")[0]
         if fact in answered:
             continue
@@ -80,13 +69,6 @@ def _acts(
     return _renumber(acts)
 
 
-def _imported() -> RuleSlice:
-    """A record that reached the run without the admission interlock."""
-    registry = copy.copy(_slice().registry)
-    registry.declaration_signal_contradictions = []
-    return replace(_slice(), registry=registry)
-
-
 def _resolve(
     acts: list[dict[str, Any]], slice_: RuleSlice | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -104,9 +86,8 @@ def _resolve(
 
 
 def test_posture_on_assumes_every_unanswered_condition() -> None:
-    published, blocked = _resolve(_acts(close_box8=False))
+    published, blocked = _resolve(_acts())
     assert not blocked
-    assert published[BOX8]["resolution"]["posture"]["scope"] == BOX8_FAMILY
     for scope, suffixes in NODES.items():
         for suffix in suffixes:
             assert published[suffix]["value"] == "yes"
@@ -128,12 +109,6 @@ def test_a_topic_override_reaches_only_its_own_conditions(scope: str) -> None:
     assert sorted(published) == sorted(NODES[scope])
 
 
-def test_ordinary_defaults_alone_do_not_close_the_box8_answer() -> None:
-    published, blocked = _resolve(_acts(complete=False, close_box8=False))
-    assert BOX8 not in published
-    assert blocked[BOX8]["code"] == "DEPENDENCY_ABSENT"
-
-
 @pytest.mark.parametrize("default", ["off", "on"])
 def test_a_shortcut_answer_wins_over_the_default(default: str) -> None:
     published, _ = _resolve(_acts(default=default, answers={suffix: "no" for suffix in ALL}))
@@ -141,44 +116,11 @@ def test_a_shortcut_answer_wins_over_the_default(default: str) -> None:
     assert {published[s]["resolution"]["level"] for s in ALL} == {"shortcut"}
 
 
-@pytest.mark.parametrize("default", ["off", "on"])
-def test_recorded_box8_interest_decides_the_form_1099int_answer(default: str) -> None:
-    published, _ = _resolve(_acts(default=default, box8=[80.0]))
-    node = published["line2a-scope.no-f1099int-tax-exempt"]
-    assert node["value"] == "no"
-    assert node["resolution"]["level"] == "granular"
-    assert "posture" not in node["resolution"]
-
-
-def test_zero_box8_interest_proves_nothing() -> None:
-    published, _ = _resolve(_acts(box8=[0.0]))
-    assert published[BOX8]["resolution"]["level"] == "standing_default"
-    _, blocked = _resolve(_acts(box8=[0.0], complete=False))
-    assert blocked[BOX8]["code"] == "DEPENDENCY_ABSENT"
-
-
-def test_a_yes_answer_against_recorded_box8_interest() -> None:
-    acts = _acts(box8=[80.0], answers={"line2a-scope.no-f1099int-tax-exempt": "yes"})
-    with pytest.raises(FindingModelError, match="declaration/signal contradiction"):
-        _resolve(acts)
-    _, blocked = _resolve(acts, _imported())
-    assert blocked["line2a-scope.no-f1099int-tax-exempt"]["code"] == "LAYER_CONFLICT"
-
-
-def test_box8_interest_reaches_line_2a_on_assumptions() -> None:
-    acts = _acts(box8=[80.0])
-    model = field_model(acts, "demo.run.line2a", LINE_2A, subject_id=USER)
-    [line] = [r["resolved"] for r in model["sections"] if r["field"]["id"] == LINE_2A]
-    assert line["value"] == 80
-    nodes = {n["node"]: n for n in model["assumptionTree"]["nodes"].values() if "node" in n}
-    assert not nodes[INT]["assumed"] and nodes[INT]["value"] == "no"
-
-
 @pytest.mark.live
 def test_the_coordinator_saves_line_2a_computed_on_assumptions() -> None:
-    """Coordinator witness: recorded box 8 reaches line 2a with no line 2a answer."""
+    """Coordinator witness: recorded box 8 reaches line 2a with nothing else said about it."""
     _, presentation = _live_run(_acts(box8=[80.0]), "demo.run.line2a.live")
-    [line] = [s["resolved"] for s in presentation["sections"] if s["field"]["id"] == LINE_2A]
+    [line] = [s["resolved"] for s in presentation["sections"] if s["field"]["id"] == P + "form1040.line-2a"]
     assert line["value"] == 80
 
 

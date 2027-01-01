@@ -275,9 +275,9 @@ class T9UnsupportedNeighborDescribedNotSilent(unittest.TestCase):
         """Positive control: a genuine consumer that is not a family/closure
         ``collect`` at all -- a field-mapping rule that pins a fact type
         directly as an ``input`` (e.g. ``rule.form1040-line12e.json`` pins
-        ``tax.us.2025.f1098-scope.no-mortgage-statement`` this way, and
-        several ``line2a``/``schedule1-line10``/``sli-worksheet`` rules pin
-        their own scope-answer fact types the same way) is still recognized
+        ``demo.form1040.standard_deduction`` this way, and
+        several ``schedule1-line10``/``sli-worksheet`` rules pin their own
+        scope-answer fact types the same way) is still recognized
         as consumption, not just a rule's ``value``/``when`` expression
         operand. This proves the traversal accounts for the genuine
         non-family-collect consumer path, not only the aggregation path box
