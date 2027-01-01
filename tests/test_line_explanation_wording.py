@@ -149,7 +149,7 @@ def _publishing(rule: dict[str, Any]) -> list[dict[str, Any]]:
     return [path for path in paths if _numeric(path.get("value"))]
 
 
-def _closure_blocked(rule: dict[str, Any], rules: dict[str, dict[str, Any]], seen: frozenset[str] = frozenset()) -> bool:
+def _closure_blocked(rule: dict[str, Any], rules: dict[str, list[dict[str, Any]]], seen: frozenset[str] = frozenset()) -> bool:
     """A zero cannot be closure-backed when some leaf is always a real answer.
 
     A categorical or filing-status pin is such a leaf. A pin that is another
@@ -171,8 +171,7 @@ def _closure_blocked(rule: dict[str, Any], rules: dict[str, dict[str, Any]], see
             pin_id = pin.get("id")
             if pin_id not in rules:
                 return True
-            child = rules.get(pin_id)
-            if child is not None and _closure_blocked(child, rules, seen | {rule_id}):
+            if all(_closure_blocked(child, rules, seen | {rule_id}) for child in rules[pin_id]):
                 return True
         return False
 
@@ -181,7 +180,7 @@ def _closure_blocked(rule: dict[str, Any], rules: dict[str, dict[str, Any]], see
     return node_blocked(rule)
 
 
-def _selects(rule: dict[str, Any], code: str, rules: dict[str, dict[str, Any]]) -> bool:
+def _selects(rule: dict[str, Any], code: str, rules: dict[str, list[dict[str, Any]]]) -> bool:
     if code == "guard_inapplicable":
         return _when_false(rule.get("when"))
     if code == "blocked":
@@ -200,8 +199,7 @@ def _selects(rule: dict[str, Any], code: str, rules: dict[str, dict[str, Any]]) 
 def test_selectable_explains_are_not_generic_sentences() -> None:
     index = _index()
     package = core_v1.load_content(core_v1.PACKAGE.name)
-    producers = _producers(package, index)
-    rules = {symbol: found[-1] for symbol, found in producers.items()}
+    rules = _producers(package, index)
     failures: list[str] = []
     for member in package["members"]:
         if member["role"] != "form-field":
@@ -209,7 +207,7 @@ def test_selectable_explains_are_not_generic_sentences() -> None:
         field = index[(member["id"], member["version"])]
         for code in DISPOSITIONS:
             text = field["dispositions"][code]["explain"]
-            if not any(_selects(rule, code, rules) for rule in producers[field["binds_symbol"]]):
+            if not any(_selects(rule, code, rules) for rule in rules[field["binds_symbol"]]):
                 continue
             if _classify(text, 1) == "generic" or JARGON.search(text):
                 failures.append(f"{member['id']} {code}: {text}")

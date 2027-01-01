@@ -12,7 +12,7 @@
         "DEPENDENCY_INVALID",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Line 25b waits for the federal income tax withheld on every Form 1099, SSA-1099 and RRB-1099. That includes the Form 1099-B for each sale, and any Form 1099-B that shows tax withheld and no sale.",
+      "explain": "Line 25b waits for the Forms 1099, SSA-1099 and RRB-1099 on this return, and for the federal income tax withheld on each. That includes any Form 1099-B that shows tax withheld, even with no sale.",
       "render": ""
     },
     "closure_backed_zero": {

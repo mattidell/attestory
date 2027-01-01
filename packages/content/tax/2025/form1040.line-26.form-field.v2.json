@@ -23,7 +23,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Line 26 waits for the estimated tax payments you made for 2025 and any 2024 overpayment you applied to them.",
+      "explain": "Line 26 waits for whether you made estimated tax payments for 2025 or applied a 2024 overpayment to them. It may need your tax, withholding and credits before it can ask.",
       "render": ""
     },
     "guard_inapplicable": {

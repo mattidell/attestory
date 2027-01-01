@@ -11,7 +11,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Schedule 8812, line 4, waits for your list of children, and for what decides whether each one counts.",
+      "explain": "Schedule 8812, line 4, waits for whether you can claim this credit, and for which children count.",
       "render": ""
     },
     "closure_backed_zero": {

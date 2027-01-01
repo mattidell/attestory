@@ -11,7 +11,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Schedule 8812, line 6, waits for your lists of children and relatives, and for what decides whether each one counts.",
+      "explain": "Schedule 8812, line 6, waits for your filing status, for whether you can claim this credit, and for which children and relatives count.",
       "render": ""
     },
     "closure_backed_zero": {
