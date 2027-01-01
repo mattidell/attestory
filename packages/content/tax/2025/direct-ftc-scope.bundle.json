@@ -226,7 +226,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Money taken out of retirement plans and ABLE accounts from 2023 until the 2025 return is due, with any extension, by both spouses on a joint return, leaving out what Form 8880 leaves out, such as rollovers (Form 8880, line 4). $0 means none.",
+      "title": "Money taken out of retirement plans and ABLE accounts from 2023 until the 2025 return is due, with any extension, by both spouses on a joint return for the years they filed together, leaving out what Form 8880 leaves out, such as rollovers (Form 8880, line 4). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -237,7 +237,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "No money was taken out of a retirement plan or ABLE account after 2022. Money taken out lowers this credit."
+        "description": "No money was taken out of a retirement plan or ABLE account after 2022, apart from what is entered for years a couple filed apart. Money taken out lowers this credit."
       }
     },
     {
@@ -256,7 +256,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "How much of the money taken out of retirement plans and ABLE accounts the person who files took out in a year for which the two did not file a joint return (26 USC 25B(d)(2)(D); Form 8880, line 4). $0 means none.",
+      "title": "Money the person who files took out of retirement plans and ABLE accounts from 2023 until the 2025 return is due, in a year for which the two did not file a joint return (26 USC 25B(d)(2)(D); Form 8880, line 4). Not part of the amount for the years they filed together. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -267,7 +267,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You took none of it out in a year you and your spouse filed apart. Check this if you married after 2022, or filed separately for any year since: it can raise the credit."
+        "description": "You took no money out of a retirement plan or ABLE account after 2022 in a year you and your spouse filed apart. Check this if you married after 2022, or filed separately for any year since."
       }
     },
     {
@@ -286,7 +286,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "How much of the money taken out of retirement plans and ABLE accounts the spouse on a joint return took out in a year for which the two did not file a joint return (26 USC 25B(d)(2)(D); Form 8880, line 4). $0 means none.",
+      "title": "Money the spouse on a joint return took out of retirement plans and ABLE accounts from 2023 until the 2025 return is due, in a year for which the two did not file a joint return (26 USC 25B(d)(2)(D); Form 8880, line 4). Not part of the amount for the years they filed together. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -297,7 +297,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "Your spouse took none of it out in a year the two of you filed apart. Check this if you married after 2022, or filed separately for any year since: it can raise the credit."
+        "description": "Your spouse took no money out of a retirement plan or ABLE account after 2022 in a year the two of you filed apart. Check this if you married after 2022, or filed separately for any year since."
       }
     },
     {

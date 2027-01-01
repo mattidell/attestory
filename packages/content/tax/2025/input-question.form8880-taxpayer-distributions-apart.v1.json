@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.form8880-taxpayer-distributions-apart",
-  "question": "Of the total you entered as taken out of retirement plans and ABLE accounts, how much did you take out in a year for which you and your spouse didn't file a joint return, such as before you married? It counts against you but not your spouse. For money taken out in 2026, go by how you will file for 2026. Enter $0 if none. This and your spouse's amount together can't be more than the total.",
+  "question": "How much did you take out of retirement plans and ABLE accounts since January 1, 2023, in a year for which you and your spouse didn't file a joint return, such as before you married? Enter only your own: it lowers only your part of this credit. Leave out the same things as in the question about the years you filed together, such as rollovers. For money taken out in 2026, go by how you will file for 2026. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }

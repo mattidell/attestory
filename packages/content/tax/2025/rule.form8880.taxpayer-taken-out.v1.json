@@ -54,240 +54,61 @@
       "op": "choose",
       "when": {
         "op": "compare",
-        "cmp": "eq",
+        "cmp": "lt",
         "left": {
+          "op": "parameter",
+          "key": {
+            "op": "ref",
+            "name": "filing_status"
+          },
+          "parameter_id": "tax.us.2025.parameter.people-on-return"
+        },
+        "right": 2
+      },
+      "then": {
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
           "op": "ref",
           "name": "tax.us.2025.form8880.distributions"
-        },
-        "right": 0
+        }
       },
-      "then": 0,
       "else": {
         "op": "choose",
         "when": {
-          "op": "compare",
-          "cmp": "lt",
-          "left": {
-            "op": "parameter",
-            "key": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
               "op": "ref",
-              "name": "filing_status"
-            },
-            "parameter_id": "tax.us.2025.parameter.people-on-return"
-          },
-          "right": 2
+              "name": "tax.us.2025.form8880.taxpayer-distributions-apart"
+            }
+          ]
         },
         "then": {
-          "op": "ref",
-          "name": "tax.us.2025.form8880.distributions"
-        },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "all",
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "add",
             "args": [
               {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.taxpayer-plan-pay"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.ira.taxpayer-contributions"
-                  }
-                ]
+                "op": "ref",
+                "name": "tax.us.2025.form8880.distributions"
               },
               {
-                "op": "compare",
-                "cmp": "gte",
-                "left": {
-                  "op": "subtract",
-                  "left": {
-                    "op": "add",
-                    "args": [
-                      {
-                        "op": "round",
-                        "mode": {
-                          "op": "ref",
-                          "name": "rounding.convention"
-                        },
-                        "value": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form8880.taxpayer-plan-pay"
-                        }
-                      },
-                      {
-                        "op": "round",
-                        "mode": {
-                          "op": "ref",
-                          "name": "rounding.convention"
-                        },
-                        "value": {
-                          "op": "ref",
-                          "name": "tax.us.2025.ira.taxpayer-contributions"
-                        }
-                      }
-                    ]
-                  },
-                  "right": {
-                    "op": "round",
-                    "mode": {
-                      "op": "ref",
-                      "name": "rounding.convention"
-                    },
-                    "value": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.distributions"
-                    }
-                  }
-                },
-                "right": 2000
+                "op": "ref",
+                "name": "tax.us.2025.form8880.taxpayer-distributions-apart"
               }
             ]
-          },
-          "then": {
-            "op": "ref",
-            "name": "tax.us.2025.form8880.distributions"
-          },
-          "else": {
-            "op": "choose",
-            "when": {
-              "op": "all",
-              "args": [
-                {
-                  "op": "conditional_dependency_set",
-                  "condition": true,
-                  "members": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form8880.spouse-counted"
-                    }
-                  ]
-                },
-                {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-counted"
-                  },
-                  "right": 1
-                }
-              ]
-            },
-            "then": {
-              "op": "choose",
-              "when": {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.taxpayer-distributions-apart"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-distributions-apart"
-                  }
-                ]
-              },
-              "then": {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "add",
-                    "args": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.form8880.spouse-distributions-apart"
-                      },
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.form8880.taxpayer-distributions-apart"
-                      }
-                    ]
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.distributions"
-                  }
-                },
-                "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.form8880.taxpayer-distributions-apart",
-                    "tax.us.2025.form8880.spouse-distributions-apart"
-                  ]
-                },
-                "else": {
-                  "op": "subtract",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.distributions"
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-distributions-apart"
-                  }
-                }
-              },
-              "else": 0
-            },
-            "else": {
-              "op": "choose",
-              "when": {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-distributions-apart"
-                  }
-                ]
-              },
-              "then": {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-distributions-apart"
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.distributions"
-                  }
-                },
-                "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.form8880.spouse-distributions-apart"
-                  ]
-                },
-                "else": {
-                  "op": "subtract",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.distributions"
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.spouse-distributions-apart"
-                  }
-                }
-              },
-              "else": 0
-            }
           }
-        }
+        },
+        "else": 0
       }
     },
     "else": 0
@@ -302,5 +123,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 8880, line 4, for the person who files: everything taken out, without what the other spouse took out in a year for which the two did not file a joint return (26 USC 25B(d)(2)(D)). That part is read only on a joint return when something was taken out and enough was put in for it to matter: not when pay put into plans and a traditional IRA, less everything taken out, reach the $2,000 limit."
+  "notes": "Form 8880, line 4, for the person who files: everything taken out, by either spouse in a year for which they filed a joint return, and by this person in a year for which they did not (26 USC 25B(d)(2)(D))."
 }

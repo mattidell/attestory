@@ -47,7 +47,7 @@
             "members": [
               {
                 "op": "ref",
-                "name": "tax.us.2025.form8880.taxpayer-taken-out"
+                "name": "tax.us.2025.form8880.distributions"
               }
             ]
           },
@@ -68,8 +68,34 @@
                 },
                 "value": {
                   "op": "ref",
-                  "name": "tax.us.2025.form8880.taxpayer-taken-out"
+                  "name": "tax.us.2025.form8880.distributions"
                 }
+              }
+            },
+            "right": 2000
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.taxpayer-taken-out"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gte",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.taxpayer-plan-pay"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.form8880.taxpayer-taken-out"
               }
             },
             "right": 2000
@@ -99,33 +125,12 @@
         "then": {
           "op": "choose",
           "when": {
-            "op": "all",
-            "args": [
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
               {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.taxpayer-taken-out"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "gte",
-                "left": {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.taxpayer-taken-out"
-                  }
-                },
-                "right": 0
+                "op": "ref",
+                "name": "tax.us.2025.form8880.distributions"
               }
             ]
           },
@@ -133,7 +138,7 @@
             "op": "choose",
             "when": {
               "op": "compare",
-              "cmp": "gte",
+              "cmp": "lt",
               "left": {
                 "op": "subtract",
                 "left": {
@@ -171,40 +176,13 @@
                   },
                   "value": {
                     "op": "ref",
-                    "name": "tax.us.2025.form8880.taxpayer-taken-out"
+                    "name": "tax.us.2025.form8880.distributions"
                   }
                 }
               },
               "right": 2000
             },
             "then": {
-              "op": "add",
-              "args": [
-                {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form8880.taxpayer-plan-pay"
-                  }
-                },
-                {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "ref",
-                    "name": "tax.us.2025.ira.taxpayer-contributions"
-                  }
-                }
-              ]
-            },
-            "else": {
               "op": "choose",
               "when": {
                 "op": "conditional_dependency_set",
@@ -251,6 +229,139 @@
                     }
                   }
                 ]
+              },
+              "else": 0
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form8880.taxpayer-taken-out"
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "gte",
+                  "left": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "round",
+                          "mode": {
+                            "op": "ref",
+                            "name": "rounding.convention"
+                          },
+                          "value": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form8880.taxpayer-plan-pay"
+                          }
+                        },
+                        {
+                          "op": "round",
+                          "mode": {
+                            "op": "ref",
+                            "name": "rounding.convention"
+                          },
+                          "value": {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.taxpayer-contributions"
+                          }
+                        }
+                      ]
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form8880.taxpayer-taken-out"
+                    }
+                  },
+                  "right": 2000
+                },
+                "then": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.taxpayer-plan-pay"
+                      }
+                    },
+                    {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.taxpayer-contributions"
+                      }
+                    }
+                  ]
+                },
+                "else": {
+                  "op": "choose",
+                  "when": {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form8880.taxpayer-contributions"
+                      }
+                    ]
+                  },
+                  "then": {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form8880.taxpayer-plan-pay"
+                        }
+                      },
+                      {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.ira.taxpayer-contributions"
+                            },
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.form8880.taxpayer-contributions"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "else": 0
+                }
               },
               "else": 0
             }

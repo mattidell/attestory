@@ -1749,14 +1749,16 @@ Each item is its own reviewed change, and each gets a logic review.
      law counts it against both only when they also filed together for the year it was received
      (26 USC 25B(d)(2)(D)). Someone who had put in $1,000 got $0 instead of $100 because of a
      withdrawal their spouse made before the marriage. Now:
-     - The total is still one question. Two more ask how much of it each spouse took out in a year
-       they didn't file together. Each amount counts only against the one who took it out.
-     - Each is read only on a joint return, when something was taken out and the other spouse put
-       money in, and not when the other spouse reaches the $2,000 limit either way.
-     - The two can't add up to more than the total.
+     - One question covers the years the two filed together, and counts against both. One for each
+       spouse covers the years they filed apart, and counts only against that spouse.
+     - Each spouse's own is read only on a joint return, and only for a spouse who put money in and
+       isn't ruled out already, such as by being a student.
+     - The first draft asked how much *of the total* each took out apart. Review found that an amount
+       entered without the total was ignored, that the three could disagree, and that one could imply
+       another. Three separate amounts can't do any of that.
      Decided provisionally:
      - Nobody is asked first. The return assumes $0, says so, and tells couples who married after
-       2022 to check it. The assumption can only make the credit smaller.
+       2022 to check it.
      - Money taken out in 2026 goes by how the two will file for 2026, as the law says, though they
        may not know yet.
    - The rest, most-asked first.
@@ -2438,6 +2440,12 @@ Each item is its own reviewed change, and each gets a logic review.
   written for one worksheet, and its words covered the whole return.
   - Reversing each statement is the check, and it has to be run with the answer given, not only assumed. *Planned:*
     a test that every question's "yes" changes or stops a line, or says why it doesn't.
+
+- **Step 6, money a spouse took out.** An independent reviewer compared 24 returns with their own
+  Form 8880, and a second check by the author compared 120. Found and fixed:
+  - Amounts that are part of a total have to be checked against it, in every order they can be
+    entered. Amounts that don't overlap need no check. Where facts can be split so that they don't
+    overlap, they should be.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
