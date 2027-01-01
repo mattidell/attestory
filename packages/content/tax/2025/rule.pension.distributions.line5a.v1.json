@@ -1,0 +1,47 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.pension.distributions.line5a",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.f1099r.pension-gross",
+    "tax.us.2025.pension.distributions.line5b"
+  ],
+  "pins": [],
+  "when": {
+    "op": "compare",
+    "cmp": "gt",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.f1099r.pension-gross"
+    },
+    "right": {
+      "op": "ref",
+      "name": "tax.us.2025.pension.distributions.line5b"
+    }
+  },
+  "value": {
+    "op": "ref",
+    "name": "tax.us.2025.f1099r.pension-gross"
+  },
+  "publishes": "tax.us.2025.pension.distributions.line5a",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.pension-gross",
+      "tax.us.2025.pension.distributions.line5b"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form1040.line-5a",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 1040, line 5a: everything paid, shown only when some of it is not taxed. A fully taxable pension goes on line 5b alone."
+}

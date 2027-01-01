@@ -178,6 +178,7 @@ OTHER_LINE9_INPUTS = (
     "tax.us.2025.capital-gains.line7a-total",
     "tax.us.2025.income.additional-income",
     "tax.us.2025.ira.distributions.line4b",
+    "tax.us.2025.pension.distributions.line5b",
     "tax.us.2025.social-security.line6b",
 )
 

@@ -1,0 +1,47 @@
+{
+  "schema": "form-field.v1",
+  "id": "tax.us.2025.form1040.line-5a",
+  "version": "v1",
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "tax_year": 2025,
+    "jurisdiction": "US-federal"
+  },
+  "line": "5a",
+  "label": "Pensions and annuities",
+  "description": "Form 1040 (2025), line 5a: pensions and annuities.",
+  "binds_symbol": "tax.us.2025.pension.distributions.line5a",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line-5a",
+    "version": "v1"
+  },
+  "dispositions": {
+    "published_value": {
+      "render": "{value}",
+      "explain": "Everything in box 1 of your Forms 1099-R for pensions, annuities and plans at work. Line 5b shows the taxed part. If code G is in box 7, or you rolled some of it over, check the rollover box on line 5c."
+    },
+    "computed_zero": {
+      "render": "0",
+      "explain": "Your Forms 1099-R for pensions, annuities and plans at work add up to zero."
+    },
+    "closure_backed_zero": {
+      "render": "0",
+      "explain": "You have no Form 1099-R for a pension, an annuity or a plan at work."
+    },
+    "blocked": {
+      "render": "",
+      "explain": "Line 5a waits for line 5b.",
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ]
+    },
+    "guard_inapplicable": {
+      "render": "",
+      "explain": "Line 5a is left blank, because everything you were paid is on line 5b, or you were paid nothing."
+    }
+  }
+}

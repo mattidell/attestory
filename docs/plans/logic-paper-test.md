@@ -1722,6 +1722,23 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* a form with more repaid than paid, whose negative box 5 offsets other forms (Publication 915).
      - *Planned:* the box on line 6d for a separate return isn't settled when there are no benefits.
      - *Planned:* Form 1099-G still records an old withholding box that can only be $0.
+   - *Pensions, annuities and plans at work. Built.* There was nowhere to enter a Form 1099-R without the IRA box.
+     The one question about pensions was read only beside social security benefits. Anyone else who answered that
+     they had a taxable pension got a tax without it, and nothing said so. Decided provisionally:
+     - A form is box 1, its taxable amount, the code in box 7 and tax withheld. The taxable amount is box 2a. When
+       the payer left it blank, the question says how to find it: all of box 1 if no already taxed money went in,
+       or else the Simplified Method Worksheet. It is never assumed.
+     - Codes 1, 2, 4, 7 and G are worked out. Code 3, disability, can belong on line 1h, so it stops and asks.
+     - Line 5b adds the taxable amounts. Line 5a shows everything paid only when some of it isn't taxed. Line 5b
+       counts in total income, the social security worksheet, the income that limits the IRA deduction, and the
+       Saver's Credit's check for money taken out.
+     - Code 1 brings the 10% extra tax on the taxed part, like an IRA. Leaving the job in or after the year a
+       person turned 55 is one of the reasons the question names.
+     - One statement covers what the forms can't show about IRAs and plans together, and "yes" stops both lines.
+     - The old question now asks about a pension that came with no Form 1099-R, such as one from abroad. It is
+       still assumed none and stated. "Yes" stops total income on every return.
+     - *Planned:* the Simplified Method Worksheet, code 3, annuities outside a plan (code D with another), Form
+       RRB-1099-R, the box for a rollover on line 5c, and the exclusion for retired public safety officers.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2395,9 +2412,12 @@ Each item is its own reviewed change, and each gets a logic review.
     what the payer couldn't know, or a true "no" gives a wrong tax.
   - Working out one tax takes it off the list of taxes nobody has worked out. What comes off has to be exactly
     what is worked out. Stopping a series of equal payments brings back tax with no withdrawal this year.
-  - *Planned:* a person with only a pension or a Roth Form 1099-R is asked for its withholding, then told to enter
-    an IRA amount or remove the form. Nothing says yet where that form goes.
+  - *Planned:* a Form 1099-R for a Roth IRA. Nothing says yet where it goes.
   - The other forms with boxes that accept one value were Form SSA-1099 and Form 1098-E. *Fixed* above.
+- **Step 6, an answer nothing reads.** A question is a promise that the answer matters. The pension question was
+  written for one worksheet, and its words covered the whole return.
+  - Reversing each statement is the check, and it has to be run with the answer given, not only assumed. *Planned:*
+    a test that every question's "yes" changes or stops a line, or says why it doesn't.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

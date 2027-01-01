@@ -42,7 +42,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Social Security Benefits Worksheet completeness component: No Form 1040 line 5b taxable pensions and annuities are present for the bounded Social Security worksheet claim. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks.",
+      "title": "There is no taxable pension or annuity besides those on recorded Forms 1099-R, such as one from another country (Form 1040, line 5b).",
       "value_schema": {
         "enum": [
           "yes",

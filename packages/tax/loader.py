@@ -208,7 +208,9 @@ STATEMENT_PAYER_INCOME: Mapping[str, frozenset[str]] = {
     "tax.us.2025.f1099int.box9-private-activity-bond-interest": frozenset({"tax.us.2025.f1099int.box8-tax-exempt-interest"}),
     "tax.us.2025.f1099div.box13-private-activity-bond-interest": frozenset({"tax.us.2025.f1099div.box12-exempt-interest-dividends"}),
     "tax.us.2025.f1099int.box6-foreign-tax": frozenset({"tax.us.2025.f1099int.box1-interest"}),
-    "tax.us.2025.f1099r.ira-box4-withholding": frozenset({"tax.us.2025.f1099r.ira-box1-taxable-distribution"}),
+    "tax.us.2025.f1099r.ira-box4-withholding": frozenset({
+        "tax.us.2025.f1099r.ira-box1-taxable-distribution", "tax.us.2025.f1099r.pension-box1",
+    }),
     "tax.us.2025.f1099g.box4-withholding": frozenset({"tax.us.2025.f1099g.box1-unemployment"}),
 }
 

@@ -21,7 +21,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "You have no Form SSA-1099 or RRB-1099, or box 5 adds up to zero.",
+      "explain": "You have no Form SSA-1099 or RRB-1099, or box 5 adds up to zero. A form that does not say whose it is counts as yours.",
       "render": "0"
     },
     "guard_inapplicable": {

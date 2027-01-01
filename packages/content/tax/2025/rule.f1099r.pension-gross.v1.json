@@ -1,0 +1,75 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.pension-gross",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.boxes-on-forms"
+          }
+        ]
+      },
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099r.pension"
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-forms-in-order"
+          }
+        ]
+      }
+    ]
+  },
+  "value": {
+    "op": "round",
+    "mode": {
+      "op": "ref",
+      "name": "rounding.convention"
+    },
+    "value": {
+      "op": "add",
+      "args": [
+        {
+          "op": "collect",
+          "name": "tax.us.2025.f1099r.pension-box1",
+          "source_set": "tax.us.2025.f1099r.pension"
+        }
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.f1099r.pension-gross",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form1040.line-5a",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 1040, line 5a before deciding whether it is shown: box 1 of every Form 1099-R for a pension, an annuity or a plan at work."
+}

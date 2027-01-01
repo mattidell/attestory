@@ -875,6 +875,7 @@ class TestL11MeasuredDisagreements(Track0Base):
             sorted(unfenced),
             [
                 "tax.us.2025.f1099r.ira-box2a-taxable-amount",
+                "tax.us.2025.f1099r.pension-taxable-amount",
                 "tax.us.2025.interest.accrued-interest-migrated.presented-claim",
                 "tax.us.2025.interest.current-year-adjustment.pairing-scoped",
                 "tax.us.2025.ssa1099.box3-benefits-paid",

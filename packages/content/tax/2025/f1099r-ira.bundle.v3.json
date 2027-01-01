@@ -142,7 +142,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The code in box 7 of the same Form 1099-R. \"other\" is any code besides 1, 2, 3, 4, 7 and S, and any two codes together.",
+      "title": "The code in box 7 of a Form 1099-R. \"other\" is any code besides 1, 2, 3, 4, 7, G and S, and any two codes together.",
       "value_schema": {
         "enum": [
           "1",
@@ -150,6 +150,7 @@
           "3",
           "4",
           "7",
+          "G",
           "S",
           "other"
         ]
@@ -283,7 +284,7 @@
         ]
       },
       "version": "v1",
-      "title": "Some of what was taken out of an IRA is not taxed for a reason the form does not show: a rollover, a qualified charitable distribution, a transfer to a health savings account, excess contributions taken back out (26 USC 408(d)(3), (5), (8) and (9)), or a disaster distribution spread over three years (26 USC 72(t)(11))."
+      "title": "Some of what was taken out of an IRA or a plan at work is left out of income for a reason the form does not show: a rollover, a qualified charitable distribution, a transfer to a health savings account, excess contributions taken back out (26 USC 408(d)(3), (5), (8) and (9)), a disaster distribution spread over three years (26 USC 72(t)(11)), or insurance premiums of a retired public safety officer (26 USC 402(l))."
     },
     {
       "id": "tax.us.2025.ira.early-withdrawal-exception",
@@ -309,10 +310,113 @@
       },
       "version": "v1",
       "title": "The extra tax on early withdrawals is not simply 10% (or 25%) of every withdrawal with code 1 or S: an exception covers some of it, it came after age 59 1/2, it was moved to a Roth IRA, or a series of equal payments was changed (26 USC 72(t) and 408A(d)(3)). Never assumed."
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-box1",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Box 1 of a 2025 Form 1099-R with the IRA/SEP/SIMPLE box not checked: everything paid by a pension, an annuity or a plan at work, such as a 401(k). One amount per form.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-taxable-amount",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The taxable amount of the same Form 1099-R: box 2a, or what the person worked out when the payer left it blank (Form 1040 instructions, lines 5a and 5b).",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension.source-closure",
+      "identity_keys": [
+        {
+          "entity_kind": "kernel.family-horizon",
+          "kind": "entity",
+          "name": "family-horizon"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Every 2025 Form 1099-R with the IRA/SEP/SIMPLE box not checked is recorded.",
+      "value_schema": {
+        "type": "boolean"
+      },
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.f1099r.ira.vocabulary",
-  "label": "Form 1099-R IRA-family fully taxable distribution source vocabulary for tax year 2025",
+  "label": "Form 1099-R vocabulary for tax year 2025",
   "schema": "bundle.v1",
   "version": "v3"
 }

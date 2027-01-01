@@ -28,7 +28,7 @@ QUESTIONS = {
     "ss-benefits-scope.no-unsupported-line1-entries":
         "In 2025, did you have tips that aren't in box 1 of a Form W-2 (including any in box 8), Medicaid waiver payments, adoption benefits from an employer, or pay from an employer who should have withheld Social Security tax and didn't?",
     "ss-benefits-scope.no-pension-annuity-line5b":
-        "Do you have taxable pension or annuity income to report on Form 1040, line 5b, for 2025?",
+        "Were you (or your spouse, on a joint return) paid a taxable pension or annuity in 2025 that isn't on a Form 1099-R you entered, such as one from another country?",
     "ss-benefits-scope.no-traditional-ira-deduction":
         "Do you have a traditional IRA contribution deduction to figure with your Social Security benefits because you or your spouse were covered by a retirement plan at work or through self-employment in 2025?",
     "income-exclusions.no-form-2555":

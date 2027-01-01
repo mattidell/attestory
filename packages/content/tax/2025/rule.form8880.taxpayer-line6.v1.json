@@ -429,6 +429,10 @@
                         {
                           "op": "ref",
                           "name": "tax.us.2025.ira.distributions.line4b"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.pension.distributions.line5b"
                         }
                       ]
                     },
@@ -436,8 +440,17 @@
                       "op": "compare",
                       "cmp": "gt",
                       "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.ira.distributions.line4b"
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.distributions.line4b"
+                          },
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.pension.distributions.line5b"
+                          }
+                        ]
                       },
                       "right": 0
                     }

@@ -255,6 +255,9 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
             frozen[f"schedule-d.line-{line}"]["disposition"] = "computed_zero"
         # Three other taxes are worked out.
         frozen["schedule2.line-8"] = {"disposition": "closure_backed_zero", "value": 0, "sentences": []}
+        # No pension was paid.
+        frozen["form1040.line-5a"] = {"disposition": "guard_inapplicable", "value": None, "sentences": []}
+        frozen["form1040.line-5b"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         for line in ("11", "12", "21"):
             frozen[f"schedule2.line-{line}"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         # With nobody listed there is no credit, whatever the tax is.

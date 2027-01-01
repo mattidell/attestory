@@ -2,7 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.ira.money-taken-out"
+      "tax.us.2025.retirement.money-taken-out"
     ]
   },
   "citations": [],
@@ -10,7 +10,7 @@
   "pins": [],
   "publishes": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved",
   "requires": [
-    "tax.us.2025.ira.money-taken-out"
+    "tax.us.2025.retirement.money-taken-out"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -25,7 +25,7 @@
     "cmp": "eq",
     "left": {
       "op": "ref",
-      "name": "tax.us.2025.ira.money-taken-out"
+      "name": "tax.us.2025.retirement.money-taken-out"
     },
     "right": 1
   },
@@ -41,7 +41,7 @@
       "fails": [
         "yes"
       ],
-      "description": "Apart from any money already taxed, nothing you took out of an IRA is left out of your 2025 income, such as by a rollover, a gift straight to a charity, a move to a health savings account, or a disaster distribution spread over three years."
+      "description": "Apart from any money already taxed, nothing you took out of an IRA, a pension or a plan at work is left out of your 2025 income, such as by a rollover, a gift straight to a charity, a move to a health savings account, a disaster distribution spread over three years, or health insurance premiums of a retired public safety officer."
     },
     "combine": "all",
     "children": [],

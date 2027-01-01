@@ -31,6 +31,7 @@ from tests.test_ssa1099_benefits_line6_track2 import (
     BOX5,
     CLOSURE,
     FAMILY,
+    LINE_5B,
     RECIPIENT,
     SCOPE_KEY,
     SCOPE_TOKENS,
@@ -65,13 +66,14 @@ CLOSURE_FINDING = "demo.ssa.closure"
 LINE6A = "tax.us.2025.social-security.line6a"
 RETAINED_FINDING = f"demo.ssa.scope.{NO_RRB_TOKEN}"
 
-# The seven numeric worksheet inputs plus line 6a: the symbols whose published
+# The eight numeric worksheet inputs plus line 6a: the symbols whose published
 # findings a nonempty line-6b result must pin.
 WORKSHEET_DEPENDENCY_SYMBOLS = (
     LINE_1Z,
     "tax.us.2025.interest.line-2b",
     "tax.us.2025.dividends.ordinary-total",
     "tax.us.2025.ira.distributions.line4b",
+    LINE_5B,
     "tax.us.2025.capital-gains.line7a-total",
     "tax.us.2025.income.additional-income",
     "tax.us.2025.tax-exempt-interest.line2a-total",
@@ -414,7 +416,7 @@ class TestObligation4NonemptyProvenance(unittest.TestCase):
             if arg["op"] == "conditional_dependency_set"
         )
         for symbol in _conditional_names({"members": members}):
-            self.assertTrue(symbol == adjustments.TOTAL or symbol.endswith(("-effective", "-resolved")), symbol)
+            self.assertTrue(symbol in (adjustments.TOTAL, LINE_5B) or symbol.endswith(("-effective", "-resolved")), symbol)
             finding_id = published_finding(report, symbol)
             self.assertIsNotNone(finding_id, symbol)
             self.assertIn(cast(str, finding_id), pins, symbol)
@@ -789,7 +791,7 @@ class TestObligation10Mutations(unittest.TestCase):
             self.assertNotEqual(row["disposition"], "published")
 
     def test_conditionalizing_the_numeric_inputs_keeps_the_nonempty_route(self) -> None:
-        """The worksheet publishes even if its seven derived numeric inputs are
+        """The worksheet publishes even if its eight derived numeric inputs are
         only members of its ``conditional_dependency_set``.
 
         Eligibility reads ``requires`` alone, so the mutated worksheet is
@@ -798,13 +800,14 @@ class TestObligation10Mutations(unittest.TestCase):
         were still missing. Both runners now wait for a member that may still
         arrive.
         """
-        numeric = WORKSHEET_DEPENDENCY_SYMBOLS[:7]
+        numeric = WORKSHEET_DEPENDENCY_SYMBOLS[:8]
 
         def apply(rule: dict[str, Any]) -> None:
             rule["requires"] = [r for r in rule["requires"] if r not in numeric]
             for arg in rule["when"]["args"]:
                 if arg["op"] == "conditional_dependency_set":
-                    arg["members"].extend({"op": "ref", "name": n} for n in numeric)
+                    named = {m["name"] for m in arg["members"]}
+                    arg["members"].extend({"op": "ref", "name": n} for n in numeric if n not in named)
 
         subject = self._mutated(apply)
         report, model, refusal = execute(
@@ -995,14 +998,14 @@ class TestUnclosedNonemptyReplacesTheSupersededPrototype(unittest.TestCase):
 class TestIncomeIsReadOnlyWithBenefits(unittest.TestCase):
     """With no benefits line 6b is $0 at once. The seven incomes are read only when there are some."""
 
-    def test_the_seven_incomes_are_conditional(self) -> None:
+    def test_the_eight_incomes_are_conditional(self) -> None:
         rule = _load(WORKSHEET_FILE)
         self.assertEqual(
             set(rule["requires"]),
             {NO_RRB, "tax.us.2025.social-security.line6a", "filing_status", "rounding.convention"},
         )
         members = {m["name"] for m in rule["value"]["else"]["when"]["members"]}
-        self.assertEqual(members, set(WORKSHEET_DEPENDENCY_SYMBOLS[:7]))
+        self.assertEqual(members, set(WORKSHEET_DEPENDENCY_SYMBOLS[:8]))
 
     def test_a_missing_income_answer_matters_only_with_benefits(self) -> None:
         drop_ids = {f"tax.us.2025.line2a-scope.{token}" for token in LINE2A_SCOPE_TOKENS}

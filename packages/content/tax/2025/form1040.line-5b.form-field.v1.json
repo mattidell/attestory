@@ -1,0 +1,47 @@
+{
+  "schema": "form-field.v1",
+  "id": "tax.us.2025.form1040.line-5b",
+  "version": "v1",
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "tax_year": 2025,
+    "jurisdiction": "US-federal"
+  },
+  "line": "5b",
+  "label": "Taxable pensions and annuities",
+  "description": "Form 1040 (2025), line 5b: pensions and annuities, taxable amount.",
+  "binds_symbol": "tax.us.2025.pension.distributions.line5b",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line-5b",
+    "version": "v1"
+  },
+  "dispositions": {
+    "published_value": {
+      "render": "{value}",
+      "explain": "The taxable amounts of your Forms 1099-R for pensions, annuities and plans at work. If you put already taxed money into a pension, the Simplified Method may give less than box 2a (Form 1040 instructions)."
+    },
+    "computed_zero": {
+      "render": "0",
+      "explain": "None of what your pensions, annuities and plans at work paid you is taxed, or you were paid nothing."
+    },
+    "closure_backed_zero": {
+      "render": "0",
+      "explain": "You have no Form 1099-R for a pension, an annuity or a plan at work."
+    },
+    "blocked": {
+      "render": "",
+      "explain": "Line 5b waits for the taxable amount or the code in box 7 of a Form 1099-R, for your confirmation that every form is entered, or for whether you have another pension or some of the money is left out of your income.",
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ]
+    },
+    "guard_inapplicable": {
+      "render": "",
+      "explain": "Line 5b does not apply."
+    }
+  }
+}

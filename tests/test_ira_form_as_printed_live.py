@@ -14,7 +14,7 @@ from tools.generate_stage3_scenarios import Return, _wages
 pytestmark = pytest.mark.live
 
 IRA, EXTRA, TAXES, AGI = "form1040.line-4b", "schedule2.line-8", "schedule2.line-21", "form1040.line-11a"
-NONE_LEFT_OUT = "Apart from any money already taxed, nothing you took out of an IRA is left out of your 2025 income"
+NONE_LEFT_OUT = "Apart from any money already taxed, nothing you took out of an IRA, a pension or a plan at work is left out of your 2025 income"
 Form = tuple[float | None, str | None, int | None]
 
 
@@ -75,7 +75,7 @@ def test_a_form_that_leaves_the_taxed_part_open_asks_about_it(form: Form, asks: 
 
 def test_part_of_a_withdrawal_that_is_not_taxed_holds_the_line() -> None:
     held = _line(_model((5000, "7", None), part="yes"), IRA)
-    assert held["disposition"] == "blocked" and "only the rest on line 4b" in _said(held)
+    assert held["disposition"] == "blocked" and "only the rest on line 4b or 5b" in _said(held)
     assert "spreading over three years" in _said(_line(_model((5000, "7", None), asked=True, basis="no"), IRA))
 
 

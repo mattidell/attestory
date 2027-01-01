@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099r-pension-box1",
+  "question": "A Form 1099-R for a pension, an annuity or a plan at work has another box entered but not box 1. Enter the amount in box 1, or $0 if it is blank. If you entered this form by mistake, or it is for an IRA, remove it.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}
