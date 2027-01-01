@@ -9,6 +9,7 @@
   },
   "role": "computation",
   "requires": [
+    "tax.us.2025.schedule2.line8-early-withdrawal-tax",
     "tax.us.2025.schedule2.line11-additional-medicare-tax",
     "tax.us.2025.schedule2.line12-net-investment-income-tax"
   ],
@@ -17,6 +18,10 @@
   "value": {
     "op": "add",
     "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule2.line8-early-withdrawal-tax"
+      },
       {
         "op": "ref",
         "name": "tax.us.2025.schedule2.line11-additional-medicare-tax"
@@ -31,6 +36,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
+      "tax.us.2025.schedule2.line8-early-withdrawal-tax",
       "tax.us.2025.schedule2.line11-additional-medicare-tax",
       "tax.us.2025.schedule2.line12-net-investment-income-tax"
     ]
@@ -41,5 +47,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 2, line 21: the two other taxes worked out here. Form 1040 line 23 stops when the person says another one applies."
+  "notes": "Schedule 2, line 21: the three other taxes worked out here. Form 1040 line 23 stops when the person says another one applies."
 }

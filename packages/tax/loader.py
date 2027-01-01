@@ -383,17 +383,6 @@ def domain_companion_presence_pairs() -> dict[str, str | list[str]]:
             "tax.us.2025.f1099div.box8-country-companion",
             "tax.us.2025.f1099div.box1a-ordinary",
         ],
-        # Form 1099-R IRA-family route: each collected box-1 member requires
-        # an explicit false box-2b-not-determined witness on the same logical
-        # statement. The combined IRA/SEP/SIMPLE checkbox and code-7 values
-        # are restricted below; box-1/box-2a equality is installed separately
-        # as an admission invariant.
-        "tax.us.2025.f1099r.ira-box1-taxable-distribution": [
-            "tax.us.2025.f1099r.ira-box2a-taxable-amount",
-            "tax.us.2025.f1099r.ira-sep-simple-checkbox",
-            "tax.us.2025.f1099r.distribution-code",
-            "tax.us.2025.f1099r.box2b-not-determined",
-        ],
         # Form SSA-1099 ordinary benefits route: each box-5 member requires
         # same-statement box-3, box-4, box-6, recipient, statement-kind, and
         # lump-sum-election companions. Box 3/4/5 equality is enforced in
@@ -427,9 +416,6 @@ def domain_companion_value_domains() -> dict[str, frozenset[object]]:
     return {
         "tax.us.2025.f1099g.box4-federal-withholding-authority": frozenset({None, 0, 0.0}),
         "tax.us.2025.f1098e.box2-checked-authority": frozenset({None, False}),
-        "tax.us.2025.f1099r.box2b-not-determined": frozenset({False}),
-        "tax.us.2025.f1099r.ira-sep-simple-checkbox": frozenset({True}),
-        "tax.us.2025.f1099r.distribution-code": frozenset({"7"}),
         "tax.us.2025.ssa1099.box6-withholding": frozenset({None, 0, 0.0}),
         "tax.us.2025.ssa1099.statement-kind": frozenset({"ssa-1099"}),
         "tax.us.2025.ssa1099.lump-sum-election": frozenset({False}),
@@ -497,12 +483,8 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
 
 
 def domain_companion_equality_pairs() -> dict[str, str]:
-    """Same-statement numeric equality witnesses for bounded tax families."""
-    return {
-        "tax.us.2025.f1099r.ira-box1-taxable-distribution": (
-            "tax.us.2025.f1099r.ira-box2a-taxable-amount"
-        ),
-    }
+    """Same-statement numeric equality witnesses. No tax family needs one now."""
+    return {}
 
 
 def install_domain_companion_equalities(registry: SchemaRegistry) -> SchemaRegistry:

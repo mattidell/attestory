@@ -1,0 +1,169 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.ira-form-in-order",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "tax.us.2025.f1099r.ira-box2a-recorded"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "1"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "2"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "3"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "4"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "7"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "S"
+          }
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.ira-box2a-recorded"
+        },
+        "right": 0
+      },
+      "then": 1,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.ira-box2a-taxable-amount"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.ira-box2a-taxable-amount"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+              }
+            }
+          ]
+        },
+        "then": 1,
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.f1099r.ira-box2a-taxable-amount"
+          ]
+        }
+      }
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.f1099r.distribution-code"
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.f1099r.ira-form-in-order",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+      "tax.us.2025.f1099r.ira-box2a-recorded"
+    ]
+  },
+  "citations": [],
+  "notes": "1 for a Form 1099-R whose whole box 1 is taxed unless the person says otherwise: code 1, 2, 3, 4, 7 or S, and a box 2a that repeats box 1 or is not recorded (2025 Instructions for Forms 1099-R and 5498)."
+}

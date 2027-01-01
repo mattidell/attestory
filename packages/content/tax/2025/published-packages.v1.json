@@ -116,8 +116,18 @@
       "version": "v1"
     },
     {
+      "checksum": "aa4e98ae8e65558b058dd4be2c8383102d91f50e6a7594cae088a8cc4eae7189",
+      "id": "tax.us.2025.answer-explanation.ira-early-withdrawal-exception-yes",
+      "version": "v1"
+    },
+    {
       "checksum": "92f18aa90e4ae820737452af853c10c908b1f1273920c967b267f37ba2cb58b1",
       "id": "tax.us.2025.answer-explanation.ira-undeducted-money-outside-withdrawals-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "551b882094fd61c26a7bdaf47c1e383fd3f31818aa8e7990bc42976e56d7e706",
+      "id": "tax.us.2025.answer-explanation.ira-withdrawal-not-all-taxed-yes",
       "version": "v1"
     },
     {
@@ -416,11 +426,6 @@
       "version": "v1"
     },
     {
-      "checksum": "b6a58e7f6b9460b0b1dfcc290d32d6a172a807cc8f190984d7b03fbe063d2cce",
-      "id": "tax.us.2025.citation-name.f1099r.box2b-not-determined",
-      "version": "v1"
-    },
-    {
       "checksum": "a1ac00f07a8fc72658d738c78796f285e35716657ee75674c07654ce2c0cb15a",
       "id": "tax.us.2025.citation-name.f1099r.distribution-code",
       "version": "v1"
@@ -433,11 +438,6 @@
     {
       "checksum": "ad1cbdea681c10c48dbc48cc4a83ef13a315618ea479d6242e174d66f48dcec1",
       "id": "tax.us.2025.citation-name.f1099r.ira-box2a-taxable-amount",
-      "version": "v1"
-    },
-    {
-      "checksum": "9b080e34d5645f955312d2d310b5810b0f2c1794adf832f299da3a57d71a6d4b",
-      "id": "tax.us.2025.citation-name.f1099r.ira-sep-simple-checkbox",
       "version": "v1"
     },
     {
@@ -653,11 +653,6 @@
     {
       "checksum": "859c297777a5825d942a6c08272ce3f01f1d07a7513c569a5de4c84db931f919",
       "id": "tax.us.2025.citation.f1099r.box2a",
-      "version": "v1"
-    },
-    {
-      "checksum": "b85713e88a19b9a60b4072eeb886814934b9e1613e10720540eb32790790c77e",
-      "id": "tax.us.2025.citation.f1099r.box2b",
       "version": "v1"
     },
     {
@@ -1206,6 +1201,11 @@
       "version": "v1"
     },
     {
+      "checksum": "39b7a69704d61f49f422a14e79706aa624bfa05d0fadfadd5433305124619c63",
+      "id": "tax.us.2025.citation.schedule2.line-8",
+      "version": "v1"
+    },
+    {
       "checksum": "d86570a6238f032774809d5aea2fdd5e04f0792df9b2070912ec9a4da3b331c8",
       "id": "tax.us.2025.citation.schedule3.line1",
       "version": "v1"
@@ -1476,7 +1476,7 @@
       "version": "v2"
     },
     {
-      "checksum": "3534b9777ae5421248e716b8bac119c1cd202c3d6dfb77e6a360d28c09d663c3",
+      "checksum": "68b7422689734ba61d8762a7114177e87f9ed69df08a25e660e2e9d1f400d0e3",
       "id": "tax.us.2025.closure-mapping.f1099r-ira-fully-taxable",
       "version": "v3"
     },
@@ -2036,12 +2036,12 @@
       "version": "v1"
     },
     {
-      "checksum": "559e6acf2ed06e1fb2be0ad238ed4544c1047b193c43d1db96bfd3ca00e2411b",
+      "checksum": "5f11a64cb3c7f4da872262b537608a7b5839fce9c8e92722165cacac8db7475a",
       "id": "tax.us.2025.f1099r.ira-fully-taxable",
       "version": "v2"
     },
     {
-      "checksum": "af94904a83afa06b6b3b4474427ee4237f41a53aa10a9472998047a5f0ada104",
+      "checksum": "93692464296dd52294b8fd2ff6311786316fa17e9ddb01ccaa105d30cf62ef04",
       "id": "tax.us.2025.f1099r.ira.vocabulary",
       "version": "v3"
     },
@@ -2516,7 +2516,7 @@
       "version": "v2"
     },
     {
-      "checksum": "b6b9a1c957e0458d93a2712033a1c9e0ddb195166e0347308349db48b9047cf7",
+      "checksum": "56942063f84e03ab94d436a08c6189133ac88389f6eaf4e7b8448847970a219b",
       "id": "tax.us.2025.form1040.line-4b",
       "version": "v3"
     },
@@ -3076,8 +3076,18 @@
       "version": "v1"
     },
     {
+      "checksum": "93109e2c2ec1adf48a40a94880f5709f5e9043064d59b2d176197f2718d5735e",
+      "id": "tax.us.2025.input-question.f1099r-distribution-code",
+      "version": "v1"
+    },
+    {
       "checksum": "08db7ccc0504300e570747c22d91eb372a2412cfce9714165bd80fb857b09a0a",
       "id": "tax.us.2025.input-question.f1099r-ira-box1",
+      "version": "v1"
+    },
+    {
+      "checksum": "533a68cbcb96ea83d05bdb2b4f2196a9132f1bf13ad5441e183b18f50024bb54",
+      "id": "tax.us.2025.input-question.f1099r-ira-box2a",
       "version": "v1"
     },
     {
@@ -3306,6 +3316,11 @@
       "version": "v1"
     },
     {
+      "checksum": "c9543432325fe49991aeb9f05198eb1e9dc8402930e297c845ff38114b638671",
+      "id": "tax.us.2025.input-question.ira-early-withdrawal-exception",
+      "version": "v1"
+    },
+    {
       "checksum": "3d4e7e2a0638c523dce10080483835d856a5c8c1a2604de9716b6004e3b4c21b",
       "id": "tax.us.2025.input-question.ira-other-pay",
       "version": "v1"
@@ -3333,6 +3348,11 @@
     {
       "checksum": "c1e5466e8c8097acda78f80e408c3cc962fe9c0f054f21e5e99471c9999af42a",
       "id": "tax.us.2025.input-question.ira-undeducted-money-outside-withdrawals",
+      "version": "v1"
+    },
+    {
+      "checksum": "5e68c329a943f05f025327fec887ed8ea0b20cedb3ca9fba906ba5111f5d48d9",
+      "id": "tax.us.2025.input-question.ira-withdrawal-not-all-taxed",
       "version": "v1"
     },
     {
@@ -3636,7 +3656,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1ff963f80f892d03f00361df16c097b1115dff96e6116ec17b9f4a94b5236be4",
+      "checksum": "fc7b013a895fece126befc67cd741ef76b35f0f835474bba9908d81e88982670",
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
       "version": "v1"
     },
@@ -4016,6 +4036,11 @@
       "version": "v1"
     },
     {
+      "checksum": "8074caa38371c661a46b7853a2343e6c618f238e751da9ee8c73c0dffcff7eb2",
+      "id": "tax.us.2025.parameter.early-withdrawal-rates-2025",
+      "version": "v1"
+    },
+    {
       "checksum": "7c40337569eeaa3b4ad9f661ad478dd5554c66d623412c24d8e69938077e2a22",
       "id": "tax.us.2025.parameter.educator-expense-limit-2025",
       "version": "v1"
@@ -4366,7 +4391,7 @@
       "version": "v1"
     },
     {
-      "checksum": "60c12c515a2fc06f29d21a0b7bb5cb9fa06d6ae887d6769c19e61311eddf4aa2",
+      "checksum": "21b2f5214aef011b15acfa7ea8a3433f8dbfbc77f122f5d645a5530cce970fe3",
       "id": "tax.us.2025.refund-or-amount-owed-questions.vocabulary",
       "version": "v1"
     },
@@ -6346,13 +6371,38 @@
       "version": "v2"
     },
     {
-      "checksum": "ebbb860b03b34c1eedb837e7e5d83a72a5db4b25f439e96525936410a4ee15b6",
+      "checksum": "44870b9e627e8fa8969441ab8a5cb9f286cf59209a577863ffd1b40d8d52cc2a",
       "id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal",
       "version": "v4"
     },
     {
-      "checksum": "d7a464a43ef542c4447467e1f95cc9ea7c98c7c7afde27356cb2023b348695cf",
+      "checksum": "58f88b2efe33aaf92b53be7a74fc536af39efda18572c9840a60fad563ae6f8e",
       "id": "tax.us.2025.rule.f1099r.boxes-on-forms",
+      "version": "v1"
+    },
+    {
+      "checksum": "d2731d863e7050df17af49858d1ab8a0978c5bbd747dc5e16385870bb6db06f3",
+      "id": "tax.us.2025.rule.f1099r.ira-box2a-recorded",
+      "version": "v1"
+    },
+    {
+      "checksum": "5a7ff81bcf1199f4cd66250f28a00a8ddea200d219f96b226f0c7f7092504728",
+      "id": "tax.us.2025.rule.f1099r.ira-early-amount",
+      "version": "v1"
+    },
+    {
+      "checksum": "117f1933ae109df64e1063fca4b74c50ef6f0be8f705eab8165f70a65b64f256",
+      "id": "tax.us.2025.rule.f1099r.ira-early-simple-amount",
+      "version": "v1"
+    },
+    {
+      "checksum": "affeef003175205ff1825da3814f83f3b924e615b25e4d13e1661e3ce229e5d1",
+      "id": "tax.us.2025.rule.f1099r.ira-form-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "8dcb31b4ddecc7d3b59dab1e02c3d5bac1f282f9363d7510eca41800ea0e84e2",
+      "id": "tax.us.2025.rule.f1099r.ira-forms-in-order",
       "version": "v1"
     },
     {
@@ -6626,7 +6676,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a77b500d693932e7d64d288799751dbd78bcb137b83062db5d8bf82be073b4df",
+      "checksum": "15875ecb017a8b67b0300976e7270fcc5b43256ea7911141b638f30599e0c224",
       "id": "tax.us.2025.rule.form1040-line23",
       "version": "v1"
     },
@@ -7611,7 +7661,7 @@
       "version": "v1"
     },
     {
-      "checksum": "794b74391dc0441046c72360b8ebb7e93bb0384d554106830979ce2d5bd38964",
+      "checksum": "3c5c153409bd5d24080fc1ceeb0b074f3ce2fc1ff675b439882914042a8b0197",
       "id": "tax.us.2025.rule.ira.already-taxed-money-resolved",
       "version": "v1"
     },
@@ -7623,6 +7673,16 @@
     {
       "checksum": "3883b0e377e57cab953383892e8e43e56c6fefe374115910b7ede166868373ef",
       "id": "tax.us.2025.rule.ira.contributions",
+      "version": "v1"
+    },
+    {
+      "checksum": "d8eeafd0b459b2c4e0d0c42df1bfb0d1f7d43a5179208e9ca0f9233b03ec3f80",
+      "id": "tax.us.2025.rule.ira.early-simple-withdrawals",
+      "version": "v1"
+    },
+    {
+      "checksum": "81f33e1632281e47d85d92b85e2f92ce093e5e87ced6faaf6112379a559da6f9",
+      "id": "tax.us.2025.rule.ira.early-withdrawals",
       "version": "v1"
     },
     {
@@ -7713,6 +7773,11 @@
     {
       "checksum": "1f6864881ae92d05cbea453ce2103a95ed885a4629722ad3337d3884b5879a38",
       "id": "tax.us.2025.rule.ira.taxpayer-said-put-in",
+      "version": "v1"
+    },
+    {
+      "checksum": "a7cb3ea595e525eb60c6000b4ad83940fa2cafdb62a180737042a94cba0ebb30",
+      "id": "tax.us.2025.rule.ira.withdrawal-not-all-taxed-resolved",
       "version": "v1"
     },
     {
@@ -8701,13 +8766,18 @@
       "version": "v1"
     },
     {
-      "checksum": "c57834a6bd34d7c43c85efde49d349e2f3a4233a764b115d65b0e2b54cb54124",
+      "checksum": "d1c7448461695ee88fd02182004d450f2695968c87c0f7b297e6a85557f8b946",
       "id": "tax.us.2025.rule.schedule2-line21",
       "version": "v1"
     },
     {
-      "checksum": "ccf7ae68966ab6c08b3ed5a3fa69def6e903ff538ae3eec0542c5f0a48533c53",
+      "checksum": "58ab1492db74406f669992e0e79f16af4f7e071af43e464f489e8f70f850c313",
       "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "f79ef65bc8c524e479ceaa2d4fceb0750d389c20b7ca0207aced29bfd361a21a",
+      "id": "tax.us.2025.rule.schedule2.line8-early-withdrawal-tax",
       "version": "v1"
     },
     {
@@ -9666,8 +9736,13 @@
       "version": "v1"
     },
     {
-      "checksum": "3082b7470839ee7126e639eed8c596ab05ecbe2fc21e2e222581000cb4a5b43f",
+      "checksum": "ee961ae996aca39e7d63d41d7f9d20c2261d4e34df53b45ccd628a356c645ec1",
       "id": "tax.us.2025.schedule2.line-21",
+      "version": "v1"
+    },
+    {
+      "checksum": "2c38ecd1186afaa4a3c8d22e064bb41d41e210d03a9951deddfd8649a127decb",
+      "id": "tax.us.2025.schedule2.line-8",
       "version": "v1"
     },
     {
@@ -9923,7 +9998,7 @@
   ],
   "packages": [
     {
-      "checksum": "edbcc07422fbffc2d0c66ad092d4e3d14301c2e78a170b057d34f3bb1463a240",
+      "checksum": "40101e17ef6e810d9b02a21ad4f0d1ded24e07cad238bcd2c744aadce5101d36",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

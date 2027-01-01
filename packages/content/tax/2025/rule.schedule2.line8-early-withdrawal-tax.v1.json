@@ -1,0 +1,181 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule2.line8-early-withdrawal-tax",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ira.early-withdrawals",
+    "tax.us.2025.ira.early-simple-withdrawals",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.boxes-on-forms"
+          }
+        ]
+      },
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.ira-forms-in-order"
+          }
+        ]
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.ira.early-withdrawals"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.ira.early-simple-withdrawals"
+          }
+        ]
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.ira.distributions.line4b"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.early-withdrawal-exception"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.early-withdrawal-exception"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.ira.early-withdrawal-exception",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "add",
+            "args": [
+              {
+                "op": "multiply",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.early-withdrawals"
+                },
+                "right": {
+                  "op": "parameter",
+                  "key": "ira",
+                  "parameter_id": "tax.us.2025.parameter.early-withdrawal-rates-2025"
+                }
+              },
+              {
+                "op": "multiply",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.early-simple-withdrawals"
+                },
+                "right": {
+                  "op": "parameter",
+                  "key": "simple_first_two_years",
+                  "parameter_id": "tax.us.2025.parameter.early-withdrawal-rates-2025"
+                }
+              }
+            ]
+          }
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ira.early-withdrawal-exception"
+          ]
+        }
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.ira.distributions.line4b"
+        ]
+      }
+    }
+  },
+  "publishes": "tax.us.2025.schedule2.line8-early-withdrawal-tax",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ira.early-withdrawals",
+      "tax.us.2025.ira.early-simple-withdrawals",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule2.line-8",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 2, line 8: 10% of what was taken out of an IRA before age 59 1/2, and 25% when it was a SIMPLE IRA in its first two years (26 USC 72(t); Form 5329, line 4). It asks whether anything changes that, such as an exception. It is rounded once. The taxed amount is on Form 1040, line 4b, so it waits for that line."
+}

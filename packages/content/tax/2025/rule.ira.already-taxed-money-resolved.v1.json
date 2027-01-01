@@ -41,7 +41,7 @@
       "fails": [
         "yes"
       ],
-      "description": "None of the money in the IRAs you took money out of was already taxed, so all of it is taxed."
+      "description": "None of the money in the traditional, SEP and SIMPLE IRAs of anyone who took money out was already taxed."
     },
     "combine": "all",
     "children": [],

@@ -74,9 +74,7 @@ def _model(wages: int, answers: dict[str, Any], *, status: str = "single", born:
         r.member("odc.relative-roster", "odc.dependent.other-dependent-box", keys, relative)
     if ira is not None:
         keys = {"payer": r.entity("ira", "ira-payer", "Demo IRA"), "statement": r.entity("1099r", "1099r-statement", "Demo 1099-R")}
-        for fact, value in (("ira-box2a-taxable-amount", ira), ("ira-sep-simple-checkbox", True),
-                            ("distribution-code", "7"), ("box2b-not-determined", False)):
-            r.answer("f1099r." + fact, value, keys)
+        r.answer("f1099r.distribution-code", "7", keys)
         r.member("f1099r.ira-fully-taxable", "f1099r.ira-box1-taxable-distribution", keys, ira)
     for fact, value in answers.items():
         r.answer(fact, value)

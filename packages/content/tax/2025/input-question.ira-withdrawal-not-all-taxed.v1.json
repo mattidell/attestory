@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ira.withdrawal-not-all-taxed",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ira-withdrawal-not-all-taxed",
+  "question": "Is any of the money taken out of a traditional, SEP or SIMPLE IRA in 2025 left out of your income for 2025? It is if you rolled it over into one, or into a plan at work, usually within 60 days; if the IRA sent it straight to a charity after age 70½, or to a health savings account; if it was money you had put in above the limit; or if it was a disaster distribution you are spreading over three years. Don't count money moved to a Roth IRA, which is income. Money you had already paid tax on is a separate question.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

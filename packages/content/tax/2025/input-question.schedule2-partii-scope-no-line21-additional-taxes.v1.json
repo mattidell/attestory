@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
-  "question": "Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.",
+  "question": "Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement plan at work or a Roth IRA early, tax for stopping or changing a series of equal payments from an IRA or a plan before you were allowed to, or tax for a household employee? Do not count the extra tax on a 2025 withdrawal with code 1 or S in box 7 of a Form 1099-R for an IRA, Additional Medicare Tax on wages or net investment income tax.",
   "schema": "input-question.v1",
   "version": "v1"
 }

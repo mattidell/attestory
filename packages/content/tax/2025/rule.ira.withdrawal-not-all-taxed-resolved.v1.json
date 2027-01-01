@@ -1,0 +1,58 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ira.money-taken-out"
+    ]
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.ira.withdrawal-not-all-taxed-resolved",
+  "pins": [],
+  "publishes": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved",
+  "requires": [
+    "tax.us.2025.ira.money-taken-out"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.ira.money-taken-out"
+    },
+    "right": 1
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.ira.withdrawal-not-all-taxed",
+        "version": "v1"
+      },
+      "qualifies": [
+        "no"
+      ],
+      "fails": [
+        "yes"
+      ],
+      "description": "Apart from any money already taxed, nothing you took out of an IRA is left out of your 2025 income, such as by a rollover, a gift straight to a charity, a move to a health savings account, or a disaster distribution spread over three years."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "about-you",
+      "value": "no"
+    }
+  }
+}

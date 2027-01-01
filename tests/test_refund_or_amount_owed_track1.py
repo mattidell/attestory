@@ -453,9 +453,7 @@ class WithholdingLines(unittest.TestCase):
         add("entity-introduced", {"entity": {"schema": "entity.v1", "id": stmt, "kind": "tax.us.1099r-statement", "label": "Synthetic 1099-R"}})
         suffix = f"payer={payer},statement={stmt},tax-year=2025"
         add("assertion", {"finding": _attested("demo.roaot1.ira.box2a", f"tax.us.2025.f1099r.ira-box2a-taxable-amount|{suffix}", 500.0)})
-        add("assertion", {"finding": _attested("demo.roaot1.ira.checkbox", f"tax.us.2025.f1099r.ira-sep-simple-checkbox|{suffix}", True)})
         add("assertion", {"finding": _attested("demo.roaot1.ira.code", f"tax.us.2025.f1099r.distribution-code|{suffix}", "7")})
-        add("assertion", {"finding": _attested("demo.roaot1.ira.box2b", f"tax.us.2025.f1099r.box2b-not-determined|{suffix}", False)})
         add("assertion", {"finding": _attested("demo.roaot1.ira.box1", f"tax.us.2025.f1099r.ira-box1-taxable-distribution|{suffix}", 500.0)})
         add("assertion", {"finding": _attested("demo.roaot1.ira.box4", f"tax.us.2025.f1099r.ira-box4-withholding|{suffix}", 60.0)})
         _close_empty(acts, family="tax.us.2025.f1099r.box4", version="v1", closure_fact="tax.us.2025.f1099r.box4.source-closure", horizon="demo.roaot1.irab4r.h0")

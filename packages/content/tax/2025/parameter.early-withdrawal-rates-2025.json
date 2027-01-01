@@ -1,0 +1,15 @@
+{
+  "schema": "parameter-declaration.v1",
+  "id": "tax.us.2025.parameter.early-withdrawal-rates-2025",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax",
+    "effective_from": "2025-01-01"
+  },
+  "values": {
+    "ira": "0.10",
+    "simple_first_two_years": "0.25"
+  }
+}

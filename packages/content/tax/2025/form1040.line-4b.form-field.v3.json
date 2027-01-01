@@ -10,7 +10,7 @@
   },
   "line": "4b",
   "label": "Taxable IRA distributions",
-  "description": "Fully taxable 2025 traditional, SEP, and SIMPLE IRA distributions from Form 1099-R box 1 and box 2a equality. Form 1040 line 4a is intentionally blank for this bounded class.",
+  "description": "Form 1040 (2025), line 4b: IRA distributions, taxable amount.",
   "binds_symbol": "tax.us.2025.ira.distributions.line4b",
   "citation": {
     "id": "tax.us.2025.citation.form1040.line-4b",
@@ -19,19 +19,19 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "Your taxable IRA distributions are the total of box 1 on Forms 1099-R for traditional, SEP, and SIMPLE IRAs that are fully taxable."
+      "explain": "The total of box 1 on your Forms 1099-R for traditional, SEP and SIMPLE IRAs. All of it is income unless you say otherwise."
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Your fully taxable IRA distributions total zero because none are recorded or their total rounds to zero, and those records are complete."
+      "explain": "Box 1 of your Forms 1099-R for traditional, SEP and SIMPLE IRAs adds up to zero."
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "You have no fully taxable withdrawal from a traditional, SEP or SIMPLE IRA."
+      "explain": "You took nothing out of a traditional, SEP or SIMPLE IRA."
     },
     "blocked": {
       "render": "",
-      "explain": "Line 4b has no value yet. It is waiting for box 1 of a Form 1099-R, for your confirmation that every form is entered, or for whether money in your IRAs was already taxed.",
+      "explain": "Line 4b has no value yet. It is waiting for box 1 or box 7 of a Form 1099-R, for your confirmation that every form is entered, or for whether some of the money you took out isn't taxed.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID",
@@ -41,7 +41,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "the bounded fully taxable IRA class does not apply"
+      "explain": "Line 4b does not apply."
     }
   }
 }
