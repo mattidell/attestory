@@ -1,0 +1,140 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.pension.distributions.line5b",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.f1099r.pension-gross",
+    "tax.us.2025.pension.taxed-total",
+    "rounding.convention"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved"
+            }
+          ]
+        },
+        {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b",
+              "version": "v1"
+            },
+            "value": "yes"
+          }
+        }
+      ]
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-gross"
+        },
+        "right": 0
+      },
+      "then": 0,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.ira.withdrawal-not-all-taxed",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "round",
+          "mode": {
+            "op": "ref",
+            "name": "rounding.convention"
+          },
+          "value": {
+            "op": "ref",
+            "name": "tax.us.2025.pension.taxed-total"
+          }
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ira.withdrawal-not-all-taxed"
+          ]
+        }
+      }
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b"
+      ]
+    }
+  },
+  "publishes": "tax.us.2025.pension.distributions.line5b",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.pension-gross",
+      "tax.us.2025.pension.taxed-total",
+      "rounding.convention"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form1040.line-5b",
+      "version": "v1"
+    }
+  ],
+  "notes": "Form 1040, line 5b: the taxable amount of every Form 1099-R for a pension, an annuity or a plan at work. It stops when the person has another pension this return does not work out, or says some of the money is left out of income for a reason the forms do not show."
+}

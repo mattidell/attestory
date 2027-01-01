@@ -25,7 +25,7 @@ DIV = ({"payer": "dividend-payer", "statement": "1099div-statement"}, ("f1099div
 UNEMPLOYMENT = ({"payer": "unemployment-payer", "statement": "1099g-statement"}, ("f1099g.1", "f1099g.box1-unemployment"),
                 "schedule1.line-7", "A Form 1099-G has another box")
 IRA = ({"payer": "ira-payer", "statement": "1099r-statement"},
-       ("f1099r.ira-fully-taxable", "f1099r.ira-box1-taxable-distribution"), "form1040.line-4b", "A Form 1099-R for an IRA, SEP or SIMPLE has another box")
+       ("f1099r.ira-fully-taxable", "f1099r.ira-box1-taxable-distribution"), "form1040.line-4b", "A Form 1099-R has another box")
 BENEFITS = ({"statement": "ssa1099-statement"}, ("ssa1099.benefits", "ssa1099.box5-net-benefits"), "form1040.line-6b",
             "Enter the net benefits in box 5")
 # What the record already asks for beside an amount on the same form.

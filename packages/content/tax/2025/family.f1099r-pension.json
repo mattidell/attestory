@@ -1,0 +1,16 @@
+{
+  "schema": "source-family.v1",
+  "id": "tax.us.2025.f1099r.pension",
+  "version": "v1",
+  "title": "Forms 1099-R with the IRA/SEP/SIMPLE box not checked, tax year 2025",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "closure_claim": "Every 2025 Form 1099-R with the IRA/SEP/SIMPLE box not checked is recorded with its box 1. This says nothing about a pension that came with no Form 1099-R.",
+  "member_predicate": {
+    "fact_type": "tax.us.2025.f1099r.pension-box1"
+  },
+  "authorizes_subtotal": "tax.us.2025.f1099r.pension-gross"
+}

@@ -34,7 +34,7 @@ FORMS = {
     TAX + "f1099div.box4-withholding": (
         "f1099div", ("box1a-ordinary", "box2a-capital-gain-distribution", "box12-exempt-interest-dividends"),
     ),
-    TAX + "f1099r.ira-box4-withholding": ("f1099r", ("ira-box1-taxable-distribution",)),
+    TAX + "f1099r.ira-box4-withholding": ("f1099r", ("ira-box1-taxable-distribution", "pension-box1")),
     TAX + "f1099g.box4-withholding": ("f1099g", ("box1-unemployment",)),
     SSA: ("ssa1099", ("box5-net-benefits",)),
 }

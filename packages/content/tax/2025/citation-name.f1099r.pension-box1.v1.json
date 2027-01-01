@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1099r.pension-box1",
+  "name": "Gross amount in box 1 of a pension Form 1099-R",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

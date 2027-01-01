@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099r-pension-box1",
+  "question": "Enter box 1 of this Form 1099-R for a pension, an annuity or a plan at work once, or $0 if it is blank. It has another box entered but not box 1, or it is also entered as a form for an IRA. If you entered this form by mistake, or the IRA/SEP/SIMPLE box is checked, remove it here.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

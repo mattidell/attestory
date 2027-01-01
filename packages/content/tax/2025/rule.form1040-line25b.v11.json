@@ -339,7 +339,8 @@
                   },
                   {
                     "income": [
-                      "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+                      "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+                      "tax.us.2025.f1099r.pension-box1"
                     ],
                     "key": "statement",
                     "op": "require_paired",

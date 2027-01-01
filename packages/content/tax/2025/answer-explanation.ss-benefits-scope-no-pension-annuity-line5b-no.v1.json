@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.ss-benefits-scope-no-pension-annuity-line5b-no",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b",
+    "version": "v1"
+  },
+  "value": "no",
+  "explanation": "You said you were paid a taxable pension or annuity that isn't on a Form 1099-R you entered. If that is wrong, change your answer. If it has a Form 1099-R, enter it. This return doesn't work out any other, so total income and the lines that use it stay open."
+}

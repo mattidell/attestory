@@ -29,12 +29,12 @@
       "fails": [
         "no"
       ],
-      "description": "You have no taxable pension or annuity income on Form 1040 line 5b."
+      "description": "You have no taxable pension or annuity besides those on the Forms 1099-R you entered."
     },
     "combine": "all",
     "children": [],
     "left_with_person": [
-      "Taxable pensions and annuities usually come on Form 1099-R, which this return does not yet collect as a family."
+      "A pension from another country may come with no Form 1099-R."
     ],
     "standing_default": {
       "posture": {

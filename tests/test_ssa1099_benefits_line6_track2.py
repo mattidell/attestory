@@ -47,6 +47,7 @@ LINE2A = "tax.us.2025.tax-exempt-interest.line2a-total"
 
 # Total pay, which waits for the answer about pay this return does not work out.
 LINE_1Z = "tax.us.2025.income.line1z-total-wages"
+LINE_5B = "tax.us.2025.pension.distributions.line5b"
 SCOPE_TOKENS = (
     "no-unsupported-line1-entries",
     "no-pension-annuity-line5b",
@@ -83,7 +84,7 @@ _SCOPE_ANSWER: dict[str, str] = {
 # resolved symbols, and Schedule 1 answers through the total of the adjustments.
 _SCOPE_PIN: dict[str, str] = {
     "no-unsupported-line1-entries": LINE_1Z,
-    "no-pension-annuity-line5b": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
+    "no-pension-annuity-line5b": LINE_5B,
     "no-form-2555": "tax.us.2025.income-exclusions.no-form-2555-effective",
     "no-form-4563": "tax.us.2025.income-exclusions.no-form-4563-effective",
     "no-form-8815": "tax.us.2025.ss-benefits-scope.no-form-8815-resolved",
@@ -1825,7 +1826,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                         "no-form-2555", "no-form-4563",
                         "no-puerto-rico-or-samoa-income",
                     }
-                    or _scope_pin(token) in {adjustments.TOTAL, LINE_1Z}
+                    or _scope_pin(token) in {adjustments.TOTAL, LINE_1Z, LINE_5B}
                     else "guard_inapplicable"
                 )
                 self.assertEqual(_disposition(model, "line-6b"), expected, token)

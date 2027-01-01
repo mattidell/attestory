@@ -139,7 +139,7 @@ def _mappings() -> list[dict[str, Any]]:
 class EveryMappingInTheCurrentCoreAsksItsQuestion(unittest.TestCase):
     def test_every_closure_mapping_has_a_question(self) -> None:
         mappings = _mappings()
-        self.assertEqual(len(mappings), 57)
+        self.assertEqual(len(mappings), 58)
         for mapping in mappings:
             with self.subTest(mapping["id"]):
                 self.assertEqual(mapping["schema"], "source-closure-mapping.v1")

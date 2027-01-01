@@ -126,7 +126,7 @@
       "version": "v1"
     },
     {
-      "checksum": "551b882094fd61c26a7bdaf47c1e383fd3f31818aa8e7990bc42976e56d7e706",
+      "checksum": "e2a3ccae410ed4ab56767c20eada5ee6a13bf9c593e3b0894777472ed2f21040",
       "id": "tax.us.2025.answer-explanation.ira-withdrawal-not-all-taxed-yes",
       "version": "v1"
     },
@@ -213,6 +213,11 @@
     {
       "checksum": "24e61ecf5fb13ad55de89a651bc6f2914418bef58772fc3b329e366feac1fa1a",
       "id": "tax.us.2025.answer-explanation.schedule3-scope-no-other-part1-credits-no",
+      "version": "v1"
+    },
+    {
+      "checksum": "a839d44fe8501c4202c4a15a266d1c0b730e5c33df35bd7d2376a82660ec5896",
+      "id": "tax.us.2025.answer-explanation.ss-benefits-scope-no-pension-annuity-line5b-no",
       "version": "v1"
     },
     {
@@ -436,6 +441,16 @@
       "version": "v1"
     },
     {
+      "checksum": "7d002a7a713bdb2d7700a5552b74a04f5a3b681b185cc7728301e6bad52e29b8",
+      "id": "tax.us.2025.citation-name.f1099r.pension-box1",
+      "version": "v1"
+    },
+    {
+      "checksum": "d9dc48679ec1e98d7d63f657d2851415e786635b862c090cf56050a7bbafef5c",
+      "id": "tax.us.2025.citation-name.f1099r.pension-taxable-amount",
+      "version": "v1"
+    },
+    {
       "checksum": "9f0add1d49bbb0844b6f3ed1f1b0a1de84b3521050695b7799090e7c3b257398",
       "id": "tax.us.2025.citation-name.income-exclusions.no-excluded-puerto-rico-income",
       "version": "v1"
@@ -536,7 +551,7 @@
       "version": "v1"
     },
     {
-      "checksum": "18f0e4cd12fc02862d33c16964d694534579023fef5fcab589373a12aa6d1549",
+      "checksum": "f677a8fe73e385727684c5b5e2ffe00c129d1c41098c925165c90905810ccc95",
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-pension-annuity-line5b",
       "version": "v1"
     },
@@ -833,6 +848,16 @@
     {
       "checksum": "1c42aa7822e433cb95dfd03dfa2a022108399d2b129f16628f58cb7477f1db94",
       "id": "tax.us.2025.citation.form1040.line-4b",
+      "version": "v1"
+    },
+    {
+      "checksum": "9911e5bbb3407bdee21947506c3d3e5d64526ac5a8163570c69d5977e2470207",
+      "id": "tax.us.2025.citation.form1040.line-5a",
+      "version": "v1"
+    },
+    {
+      "checksum": "4faa73911b972af0997a5f1502b5ebe430778ecd2da6f1165c6f6b100404f82e",
+      "id": "tax.us.2025.citation.form1040.line-5b",
       "version": "v1"
     },
     {
@@ -1466,6 +1491,11 @@
       "version": "v3"
     },
     {
+      "checksum": "ce0d62559404073c1c087f4ba32f2cdc73089289a52ec04f868307c4ecd5b912",
+      "id": "tax.us.2025.closure-mapping.f1099r-pension",
+      "version": "v1"
+    },
+    {
       "checksum": "f7629ae6b8bc9a0fba20330ab6e32d7e70abfbf3bb6bc98a3e2e0940655e09aa",
       "id": "tax.us.2025.closure-mapping.f8949.no1099b",
       "version": "v2"
@@ -2026,9 +2056,14 @@
       "version": "v2"
     },
     {
-      "checksum": "93692464296dd52294b8fd2ff6311786316fa17e9ddb01ccaa105d30cf62ef04",
+      "checksum": "4bc34606b5b017768c722f48adf258fe2bacb1953e7ea3dece71a24f11ef5928",
       "id": "tax.us.2025.f1099r.ira.vocabulary",
       "version": "v3"
+    },
+    {
+      "checksum": "764791028a9674f88921b4de9a68e6c89f76111b773f378ffe3d2bace69c39af",
+      "id": "tax.us.2025.f1099r.pension",
+      "version": "v1"
     },
     {
       "checksum": "868111bade25e2357a78245659841a514b9919c407ebd5352c9dbce3dc3d0669",
@@ -2506,7 +2541,17 @@
       "version": "v3"
     },
     {
-      "checksum": "31ecfab62d61e55f697a051f0968734947817f817c091ba2658c4984efe394fb",
+      "checksum": "39d4a371c9844b4cdab278fd749452b5f58caeee6b9e26b3bfd124cbbf972102",
+      "id": "tax.us.2025.form1040.line-5a",
+      "version": "v1"
+    },
+    {
+      "checksum": "496053d6e58f9c1fcea035c1323c1653d1b091f2d0c5236dab2d0cc85df54ed9",
+      "id": "tax.us.2025.form1040.line-5b",
+      "version": "v1"
+    },
+    {
+      "checksum": "13d30a5061e2848aaed002f543ac5965414c0d68c90840560c59d726ccd3abe1",
       "id": "tax.us.2025.form1040.line-6a",
       "version": "v3"
     },
@@ -3061,18 +3106,28 @@
       "version": "v1"
     },
     {
-      "checksum": "93109e2c2ec1adf48a40a94880f5709f5e9043064d59b2d176197f2718d5735e",
+      "checksum": "c53e6f9bf987ba3db98f176019b72430a0b72efeb609f6da763ff4144404d40d",
       "id": "tax.us.2025.input-question.f1099r-distribution-code",
       "version": "v1"
     },
     {
-      "checksum": "08db7ccc0504300e570747c22d91eb372a2412cfce9714165bd80fb857b09a0a",
+      "checksum": "10a4a26d70c13b08c12aa3d79608fe0c7ea89c0abe48874603f4e216b35784f2",
       "id": "tax.us.2025.input-question.f1099r-ira-box1",
       "version": "v1"
     },
     {
       "checksum": "533a68cbcb96ea83d05bdb2b4f2196a9132f1bf13ad5441e183b18f50024bb54",
       "id": "tax.us.2025.input-question.f1099r-ira-box2a",
+      "version": "v1"
+    },
+    {
+      "checksum": "de886c95b7cc700430d163663ab837299740a1784749f6120d767c32c0eae6dd",
+      "id": "tax.us.2025.input-question.f1099r-pension-box1",
+      "version": "v1"
+    },
+    {
+      "checksum": "35ba037fc21e95f1ade8e0f9ceb14ed24829869b1b70ba88a729d3755bb431a0",
+      "id": "tax.us.2025.input-question.f1099r-pension-taxable-amount",
       "version": "v1"
     },
     {
@@ -3301,7 +3356,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c9543432325fe49991aeb9f05198eb1e9dc8402930e297c845ff38114b638671",
+      "checksum": "95e831aec6353540fb69b842af6abfccb7cd17ab60dd4d7efb4d63d2444cd569",
       "id": "tax.us.2025.input-question.ira-early-withdrawal-exception",
       "version": "v1"
     },
@@ -3336,7 +3391,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5e68c329a943f05f025327fec887ed8ea0b20cedb3ca9fba906ba5111f5d48d9",
+      "checksum": "c44a6a38640c9c7b3ad855b24b8b5bb8627ff9d70b5f1d62495391ee74c977d1",
       "id": "tax.us.2025.input-question.ira-withdrawal-not-all-taxed",
       "version": "v1"
     },
@@ -3641,7 +3696,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fc7b013a895fece126befc67cd741ef76b35f0f835474bba9908d81e88982670",
+      "checksum": "1a6d57ddfe4b34e9e28fe824d6888e8d64b0d1cabcf844a09eea83d45f0f402c",
       "id": "tax.us.2025.input-question.schedule2-partii-scope-no-line21-additional-taxes",
       "version": "v1"
     },
@@ -3736,7 +3791,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8c1acffc8427dccb1e06646d1bce74312252cb5fa6710720341ebeacab815232",
+      "checksum": "4a855ee956051e61022c2981b95b03f12c1109880704c3a3fc89015ddadd75a8",
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-pension-annuity-line5b",
       "version": "v1"
     },
@@ -4376,7 +4431,7 @@
       "version": "v1"
     },
     {
-      "checksum": "21b2f5214aef011b15acfa7ea8a3433f8dbfbc77f122f5d645a5530cce970fe3",
+      "checksum": "fad2303954374f05614d6c8c51b8b1d9ad7081ab1d52c01e94f0021ef2573961",
       "id": "tax.us.2025.refund-or-amount-owed-questions.vocabulary",
       "version": "v1"
     },
@@ -6361,7 +6416,7 @@
       "version": "v4"
     },
     {
-      "checksum": "58f88b2efe33aaf92b53be7a74fc536af39efda18572c9840a60fad563ae6f8e",
+      "checksum": "40269a3f9e679e34ce48fb7f9da561e1cfda9022919ba1349b0e7d85ae2df484",
       "id": "tax.us.2025.rule.f1099r.boxes-on-forms",
       "version": "v1"
     },
@@ -6388,6 +6443,51 @@
     {
       "checksum": "8dcb31b4ddecc7d3b59dab1e02c3d5bac1f282f9363d7510eca41800ea0e84e2",
       "id": "tax.us.2025.rule.f1099r.ira-forms-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "043bdd0fbff8d93e7f6a53fe796556904e48fcb4b39f9e78e1d8d5ce07365d77",
+      "id": "tax.us.2025.rule.f1099r.pension-also-ira",
+      "version": "v1"
+    },
+    {
+      "checksum": "e968909a631cf565e9abb333c404dbf3520310cc195a0b6b817844abea748657",
+      "id": "tax.us.2025.rule.f1099r.pension-early-amount",
+      "version": "v1"
+    },
+    {
+      "checksum": "6830d0943a6b5dd1e39fe03a17193e18e69b78c864d09f2898a3d7ac9bc787cd",
+      "id": "tax.us.2025.rule.f1099r.pension-form-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "cdf0cd14494f8b28287c30a3c1696db0b558fc050a9d860e8eab11b308042f8b",
+      "id": "tax.us.2025.rule.f1099r.pension-forms-in-order",
+      "version": "v1"
+    },
+    {
+      "checksum": "fc1fcf36e98e7d783a5f75b724e564797c51f64a540f6dfb83641d81a5a3aee1",
+      "id": "tax.us.2025.rule.f1099r.pension-gross",
+      "version": "v1"
+    },
+    {
+      "checksum": "9363a87c1e4dc2a287afbf70275d073b094ea13e2a10391d6765fdcbb7f9dd0f",
+      "id": "tax.us.2025.rule.f1099r.pension-on-line-5a",
+      "version": "v1"
+    },
+    {
+      "checksum": "54b136e6f2c801dbad2cbf272d9d17d9034d8970bf5ffdbe740a44cdc2cc33ba",
+      "id": "tax.us.2025.rule.f1099r.pension-paid-out",
+      "version": "v1"
+    },
+    {
+      "checksum": "e28ae649a32d01b205037c991ca1585befe2465f25b05561aae2d146a924997b",
+      "id": "tax.us.2025.rule.f1099r.pension-taxable-recorded",
+      "version": "v1"
+    },
+    {
+      "checksum": "815bf5a961f22218ce7fd380d54239c89afb9d9fd1ab74aec568cca1f363044a",
+      "id": "tax.us.2025.rule.f1099r.pension-taxed",
       "version": "v1"
     },
     {
@@ -6676,7 +6776,7 @@
       "version": "v3"
     },
     {
-      "checksum": "d3facea0b990ccdaa370eba38ea6c6050c70c4865f83bea3858fae667778ad97",
+      "checksum": "552acb2b5152822712b7653c6c3324d16f4b55dc0844d6abc52c12e7c51e6d78",
       "id": "tax.us.2025.rule.form1040-line25b",
       "version": "v11"
     },
@@ -6806,7 +6906,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b89aa91f887517f17ef904a6db0c83e5636f2d35064d9bd89004c0dfa637a241",
+      "checksum": "800af0ae0fe2e3be447364f6839a532993c3712880661954d62c5e579c29b2ee",
       "id": "tax.us.2025.rule.form1040-line9",
       "version": "v8"
     },
@@ -7406,7 +7506,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b6e53b3c518c16720251962ebfa9dfbd725a3f44078da8d39cd0eb77ab0a982e",
+      "checksum": "858b93ba65c5ad7c466a19eff2931e30b3f8caa413b6bc56ecb997af78b6a7d7",
       "id": "tax.us.2025.rule.form8880.spouse-line6",
       "version": "v1"
     },
@@ -7446,7 +7546,7 @@
       "version": "v1"
     },
     {
-      "checksum": "219cc7e6d91b3ef7ab00cb1b059bcb424a9ae36485ee6bb2c81a421e34bf640a",
+      "checksum": "e5bdc68d8f4d5f6d5d3495949d14add1cf5d25d864cf4728ae7e583387cf168b",
       "id": "tax.us.2025.rule.form8880.taxpayer-line6",
       "version": "v1"
     },
@@ -7651,7 +7751,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7d8781198f97cc319bd6b0f3b571d46625104dff72d72eb4233d28f0ec41e3b1",
+      "checksum": "07ba3536173229ecca837a0f9478c41eafdcd6dd7ca977bd2588f53f075a497e",
       "id": "tax.us.2025.rule.ira.benefits-before-deduction",
       "version": "v1"
     },
@@ -7671,7 +7771,7 @@
       "version": "v1"
     },
     {
-      "checksum": "58b8975c543917baa7ea87487fb9fb78422572a7702cda47869fa792aab4d5e7",
+      "checksum": "205e01d00dcefd4cf80243cae08af88189b8b157b51a981afe68c1ab15030dd9",
       "id": "tax.us.2025.rule.ira.modified-income",
       "version": "v1"
     },
@@ -7761,7 +7861,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a7cb3ea595e525eb60c6000b4ad83940fa2cafdb62a180737042a94cba0ebb30",
+      "checksum": "2ca8967dfa55eccabbb6587477e8047aa28e9a9cf2caf64d6cd480685ffe21be",
       "id": "tax.us.2025.rule.ira.withdrawal-not-all-taxed-resolved",
       "version": "v1"
     },
@@ -8031,6 +8131,36 @@
       "version": "v1"
     },
     {
+      "checksum": "57ea52ae6fa93a50f7859e592c50193663d1f3980c0fd292cb5b9964e42405ea",
+      "id": "tax.us.2025.rule.pension.distributions.line5a",
+      "version": "v1"
+    },
+    {
+      "checksum": "2aa5cbaba64e6aefbdfc832bc8c5d6923e32e42eeea705fc2ca2175aeb8c83fd",
+      "id": "tax.us.2025.rule.pension.distributions.line5b",
+      "version": "v1"
+    },
+    {
+      "checksum": "578738d13a0fe18f2bff9d96be5841fb9f67f0d59b8dd9a481c8fbe802c33f84",
+      "id": "tax.us.2025.rule.pension.early-withdrawals",
+      "version": "v1"
+    },
+    {
+      "checksum": "c97fb008d97100631aa17c8ebae645aa9b163446f1e65a9c0cbfa6ed74219228",
+      "id": "tax.us.2025.rule.pension.paid-out-total",
+      "version": "v1"
+    },
+    {
+      "checksum": "0627fa1ddcce07c9166abb0c957a3f3a6bb5901592ebf1713ed2f7cfae921298",
+      "id": "tax.us.2025.rule.pension.shown-on-line-5a",
+      "version": "v1"
+    },
+    {
+      "checksum": "c99290e74f0c1c2704d6b7f31772435376a185d1cb4b3a317e873f431e6c2f86",
+      "id": "tax.us.2025.rule.pension.taxed-total",
+      "version": "v1"
+    },
+    {
       "checksum": "977185cd45ba3b2b428e32a287dfba43f09098a12174aa800f3ca83530881369",
       "id": "tax.us.2025.rule.qdcg-worksheet.line-10",
       "version": "v1"
@@ -8159,6 +8289,11 @@
       "checksum": "beb05110cb62409754a99095cd91df88c3f1cbd57996022a9917b066ec2ead8a",
       "id": "tax.us.2025.rule.report-effective-support-coverage",
       "version": "v2"
+    },
+    {
+      "checksum": "06bd1ae64ef467ae0b15429ba0e15518cc1343ddb1fa4cecc42f5234e4d2a9c9",
+      "id": "tax.us.2025.rule.retirement.money-taken-out",
+      "version": "v1"
     },
     {
       "checksum": "1cea957ce5052b24c5486a7fcf9a137daf0f18a223c6f3cec617f792228e1ede",
@@ -8756,12 +8891,12 @@
       "version": "v1"
     },
     {
-      "checksum": "58ab1492db74406f669992e0e79f16af4f7e071af43e464f489e8f70f850c313",
+      "checksum": "b8cb3cff8cdbe372ce25f5f94da836f7e418c39da7cbd62e3f70bb92d2da04d7",
       "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-resolved",
       "version": "v1"
     },
     {
-      "checksum": "f79ef65bc8c524e479ceaa2d4fceb0750d389c20b7ca0207aced29bfd361a21a",
+      "checksum": "ff65cc20b8b9dbb84d7c2a072f274579ddd97306b7c19ca2a32141b1f206e4c2",
       "id": "tax.us.2025.rule.schedule2.line8-early-withdrawal-tax",
       "version": "v1"
     },
@@ -9161,7 +9296,7 @@
       "version": "v1"
     },
     {
-      "checksum": "832ef7a9e27f2439bf553f5ec12348375c0b9596705a2ec57bf485b00c628747",
+      "checksum": "9c37ad459bd7e8dce2818971e3fbc5a3617cb01f75ca67692c3152c2c1b4cb74",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-pension-annuity-line5b-resolved",
       "version": "v1"
     },
@@ -9176,7 +9311,7 @@
       "version": "v1"
     },
     {
-      "checksum": "136498fe2004dc9fddaff47f86babb6e67ee3d33a480e4c7292553d03a7a9cc1",
+      "checksum": "6622ee014bff9c026b3145255c3a6bae37cb886a402dd700e7fc808a734c665a",
       "id": "tax.us.2025.rule.ss-benefits-worksheet",
       "version": "v5"
     },
@@ -9731,12 +9866,12 @@
       "version": "v1"
     },
     {
-      "checksum": "ee961ae996aca39e7d63d41d7f9d20c2261d4e34df53b45ccd628a356c645ec1",
+      "checksum": "d8a30fbf00b28c3f6083bbe41001d815e36f3cb6f7beee74384a8bfc3cd3f96f",
       "id": "tax.us.2025.schedule2.line-21",
       "version": "v1"
     },
     {
-      "checksum": "2c38ecd1186afaa4a3c8d22e064bb41d41e210d03a9951deddfd8649a127decb",
+      "checksum": "16fea08defe333042430a3fdd4e4e854f5c51bf5ccb2a78d14a234e434912559",
       "id": "tax.us.2025.schedule2.line-8",
       "version": "v1"
     },
@@ -9856,7 +9991,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ebf1c5c6eb41bd504bf58b8bbd587f81d6fd41f72fd50db217d489c01e811955",
+      "checksum": "9b946deb2d357f244237f784dc86c14909d3c4d5fa7bdbc9485474281d8d5107",
       "id": "tax.us.2025.ss-benefits-scope.vocabulary",
       "version": "v1"
     },
@@ -9871,7 +10006,7 @@
       "version": "v2"
     },
     {
-      "checksum": "a4cd67642f95aff4c5d3200b758b22b0206f63d336a275e8d7b445b7d20dea7c",
+      "checksum": "dff295c175fa89cab8ad3dfa64d37164280716194a2c850dca810933dbdf09a3",
       "id": "tax.us.2025.ssa1099.box6.vocabulary",
       "version": "v1"
     },
@@ -9976,7 +10111,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f1d50fd24379f5b1d7476907a75819a7ce3eaacf1ce0ca82c9a2e9876c00a54f",
+      "checksum": "36c23875dcf53803a9f3b766df228d38fd90f8fe624bbfe2c599210e3a2aa3be",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -9993,7 +10128,7 @@
   ],
   "packages": [
     {
-      "checksum": "7eabfa01cccf7ae8007d8086988c5f99b73221b66687b36a2142a0f502b5ba3b",
+      "checksum": "8e25da8934bddb00c96d106b55123202f322e628f12d32b88868a37164911def",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

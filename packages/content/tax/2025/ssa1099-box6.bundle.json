@@ -32,7 +32,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "No federal income tax was withheld on a Form SSA-1099 or Form RRB-1099 where that box was left blank."
+        "description": "No federal income tax was withheld on a Form SSA-1099 where box 6 was left blank, or on a Form RRB-1099 where box 10 was."
       }
     },
     {

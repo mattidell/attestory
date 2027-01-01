@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.pension-taxable-amount",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099r-pension-taxable-amount",
+  "question": "How much of box 1 of this Form 1099-R is taxable? It is box 2a. If box 2a is blank, it is all of box 1 unless already taxed money went into the plan that hasn't all come back yet. Count what the worker put in, even if you are their survivor; box 5 may show it. In that case only part is taxable. Most people work it out with the Simplified Method Worksheet in the Form 1040 instructions, lines 5a and 5b, which also say who must use the General Rule (Publication 939) instead. It can't be more than box 1.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

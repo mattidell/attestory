@@ -11,6 +11,7 @@
   "requires": [
     "tax.us.2025.ira.early-withdrawals",
     "tax.us.2025.ira.early-simple-withdrawals",
+    "tax.us.2025.pension.early-withdrawals",
     "rounding.convention"
   ],
   "pins": [],
@@ -40,6 +41,20 @@
             "name": "tax.us.2025.f1099r.ira-forms-in-order"
           }
         ]
+      },
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099r.pension"
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-forms-in-order"
+          }
+        ]
       }
     ]
   },
@@ -58,6 +73,10 @@
           {
             "op": "ref",
             "name": "tax.us.2025.ira.early-simple-withdrawals"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.pension.early-withdrawals"
           }
         ]
       },
@@ -73,6 +92,10 @@
           {
             "op": "ref",
             "name": "tax.us.2025.ira.distributions.line4b"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.pension.distributions.line5b"
           }
         ]
       },
@@ -121,8 +144,17 @@
               {
                 "op": "multiply",
                 "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.ira.early-withdrawals"
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.early-withdrawals"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.pension.early-withdrawals"
+                    }
+                  ]
                 },
                 "right": {
                   "op": "parameter",
@@ -157,7 +189,8 @@
         "op": "block",
         "code": "DEPENDENCY_ABSENT",
         "missing": [
-          "tax.us.2025.ira.distributions.line4b"
+          "tax.us.2025.ira.distributions.line4b",
+          "tax.us.2025.pension.distributions.line5b"
         ]
       }
     }
@@ -168,6 +201,7 @@
     "missing": [
       "tax.us.2025.ira.early-withdrawals",
       "tax.us.2025.ira.early-simple-withdrawals",
+      "tax.us.2025.pension.early-withdrawals",
       "rounding.convention"
     ]
   },
@@ -177,5 +211,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Schedule 2, line 8: 10% of what was taken out of an IRA before age 59 1/2, and 25% when it was a SIMPLE IRA in its first two years (26 USC 72(t); Form 5329, line 4). It asks whether anything changes that, such as an exception. It is rounded once. The taxed amount is on Form 1040, line 4b, so it waits for that line."
+  "notes": "Schedule 2, line 8: 10% of the taxed money taken out of an IRA or a plan at work before age 59 1/2, and 25% when it was a SIMPLE IRA in its first two years (26 USC 72(t); Form 5329, line 4). It asks whether anything changes that, such as an exception. It is rounded once. The taxed amounts are on Form 1040, lines 4b and 5b, so it waits for those lines."
 }
