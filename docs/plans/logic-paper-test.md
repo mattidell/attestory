@@ -1866,9 +1866,15 @@ Each item is its own reviewed change, and each gets a logic review.
      - The two agreeing shows that they agree, not that they are right.
      - The separate earned income credit matches the amounts in the table in Publication 596, and the income where
        each column ends.
-     - *Planned:* a surviving spouse, someone another person can claim, a couple who lived apart, foreign tax,
-       gambling, other income, energy credits, retirement money that lowers the saver's credit, and deductions
-       against investment income aren't in it yet.
+     - *Wider. Built.* The comparison now has surviving spouses, a filer someone else claims, people who filed
+       separately and lived apart, foreign tax, gambling, other income and energy credits, and runs 30 returns. Of
+       3,000 more, one was $1 off: 20% of a student's costs (Form 8863, line 12) is rounded before income reduces it.
+       *Fixed.*
+     - *Planned:* retirement money that lowers the saver's credit, deductions against investment income, solar panels
+       beside a child under 17, and a claimed filer under 24, whose interest can be taxed at a parent's rate, aren't
+       in it yet.
+     - *Planned:* someone 72 with no child is asked whether they can be claimed, for an earned income credit their
+       age already rules out.
    - The rest, most-asked first.
 
 ### Logic reviews
