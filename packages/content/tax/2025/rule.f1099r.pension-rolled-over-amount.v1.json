@@ -111,7 +111,7 @@
                       "members": [
                         {
                           "op": "ref",
-                          "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                          "name": "tax.us.2025.f1099r.pension-taxable"
                         }
                       ]
                     },
@@ -120,7 +120,7 @@
                       "cmp": "eq",
                       "left": {
                         "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                        "name": "tax.us.2025.f1099r.pension-taxable"
                       },
                       "right": 0
                     }
@@ -189,7 +189,7 @@
                     "members": [
                       {
                         "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                        "name": "tax.us.2025.f1099r.pension-taxable"
                       }
                     ]
                   },
@@ -205,7 +205,7 @@
                         },
                         {
                           "op": "ref",
-                          "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                          "name": "tax.us.2025.f1099r.pension-taxable"
                         }
                       ]
                     },

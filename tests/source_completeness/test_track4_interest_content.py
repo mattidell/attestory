@@ -333,6 +333,7 @@ class DataSafety(unittest.TestCase):
         # Where the IRA deduction starts to fall with income (Publication 590-A).
         "tax.us.2025.parameter.ira-phaseout-start-2025",
         "tax.us.2025.parameter.ira-phaseout-start-spouse-covered-2025",
+        # The most one person can give from an IRA untaxed (26 USC 408(d)(8)(A) and (G)).
         "tax.us.2025.parameter.qualified-charitable-distribution-2025",
     })
 

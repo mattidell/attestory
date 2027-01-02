@@ -382,7 +382,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The taxable amount of the same Form 1099-R: box 2a, or what the person worked out when the payer left it blank (Form 1040 instructions, lines 5a and 5b).",
+      "title": "The taxable amount of a Form 1099-R for a pension, an annuity or a plan at work: box 2a, or the result of the General Rule (Publication 939).",
       "value_schema": {
         "minimum": 0,
         "type": "number"
@@ -546,6 +546,245 @@
       },
       "version": "v1",
       "title": "Some of what was taken out of an IRA or a plan at work is left out of income for a reason other than a rollover or a gift to charity: a transfer to a health savings account, excess contributions taken back out (26 USC 408(d)(4), (5) and (9)), a disaster distribution spread over three years (26 USC 72(t)(11)), or insurance premiums of a retired public safety officer (26 USC 402(l))."
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-cost",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "Already taxed money the worker had put into the plan when the pension started, less what came back tax free by then: the cost, or investment in the contract (26 USC 72(c)(1) and (f); box 9b of Form 1099-R). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-start-date",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The annuity starting date of the pension: the first day of the first period it paid for (26 USC 72(c)(4)).",
+      "value_schema": {
+        "type": "string",
+        "format": "date"
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-starting-age",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The age of the retiree when the pension started, with the age of the other person added when it started after 1997 and pays for both lives (26 USC 72(d)(1)(B)).",
+      "value_schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 250
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-covers-two-lives",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The pension keeps paying another person for life after the retiree dies. Read when it started after 1997.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-months-paid",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The number of months the pension paid for in 2025.",
+      "value_schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-twelve",
+          "version": "v1"
+        },
+        "description": "This pension, which started before 2025, paid you for all 12 months of 2025."
+      }
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-recovered-before",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "How much of the cost came back tax free in the years from 1987 through 2024 (line 10 of the Simplified Method Worksheet for 2024). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.f1099r.ira.vocabulary",

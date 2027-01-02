@@ -1,0 +1,28 @@
+{
+  "schema": "parameter-declaration.v1",
+  "id": "tax.us.2025.parameter.simplified-method-payments-2025",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax",
+    "effective_from": "2025-01-01"
+  },
+  "values": {
+    "old_55": "300",
+    "old_60": "260",
+    "old_65": "240",
+    "old_70": "170",
+    "old_71": "120",
+    "one_55": "360",
+    "one_60": "310",
+    "one_65": "260",
+    "one_70": "210",
+    "one_71": "160",
+    "two_110": "410",
+    "two_120": "360",
+    "two_130": "310",
+    "two_140": "260",
+    "two_141": "210"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.pension-months-counted",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099r.pension-cost-recorded",
+    "tax.us.2025.f1099r.pension-months-recorded",
+    "tax.us.2025.f1099r.pension-months-paid"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "all",
+        "args": [
+          {
+            "op": "any",
+            "args": [
+              {
+                "op": "collect_categorical_all_equal",
+                "name": "tax.us.2025.f1099r.distribution-code",
+                "value": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1099r.distribution-code",
+                    "version": "v1"
+                  },
+                  "value": "2"
+                }
+              },
+              {
+                "op": "collect_categorical_all_equal",
+                "name": "tax.us.2025.f1099r.distribution-code",
+                "value": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1099r.distribution-code",
+                    "version": "v1"
+                  },
+                  "value": "4"
+                }
+              },
+              {
+                "op": "collect_categorical_all_equal",
+                "name": "tax.us.2025.f1099r.distribution-code",
+                "value": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1099r.distribution-code",
+                    "version": "v1"
+                  },
+                  "value": "7"
+                }
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-cost-recorded"
+            },
+            "right": 0
+          },
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-cost"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-cost"
+            },
+            "right": 0
+          }
+        ]
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-start-date"
+          }
+        ]
+      },
+      {
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-months-recorded"
+            },
+            "right": 0
+          },
+          {
+            "op": "date_compare",
+            "cmp": "lt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-start-date"
+            },
+            "date": "2025-01-01"
+          }
+        ]
+      }
+    ]
+  },
+  "value": {
+    "op": "ref",
+    "name": "tax.us.2025.f1099r.pension-months-paid"
+  },
+  "publishes": "tax.us.2025.f1099r.pension-months-counted",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.pension-cost-recorded",
+      "tax.us.2025.f1099r.pension-months-recorded",
+      "tax.us.2025.f1099r.pension-months-paid"
+    ]
+  },
+  "citations": [],
+  "notes": "The months the pension paid for in 2025. Twelve is assumed, on record, when it started before 2025, and it is asked when it started in 2025."
+}

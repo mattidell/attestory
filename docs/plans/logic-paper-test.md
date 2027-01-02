@@ -1741,7 +1741,7 @@ Each item is its own reviewed change, and each gets a logic review.
        still assumed none and stated. "Yes" stops total income on every return.
      - *Planned:* the extra tax on line 8 is worked out from amounts with cents, so it can differ by $1 from 10% of
        the whole dollars on lines 4b and 5b.
-     - *Planned:* the Simplified Method Worksheet, code 3, annuities outside a plan (code D with another), Form
+     - *Planned:* code 3, annuities outside a plan (code D with another), Form
        RRB-1099-R, the box for a rollover on line 5c, and the exclusion for retired public safety officers.
    - *Money a spouse took out, for the Saver's Credit. Built.* Money taken out of a retirement plan
      counted against both spouses, even from a year they filed apart or before they married. The
@@ -1810,6 +1810,21 @@ Each item is its own reviewed change, and each gets a logic review.
        taken back out, a disaster distribution over three years, and premiums of a retired public safety officer.
      - *Planned:* the boxes on lines 4c and 5c. The text on lines 4a and 5a says which to check.
      - *Planned:* a gift from an IRA that is also on Schedule A's list. Only the question says not to.
+   - *Pensions with already taxed money in them. Built.* When the payer leaves box 2a blank, the person had to do
+     the Simplified Method Worksheet by hand and enter the result. Now the return does it (26 USC 72(d)):
+     - Box 2a or the already taxed money settles a form. $0 already taxed means all of it is taxed.
+     - Otherwise it asks when the pension started, the age then, whether it pays for two lives, and what had come
+       back before. Each is asked only when it matters: two lives only for a start after 1997, and nothing that
+       came back before for a start in 2025 or before 1987.
+     - Twelve months of payments are assumed, on record, for a pension from before 2025.
+     - When box 2a shows more than the worksheet gives, the worksheet counts, as the instructions say.
+     Decided provisionally:
+     - The age is one number, both ages added up for two lives, as the worksheet has it. Whose pension it is isn't
+       asked, so a recorded date of birth isn't used.
+     - What the worksheet doesn't cover is in the question: the General Rule, a start before July 2, 1986, and a
+       U.S. Civil Service pension that began with a lump sum. The person enters the taxable amount for those.
+     - *Planned:* the amount to keep for next year (line 10), months that don't fit a start in 2025, and a cost in
+       box 9b beside a box 2a that is all of box 1, which usually means less is taxed.
    - The rest, most-asked first.
 
 ### Logic reviews

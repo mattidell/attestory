@@ -3048,6 +3048,54 @@
     {
       "id": "tax.us.2025.citation-name.f1099r.given-to-charity",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-cost",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-start-date",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-covers-two-lives",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-months-paid",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-recovered-before",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-cost",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-start-date",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-covers-two-lives",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-recovered-before",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4569,6 +4617,15 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099r.pension-months-paid",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.f1099r.pension-months-paid"
     }
   ],
   "members": [
@@ -16961,9 +17018,129 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.default-twelve",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-cost",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-start-date",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-covers-two-lives",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-months-paid",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-recovered-before",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-cost",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-start-date",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-covers-two-lives",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-recovered-before",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.simplified-method-payments-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-cost-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-months-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-payments-expected",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-months-counted",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-cost-back",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-taxable",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "98e7b256198aeed52a17c4b60053378ea0c93aaa62dfe86fab385f8542599917",
+  "package_checksum": "e26f749f0c07d243b2e9fff329274de86511acfe1157a551064c0f968eb1684f",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
