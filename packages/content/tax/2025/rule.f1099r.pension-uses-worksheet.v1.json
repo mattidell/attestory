@@ -123,17 +123,47 @@
                   {
                     "op": "ref",
                     "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-cost-left"
                   }
                 ]
               },
               {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-taxable-amount"
-                },
-                "right": 0
+                "op": "any",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "lte",
+                    "left": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099r.pension-cost-left"
+                        }
+                      ]
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.pension-box1"
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -153,5 +183,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when the Simplified Method Worksheet is needed: a pension paid for life, with already taxed money left in it, and no box 2a of $0."
+  "notes": "1 when the Simplified Method Worksheet is needed: a pension paid for life, with already taxed money left in it, and a box 2a, if any, that the worksheet could lower."
 }

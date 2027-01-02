@@ -175,10 +175,6 @@
             {
               "op": "ref",
               "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-months-counted"
             }
           ]
         },
@@ -186,17 +182,10 @@
           "op": "choose",
           "when": {
             "op": "compare",
-            "cmp": "lt",
+            "cmp": "gte",
             "left": {
-              "op": "multiply",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-months-counted"
-              }
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
             },
             "right": {
               "op": "ref",
@@ -204,19 +193,59 @@
             }
           },
           "then": {
-            "op": "multiply",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-months-counted"
-            }
-          },
-          "else": {
             "op": "ref",
             "name": "tax.us.2025.f1099r.pension-cost-left"
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-months-counted"
+                }
+              ]
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "lt",
+                "left": {
+                  "op": "multiply",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-months-counted"
+                  }
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-cost-left"
+                }
+              },
+              "then": {
+                "op": "multiply",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-months-counted"
+                }
+              },
+              "else": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-cost-left"
+              }
+            },
+            "else": 0
           }
         },
         "else": 0

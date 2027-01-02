@@ -68,14 +68,19 @@ def test_each_fact_is_asked_only_when_it_matters() -> None:
 
     taxable, left = "How much of box 1 of this Form 1099-R is taxable", "How much already taxed money in this pension hadn't come back tax free yet at the start of 2025"
     started, each = "Did this pension start in 2025", "How much of each monthly payment from this pension comes back tax free"
-    two, age = "Does this pension keep paying another person for life, such as a spouse, after the first one dies", "How old was the person this pension pays when it started in 2025"
+    two, age = "Does this pension keep paying another person for life, such as a spouse, after the first one dies", "How old was the person this pension was for when it started in 2025"
     assert asks({}) == [left, taxable]
     assert asks({}, cost_left=0) == asks({}, taxable_amount=24000) == asks({}, taxable_amount=0, cost_left=31000) == []
     assert asks({}, cost_left=17000) == [started]
     assert asks({}, cost_left=17000, started_in_2025="no") == [each]
-    assert asks({}, cost_left=17000, started_in_2025="yes") == [two, age] or asks({}, cost_left=17000, started_in_2025="yes") == [age, two]
+    assert asks({}, cost_left=17000, started_in_2025="yes") == [two, age]
     assert asks({k: v for k, v in NEW.items() if k != "months-paid"}) == ["How many months of 2025 did this pension pay you for"]
     assert _line({}, box1=0)[2] == []
+    # Box 2a is already as low as the worksheet could make it.
+    assert _line({"cost-left": 4000, "taxable-amount": 20000})[1:3] == (20000, [])
+    # One payment brings back all that is left, however many there were.
+    assert _line({**OLD, "cost-left": 50})[1] == 23950 and _line({**OLD, "cost-left": 50})[3] == set()
+    assert _line({"taxable-amount": 600}, box1=0)[1] is None
 
 
 @pytest.mark.parametrize("facts", [
@@ -104,4 +109,7 @@ def test_payments_for_life_cannot_be_rolled_over() -> None:
     answers = {"ira.withdrawal-not-all-taxed": "yes", "retirement.left-out-for-another-reason": "no"}
     _, taxed, says, _ = _line({**OLD, "f1099r.rolled-over": 10000}, answers=answers)
     assert taxed is None and any("rolled over" in s for s in says)
+    # Nor once all of the already taxed money has come back, and nothing is asked about it.
+    assert _line({**OLD, "cost-left": 0, "f1099r.rolled-over": 10000}, answers=answers)[1] is None
+    assert not any("rolled over into" in s for s in _line(OLD, answers=answers)[2])
     assert _line({"taxable-amount": 24000, "f1099r.rolled-over": 10000}, answers=answers)[:2] == (24000, 14000)

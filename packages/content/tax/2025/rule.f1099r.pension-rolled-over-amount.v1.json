@@ -128,6 +128,61 @@
                   ]
                 }
               ]
+            },
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "any",
+                  "args": [
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1099r.distribution-code",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1099r.distribution-code",
+                          "version": "v1"
+                        },
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1099r.distribution-code",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1099r.distribution-code",
+                          "version": "v1"
+                        },
+                        "value": "4"
+                      }
+                    },
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1099r.distribution-code",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1099r.distribution-code",
+                          "version": "v1"
+                        },
+                        "value": "7"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-cost-recorded"
+                  },
+                  "right": 0
+                }
+              ]
             }
           ]
         },
@@ -167,73 +222,59 @@
                 "right": 0
               },
               {
-                "op": "any",
+                "op": "all",
                 "args": [
                   {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1099r.distribution-code",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1099r.distribution-code",
-                        "version": "v1"
+                    "op": "any",
+                    "args": [
+                      {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1099r.distribution-code",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1099r.distribution-code",
+                            "version": "v1"
+                          },
+                          "value": "2"
+                        }
                       },
-                      "value": "2"
-                    }
+                      {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1099r.distribution-code",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1099r.distribution-code",
+                            "version": "v1"
+                          },
+                          "value": "4"
+                        }
+                      },
+                      {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1099r.distribution-code",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1099r.distribution-code",
+                            "version": "v1"
+                          },
+                          "value": "7"
+                        }
+                      }
+                    ]
                   },
                   {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1099r.distribution-code",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1099r.distribution-code",
-                        "version": "v1"
-                      },
-                      "value": "4"
-                    }
-                  },
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1099r.distribution-code",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1099r.distribution-code",
-                        "version": "v1"
-                      },
-                      "value": "7"
-                    }
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.pension-cost-recorded"
+                    },
+                    "right": 0
                   }
                 ]
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-cost-recorded"
-                },
-                "right": 0
-              },
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.pension-cost-left"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-cost-left"
-                },
-                "right": 0
               }
             ]
           },
@@ -342,5 +383,5 @@
     ]
   },
   "citations": [],
-  "notes": "What was rolled over of box 1 of one Form 1099-R for a pension, an annuity or a plan at work, no more than box 1. A direct rollover, code G, and a form with nothing taxed need no answer. Only an IRA can send a gift to charity. Payments for life, which the already taxed money is spread over, can not be rolled over (26 USC 402(c)(4)(A))."
+  "notes": "What was rolled over of box 1 of one Form 1099-R for a pension, an annuity or a plan at work, no more than box 1. A direct rollover, code G, and a form with nothing taxed need no answer. Only an IRA can send a gift to charity. Payments for life, which is what the question about already taxed money is for, can not be rolled over, and nothing is asked (26 USC 402(c)(4)(A))."
 }

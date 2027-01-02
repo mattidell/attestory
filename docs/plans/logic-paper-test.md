@@ -1822,7 +1822,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Someone with an older pension and no worksheet from last year is pointed to Publication 575 for that one
        amount. Working it out from when the pension started needs old tables, an earlier choice of method and
        what could have come back in every year since.
-     - Two forms for one pension split what is left between them. Only the question says so.
+     - One pension on two forms, such as a retiree's and their survivor's, isn't worked out. The question asks for
+       the taxable amounts instead.
      - What the worksheet doesn't cover is in the question: the General Rule, a start before 1987, and a U.S. Civil
        Service pension that began with a lump sum. The person enters the taxable amount for those.
      - *Planned:* the amounts to keep for next year (lines 4 and 11), and more months than a start in 2025 allows.

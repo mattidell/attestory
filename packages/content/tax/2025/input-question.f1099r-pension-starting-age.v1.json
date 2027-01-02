@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
-  "question": "How old was the person this pension pays when it started in 2025? If it keeps paying another person for life after the first one dies, add both ages on that day. If you get it because a worker died before retiring, use your own age. If you get it because a retiree died, use the retiree's.",
+  "question": "How old was the person this pension was for when it started in 2025? If it pays for two lives, add both ages on that day, even if one of them has died since. If it pays for one life and you get it because a worker died before retiring, use your own age.",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -23,60 +23,60 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-box1"
-      },
-      "right": 0
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-taxable-recorded"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-taxable-amount"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-taxable-amount"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-box1"
+          }
+        }
+      ]
     },
-    "then": 0,
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.f1099r.pension-taxable-amount"
+      ]
+    },
     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-taxable-recorded"
-            },
-            "right": 0
-          },
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-taxable-amount"
-              }
-            ]
-          },
-          {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-taxable-amount"
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-box1"
-            }
-          }
-        ]
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-box1"
+        },
+        "right": 0
       },
-      "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.f1099r.pension-taxable-amount"
-        ]
-      },
+      "then": 0,
       "else": {
         "op": "choose",
         "when": {
