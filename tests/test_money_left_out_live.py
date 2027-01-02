@@ -240,6 +240,17 @@ def test_only_what_can_be_deducted_makes_a_gift_taxable() -> None:
     assert _iras(_lines(gift, answers=covered)) == (9000, 9000)
 
 
+def test_on_a_joint_return_only_the_older_spouses_excess_holds_the_gift() -> None:
+    none = {OTHER: "no", DEDUCTED: 0, "ira.taxpayer-covered-at-work": "no", "ira.spouse-covered-at-work": "no"}
+    gift = _form(9000, "Y7", rolled=0, charity=9000)
+    lines = _lines(gift, answers={**none, "ira.taxpayer-contributions": 1000, "ira.spouse-contributions": 9000},
+                   status="married_filing_jointly")
+    assert _iras(lines) == (9000, 1000) and lines["schedule1.line-20"][0] is None
+    value, says = _lines(gift, answers={**none, "ira.taxpayer-contributions": 1000, "ira.spouse-contributions": 9000},
+                         status="married_filing_jointly", born="1985-06-15", spouse_born=OLD)["form1040.line-4b"]
+    assert value is None and len(says) == 1 and says[0].startswith("How much did your spouse put")
+
+
 def test_a_separate_return_asks_whether_a_plan_covers_the_spouse() -> None:
     said = {OTHER: "no", DEDUCTED: 0, "ira.taxpayer-contributions": 1000, "ira.taxpayer-covered-at-work": "no",
             "mfs-lived-apart-all-year": "no", "income.divided-under-community-property-law": "no",
