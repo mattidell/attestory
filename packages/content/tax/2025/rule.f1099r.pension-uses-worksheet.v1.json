@@ -15,7 +15,8 @@
   "requires": [
     "tax.us.2025.f1099r.pension-box1",
     "tax.us.2025.f1099r.pension-cost-recorded",
-    "tax.us.2025.f1099r.pension-taxable-recorded"
+    "tax.us.2025.f1099r.pension-taxable-recorded",
+    "tax.us.2025.f1099r.pension-paid-for-life"
   ],
   "pins": [],
   "when": true,
@@ -62,6 +63,32 @@
                 },
                 "value": "7"
               }
+            },
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "collect_categorical_all_equal",
+                  "name": "tax.us.2025.f1099r.distribution-code",
+                  "value": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1099r.distribution-code",
+                      "version": "v1"
+                    },
+                    "value": "1"
+                  }
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-paid-for-life"
+                  },
+                  "right": 1
+                }
+              ]
             }
           ]
         },
@@ -179,7 +206,8 @@
     "missing": [
       "tax.us.2025.f1099r.pension-box1",
       "tax.us.2025.f1099r.pension-cost-recorded",
-      "tax.us.2025.f1099r.pension-taxable-recorded"
+      "tax.us.2025.f1099r.pension-taxable-recorded",
+      "tax.us.2025.f1099r.pension-paid-for-life"
     ]
   },
   "citations": [],

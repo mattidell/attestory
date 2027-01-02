@@ -6661,7 +6661,7 @@
       "version": "v1"
     },
     {
-      "checksum": "43d27685073533fefe7485e3f9098206d74fc75754503f955960b8f1c864c197",
+      "checksum": "934dd655ddfe92931544448d82c2ff98790b25be028b3195bb516c66b07d5a49",
       "id": "tax.us.2025.rule.f1099r.pension-paid-for-life",
       "version": "v1"
     },
@@ -6721,7 +6721,7 @@
       "version": "v1"
     },
     {
-      "checksum": "00c45dfae7ac19e013243dffc8f8f8b10cb1f67b2d11c0b5e3016d2a886e8117",
+      "checksum": "852962dac8d8f0ab4826902c51d211906b9e5adcf15ab9a9cda665fb79517a19",
       "id": "tax.us.2025.rule.f1099r.pension-taxable",
       "version": "v1"
     },
@@ -6736,7 +6736,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b33c192bde5b6b9b9eb06902419ba137375aa7f0fbdcbc6bd007fdae84f8c34e",
+      "checksum": "8f280b878ef1669f838deb55462c646c9485edf1b2124bdf23dc6f960d038ee1",
       "id": "tax.us.2025.rule.f1099r.pension-uses-worksheet",
       "version": "v1"
     },

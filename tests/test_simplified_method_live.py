@@ -99,9 +99,14 @@ def test_twelve_months_are_assumed_on_record_only_for_a_pension_from_before_2025
 
 
 def test_money_from_a_plan_that_is_not_a_pension_still_needs_its_taxable_amount() -> None:
-    for code in ("1", "G"):
-        says = _line({"cost-left": 5000}, code=code)[2]
+    for code, facts in (("1", {}), ("G", {"cost-left": 5000})):
+        says = _line(facts, code=code)[2]
         assert len(says) == 1 and says[0].startswith("How much of box 1 of this Form 1099-R is taxable")
+
+
+def test_code_1_can_be_equal_payments_for_life() -> None:
+    assert _line({**OLD, "taxable-amount": 24000}, code="1", answers={"ira.early-withdrawal-exception": "yes"})[1] == 22569
+    assert _line({"cost-left": 17000}, code="1")[2][0].startswith("Did this pension start in 2025")
 
 
 def test_payments_for_life_cannot_be_rolled_over() -> None:
@@ -113,6 +118,7 @@ def test_payments_for_life_cannot_be_rolled_over() -> None:
     assert _line({**OLD, "cost-left": 0, "f1099r.rolled-over": 10000}, answers=answers)[1] is None
     assert not any("rolled over into" in s for s in _line(OLD, answers=answers)[2])
     for code in ("1", "2", "4", "7"):  # code 1 can be equal payments for life too
-        known = {"taxable-amount": 24000, "covers-two-lives": "yes"}
-        assert _line({**known, "f1099r.rolled-over": 10000}, code=code, answers=answers)[1] is None
+        for said in ({"covers-two-lives": "yes"}, {"months-paid": 9}):
+            known = {"taxable-amount": 24000, **said, "f1099r.rolled-over": 10000}
+            assert _line(known, code=code, answers=answers)[1] is None
     assert _line({"taxable-amount": 24000, "f1099r.rolled-over": 10000}, answers=answers)[:2] == (24000, 14000)

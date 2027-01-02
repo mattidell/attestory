@@ -18,7 +18,8 @@
     "tax.us.2025.f1099r.pension-paid-for-life-each",
     "tax.us.2025.f1099r.pension-paid-for-life-two",
     "tax.us.2025.f1099r.pension-paid-for-life-age",
-    "tax.us.2025.f1099r.pension-paid-for-life-other-age"
+    "tax.us.2025.f1099r.pension-paid-for-life-other-age",
+    "tax.us.2025.f1099r.pension-months-recorded"
   ],
   "pins": [],
   "when": true,
@@ -53,6 +54,10 @@
           {
             "op": "ref",
             "name": "tax.us.2025.f1099r.pension-paid-for-life-other-age"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-months-recorded"
           }
         ]
       },
@@ -70,9 +75,10 @@
       "tax.us.2025.f1099r.pension-paid-for-life-each",
       "tax.us.2025.f1099r.pension-paid-for-life-two",
       "tax.us.2025.f1099r.pension-paid-for-life-age",
-      "tax.us.2025.f1099r.pension-paid-for-life-other-age"
+      "tax.us.2025.f1099r.pension-paid-for-life-other-age",
+      "tax.us.2025.f1099r.pension-months-recorded"
     ]
   },
   "citations": [],
-  "notes": "1 when an answer about this Form 1099-R says it is a pension paid for life: the questions about already taxed money, ages and payments are only for one."
+  "notes": "1 when an answer about this Form 1099-R says it is a pension paid for life: the questions about already taxed money, ages and payments are only for one. The twelve months that are assumed do not count."
 }
