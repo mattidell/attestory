@@ -3126,7 +3126,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a5fd04beed51cc85442eaa1999e95b8c60d43049e47186ee4fd3ce501d73337f",
+      "checksum": "8663af66900673d1682f84799ad1699cbeeadccf092aba4e33c447e58d198725",
       "id": "tax.us.2025.input-question.f1099r-given-to-charity",
       "version": "v1"
     },
@@ -3576,7 +3576,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a550f13085587cef4a11dbf21e68f4ba739a09e8477cc3da3607fb6c139c894d",
+      "checksum": "8b55fbc63a15d8201854ecd4002b0502881f0562ac3640100a8fba6a6749e883",
       "id": "tax.us.2025.input-question.retirement-left-out-for-another-reason",
       "version": "v1"
     },
@@ -7876,7 +7876,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0fc10f56927b518e482705e697d21c3ef50b6338c826582be93809f19f4da70f",
+      "checksum": "9b20579653dba0096edcac486ce006e1ae7c0fa926268e7e5844fbe5f516d336",
       "id": "tax.us.2025.rule.ira.deducted-beside-a-gift",
       "version": "v1"
     },
@@ -7906,7 +7906,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bb18b4bacac4804cbffd767254cdcded637d42ccf117cafb178bcacda62eff8f",
+      "checksum": "ce298dcaf58adafaa88d39fbb8c02b05e8eca427c15535418d43c168deaabf82",
       "id": "tax.us.2025.rule.ira.gifts-still-taxed",
       "version": "v1"
     },

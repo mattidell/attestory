@@ -284,21 +284,57 @@
           "else": {
             "op": "choose",
             "when": {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.ira.deducted-beside-a-gift"
-                }
-              ]
+              "op": "compare",
+              "cmp": "gte",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.charity-total"
+              }
             },
             "then": {
+              "op": "ref",
+              "name": "tax.us.2025.ira.charity-total"
+            },
+            "else": {
               "op": "choose",
               "when": {
-                "op": "compare",
-                "cmp": "lt",
-                "left": {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.deducted-beside-a-gift"
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lt",
+                  "left": {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.deducted-beside-a-gift"
+                      }
+                    ]
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.charity-total"
+                  }
+                },
+                "then": {
                   "op": "add",
                   "args": [
                     {
@@ -311,30 +347,13 @@
                     }
                   ]
                 },
-                "right": {
+                "else": {
                   "op": "ref",
                   "name": "tax.us.2025.ira.charity-total"
                 }
               },
-              "then": {
-                "op": "add",
-                "args": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.ira.deducted-beside-a-gift"
-                  }
-                ]
-              },
-              "else": {
-                "op": "ref",
-                "name": "tax.us.2025.ira.charity-total"
-              }
-            },
-            "else": 0
+              "else": 0
+            }
           }
         }
       },

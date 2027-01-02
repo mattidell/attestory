@@ -226,6 +226,32 @@ def test_a_deduction_that_depends_on_income_stops_beside_a_gift() -> None:
     assert _iras(_lines(gift, answers={OTHER: "no", "ira.taxpayer-covered-at-work": "yes"})) == (5000, 0)
 
 
+def test_only_what_can_be_deducted_makes_a_gift_taxable() -> None:
+    gift = _form(9000, "Y7", rolled=0, charity=9000)
+    said = {OTHER: "no", DEDUCTED: 0, "ira.taxpayer-covered-at-work": "no"}
+    value, says = _lines(gift, answers={**said, "ira.taxpayer-contributions": 8000}, wages=500)["form1040.line-4b"]
+    assert value is None and says                                # more than the pay on the return
+    value, says = _lines(gift, answers={**said, "ira.taxpayer-contributions": 9000})["form1040.line-4b"]
+    assert value is None and says                                # more than the most for the year
+    paid = {**said, "ira.taxpayer-contributions": 8000, "ira.other-pay": 7500}
+    assert _iras(_lines(gift, answers=paid, wages=500)) == (9000, 8000)
+    # Earlier years alone can settle it, whatever this year's deduction is.
+    covered = {**said, DEDUCTED: 9000, "ira.taxpayer-covered-at-work": "yes", "ira.taxpayer-contributions": 1000}
+    assert _iras(_lines(gift, answers=covered)) == (9000, 9000)
+
+
+def test_a_separate_return_asks_whether_a_plan_covers_the_spouse() -> None:
+    said = {OTHER: "no", DEDUCTED: 0, "ira.taxpayer-contributions": 1000, "ira.taxpayer-covered-at-work": "no",
+            "mfs-lived-apart-all-year": "no", "income.divided-under-community-property-law": "no",
+            "standard-deduction.spouse-itemizes": "no"}
+    gift = _form(5000, "Y7", rolled=0, charity=5000)
+    value, says = _lines(gift, answers=said, status="married_filing_separately")["form1040.line-4b"]
+    assert value is None and len(says) == 1 and "cover your spouse" in says[0]
+    assert _iras(_lines(gift, answers={**said, "ira.spouse-covered-at-work": "no"}, status="married_filing_separately")) == (5000, 1000)
+    apart = {**said, "mfs-lived-apart-all-year": "yes"}
+    assert _iras(_lines(gift, answers=apart, status="married_filing_separately")) == (5000, 1000)
+
+
 def test_a_younger_spouse_who_puts_money_in_does_not_make_the_gift_taxable() -> None:
     said = {OTHER: "no", "ira.spouse-contributions": 1000, "ira.spouse-covered-at-work": "no"}
     gift = _form(5000, "Y7", rolled=0, charity=5000)

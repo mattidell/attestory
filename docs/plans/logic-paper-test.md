@@ -1797,7 +1797,7 @@ Each item is its own reviewed change, and each gets a logic review.
      - Deductions for IRA contributions since 70½ make that much of a gift taxable. That is assumed to be none,
        and asked when someone that old put money into an IRA for 2025. The question is about earlier years, and
        this year comes from the record. It stops when a plan at work covers someone, because the deduction then
-       depends on income that includes the gift. When both spouses are old enough, any amount but $0 stops it.
+       depends on income that includes the gift, or when more was put in than can be deducted. When both spouses are old enough, any amount but $0 stops it.
      - An amount that has to be $0 isn't asked for, such as a gift on a form that was all rolled over.
      - A gift needs an owner who was 70½ by the end of 2025, and a code that isn't for someone younger
        (26 USC 408(d)(8)). What a plan rolls over comes first from its taxable part (26 USC 402(c)(2)).
