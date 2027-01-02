@@ -112,5 +112,7 @@ def test_payments_for_life_cannot_be_rolled_over() -> None:
     # Nor once all of the already taxed money has come back, and nothing is asked about it.
     assert _line({**OLD, "cost-left": 0, "f1099r.rolled-over": 10000}, answers=answers)[1] is None
     assert not any("rolled over into" in s for s in _line(OLD, answers=answers)[2])
-    assert _line({"taxable-amount": 24000, "covers-two-lives": "yes", "f1099r.rolled-over": 10000}, answers=answers)[1] is None
+    for code in ("1", "2", "4", "7"):  # code 1 can be equal payments for life too
+        known = {"taxable-amount": 24000, "covers-two-lives": "yes"}
+        assert _line({**known, "f1099r.rolled-over": 10000}, code=code, answers=answers)[1] is None
     assert _line({"taxable-amount": 24000, "f1099r.rolled-over": 10000}, answers=answers)[:2] == (24000, 14000)

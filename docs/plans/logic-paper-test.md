@@ -1826,7 +1826,8 @@ Each item is its own reviewed change, and each gets a logic review.
        the taxable amounts instead.
      - What the worksheet doesn't cover is in the question: the General Rule, a start before 1987, and a U.S. Civil
        Service pension that began with a lump sum. The person enters the taxable amount for those.
-     - *Planned:* the amounts to keep for next year (lines 4 and 11), and more months than a start in 2025 allows.
+     - *Planned:* the amounts to keep for next year (lines 4 and 11), and more months than a start in 2025 allows. And whether a
+       pension pays for two lives is asked even when both tables give the same number for the ages recorded.
    - The rest, most-asked first.
 
 ### Logic reviews
