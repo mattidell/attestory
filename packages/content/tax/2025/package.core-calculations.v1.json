@@ -3048,6 +3048,62 @@
     {
       "id": "tax.us.2025.citation-name.f1099r.given-to-charity",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-cost-left",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-started-in-2025",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-monthly-tax-free",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-covers-two-lives",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-other-starting-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-months-paid",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-cost-left",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-started-in-2025",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-monthly-tax-free",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-covers-two-lives",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-other-starting-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -4569,6 +4625,15 @@
       "mode": "optional_default",
       "posture_scope": "return-level-lines",
       "symbol": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099r.pension-months-paid",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.f1099r.pension-months-paid"
     }
   ],
   "members": [
@@ -16961,9 +17026,189 @@
       "role": "form-field",
       "schema": "form-field.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.default-twelve",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-cost-left",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-started-in-2025",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-monthly-tax-free",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-covers-two-lives",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-other-starting-age",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-pension-months-paid",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-cost-left",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-started-in-2025",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-monthly-tax-free",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-covers-two-lives",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-other-starting-age",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.simplified-method-payments-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-cost-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-months-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-left",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-new",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-each",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-two",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-age",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-other-age",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-uses-worksheet",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-payments-expected",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-months-counted",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-cost-back",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-taxable",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "98e7b256198aeed52a17c4b60053378ea0c93aaa62dfe86fab385f8542599917",
+  "package_checksum": "1e761efcf4c42a53535eeb6f08c9f38a70cea6d6034bdc9f3d8ef42ffcb8c0db",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

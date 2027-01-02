@@ -70,7 +70,7 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                  "name": "tax.us.2025.f1099r.pension-taxable"
                 }
               ]
             },
@@ -83,7 +83,7 @@
               },
               "right": {
                 "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                "name": "tax.us.2025.f1099r.pension-taxable"
               }
             }
           ]

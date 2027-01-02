@@ -1741,7 +1741,7 @@ Each item is its own reviewed change, and each gets a logic review.
        still assumed none and stated. "Yes" stops total income on every return.
      - *Planned:* the extra tax on line 8 is worked out from amounts with cents, so it can differ by $1 from 10% of
        the whole dollars on lines 4b and 5b.
-     - *Planned:* the Simplified Method Worksheet, code 3, annuities outside a plan (code D with another), Form
+     - *Planned:* code 3, annuities outside a plan (code D with another), Form
        RRB-1099-R, the box for a rollover on line 5c, and the exclusion for retired public safety officers.
    - *Money a spouse took out, for the Saver's Credit. Built.* Money taken out of a retirement plan
      counted against both spouses, even from a year they filed apart or before they married. The
@@ -1810,6 +1810,24 @@ Each item is its own reviewed change, and each gets a logic review.
        taken back out, a disaster distribution over three years, and premiums of a retired public safety officer.
      - *Planned:* the boxes on lines 4c and 5c. The text on lines 4a and 5a says which to check.
      - *Planned:* a gift from an IRA that is also on Schedule A's list. Only the question says not to.
+   - *Pensions with already taxed money in them. Built.* When the payer leaves box 2a blank, the person had to do
+     the Simplified Method Worksheet by hand and enter the result. Now the return does it (26 USC 72(d)):
+     - Box 2a, or the already taxed money that hasn't come back yet, settles a form. $0 left means all of it is taxed.
+     - A pension from before 2025 keeps last year's method. It asks for the amount that comes back with each
+       payment, which is on last year's worksheet, and takes twelve months of payments, on record.
+     - One that started in 2025 asks for the age then, whether it pays for two lives, and the months paid.
+     - When box 2a shows more than the worksheet gives, the worksheet counts, as the instructions say. Box 2a
+       above box 1, or lower than what is left allows, asks again.
+     Decided provisionally:
+     - Someone with an older pension and no worksheet from last year is pointed to Publication 575 for that one
+       amount. Working it out from when the pension started needs old tables, an earlier choice of method and
+       what could have come back in every year since.
+     - One pension on two forms, such as a retiree's and their survivor's, isn't worked out. The question asks for
+       the taxable amounts instead.
+     - What the worksheet doesn't cover is in the question: the General Rule, a start before 1987, and a U.S. Civil
+       Service pension that began with a lump sum. The person enters the taxable amount for those.
+     - *Planned:* the amounts to keep for next year (lines 4 and 11), and more months than a start in 2025 allows. And whether a
+       pension pays for two lives is asked even when both tables give the same number for the ages recorded.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2529,6 +2547,14 @@ Each item is its own reviewed change, and each gets a logic review.
   - *Planned:* someone who turned 70½ in 2025 and put nothing in has no such deductions, and is still told that
     this is assumed. And a part of a gift that stays taxed can be deducted on Schedule A, which only the
     question says.
+
+- **Step 6, the Simplified Method.** The first draft worked a pension out again from its start date, the ages then
+  and the tables since 1986. A reviewer found eight cases it got wrong, such as an older choice of method, a survivor
+  who began a new pension, and money that could have come back earlier.
+  - A figure the law carries forward should be read from last year, not worked out again. Doing so took the questions
+    about an older pension from six to three, and none of the eight cases comes up.
+  - One age question asked for one person's age or for two added together, by another answer. Correcting that answer
+    changed what the age meant. They are two ages now, and the return adds them.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

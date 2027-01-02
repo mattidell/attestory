@@ -259,7 +259,7 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Line 5a waits for line 5b.
 
-> Line 5b waits for the taxable amount or the code in box 7 of a Form 1099-R, for your confirmation that every form is entered, or for whether you have another pension or some of the money is left out of your income.
+> Line 5b waits for the taxable amount of a Form 1099-R or what it is worked out from, for the code in box 7, for your confirmation that every form is entered, or for whether you have another pension or some of the money is left out of your income.
 
 > Line 7a needs more about your capital gains or losses. They can come from sales, from losses carried over from 2024, or from capital gain distributions on a Form 1099-DIV.
 

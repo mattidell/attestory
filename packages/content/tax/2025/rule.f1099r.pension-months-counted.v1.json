@@ -1,0 +1,90 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.pension-months-counted",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099r.pension-uses-worksheet",
+    "tax.us.2025.f1099r.pension-months-recorded",
+    "tax.us.2025.f1099r.pension-months-paid"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-uses-worksheet"
+        },
+        "right": 1
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-started-in-2025"
+          }
+        ]
+      },
+      {
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-months-recorded"
+            },
+            "right": 0
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-started-in-2025"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1099r.pension-started-in-2025",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "value": {
+    "op": "ref",
+    "name": "tax.us.2025.f1099r.pension-months-paid"
+  },
+  "publishes": "tax.us.2025.f1099r.pension-months-counted",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.pension-uses-worksheet",
+      "tax.us.2025.f1099r.pension-months-recorded",
+      "tax.us.2025.f1099r.pension-months-paid"
+    ]
+  },
+  "citations": [],
+  "notes": "The months the pension paid for in 2025. Twelve is assumed, on record, when it started before 2025, and it is asked when it started in 2025."
+}

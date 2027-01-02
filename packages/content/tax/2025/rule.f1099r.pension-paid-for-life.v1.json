@@ -1,0 +1,84 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.pension-paid-for-life",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099r.pension-paid-for-life-left",
+    "tax.us.2025.f1099r.pension-paid-for-life-new",
+    "tax.us.2025.f1099r.pension-paid-for-life-each",
+    "tax.us.2025.f1099r.pension-paid-for-life-two",
+    "tax.us.2025.f1099r.pension-paid-for-life-age",
+    "tax.us.2025.f1099r.pension-paid-for-life-other-age",
+    "tax.us.2025.f1099r.pension-months-recorded"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-paid-for-life-left"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-paid-for-life-new"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-paid-for-life-each"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-paid-for-life-two"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-paid-for-life-age"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-paid-for-life-other-age"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-months-recorded"
+          }
+        ]
+      },
+      "right": 0
+    },
+    "then": 1,
+    "else": 0
+  },
+  "publishes": "tax.us.2025.f1099r.pension-paid-for-life",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.pension-paid-for-life-left",
+      "tax.us.2025.f1099r.pension-paid-for-life-new",
+      "tax.us.2025.f1099r.pension-paid-for-life-each",
+      "tax.us.2025.f1099r.pension-paid-for-life-two",
+      "tax.us.2025.f1099r.pension-paid-for-life-age",
+      "tax.us.2025.f1099r.pension-paid-for-life-other-age",
+      "tax.us.2025.f1099r.pension-months-recorded"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when an answer about this Form 1099-R says it is a pension paid for life: the questions about already taxed money, ages and payments are only for one. The twelve months that are assumed do not count."
+}

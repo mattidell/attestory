@@ -19,7 +19,7 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "The taxable amounts of your Forms 1099-R for pensions, annuities and plans at work. If you put already taxed money into a pension, the Simplified Method may give less than box 2a (Form 1040 instructions)."
+      "explain": "The taxable amounts of your Forms 1099-R for pensions, annuities and plans at work. When already taxed money went into a pension, the Simplified Method says how much of it comes back tax free this year."
     },
     "computed_zero": {
       "render": "0",
@@ -31,7 +31,7 @@
     },
     "blocked": {
       "render": "",
-      "explain": "Line 5b waits for the taxable amount or the code in box 7 of a Form 1099-R, for your confirmation that every form is entered, or for whether you have another pension or some of the money is left out of your income.",
+      "explain": "Line 5b waits for the taxable amount of a Form 1099-R or what it is worked out from, for the code in box 7, for your confirmation that every form is entered, or for whether you have another pension or some of the money is left out of your income.",
       "codes": [
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID",

@@ -16,7 +16,8 @@
     "tax.us.2025.f1099r.pension-box1",
     "tax.us.2025.retirement.left-out",
     "tax.us.2025.f1099r.pension-rolled-over-recorded",
-    "tax.us.2025.f1099r.pension-charity-recorded"
+    "tax.us.2025.f1099r.pension-charity-recorded",
+    "tax.us.2025.f1099r.pension-paid-for-life"
   ],
   "pins": [],
   "when": true,
@@ -111,7 +112,7 @@
                       "members": [
                         {
                           "op": "ref",
-                          "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                          "name": "tax.us.2025.f1099r.pension-taxable"
                         }
                       ]
                     },
@@ -120,13 +121,22 @@
                       "cmp": "eq",
                       "left": {
                         "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                        "name": "tax.us.2025.f1099r.pension-taxable"
                       },
                       "right": 0
                     }
                   ]
                 }
               ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-paid-for-life"
+              },
+              "right": 1
             }
           ]
         },
@@ -154,7 +164,7 @@
         "then": {
           "op": "choose",
           "when": {
-            "op": "any",
+            "op": "all",
             "args": [
               {
                 "op": "compare",
@@ -163,58 +173,16 @@
                   "op": "ref",
                   "name": "tax.us.2025.f1099r.rolled-over"
                 },
-                "right": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-box1"
-                }
+                "right": 0
               },
               {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1099r.distribution-code",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1099r.distribution-code",
-                        "version": "v1"
-                      },
-                      "value": "G"
-                    }
-                  },
-                  {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-taxable-amount"
-                      }
-                    ]
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
-                      "op": "add",
-                      "args": [
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1099r.rolled-over"
-                        },
-                        {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1099r.pension-taxable-amount"
-                        }
-                      ]
-                    },
-                    "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099r.pension-box1"
-                    }
-                  }
-                ]
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-paid-for-life"
+                },
+                "right": 1
               }
             ]
           },
@@ -223,12 +191,88 @@
             "code": "DEPENDENCY_ABSENT",
             "missing": [
               "tax.us.2025.f1099r.rolled-over",
-              "tax.us.2025.f1099r.pension-taxable-amount"
+              "tax.us.2025.f1099r.pension-cost-left"
             ]
           },
           "else": {
-            "op": "ref",
-            "name": "tax.us.2025.f1099r.rolled-over"
+            "op": "choose",
+            "when": {
+              "op": "any",
+              "args": [
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.rolled-over"
+                  },
+                  "right": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-box1"
+                  }
+                },
+                {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1099r.distribution-code",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1099r.distribution-code",
+                          "version": "v1"
+                        },
+                        "value": "G"
+                      }
+                    },
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099r.pension-taxable"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.f1099r.rolled-over"
+                          },
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.f1099r.pension-taxable"
+                          }
+                        ]
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.pension-box1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.f1099r.rolled-over",
+                "tax.us.2025.f1099r.pension-taxable-amount"
+              ]
+            },
+            "else": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.rolled-over"
+            }
           }
         },
         "else": 0
@@ -242,9 +286,10 @@
       "tax.us.2025.f1099r.pension-box1",
       "tax.us.2025.retirement.left-out",
       "tax.us.2025.f1099r.pension-rolled-over-recorded",
-      "tax.us.2025.f1099r.pension-charity-recorded"
+      "tax.us.2025.f1099r.pension-charity-recorded",
+      "tax.us.2025.f1099r.pension-paid-for-life"
     ]
   },
   "citations": [],
-  "notes": "What was rolled over of box 1 of one Form 1099-R for a pension, an annuity or a plan at work, no more than box 1. A direct rollover, code G, and a form with nothing taxed need no answer. Only an IRA can send a gift to charity."
+  "notes": "What was rolled over of box 1 of one Form 1099-R for a pension, an annuity or a plan at work, no more than box 1. A direct rollover, code G, and a form with nothing taxed need no answer. Only an IRA can send a gift to charity. Payments for life, which is what the question about already taxed money is for, can not be rolled over, and nothing is asked (26 USC 402(c)(4)(A))."
 }

@@ -70,6 +70,69 @@
           "tax.us.2025.f1099r.pension-box1"
         ],
         "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.pension-cost-left",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.pension-started-in-2025",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.pension-monthly-tax-free",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.pension-covers-two-lives",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.pension-starting-age",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.pension-other-starting-age",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.pension-months-paid",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
       }
     ]
   },

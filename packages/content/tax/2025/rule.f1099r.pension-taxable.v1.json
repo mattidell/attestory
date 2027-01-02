@@ -1,0 +1,482 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.pension-taxable",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099r.pension-box1",
+    "tax.us.2025.f1099r.pension-cost-recorded",
+    "tax.us.2025.f1099r.pension-taxable-recorded",
+    "tax.us.2025.f1099r.pension-uses-worksheet",
+    "tax.us.2025.f1099r.pension-paid-for-life"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-taxable-recorded"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-taxable-amount"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-taxable-amount"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-box1"
+          }
+        }
+      ]
+    },
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.f1099r.pension-taxable-amount"
+      ]
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-box1"
+        },
+        "right": 0
+      },
+      "then": 0,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "any",
+              "args": [
+                {
+                  "op": "collect_categorical_all_equal",
+                  "name": "tax.us.2025.f1099r.distribution-code",
+                  "value": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1099r.distribution-code",
+                      "version": "v1"
+                    },
+                    "value": "2"
+                  }
+                },
+                {
+                  "op": "collect_categorical_all_equal",
+                  "name": "tax.us.2025.f1099r.distribution-code",
+                  "value": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1099r.distribution-code",
+                      "version": "v1"
+                    },
+                    "value": "4"
+                  }
+                },
+                {
+                  "op": "collect_categorical_all_equal",
+                  "name": "tax.us.2025.f1099r.distribution-code",
+                  "value": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1099r.distribution-code",
+                      "version": "v1"
+                    },
+                    "value": "7"
+                  }
+                },
+                {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1099r.distribution-code",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1099r.distribution-code",
+                          "version": "v1"
+                        },
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.pension-paid-for-life"
+                      },
+                      "right": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-cost-recorded"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-taxable-recorded"
+              },
+              "right": 0
+            },
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-cost-left"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-cost-left"
+                  }
+                ]
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-box1"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.f1099r.pension-taxable-amount",
+            "tax.us.2025.f1099r.pension-cost-left"
+          ]
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-uses-worksheet"
+            },
+            "right": 1
+          },
+          "then": {
+            "op": "choose",
+            "when": {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-cost-back"
+                }
+              ]
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.pension-taxable-recorded"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "lt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                  },
+                  "right": {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099r.pension-box1"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099r.pension-cost-back"
+                        }
+                      },
+                      0
+                    ]
+                  }
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                },
+                "else": {
+                  "op": "max",
+                  "args": [
+                    {
+                      "op": "subtract",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.pension-box1"
+                      },
+                      "right": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.pension-cost-back"
+                      }
+                    },
+                    0
+                  ]
+                }
+              },
+              "else": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.pension-box1"
+                    },
+                    "right": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.pension-cost-back"
+                    }
+                  },
+                  0
+                ]
+              }
+            },
+            "else": 0
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-taxable-recorded"
+              },
+              "right": 0
+            },
+            "then": {
+              "op": "choose",
+              "when": {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                  }
+                ]
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-taxable-amount"
+              },
+              "else": 0
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "any",
+                "args": [
+                  {
+                    "op": "collect_categorical_all_equal",
+                    "name": "tax.us.2025.f1099r.distribution-code",
+                    "value": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f1099r.distribution-code",
+                        "version": "v1"
+                      },
+                      "value": "2"
+                    }
+                  },
+                  {
+                    "op": "collect_categorical_all_equal",
+                    "name": "tax.us.2025.f1099r.distribution-code",
+                    "value": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f1099r.distribution-code",
+                        "version": "v1"
+                      },
+                      "value": "4"
+                    }
+                  },
+                  {
+                    "op": "collect_categorical_all_equal",
+                    "name": "tax.us.2025.f1099r.distribution-code",
+                    "value": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f1099r.distribution-code",
+                        "version": "v1"
+                      },
+                      "value": "7"
+                    }
+                  },
+                  {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1099r.distribution-code",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1099r.distribution-code",
+                            "version": "v1"
+                          },
+                          "value": "1"
+                        }
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099r.pension-paid-for-life"
+                        },
+                        "right": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-cost-recorded"
+                  },
+                  "right": 0
+                },
+                "then": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-box1"
+                },
+                "else": {
+                  "op": "block",
+                  "code": "DEPENDENCY_ABSENT",
+                  "missing": [
+                    "tax.us.2025.f1099r.pension-taxable-amount",
+                    "tax.us.2025.f1099r.pension-cost-left"
+                  ]
+                }
+              },
+              "else": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.f1099r.pension-taxable-amount"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "publishes": "tax.us.2025.f1099r.pension-taxable",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.pension-box1",
+      "tax.us.2025.f1099r.pension-cost-recorded",
+      "tax.us.2025.f1099r.pension-taxable-recorded",
+      "tax.us.2025.f1099r.pension-uses-worksheet",
+      "tax.us.2025.f1099r.pension-paid-for-life"
+    ]
+  },
+  "citations": [],
+  "notes": "The taxable amount of one Form 1099-R for a pension, an annuity or a plan at work: box 1 less what comes back tax free by the Simplified Method, when already taxed money is left in a pension, and box 2a if that is less. Otherwise box 2a, or all of box 1 when nothing already taxed is left. Box 2a can not be more than box 1, and no less than box 1 without all of what is left."
+}
