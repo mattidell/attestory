@@ -1855,13 +1855,13 @@ Each item is its own reviewed change, and each gets a logic review.
        taxable income and could pick another row of the tax table ($6 in one return). *Fixed.*
      - Both had two wrong, and only a reviewer saw them: the part of student loan interest lost to income is
        rounded, not what is left, and a quarter of a student's costs is rounded before income reduces the credit.
-       Six more rules rounded late too, and now round each line as its form does: 7.5% of income for medical costs,
-       60% for gifts, 30% for the limit on state taxes, 1.45% of wages on Form 8959, and each kind of improvement
-       on Form 5695. The difference shows only when a line ends in exactly 50 cents. It is $1 on the line, and up
-       to $6 or more of tax when that picks another row of the tax table. *Fixed.* Three or more outside doors can
-       still be $1 off, because the form adds all but the dearest first.
-     - Two small jobs with whole-dollar boxes could give $1 of Medicare tax withheld (line 25c) that isn't there,
-       because Form 8959 was worked out whenever box 5 was entered. *Fixed:* only when it has to be filed.
+       Five more rules rounded late too, and now round each line as its form does: 7.5% of income for medical costs,
+       60% for gifts, 30% for the limit on state taxes, 1.45% of wages on Form 8959, and each kind of improvement on
+       Form 5695. It is usually $1 on the line, and $6 or more of tax when that picks another row of the tax table.
+       *Fixed.* Two or more outside doors can still be $1 off, because the form has a line for the dearest one.
+     - Two small jobs with whole-dollar boxes could give $1 of Medicare tax withheld (line 25c) from rounding alone.
+       *Fixed:* with no Form W-2 over $200,000, up to $1 for each form isn't counted. More than that is, because an
+       employer that took over a business can withhold it on less.
      - The two agreeing shows that they agree, not that they are right.
      - The separate earned income credit matches the amounts in the table in Publication 596, and the income where
        each column ends.

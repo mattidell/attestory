@@ -14,8 +14,7 @@
   },
   "requires": [
     "tax.us.2025.form5695.item.credit",
-    "tax.us.2025.form5695.item.kind",
-    "rounding.convention"
+    "tax.us.2025.form5695.item.kind"
   ],
   "pins": [],
   "when": true,
@@ -52,28 +51,21 @@
       ]
     },
     "then": {
-      "op": "round",
-      "mode": {
-        "op": "ref",
-        "name": "rounding.convention"
-      },
-      "value": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "lt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.form5695.item.credit"
-          },
-          "right": 250
-        },
-        "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "lt",
+        "left": {
           "op": "ref",
           "name": "tax.us.2025.form5695.item.credit"
         },
-        "else": 250
-      }
+        "right": 250
+      },
+      "then": {
+        "op": "ref",
+        "name": "tax.us.2025.form5695.item.credit"
+      },
+      "else": 250
     },
     "else": 0
   },
@@ -82,10 +74,9 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.form5695.item.credit",
-      "tax.us.2025.form5695.item.kind",
-      "rounding.convention"
+      "tax.us.2025.form5695.item.kind"
     ]
   },
   "citations": [],
-  "notes": "One listed improvement's credit if it is of this kind (Form 5695, line 19h). No door counts for more than $250, which with the limit for all doors comes to the same as the form. The dearest door has a line of its own (19c), so each door is rounded."
+  "notes": "One listed improvement's credit if it is of this kind (Form 5695, line 19h). No door counts for more than $250, which with the limit for all doors comes to the same as the form."
 }

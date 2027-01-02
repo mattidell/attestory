@@ -19,13 +19,32 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.form8959.needed"
-      },
-      "right": 1
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.form8959.needed"
+          },
+          "right": 1
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.w2.box5-total"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.w2.box6-total"
+            }
+          ]
+        }
+      ]
     },
     "then": {
       "op": "choose",
@@ -51,108 +70,108 @@
             "right": 1
           },
           {
-            "op": "all",
-            "args": [
-              {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.schedule2.line11-additional-medicare-tax"
-                  }
-                ]
-              },
-              {
-                "op": "compare",
-                "cmp": "gt",
-                "left": {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "round",
+                "mode": {
                   "op": "ref",
-                  "name": "tax.us.2025.schedule2.line11-additional-medicare-tax"
+                  "name": "rounding.convention"
                 },
-                "right": 0
+                "value": {
+                  "op": "ref",
+                  "name": "tax.us.2025.w2.box6-total"
+                }
+              },
+              "right": {
+                "op": "round",
+                "mode": {
+                  "op": "ref",
+                  "name": "rounding.convention"
+                },
+                "value": {
+                  "op": "multiply",
+                  "left": {
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
+                      "op": "ref",
+                      "name": "tax.us.2025.w2.box5-total"
+                    }
+                  },
+                  "right": {
+                    "op": "parameter",
+                    "key": "medicare",
+                    "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
+                  }
+                }
               }
-            ]
+            },
+            "right": {
+              "op": "count",
+              "name": "tax.us.2025.w2.box6-medicare",
+              "source_set": "tax.us.2025.w2-box6"
+            }
           }
         ]
       },
       "then": {
-        "op": "choose",
-        "when": {
-          "op": "all",
+        "op": "round",
+        "mode": {
+          "op": "ref",
+          "name": "rounding.convention"
+        },
+        "value": {
+          "op": "max",
           "args": [
             {
-              "op": "compare",
-              "cmp": "eq",
+              "op": "subtract",
               "left": {
-                "op": "ref",
-                "name": "tax.us.2025.form8959.needed"
-              },
-              "right": 1
-            },
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
+                "op": "round",
+                "mode": {
                   "op": "ref",
-                  "name": "tax.us.2025.w2.box5-total"
+                  "name": "rounding.convention"
                 },
-                {
+                "value": {
                   "op": "ref",
                   "name": "tax.us.2025.w2.box6-total"
                 }
-              ]
-            }
-          ]
-        },
-        "then": {
-          "op": "round",
-          "mode": {
-            "op": "ref",
-            "name": "rounding.convention"
-          },
-          "value": {
-            "op": "max",
-            "args": [
-              {
-                "op": "subtract",
-                "left": {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "ref",
-                    "name": "tax.us.2025.w2.box6-total"
-                  }
+              },
+              "right": {
+                "op": "round",
+                "mode": {
+                  "op": "ref",
+                  "name": "rounding.convention"
                 },
-                "right": {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "multiply",
-                    "left": {
+                "value": {
+                  "op": "multiply",
+                  "left": {
+                    "op": "round",
+                    "mode": {
+                      "op": "ref",
+                      "name": "rounding.convention"
+                    },
+                    "value": {
                       "op": "ref",
                       "name": "tax.us.2025.w2.box5-total"
-                    },
-                    "right": {
-                      "op": "parameter",
-                      "key": "medicare",
-                      "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
                     }
+                  },
+                  "right": {
+                    "op": "parameter",
+                    "key": "medicare",
+                    "parameter_id": "tax.us.2025.parameter.medicare-rates-2025"
                   }
                 }
-              },
-              0
-            ]
-          }
-        },
-        "else": 0
+              }
+            },
+            0
+          ]
+        }
       },
       "else": 0
     },
@@ -174,5 +193,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 8959, line 24: Medicare tax withheld in box 6 above 1.45% of the wages in box 5. It counts as federal income tax withheld on Form 1040, line 25c. Line 21, the 1.45%, is rounded. Only when the form has to be filed: one Form W-2 is over $200,000, or wages pass the limit for the filing status. Otherwise cents rounded off on two forms could look like $1 of it."
+  "notes": "Form 8959, line 24: Medicare tax withheld in box 6 above 1.45% of the wages in box 5. It counts as federal income tax withheld on Form 1040, line 25c. Line 21, the 1.45%, is rounded. When no Form W-2 is over $200,000, up to $1 for each form is taken to be what rounding each box leaves, not tax withheld."
 }

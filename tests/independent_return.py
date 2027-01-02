@@ -279,8 +279,9 @@ def work_out(p: Person) -> dict[str, int]:
 
     # Other taxes
     medicare = dollars(F(9, 1000) * over(wages, threshold))
-    withheld = sum(medicare_tax(w) for w in p.wages) - percent(F(145, 100), wages)
-    withheld = max(withheld, 0) if max(p.wages) > 200000 or wages > threshold else 0
+    withheld = max(sum(medicare_tax(w) for w in p.wages) - percent(F(145, 100), wages), 0)
+    if max(p.wages) <= 200000:
+        withheld = 0  # no employer held back the extra 0.9%, so what is left comes from rounding box 6
     investment = dollars(F(38, 1000) * min(max(p.interest + p.dividends + gain, 0), over(agi, threshold)))
     early = percent(10, p.ira_withdrawal) if p.ages[0] < 59 else 0
     return {
