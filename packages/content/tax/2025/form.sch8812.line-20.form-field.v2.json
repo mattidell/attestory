@@ -11,7 +11,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Schedule 8812 line 20 is blocked because an input it needs is missing or invalid.",
+      "explain": "Schedule 8812, line 20, waits for line 19, or for what decides whether you can get the additional child tax credit.",
       "render": ""
     },
     "closure_backed_zero": {
@@ -19,7 +19,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Schedule 8812 line 20 publishes a computed zero.",
+      "explain": "Schedule 8812, line 20, is $0 because there is no additional child tax credit to figure here, or because 15% of line 19 rounds to $0.",
       "render": "0"
     },
     "guard_inapplicable": {

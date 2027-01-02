@@ -15,7 +15,7 @@
       "render": "0"
     },
     "closure_backed_zero": {
-      "explain": "Form 1040 line 26 publishes zero through an honest closed-empty source family.",
+      "explain": "No estimated tax payments for 2025 are recorded, and no 2024 overpayment applied to them.",
       "render": "0"
     },
     "blocked": {
@@ -23,7 +23,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Form 1040 line 26 is blocked because an input it needs is missing or invalid.",
+      "explain": "Line 26 waits for whether you made estimated tax payments for 2025 or applied a 2024 overpayment to them. It may need your tax, withholding and credits before it can ask.",
       "render": ""
     },
     "guard_inapplicable": {

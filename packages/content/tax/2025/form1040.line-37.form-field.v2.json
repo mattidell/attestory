@@ -23,7 +23,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Form 1040 line 37 is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.",
+      "explain": "Line 37 waits for your total tax (line 24) and your total payments (line 33).",
       "render": ""
     },
     "guard_inapplicable": {

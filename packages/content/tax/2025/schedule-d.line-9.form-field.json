@@ -39,7 +39,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "Inapplicable."
+      "explain": "Schedule D, line 9, is blank because of how a sale is recorded. Check that each sale is recorded once and as the right kind."
     }
   }
 }

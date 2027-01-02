@@ -35,7 +35,7 @@ CLOSURE = {
     "child": P + "eic.child-roster.source-closure",
     "relative": P + "odc.relative-roster.source-closure",
 }
-C_1098 = "Have you recorded every mortgage interest amount in box 1"
+C_1098 = "Have you recorded every Form 1098 (mortgage interest)"
 C_B8 = "Have you recorded every tax-exempt interest amount"
 C_CHILD = "Have you listed every child who could count for a credit"
 LINE_2A = "tax-exempt-interest.line2a-total"

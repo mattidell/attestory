@@ -27,7 +27,7 @@
     },
     "closure_backed_zero": {
       "render": "0",
-      "explain": "A current derived finding publishes a numeric zero whose lineage pins a W-2 source-set closure finding."
+      "explain": "Line 1a is $0 because no Form W-2 is recorded."
     },
     "blocked": {
       "render": "",

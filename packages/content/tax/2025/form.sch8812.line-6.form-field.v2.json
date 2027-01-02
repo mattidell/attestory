@@ -11,11 +11,11 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Schedule 8812 line 6 is blocked because an input it needs is missing or invalid.",
+      "explain": "Schedule 8812, line 6, waits for your filing status, for whether you can claim this credit, and for which children and relatives count.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Schedule 8812 line 6 publishes zero through an honest closed-empty source family.",
+      "explain": "Schedule 8812, line 6, is 0 because you listed no child or relative.",
       "render": "0"
     },
     "computed_zero": {

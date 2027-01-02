@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.schedule8812.part-i",
     "version": "v1"
   },
-  "description": "Schedule 8812 line 14: the smaller of line 12 and line 13 (Credit Limit Worksheet A), never below zero; published only when the filer and spouse gates have passed.",
+  "description": "Schedule 8812 line 14: the smaller of line 12 and line 13, never below zero. Line 13 is the tax left for these credits to take off.",
   "dispositions": {
     "blocked": {
       "codes": [
@@ -27,7 +27,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Schedule 8812 line 14: the smaller of line 12 and line 13 (Credit Limit Worksheet A), never below zero; published only when the filer and spouse gates have passed.",
+      "explain": "Schedule 8812 line 14: the smaller of line 12 and line 13, never below zero. Line 13 is the tax left for these credits to take off.",
       "render": "{value}"
     }
   },

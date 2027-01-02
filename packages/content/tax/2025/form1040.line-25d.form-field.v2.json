@@ -24,7 +24,7 @@
         "DEPENDENCY_INVALID",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Form 1040 line 25d is blocked because an input it needs is missing or not yet closed.",
+      "explain": "Line 25d waits for lines 25a, 25b and 25c.",
       "render": ""
     },
     "guard_inapplicable": {

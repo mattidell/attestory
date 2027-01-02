@@ -13,7 +13,7 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "The checked lump-sum election disposition is blocked because the election answer is missing.",
+      "explain": "This box waits for whether you chose the lump-sum election.",
       "render": ""
     },
     "closure_backed_zero": {

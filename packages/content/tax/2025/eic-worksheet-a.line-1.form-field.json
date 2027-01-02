@@ -11,15 +11,15 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Worksheet A line 1 is blocked because an input it needs is missing or invalid.",
+      "explain": "Worksheet A, line 1, waits for your earned income to be settled.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Worksheet A line 1 publishes zero through an honest closed-empty source family.",
+      "explain": "Worksheet A, line 1, is $0 because no wages are recorded.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Worksheet A line 1 publishes a computed zero.",
+      "explain": "Worksheet A, line 1, is $0 because your earned income comes to $0.",
       "render": "0"
     },
     "guard_inapplicable": {

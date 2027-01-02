@@ -276,7 +276,7 @@ class ExplanationOfTheBlock(unittest.TestCase):
                                                       if pin["role"] == "adoption"})
         section = next(s for s in model["sections"] if s["id"] == "line-25b")
         self.assertEqual(section["resolved"]["disposition"], "blocked")
-        self.assertIn("an input it needs is missing or not yet closed",
+        self.assertIn("the federal income tax withheld on each",
                       section["field"]["dispositions"]["blocked"]["explain"])
         self.assertTrue(any("Form 1099-G" in reason["sentence"] for reason in section["resolved"]["reasons"]))
 

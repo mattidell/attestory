@@ -261,7 +261,7 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Line 5b waits for the taxable amount or the code in box 7 of a Form 1099-R, for your confirmation that every form is entered, or for whether you have another pension or some of the money is left out of your income.
 
-> Line 7a has no value yet. Whether you recorded any sale decides its route, so it waits for your answers about each kind of sale. With a sale recorded, line 7a is the Schedule D amount and waits for Schedule D. With none, it waits for your Exception 1 answers and for your box 2a capital gain distributions to be complete.
+> Line 7a needs more about your capital gains or losses. They can come from sales, from losses carried over from 2024, or from capital gain distributions on a Form 1099-DIV.
 
 > Schedule D line 10, column (h), has no value yet. It waits for your answers about sales you received no Form 1099-B for, sales whose basis was not reported, and Form 8949 to agree with the sales you recorded, or for each recorded long-term sale of that kind to have its proceeds and basis and pass its checks.
 
@@ -307,9 +307,9 @@ After the line names itself, the sentence names another line or form it is waiti
 
 > Form 1040 line 20 is blocked because Schedule 3 line 8 is blocked.
 
-> Form 1040 line 35a is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.
+> Line 35a waits for line 34, and for how much of it goes toward your 2026 tax (line 36). That can't be more than line 34.
 
-> Form 1040 line 37 is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.
+> Line 37 waits for your total tax (line 24) and your total payments (line 33).
 
 ### KEEP — records, amounts, or taxes
 

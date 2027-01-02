@@ -11,11 +11,11 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Schedule 8812 line 7 is blocked because an input it needs is missing or invalid.",
+      "explain": "Schedule 8812, line 7, waits for line 6.",
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Schedule 8812 line 7 publishes zero through an honest closed-empty source family.",
+      "explain": "Schedule 8812, line 7, is $0 because you listed no other dependent.",
       "render": "0"
     },
     "computed_zero": {

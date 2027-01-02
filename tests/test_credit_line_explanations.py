@@ -148,11 +148,11 @@ def test_current_texts_are_the_lines_own(field_id: str) -> None:
     assert texts["published_value"].startswith(line)
 
 
-def test_corrected_descriptions_cover_both_credits_the_gates_and_part_ii_b() -> None:
+def test_corrected_descriptions_cover_both_credits_the_limit_and_part_ii_b() -> None:
     line19 = _current(P + "form1040.line-19")["description"]
     assert "child tax credit and the credit for other dependents" in line19
     line14 = _current(P + "form.sch8812.line-14")["description"]
-    assert "never below zero" in line14 and "filer and spouse gates" in line14
+    assert "never below zero" in line14 and "the tax left for these credits" in line14
     line28 = _current(P + "form1040.line-28")["description"]
     assert "three or more children" in line28 and "line 20 is below line 17" in line28
 

@@ -25,7 +25,7 @@
       "render": "0"
     },
     "guard_inapplicable": {
-      "explain": "line 6b disposition is inapplicable for the current class",
+      "explain": "Line 6b is blank because this return can't work out the taxable part of your benefits. One of your answers changes how it is figured, such as excluded income, a foreign social security statement or a lump-sum election.",
       "render": ""
     },
     "published_value": {

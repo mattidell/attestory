@@ -11,7 +11,7 @@
       "render": "{value}"
     },
     "computed_zero": {
-      "explain": "Form 1040 line 34 publishes a computed zero.",
+      "explain": "You didn't overpay. Your payments on line 33 aren't more than your tax on line 24.",
       "render": "0"
     },
     "closure_backed_zero": {

@@ -15,7 +15,7 @@
       "render": "0"
     },
     "closure_backed_zero": {
-      "explain": "Form 1040 line 38 publishes zero through an honest closed-empty source family.",
+      "explain": "You owe no estimated tax penalty.",
       "render": "0"
     },
     "blocked": {
@@ -23,7 +23,7 @@
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID"
       ],
-      "explain": "Form 1040 line 38 is blocked because an input it needs is missing, invalid, or (line 36) exceeds line 34.",
+      "explain": "Line 38 waits for your tax and payments for 2025, and may ask whether you paid enough on time.",
       "render": ""
     },
     "guard_inapplicable": {

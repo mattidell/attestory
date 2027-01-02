@@ -36,7 +36,7 @@ EXC = (
     P + "exception1.no-qof-deferral",
     P + "exception1.no-boxes-2b-2c-2d",
 )
-C_1098 = "Have you recorded every mortgage interest amount in box 1"
+C_1098 = "Have you recorded every Form 1098 (mortgage interest)"
 FTC = "Do you want to claim the foreign tax on your Forms 1099-DIV and 1099-INT as a credit"
 EXC_Q = "box 2b, 2c or 2d"
 SOLD_Q = "you had no capital gains or losses in 2025 other than"

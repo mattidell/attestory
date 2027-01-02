@@ -15,11 +15,11 @@
       "render": ""
     },
     "closure_backed_zero": {
-      "explain": "Credit Limit Worksheet A line 5 publishes zero through an honest closed-empty source family.",
+      "explain": "Credit Limit Worksheet A, line 5, is $0 because there is no tax for the child tax credit or the credit for other dependents to take off.",
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Credit Limit Worksheet A line 5 publishes a computed zero.",
+      "explain": "Credit Limit Worksheet A, line 5, is $0 because no tax is left for the child tax credit or the credit for other dependents to take off.",
       "render": "0"
     },
     "guard_inapplicable": {
