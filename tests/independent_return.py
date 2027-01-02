@@ -218,7 +218,7 @@ def work_out(p: Person) -> dict[str, int]:
     extra = sum(age >= 65 for age in p.ages) + sum(p.blind)
     standard = STANDARD[p.status] + extra * (2000 if alone else 1600)
     share = 2 if separate else 1
-    cap = F(max(40000 - F(30, 100) * over(agi, F(500000, share)), F(10000))) / share  # halved after it is phased down
+    cap = F(max(40000 - percent(30, over(agi, 500000 // share)), 10000), share)  # halved after it is phased down
     state_tax = dollars(min(F(p.state_tax), cap))
     itemized = (state_tax + p.mortgage + min(p.gifts, percent(60, max(agi, 0)))
                 + int(over(p.medical, percent(F(15, 2), max(agi, 0)))))
@@ -279,13 +279,15 @@ def work_out(p: Person) -> dict[str, int]:
 
     # Other taxes
     medicare = dollars(F(9, 1000) * over(wages, threshold))
+    withheld = sum(medicare_tax(w) for w in p.wages) - percent(F(145, 100), wages)
+    withheld = max(withheld, 0) if max(p.wages) > 200000 or wages > threshold else 0
     investment = dollars(F(38, 1000) * min(max(p.interest + p.dividends + gain, 0), over(agi, threshold)))
     early = percent(10, p.ira_withdrawal) if p.ages[0] < 59 else 0
     return {
         "form1040.line-6b": benefits, "form1040.line-7a": gain, "form1040.line-11a": agi, "form1040.line-12e": deduction,
         "form1040.line-13a": reit, "form1040.line-13b": more, "form1040.line-15": taxable, "form1040.line-16": regular,
         "form1040.line-19": used, "form1040.line-24": left + medicare + investment + early,
-        "form1040.line-27a": earned_credit, "form1040.line-28": min(unused, refundable), "form1040.line-29": refunded,
+        "form1040.line-25c": withheld, "form1040.line-27a": earned_credit, "form1040.line-28": min(unused, refundable), "form1040.line-29": refunded,
         "schedule1.line-20": ira, "schedule1.line-21": loan,
         "schedule2.line-2": alternative, "schedule2.line-8": early, "schedule2.line-11": medicare,
         "schedule2.line-12": investment,

@@ -1848,15 +1848,21 @@ Each item is its own reviewed change, and each gets a logic review.
        taxable amount is still entered by hand.
    - *The whole return, worked out twice. Built.* `tests/independent_return.py` works out the main lines of Form 1040
      from the law and the form instructions, without reading the app's rules. A permanent test compares the two on 24
-     random synthetic returns and five at an edge, to the dollar, and can be run on more. It covers four filing
+     random synthetic returns and a few at an edge, to the dollar, and can be run on more. It covers four filing
      statuses, wages, interest, dividends, sales, benefits, pensions, IRAs, children, itemized and Schedule 1-A
      deductions, six credits and the minimum tax.
      - About 2,000 returns found one defect: line 13b kept the cents of the senior deduction, which carried into
        taxable income and could pick another row of the tax table ($6 in one return). *Fixed.*
-     - Both had two wrong, and only a reviewer saw them, each worth $1: the part of student loan interest lost to
-       income is rounded, not what is left, and a quarter of a student's costs is rounded before income reduces the
-       credit. *Fixed*, and every rule that takes a percentage was checked for the same slip. The two agreeing
-       shows that they agree, not that they are right.
+     - Both had two wrong, and only a reviewer saw them: the part of student loan interest lost to income is
+       rounded, not what is left, and a quarter of a student's costs is rounded before income reduces the credit.
+       Six more rules rounded late too, and now round each line as its form does: 7.5% of income for medical costs,
+       60% for gifts, 30% for the limit on state taxes, 1.45% of wages on Form 8959, and each kind of improvement
+       on Form 5695. The difference shows only when a line ends in exactly 50 cents. It is $1 on the line, and up
+       to $6 or more of tax when that picks another row of the tax table. *Fixed.* Three or more outside doors can
+       still be $1 off, because the form adds all but the dearest first.
+     - Two small jobs with whole-dollar boxes could give $1 of Medicare tax withheld (line 25c) that isn't there,
+       because Form 8959 was worked out whenever box 5 was entered. *Fixed:* only when it has to be filed.
+     - The two agreeing shows that they agree, not that they are right.
      - The separate earned income credit matches the amounts in the table in Publication 596, and the income where
        each column ends.
      - *Planned:* a surviving spouse, someone another person can claim, a couple who lived apart, foreign tax,

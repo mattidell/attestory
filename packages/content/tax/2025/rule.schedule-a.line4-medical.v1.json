@@ -10,7 +10,8 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule-a.could-exceed-standard",
-    "tax.us.2025.schedule-a.items-total"
+    "tax.us.2025.schedule-a.items-total",
+    "rounding.convention"
   ],
   "pins": [],
   "when": true,
@@ -90,12 +91,19 @@
                 "op": "max",
                 "args": [
                   {
-                    "op": "multiply",
-                    "left": {
+                    "op": "round",
+                    "mode": {
                       "op": "ref",
-                      "name": "tax.us.2025.income.agi"
+                      "name": "rounding.convention"
                     },
-                    "right": "0.075"
+                    "value": {
+                      "op": "multiply",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.income.agi"
+                      },
+                      "right": "0.075"
+                    }
                   },
                   0
                 ]
@@ -115,9 +123,10 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule-a.could-exceed-standard",
-      "tax.us.2025.schedule-a.items-total"
+      "tax.us.2025.schedule-a.items-total",
+      "rounding.convention"
     ]
   },
   "citations": [],
-  "notes": "Schedule A, line 4: medical and dental costs above 7.5% of adjusted gross income."
+  "notes": "Schedule A, line 4: medical and dental costs above 7.5% of adjusted gross income. Line 3, the 7.5%, is rounded."
 }

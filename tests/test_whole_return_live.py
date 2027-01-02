@@ -182,6 +182,11 @@ def test_a_random_return_matches_one_worked_out_separately(seed: int) -> None:
     (JOINT, 68650, {"children": [5, 9, 14]}, "form1040.line-27a", 3),            # the last row with any credit
     (JOINT, 68675, {"children": [5, 9, 14]}, "form1040.line-27a", 0),            # which ends partway through
     (SINGLE, 85000, {"tuition": 3106}, "form1040.line-29", 456),                 # a quarter of $1,106 is rounded first
+    # A percentage of income with exactly 50 cents is rounded before it is subtracted or compared.
+    (SINGLE, 60020, {"medical": 24972}, "form1040.line-12e", 20470),
+    (SINGLE, 30006, {"gifts": 20000, "medical": 7000}, "form1040.line-12e", 22754),
+    (SINGLE, 500005, {"state_tax": 45000, "medical": 45000}, "form1040.line-12e", 47498),
+    (SINGLE, 201000, {}, "form1040.line-25c", 9),
     (SEPARATE, 140000, {"exempt_interest": 780350, "private_activity": 780350}, "schedule2.line-2", 234040),
     (SINGLE, 60000, {"exempt_interest": 90000, "private_activity": 90000, "long_gain": 30000}, "schedule2.line-2", None),
 ])

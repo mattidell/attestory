@@ -135,3 +135,8 @@ def test_a_list_not_known_to_be_complete_is_asked_about(items: tuple[Item, ...])
     [reason] = _line(_model(90000, items, off))["reasons"]
     assert reason["sentence"].startswith("Have you listed everything put in any home you lived in")
     assert _line(_model(10000, items, off))["value"] == 0
+
+
+def test_each_line_of_the_form_is_rounded() -> None:
+    # Lines 18b and 20d: $300.60 each.
+    assert _credit(_item("insulation", 1002), _item("window-or-skylight", 1002)) == 602
