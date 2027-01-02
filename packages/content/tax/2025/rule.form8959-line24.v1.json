@@ -193,5 +193,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 8959, line 24: Medicare tax withheld in box 6 above 1.45% of the wages in box 5. It counts as federal income tax withheld on Form 1040, line 25c. Line 21, the 1.45%, is rounded. When no Form W-2 is over $200,000, up to $1 for each form is taken to be what rounding each box leaves, not tax withheld."
+  "notes": "Form 8959, line 24: Medicare tax withheld in box 6 above 1.45% of the wages in box 5. It counts as federal income tax withheld on Form 1040, line 25c. Line 21, the 1.45%, is rounded. When no Form W-2 is over $200,000 or has more than $2,900 in box 6, up to $1 for each form is taken to be what rounding each box leaves, not tax withheld."
 }

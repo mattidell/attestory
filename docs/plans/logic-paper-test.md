@@ -1860,8 +1860,9 @@ Each item is its own reviewed change, and each gets a logic review.
        Form 5695. It is usually $1 on the line, and $6 or more of tax when that picks another row of the tax table.
        *Fixed.* Two or more outside doors can still be $1 off, because the form has a line for the dearest one.
      - Two small jobs with whole-dollar boxes could give $1 of Medicare tax withheld (line 25c) from rounding alone.
-       *Fixed:* with no Form W-2 over $200,000, up to $1 for each form isn't counted. More than that is, because an
-       employer that took over a business can withhold it on less.
+       *Fixed:* with no Form W-2 over $200,000 or with more than $2,900 in box 6, up to $1 for each form isn't
+       counted. More than that is, because an employer that took over a business can withhold it on less. So once
+       box 5 is entered, box 6 is asked for.
      - The two agreeing shows that they agree, not that they are right.
      - The separate earned income credit matches the amounts in the table in Publication 596, and the income where
        each column ends.

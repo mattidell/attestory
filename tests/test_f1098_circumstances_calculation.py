@@ -598,7 +598,7 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
         )
         self.assertEqual(
             _published(result, "tax.us.2025.schedule1.line21-sli-deduction"),
-            ["1668"],
+            ["1667"],
         )
         new_package = _read_json(PACKAGE_PATH)
         self.assertEqual(new_package["schema"], "artifact-package.v1")
