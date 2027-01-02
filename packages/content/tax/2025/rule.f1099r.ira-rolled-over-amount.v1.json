@@ -1,0 +1,160 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.ira-rolled-over-amount",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "tax.us.2025.retirement.left-out",
+    "tax.us.2025.f1099r.ira-rolled-over-recorded",
+    "tax.us.2025.f1099r.ira-charity-recorded"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.retirement.left-out"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.ira-rolled-over-recorded"
+        },
+        "right": 0
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+          },
+          "right": 0
+        },
+        "then": 0,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.ira-charity-recorded"
+                },
+                "right": 0
+              },
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.given-to-charity"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.given-to-charity"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+                }
+              }
+            ]
+          },
+          "then": 0,
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.f1099r.rolled-over"
+            ]
+          }
+        }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.rolled-over"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.rolled-over"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+            }
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.f1099r.rolled-over"
+            ]
+          },
+          "else": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.rolled-over"
+          }
+        },
+        "else": 0
+      }
+    }
+  },
+  "publishes": "tax.us.2025.f1099r.ira-rolled-over-amount",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+      "tax.us.2025.retirement.left-out",
+      "tax.us.2025.f1099r.ira-rolled-over-recorded",
+      "tax.us.2025.f1099r.ira-charity-recorded"
+    ]
+  },
+  "citations": [],
+  "notes": "What was rolled over of one Form 1099-R for an IRA, no more than box 1. It is $0 without being asked when box 1 is $0 or all of it went to charity."
+}

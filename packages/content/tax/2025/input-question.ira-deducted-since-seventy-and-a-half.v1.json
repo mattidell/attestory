@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ira.deducted-since-seventy-and-a-half",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ira-deducted-since-seventy-and-a-half",
+  "question": "How much have you deducted for money put into a traditional IRA since you turned 70½, counting 2025, that hasn't already made an earlier gift from an IRA to charity taxable? On a joint return, count only the person whose IRA made the gift, or add both if both did. That much of your gifts is taxed (Publication 590-B). Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

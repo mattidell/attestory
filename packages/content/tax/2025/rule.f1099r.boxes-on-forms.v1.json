@@ -66,7 +66,8 @@
         "key": "statement",
         "withholding": "tax.us.2025.f1099r.given-to-charity",
         "income": [
-          "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+          "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+          "tax.us.2025.f1099r.pension-box1"
         ],
         "income_required": true
       }

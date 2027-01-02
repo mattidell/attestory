@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.retirement-left-out-for-another-reason",
-  "question": "Apart from rollovers and gifts an IRA sent straight to a charity, is any of the money you took out of an IRA, a pension or a plan at work left out of your income for 2025? It is if an IRA sent it straight to a health savings account; if it was money you had put into an IRA above the limit; if it was a disaster distribution you are spreading over three years; or if you are a retired public safety officer leaving out health insurance premiums.",
+  "question": "Apart from rollovers and gifts an IRA sent straight to a charity, is any of the money you took out of an IRA, a pension or a plan at work left out of your income for 2025, beyond what a Form 1099-R already shows as not taxed? IRA money you had already paid tax on is a separate question. It is if an IRA sent it straight to a health savings account; if it was money you had put into an IRA above the limit; if it was a disaster distribution you are spreading over three years; or if you are a retired public safety officer leaving out health insurance premiums.",
   "schema": "input-question.v1",
   "version": "v1"
 }

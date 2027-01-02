@@ -3,7 +3,8 @@
     "code": "OPEN_DEPENDENCY",
     "missing": [
       "tax.us.2025.f1099r.boxes-on-forms",
-      "rounding.convention"
+      "rounding.convention",
+      "tax.us.2025.ira.forms-pointing-to-left-out"
     ]
   },
   "citations": [
@@ -41,7 +42,8 @@
   "publishes": "tax.us.2025.ira.distributions.line4b",
   "requires": [
     "tax.us.2025.f1099r.boxes-on-forms",
-    "rounding.convention"
+    "rounding.convention",
+    "tax.us.2025.ira.forms-pointing-to-left-out"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -53,26 +55,40 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "gt",
-      "left": {
-        "mode": {
-          "name": "rounding.convention",
-          "op": "ref"
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.forms-pointing-to-left-out"
+          },
+          "right": 0
         },
-        "op": "round",
-        "value": {
-          "args": [
-            {
-              "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
-              "op": "collect",
-              "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "mode": {
+              "name": "rounding.convention",
+              "op": "ref"
+            },
+            "op": "round",
+            "value": {
+              "args": [
+                {
+                  "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+                  "op": "collect",
+                  "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+                }
+              ],
+              "op": "add"
             }
-          ],
-          "op": "add"
+          },
+          "right": 0
         }
-      },
-      "right": 0
+      ]
     },
     "then": {
       "op": "choose",
@@ -108,7 +124,7 @@
           "members": [
             {
               "op": "ref",
-              "name": "tax.us.2025.ira.taxed-total"
+              "name": "tax.us.2025.ira.taxed-after-gifts"
             }
           ]
         },
@@ -119,7 +135,7 @@
             "cmp": "eq",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.ira.taxed-total"
+              "name": "tax.us.2025.ira.taxed-after-gifts"
             },
             "right": 0
           },
@@ -158,7 +174,7 @@
               },
               "value": {
                 "op": "ref",
-                "name": "tax.us.2025.ira.taxed-total"
+                "name": "tax.us.2025.ira.taxed-after-gifts"
               }
             },
             "else": {
@@ -270,7 +286,7 @@
                   },
                   "value": {
                     "op": "ref",
-                    "name": "tax.us.2025.ira.taxed-total"
+                    "name": "tax.us.2025.ira.taxed-after-gifts"
                   }
                 },
                 "else": {
@@ -322,7 +338,7 @@
                   },
                   "value": {
                     "op": "ref",
-                    "name": "tax.us.2025.ira.taxed-total"
+                    "name": "tax.us.2025.ira.taxed-after-gifts"
                   }
                 },
                 "else": {

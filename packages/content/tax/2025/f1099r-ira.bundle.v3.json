@@ -493,6 +493,36 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.ira.deducted-since-seventy-and-a-half",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "IRA contributions deducted for years since the owner turned 70 1/2, 2025 included, that have not yet reduced the exclusion for a qualified charitable distribution (26 USC 408(d)(8)(A)). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "You have deducted no money put into an IRA since you turned 70½, or it already made an earlier gift from an IRA taxable."
+      }
+    },
+    {
       "id": "tax.us.2025.retirement.left-out-for-another-reason",
       "identity_keys": [
         {

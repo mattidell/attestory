@@ -69,6 +69,9 @@ def _iras(lines: Lines) -> tuple[Any, Any]:
     ((_form(5000, rolled=0, charity=1500),), (5000, 3500)),
     ((_form(5000, rolled=1000, charity=1500),), (5000, 2500)),
     ((_form(5000, rolled=5000, charity=0), _form(3000, rolled=0, charity=0)), (8000, 3000)),
+    ((_form(5000, rolled=5000),), (5000, 0)),                       # all of it moved, so nothing was given
+    ((_form(5000, charity=5000),), (5000, 0)),                      # and the other way round
+    ((_form(5000, "2", rolled=2000),), (5000, 3000)),               # code 2 is for someone under 59 1/2
     ((_form(5000, "Y7", rolled=0, charity=5000),), (5000, 0)),
     ((_form(5000, "Y4", rolled=0, charity=4000),), (5000, 1000)),
     ((_form(5000.4, rolled=2000.2, charity=0),), (5000, 3000)),  # type: ignore[arg-type]
@@ -111,6 +114,7 @@ def test_each_form_is_asked_about_both_amounts_and_any_other_reason() -> None:
     (_form(5000, "Y7", rolled=0, charity=0), YES, OLD),         # a gift with no amount
     (_form(5000, rolled=0, charity=1000), YES, "1955-07-01"),   # 70 1/2 on January 1, 2026
     (_form(5000, "1", rolled=0, charity=1000), YES, OLD),       # a code for someone under 59 1/2
+    (_form(0, rolled=0, charity=1000), YES, OLD),
     (_form(200000, rolled=0, charity=108001), YES, OLD),
     (_form(5000, rolled=0, charity=1000), YES, None),           # age not known
 ])
@@ -136,7 +140,7 @@ def test_a_plan_at_work_rolls_over_its_taxable_part_first(rolled: int, expected:
 
 
 def test_a_direct_rollover_from_a_plan_needs_no_amount() -> None:
-    lines = _lines(_form(10000, "G", taxable=0), _form(5000, rolled=5000, charity=0), answers=YES)
+    lines = _lines(_form(10000, "G", taxable=0), _form(5000, rolled=5000), answers=YES)
     assert (lines["form1040.line-5a"][0], lines["form1040.line-5b"][0]) == (10000, 0) and _iras(lines) == (5000, 0)
 
 
@@ -158,3 +162,53 @@ def test_money_already_taxed_is_not_asked_about_when_all_of_it_was_rolled_over()
     basis = {**YES, "ira.already-taxed-money": "yes"}
     assert _iras(_lines(_form(5000, rolled=5000, charity=0), answers=basis)) == (5000, 0)
     assert _iras(_lines(_form(5000, rolled=4000, charity=0), answers=basis))[1] is None
+
+
+def test_two_taxed_withdrawals_show_their_total_on_line_4a() -> None:
+    assert _iras(_lines(_form(5000), _form(3000))) == (8000, 8000)
+
+
+@pytest.mark.parametrize("general", [{}, {LEFT_OUT: "no"}, {LEFT_OUT: "yes"}])
+def test_another_reason_holds_the_line_whatever_was_said_first(general: dict[str, str]) -> None:
+    lines = _lines(_form(5000, "1"), answers={**general, OTHER: "yes"}, born="1985-06-15")
+    for line in ("form1040.line-4b", "form1040.line-9", "schedule2.line-8"):
+        assert lines[line][0] is None and lines[line][1], line
+
+
+@pytest.mark.parametrize("plan", [_form(10000, "G", rolled=14000, taxable=0), _form(10000, rolled=0, charity=2000, taxable=10000)])
+def test_an_amount_that_does_not_fit_the_form_is_asked_about_even_when_it_is_not_needed(plan: dict[str, Any]) -> None:
+    value, says = _lines(plan, _form(1000, rolled=1000), answers=YES)["form1040.line-5b"]
+    assert value is None and says
+
+
+DEDUCTED = "ira.deducted-since-seventy-and-a-half"
+
+
+@pytest.mark.parametrize(("deducted", "taxed"), [(0, 0), (1000, 1000), (5000, 5000), (9000, 5000)])
+def test_ira_deductions_since_70_and_a_half_keep_that_much_of_a_gift_taxed(deducted: int, taxed: int) -> None:
+    """26 USC 408(d)(8)(A)."""
+    assert _iras(_lines(_form(5000, "Y7", rolled=0, charity=5000), answers={OTHER: "no", DEDUCTED: deducted})) == (5000, taxed)
+
+
+def test_money_put_into_an_ira_asks_whether_it_makes_a_gift_taxable() -> None:
+    said = {OTHER: "no", "ira.taxpayer-contributions": 1000, "ira.taxpayer-covered-at-work": "no"}
+    value, says = _lines(_form(5000, "Y7", rolled=0, charity=5000), answers=said)["form1040.line-4b"]
+    assert value is None and len(says) == 1 and says[0].startswith("How much have you deducted for money put into a traditional IRA")
+    lines = _lines(_form(5000, "Y7", rolled=0, charity=5000), answers={**said, DEDUCTED: 1000})
+    assert _iras(lines) == (5000, 1000) and lines["schedule1.line-20"][0] == 1000
+
+
+@pytest.mark.parametrize(("born", "spouse_born", "asked"), [
+    ("1985-06-15", None, "your spouse"), (None, "1985-06-15", "you"), (None, OLD, ""), (OLD, None, "")])
+def test_a_gift_asks_for_the_date_of_birth_that_is_missing(born: str | None, spouse_born: str | None, asked: str) -> None:
+    value, says = _lines(_form(5000, rolled=0, charity=1000), answers=YES, status="married_filing_jointly", born=born,
+                         spouse_born=spouse_born)["form1040.line-4b"]
+    if not asked:
+        assert value == 4000
+    else:
+        assert value is None and len(says) == 1 and ("spouse" in says[0]) is (asked == "your spouse"), says
+
+
+def test_all_of_a_partly_taxed_plan_rolled_over_is_not_money_taken_out() -> None:
+    saver = {**YES, "form8880.taxpayer-contributions": 1000}
+    assert _lines(_form(10000, rolled=10000, taxable=8000), answers=saver, wages=30000)["schedule3.line-4"][0] == 100

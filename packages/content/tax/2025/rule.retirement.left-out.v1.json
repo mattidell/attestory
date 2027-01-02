@@ -11,7 +11,8 @@
   "requires": [
     "tax.us.2025.ira.forms-pointing-to-left-out",
     "tax.us.2025.pension.forms-pointing-to-left-out",
-    "tax.us.2025.retirement.said-nothing-left-out"
+    "tax.us.2025.retirement.said-nothing-left-out",
+    "tax.us.2025.retirement.said-another-reason"
   ],
   "pins": [],
   "when": {
@@ -53,6 +54,10 @@
           {
             "op": "ref",
             "name": "tax.us.2025.pension.forms-pointing-to-left-out"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.retirement.said-another-reason"
           }
         ]
       },
@@ -162,7 +167,8 @@
     "missing": [
       "tax.us.2025.ira.forms-pointing-to-left-out",
       "tax.us.2025.pension.forms-pointing-to-left-out",
-      "tax.us.2025.retirement.said-nothing-left-out"
+      "tax.us.2025.retirement.said-nothing-left-out",
+      "tax.us.2025.retirement.said-another-reason"
     ]
   },
   "citations": [],

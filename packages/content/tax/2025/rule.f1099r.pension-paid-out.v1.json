@@ -14,7 +14,7 @@
   },
   "requires": [
     "tax.us.2025.f1099r.pension-box1",
-    "tax.us.2025.f1099r.pension-left-out"
+    "tax.us.2025.f1099r.pension-rolled-over-amount"
   ],
   "pins": [],
   "when": true,
@@ -41,7 +41,7 @@
       },
       "right": {
         "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-left-out"
+        "name": "tax.us.2025.f1099r.pension-rolled-over-amount"
       }
     }
   },
@@ -50,7 +50,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f1099r.pension-box1",
-      "tax.us.2025.f1099r.pension-left-out"
+      "tax.us.2025.f1099r.pension-rolled-over-amount"
     ]
   },
   "citations": [],

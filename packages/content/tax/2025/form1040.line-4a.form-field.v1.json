@@ -19,7 +19,7 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "Everything in box 1 of your Forms 1099-R for IRAs. Line 4b shows the taxed part. On line 4c, check box 1 if you rolled some of it over, and box 2 if an IRA sent some straight to a charity. If you put the money into a plan at work, or rolled it over in 2026, attach a statement that says so."
+      "explain": "Everything in box 1 of your Forms 1099-R for IRAs. Line 4b shows the taxed part. On line 4c, check box 1 if you rolled some of it over, and box 2 if an IRA sent some straight to a charity. If you put the money into a plan at work, or rolled it over in 2026, attach a statement that says so. If both boxes apply, attach one that shows each amount."
     },
     "computed_zero": {
       "render": "0",
@@ -41,7 +41,7 @@
     },
     "guard_inapplicable": {
       "render": "",
-      "explain": "Line 4a is left blank, because nothing was taken out of an IRA, or all of it is taxed and on line 4b."
+      "explain": "Line 4a is left blank, because nothing was taken out of an IRA, or one withdrawal was and all of it is taxed on line 4b."
     }
   }
 }

@@ -28,13 +28,28 @@
         ]
       },
       {
-        "op": "compare",
-        "cmp": "gt",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.ira.left-out-total"
-        },
-        "right": 0
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ira.left-out-total"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "count",
+              "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+              "source_set": "tax.us.2025.f1099r.ira-fully-taxable"
+            },
+            "right": 1
+          }
+        ]
       }
     ]
   },
@@ -73,5 +88,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040, line 4a: everything taken out of IRAs, shown when some of it was rolled over or sent straight to a charity. IRA money that is fully taxed goes on line 4b alone."
+  "notes": "Form 1040, line 4a: everything taken out of IRAs, shown when some of it was rolled over or sent straight to a charity, or when there is more than one Form 1099-R. One fully taxed withdrawal goes on line 4b alone."
 }

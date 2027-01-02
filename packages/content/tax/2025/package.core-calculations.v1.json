@@ -3022,6 +3022,10 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.ira-deducted-since-seventy-and-a-half",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.retirement-left-out-for-another-reason",
       "version": "v1"
     },
@@ -4548,6 +4552,15 @@
       "mode": "optional_default",
       "posture_scope": "capital-gains",
       "symbol": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ira.deducted-since-seventy-and-a-half",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
     }
   ],
   "members": [
@@ -16684,6 +16697,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.ira-deducted-since-seventy-and-a-half",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.retirement-left-out-for-another-reason",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -16762,6 +16781,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.retirement.said-another-reason",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.retirement.left-out",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -16786,7 +16811,25 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.f1099r.ira-rolled-over-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-charity-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.f1099r.ira-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-rolled-over-amount",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -16799,12 +16842,6 @@
     },
     {
       "id": "tax.us.2025.rule.f1099r.ira-taxed",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1099r.ira-charity-amount",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -16846,15 +16883,27 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.parameter.qualified-charitable-distribution-2025",
-      "role": "parameter",
-      "schema": "parameter-declaration.v1",
+      "id": "tax.us.2025.rule.ira.deducted-since-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.retirement.said-another-reason",
+      "id": "tax.us.2025.rule.ira.gifts-still-taxed",
       "role": "computation",
       "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxed-after-gifts",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.qualified-charitable-distribution-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
       "version": "v1"
     },
     {
@@ -16882,7 +16931,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "97bd6ea143d68b4d47b5f21e96a5ae9bb3b55f924e3416eb88bcdd3f1bf204e7",
+  "package_checksum": "1e66f4f932de0a1a1057755cdf71fb58e940e96c1a05b65c23493523eb60aa70",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
