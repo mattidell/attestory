@@ -286,62 +286,106 @@
                     "op": "add",
                     "args": [
                       {
-                        "op": "add",
-                        "args": [
-                          {
-                            "op": "subtract",
-                            "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.wages.total-w2-box1"
-                            },
-                            "right": {
-                              "op": "ref",
-                              "name": "tax.us.2025.form2441.lower-earnings"
-                            }
-                          },
-                          {
-                            "op": "choose",
-                            "when": {
-                              "op": "all",
-                              "args": [
-                                {
-                                  "op": "conditional_dependency_set",
-                                  "condition": true,
-                                  "members": [
-                                    {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.pension.on-line-1h-total"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
+                        "op": "choose",
+                        "when": {
+                          "op": "all",
+                          "args": [
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "add",
+                                "args": [
+                                  {
                                     "op": "ref",
-                                    "name": "tax.us.2025.pension.on-line-1h-total"
+                                    "name": "tax.us.2025.form2441.lower-earnings"
                                   },
-                                  "right": {
+                                  {
                                     "op": "ref",
                                     "name": "tax.us.2025.form2441.other-earnings"
                                   }
+                                ]
+                              },
+                              "right": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.lower-earnings"
                                 }
-                              ]
+                              }
                             },
-                            "then": {
-                              "op": "subtract",
+                            {
+                              "op": "compare",
+                              "cmp": "lt",
                               "left": {
-                                "op": "ref",
-                                "name": "tax.us.2025.pension.on-line-1h-total"
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.lower-earnings"
+                                }
+                              },
+                              "right": 6000
+                            },
+                            {
+                              "op": "compare",
+                              "cmp": "lt",
+                              "left": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.lower-earnings"
+                                }
                               },
                               "right": {
                                 "op": "ref",
-                                "name": "tax.us.2025.form2441.other-earnings"
+                                "name": "tax.us.2025.form2441.expenses"
+                              }
+                            }
+                          ]
+                        },
+                        "then": {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.wages.total-w2-box1"
+                              },
+                              "right": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form2441.lower-earnings"
                               }
                             },
-                            "else": 0
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.form2441.higher-earner-other-earnings"
+                            }
+                          ]
+                        },
+                        "else": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.wages.total-w2-box1"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form2441.lower-earnings"
                           }
-                        ]
+                        }
                       },
                       {
                         "op": "subtract",
@@ -372,62 +416,106 @@
                   "op": "add",
                   "args": [
                     {
-                      "op": "add",
-                      "args": [
-                        {
-                          "op": "subtract",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.wages.total-w2-box1"
-                          },
-                          "right": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form2441.lower-earnings"
-                          }
-                        },
-                        {
-                          "op": "choose",
-                          "when": {
-                            "op": "all",
-                            "args": [
-                              {
-                                "op": "conditional_dependency_set",
-                                "condition": true,
-                                "members": [
-                                  {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.pension.on-line-1h-total"
-                                  }
-                                ]
-                              },
-                              {
-                                "op": "compare",
-                                "cmp": "gt",
-                                "left": {
+                      "op": "choose",
+                      "when": {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "add",
+                              "args": [
+                                {
                                   "op": "ref",
-                                  "name": "tax.us.2025.pension.on-line-1h-total"
+                                  "name": "tax.us.2025.form2441.lower-earnings"
                                 },
-                                "right": {
+                                {
                                   "op": "ref",
                                   "name": "tax.us.2025.form2441.other-earnings"
                                 }
+                              ]
+                            },
+                            "right": {
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.wages.total-w2-box1"
+                              },
+                              "right": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form2441.lower-earnings"
                               }
-                            ]
+                            }
                           },
-                          "then": {
-                            "op": "subtract",
+                          {
+                            "op": "compare",
+                            "cmp": "lt",
                             "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.pension.on-line-1h-total"
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.wages.total-w2-box1"
+                              },
+                              "right": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form2441.lower-earnings"
+                              }
+                            },
+                            "right": 6000
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.wages.total-w2-box1"
+                              },
+                              "right": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form2441.lower-earnings"
+                              }
                             },
                             "right": {
                               "op": "ref",
-                              "name": "tax.us.2025.form2441.other-earnings"
+                              "name": "tax.us.2025.form2441.expenses"
+                            }
+                          }
+                        ]
+                      },
+                      "then": {
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.wages.total-w2-box1"
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form2441.lower-earnings"
                             }
                           },
-                          "else": 0
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.form2441.higher-earner-other-earnings"
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.wages.total-w2-box1"
+                        },
+                        "right": {
+                          "op": "ref",
+                          "name": "tax.us.2025.form2441.lower-earnings"
                         }
-                      ]
+                      }
                     },
                     {
                       "op": "subtract",
@@ -1383,62 +1471,106 @@
                       "op": "add",
                       "args": [
                         {
-                          "op": "add",
-                          "args": [
-                            {
-                              "op": "subtract",
-                              "left": {
-                                "op": "ref",
-                                "name": "tax.us.2025.wages.total-w2-box1"
-                              },
-                              "right": {
-                                "op": "ref",
-                                "name": "tax.us.2025.form2441.lower-earnings"
-                              }
-                            },
-                            {
-                              "op": "choose",
-                              "when": {
-                                "op": "all",
-                                "args": [
-                                  {
-                                    "op": "conditional_dependency_set",
-                                    "condition": true,
-                                    "members": [
-                                      {
-                                        "op": "ref",
-                                        "name": "tax.us.2025.pension.on-line-1h-total"
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
+                          "op": "choose",
+                          "when": {
+                            "op": "all",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "add",
+                                  "args": [
+                                    {
                                       "op": "ref",
-                                      "name": "tax.us.2025.pension.on-line-1h-total"
+                                      "name": "tax.us.2025.form2441.lower-earnings"
                                     },
-                                    "right": {
+                                    {
                                       "op": "ref",
                                       "name": "tax.us.2025.form2441.other-earnings"
                                     }
+                                  ]
+                                },
+                                "right": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.wages.total-w2-box1"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.lower-earnings"
                                   }
-                                ]
+                                }
                               },
-                              "then": {
-                                "op": "subtract",
+                              {
+                                "op": "compare",
+                                "cmp": "lt",
                                 "left": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.pension.on-line-1h-total"
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.wages.total-w2-box1"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.lower-earnings"
+                                  }
+                                },
+                                "right": 6000
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "lt",
+                                "left": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.wages.total-w2-box1"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.lower-earnings"
+                                  }
                                 },
                                 "right": {
                                   "op": "ref",
-                                  "name": "tax.us.2025.form2441.other-earnings"
+                                  "name": "tax.us.2025.form2441.expenses"
+                                }
+                              }
+                            ]
+                          },
+                          "then": {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.lower-earnings"
                                 }
                               },
-                              "else": 0
+                              {
+                                "op": "ref",
+                                "name": "tax.us.2025.form2441.higher-earner-other-earnings"
+                              }
+                            ]
+                          },
+                          "else": {
+                            "op": "subtract",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.wages.total-w2-box1"
+                            },
+                            "right": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form2441.lower-earnings"
                             }
-                          ]
+                          }
                         },
                         {
                           "op": "subtract",
@@ -1751,62 +1883,106 @@
                     "op": "add",
                     "args": [
                       {
-                        "op": "add",
-                        "args": [
-                          {
-                            "op": "subtract",
-                            "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.wages.total-w2-box1"
-                            },
-                            "right": {
-                              "op": "ref",
-                              "name": "tax.us.2025.form2441.lower-earnings"
-                            }
-                          },
-                          {
-                            "op": "choose",
-                            "when": {
-                              "op": "all",
-                              "args": [
-                                {
-                                  "op": "conditional_dependency_set",
-                                  "condition": true,
-                                  "members": [
-                                    {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.pension.on-line-1h-total"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
+                        "op": "choose",
+                        "when": {
+                          "op": "all",
+                          "args": [
+                            {
+                              "op": "compare",
+                              "cmp": "gt",
+                              "left": {
+                                "op": "add",
+                                "args": [
+                                  {
                                     "op": "ref",
-                                    "name": "tax.us.2025.pension.on-line-1h-total"
+                                    "name": "tax.us.2025.form2441.lower-earnings"
                                   },
-                                  "right": {
+                                  {
                                     "op": "ref",
                                     "name": "tax.us.2025.form2441.other-earnings"
                                   }
+                                ]
+                              },
+                              "right": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.lower-earnings"
                                 }
-                              ]
+                              }
                             },
-                            "then": {
-                              "op": "subtract",
+                            {
+                              "op": "compare",
+                              "cmp": "lt",
                               "left": {
-                                "op": "ref",
-                                "name": "tax.us.2025.pension.on-line-1h-total"
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.lower-earnings"
+                                }
+                              },
+                              "right": 6000
+                            },
+                            {
+                              "op": "compare",
+                              "cmp": "lt",
+                              "left": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.lower-earnings"
+                                }
                               },
                               "right": {
                                 "op": "ref",
-                                "name": "tax.us.2025.form2441.other-earnings"
+                                "name": "tax.us.2025.form2441.expenses"
+                              }
+                            }
+                          ]
+                        },
+                        "then": {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "subtract",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.wages.total-w2-box1"
+                              },
+                              "right": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form2441.lower-earnings"
                               }
                             },
-                            "else": 0
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.form2441.higher-earner-other-earnings"
+                            }
+                          ]
+                        },
+                        "else": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.wages.total-w2-box1"
+                          },
+                          "right": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form2441.lower-earnings"
                           }
-                        ]
+                        }
                       },
                       {
                         "op": "subtract",
@@ -2000,5 +2176,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 2441, lines 4 and 5: earnings for the credit, which count benefits that are taxed as earnings of whoever got them. On a joint return each spouse is added up first, and then the smaller is taken: the one who earned less on Forms W-2 with their other earnings, and the other. Taxed benefits are split in proportion to what each has in box 10, leaving out what is already in box 1. When both earned the same on Forms W-2, the one with less in box 10 is the one with other earnings. On a joint return with a disability pension that counts as wages, they are asked for, because it can be that spouse's. What is left of it is the other spouse's."
+  "notes": "Form 2441, lines 4 and 5: earnings for the credit, which count benefits that are taxed as earnings of whoever got them. On a joint return each spouse is added up first, and then the smaller is taken: the one who earned less on Forms W-2 with their other earnings, and the other. Taxed benefits are split in proportion to what each has in box 10, leaving out what is already in box 1. When both earned the same on Forms W-2, the one with less in box 10 is the one with other earnings. On a joint return with a disability pension that counts as wages, they are asked for, because it can be that spouse's. The other spouse's are asked for when the first answer makes that spouse the one who earned less, and what is on their Forms W-2 is less than $6,000 and less than what was paid for care."
 }

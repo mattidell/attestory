@@ -3112,6 +3112,10 @@
     {
       "id": "tax.us.2025.citation-name.f1099r.disability-before-retirement-age",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-higher-earner-other-earnings",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -17262,9 +17266,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-higher-earner-other-earnings",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "478728f59b66f238feb45377ad21876dcfdb2084068c8e0426750b097bc3fdf1",
+  "package_checksum": "3eb5e2128a492eb107bf1196d5d0d654058973d82a7045e06a36e715e59bcab4",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

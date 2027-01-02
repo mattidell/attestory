@@ -15,6 +15,8 @@ from tools.generate_stage3_scenarios import P, Return
 pytestmark = pytest.mark.live
 
 BEFORE = "f1099r.disability-before-retirement-age"
+BOTH = {"filing-status": "married_filing_jointly", "birth-date.spouse": "1985-06-15", "form2441.expenses": 3000,
+        "form2441.other-earnings": 30000}
 Lines = dict[str, tuple[Any, list[str]]]
 
 
@@ -139,8 +141,14 @@ def test_a_couples_dependent_care_asks_whose_earnings_it_is() -> None:
     assert _lines(form, answers={**joint, "form2441.other-earnings": 15000}, child=True, wages=60000)["schedule3.line-2"][0] == 600
 
 
-def test_a_couple_can_each_have_a_disability_pension() -> None:
-    answers = {"filing-status": "married_filing_jointly", "birth-date.spouse": "1985-06-15", "form2441.expenses": 3000,
-               "form2441.other-earnings": 30000}
+def test_a_couples_dependent_care_asks_for_both_when_the_lower_earner_isnt_lower() -> None:
     form = {"box1": 30000, BEFORE: 30000}
-    assert _lines(form, form, answers=answers, child=True, wages=1000)["schedule3.line-2"][0] == 600
+    value, says = _lines(form, form, answers=BOTH, child=True, wages=1000)["schedule3.line-2"]
+    assert value is None and len(says) == 1 and "of the spouse who earned more on Forms W-2" in says[0]
+
+
+@pytest.mark.parametrize("more, credit", ((30000, 600), (0, 200)))
+def test_a_couple_can_each_have_a_disability_pension(more: int, credit: int) -> None:
+    form = {"box1": 30000, BEFORE: 30000}
+    answers = {**BOTH, "form2441.higher-earner-other-earnings": more}
+    assert _lines(form, form, answers=answers, child=True, wages=1000)["schedule3.line-2"][0] == credit

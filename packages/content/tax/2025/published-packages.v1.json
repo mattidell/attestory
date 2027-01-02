@@ -1686,7 +1686,7 @@
       "version": "v1"
     },
     {
-      "checksum": "15f128beb46ae0ee62593a8ef1be7aff840b7a478a1319a2f708eb57c8c29406",
+      "checksum": "e6c014fafba5162fa3184f4b30c520d6dc900b62e8a5a7c41a728ff4fbe039e9",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -3276,7 +3276,12 @@
       "version": "v1"
     },
     {
-      "checksum": "c5de8abea5454bb0dbf9bb97a60d2a0e4af2fa5979384f73122801bd6650fb40",
+      "checksum": "75f8607d74abc2814262f9591b574f1585f4e94d134643a5c542485fa07665fd",
+      "id": "tax.us.2025.input-question.form2441-higher-earner-other-earnings",
+      "version": "v1"
+    },
+    {
+      "checksum": "419adeea46fad028164c1664e54a06b09989e0c9e86771917bf4a5c396f4966b",
       "id": "tax.us.2025.input-question.form2441-other-earnings",
       "version": "v1"
     },
@@ -7221,12 +7226,12 @@
       "version": "v1"
     },
     {
-      "checksum": "7ad0b3b64ca2a89f09975e5cb39b54846dc24866f52cf99a4a2dc4ed22285348",
+      "checksum": "ea45587292a85a22b41f576f4dd0e9d2d8ea49148c0b85565b14304aaf6ca46c",
       "id": "tax.us.2025.rule.form2441.credit-earnings",
       "version": "v1"
     },
     {
-      "checksum": "4959a89da62981382d236b6b3fed8573800fb513db09ba61be4ad0ea59a78373",
+      "checksum": "49dbbb294f51786276df26f0a71e523bafc4507b78cda7953cb383ceab49667d",
       "id": "tax.us.2025.rule.form2441.earnings",
       "version": "v1"
     },
@@ -10518,7 +10523,7 @@
   ],
   "packages": [
     {
-      "checksum": "478728f59b66f238feb45377ad21876dcfdb2084068c8e0426750b097bc3fdf1",
+      "checksum": "3eb5e2128a492eb107bf1196d5d0d654058973d82a7045e06a36e715e59bcab4",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -622,7 +622,10 @@ Each item is its own reviewed change, and each gets a logic review.
        either spouse. The question about the lower earner asks for them. When both earned
        the same on Forms W-2, it is about the one with less in box 10.
      - If the lower earner's other earnings make them the higher earner, the limit is the
-       other spouse's Forms W-2 alone.
+       other spouse, so the return asks for that spouse's other earnings too. It doesn't ask
+       when that spouse's Forms W-2 already cover the care or reach $6,000. *Fixed* with
+       disability pensions: it used their Forms W-2 alone, which could free expenses for
+       too large a credit.
      - A married person filing separately gets no credit, though a few who live apart can.
        Their benefits are limited by their own earnings, not their spouse's.
      - Left open: care given in 2024 and paid for in 2025, benefits from a business of
@@ -1839,8 +1842,6 @@ Each item is its own reviewed change, and each gets a logic review.
        part that is wages, so it can show a little too much or too little. Line 5b and the tax are right.
      - On a joint return with dependent care, the pension makes the return ask for the spouse's other earnings,
        because it doesn't know whose pension it is.
-       What the answer leaves of the pension is the other spouse's. If the answer also holds other pay, that can
-       give the other spouse too little, and a smaller credit.
      - *Planned:* already taxed money in a disability pension that became a pension during the year or earlier. Its
        taxable amount is still entered by hand.
    - The rest, most-asked first.
@@ -2570,6 +2571,11 @@ Each item is its own reviewed change, and each gets a logic review.
     about an older pension from six to three, and none of the eight cases comes up.
   - One age question asked for one person's age or for two added together, by another answer. Correcting that answer
     changed what the age meant. They are two ages now, and the return adds them.
+- **Step 6, disability pensions.** Moving an amount to another line has to move what stops it: the statement
+  that some of the money is left out of income was no longer read once all of a pension counted as wages. One
+  amount that covered two kinds of pay couldn't say whose each was, and working it out from the total gave
+  too large a credit. Asking for the other spouse's amount, only when it sets the limit, fixed that and an
+  older gap with self-employment and household pay.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

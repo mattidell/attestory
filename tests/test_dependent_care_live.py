@@ -15,8 +15,9 @@ from tools.generate_stage3_scenarios import P, Return
 pytestmark = pytest.mark.live
 
 F = "form2441."
-PAID, OTHERS, UNUSED, CARRIED, EARNED = (
-    F + name for name in ("expenses", "others-unable-to-care", "benefits-not-used", "benefits-carried-in", "other-earnings"))
+PAID, OTHERS, UNUSED, CARRIED, EARNED, OTHER_SPOUSE = (
+    F + name for name in ("expenses", "others-unable-to-care", "benefits-not-used", "benefits-carried-in", "other-earnings",
+                          "higher-earner-other-earnings"))
 Model = dict[str, Any]
 Form = tuple[int, int | None, str | None]  # box 1, box 10, and whether it is the spouse's
 OFF = {"posture.ordinary-defaults": {"default": "on", "overrides": [{"scope": "return-level-lines", "value": "off"}]},
@@ -147,16 +148,31 @@ def test_taxed_benefits_are_earnings_for_the_credit(forms: tuple[Form, ...], pai
     (((500, 0, "no"), (1000, 5000, "yes")), 0, 100),
 ])
 def test_each_spouse_is_added_up_before_the_smaller_is_taken(forms: tuple[Form, ...], other: int, credit: int) -> None:
-    model = _model(forms, {PAID: 8000, EARNED: other}, status="married_filing_jointly", interest=60000,
+    model = _model(forms, {PAID: 8000, EARNED: other, OTHER_SPOUSE: 0}, status="married_filing_jointly", interest=60000,
                    born=("2018-06-15", "2020-06-15"))
     assert _line(model, "schedule3.line-2")["value"] == credit
+
+
+def test_the_other_spouses_pay_is_asked_for_when_they_are_the_lower_earner() -> None:
+    forms = ((1000, 3000, None),)
+    answers = {PAID: 3000, EARNED: 3000}
+    asked = _line(_model(forms, answers, status="married_filing_jointly", interest=60000), "schedule3.line-2")
+    assert asked["value"] is None and "of the spouse who earned more on Forms W-2" in asked["says"][0]
+
+
+def test_benefits_are_left_out_up_to_the_other_spouses_pay() -> None:
+    # $3,000 each: all $3,000 in box 10 is left out of income, and no expenses are left for a credit.
+    model = _model(((1000, 3000, None),), {PAID: 3000, EARNED: 3000, OTHER_SPOUSE: 2000},
+                   status="married_filing_jointly", interest=60000)
+    assert _both(model) == (0, 0)
 
 
 def test_it_does_not_matter_who_is_listed_as_the_spouse() -> None:
     born = ("2018-06-15", "2020-06-15")
     for a, b, other in (((2000, 5000), (2000, 1000), 0), ((1500, 0), (1500, 5000), 2000), ((1000, 6500), (3000, 800), 0)):
-        found = [_both(_model(((*a, first), (*b, second)), {PAID: 9000, EARNED: other}, status="married_filing_jointly",
-                              born=born, interest=60000)) for first, second in (("yes", "no"), ("no", "yes"))]
+        answers = {PAID: 9000, EARNED: other, OTHER_SPOUSE: 0}
+        found = [_both(_model(((*a, first), (*b, second)), answers, status="married_filing_jointly", born=born,
+                              interest=60000)) for first, second in (("yes", "no"), ("no", "yes"))]
         assert found[0] == found[1]
         assert found[0][1] > 0
 
