@@ -180,6 +180,8 @@ def test_a_random_return_matches_one_worked_out_separately(seed: int) -> None:
     (SINGLE, 92500, {"student_loan": 1501}, "schedule1.line-21", 750),           # half is lost, and that half is rounded
     (SINGLE, 17880, {"children": [5, 9]}, "form1040.line-27a", 7152),            # the first row with the largest credit
     (JOINT, 68650, {"children": [5, 9, 14]}, "form1040.line-27a", 3),            # the last row with any credit
+    (JOINT, 68675, {"children": [5, 9, 14]}, "form1040.line-27a", 0),            # which ends partway through
+    (SINGLE, 85000, {"tuition": 3106}, "form1040.line-29", 456),                 # a quarter of $1,106 is rounded first
     (SEPARATE, 140000, {"exempt_interest": 780350, "private_activity": 780350}, "schedule2.line-2", 234040),
     (SINGLE, 60000, {"exempt_interest": 90000, "private_activity": 90000, "long_gain": 30000}, "schedule2.line-2", None),
 ])

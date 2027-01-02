@@ -170,10 +170,10 @@ def earned_income_credit(p: Person, earned: int, agi: int, investment: int) -> i
 
     def table(x: int) -> int:
         """A row of the IRS table: $50 wide, or up to where the credit ends. The row that reaches the most gives it."""
-        low = x - x % 50
-        middle = (low + min(F(low + 50), start + most / out)) / 2
-        if x < 1 or middle < low:
+        low, end = x - x % 50, dollars(start + most / out)
+        if x < 1 or x >= end:
             return 0
+        middle = F(low + min(low + 50, end), 2)
         return most if low <= full < low + 50 or low < start < low + 50 else dollars(min(rate * middle, F(most)) - out * over(middle, start))
     return min(table(earned), table(agi)) if agi >= start else table(earned)
 
@@ -255,7 +255,7 @@ def work_out(p: Person) -> dict[str, int]:
         top, width = (180000, 20000) if joint else (90000, 10000)
         part = min(F(over(top, agi)) / width, F(1))  # Form 8863 takes three places or more
         if p.first_four_years:
-            full = dollars((min(p.tuition, 2000) + F(over(min(p.tuition, 4000), 2000)) / 4) * part)
+            full = dollars((min(p.tuition, 2000) + percent(25, over(min(p.tuition, 4000), 2000))) * part)
             refunded = percent(40, full)
             college = min(left, full - refunded)
         else:

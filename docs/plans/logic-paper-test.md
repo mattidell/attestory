@@ -1853,9 +1853,12 @@ Each item is its own reviewed change, and each gets a logic review.
      deductions, six credits and the minimum tax.
      - About 2,000 returns found one defect: line 13b kept the cents of the senior deduction, which carried into
        taxable income and could pick another row of the tax table ($6 in one return). *Fixed.*
-     - Both had one wrong, and only a reviewer saw it: the part of student loan interest lost to income is rounded,
-       not what is left ($1). *Fixed.* The two agreeing shows that they agree, not that they are right.
-     - The separate earned income credit matches all 10,984 amounts in the table in Publication 596.
+     - Both had two wrong, and only a reviewer saw them, each worth $1: the part of student loan interest lost to
+       income is rounded, not what is left, and a quarter of a student's costs is rounded before income reduces the
+       credit. *Fixed*, and every rule that takes a percentage was checked for the same slip. The two agreeing
+       shows that they agree, not that they are right.
+     - The separate earned income credit matches the amounts in the table in Publication 596, and the income where
+       each column ends.
      - *Planned:* a surviving spouse, someone another person can claim, a couple who lived apart, foreign tax,
        gambling, other income, energy credits, retirement money that lowers the saver's credit, and deductions
        against investment income aren't in it yet.
