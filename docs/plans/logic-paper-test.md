@@ -1846,6 +1846,17 @@ Each item is its own reviewed change, and each gets a logic review.
        because it doesn't know whose pension it is.
      - *Planned:* already taxed money in a disability pension that became a pension during the year or earlier. Its
        taxable amount is still entered by hand.
+   - *The whole return, worked out twice. Built.* `tests/independent_return.py` works out Form 1040 from the law and
+     the form instructions, without the app's rules. A permanent test compares the two on 24 random synthetic
+     returns, and can be run on more. It covers four filing statuses, wages, interest, dividends, sales, benefits,
+     pensions, IRAs, children, itemized and Schedule 1-A deductions, six credits and the minimum tax.
+     - Of about 2,000 returns, one defect: line 13b kept the cents of the senior deduction, which carried into
+       taxable income and could pick another row of the tax table ($6 in one return). *Fixed.*
+     - Where the two differed otherwise, the app had the law right: the senior deduction is added back for the
+       minimum tax, gains there aren't limited to taxable income, and the limit on state taxes is phased down
+       before it is halved for someone filing separately.
+     - *Planned:* a surviving spouse, someone another person can claim, a couple who lived apart, foreign tax,
+       gambling, other income and energy credits aren't in it yet.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2580,6 +2591,10 @@ Each item is its own reviewed change, and each gets a logic review.
   older gap with self-employment and household pay.
   Who earned less can change between the two parts of the form, because taxed benefits count as earnings only
   for the credit. Comparing 100 random couples with the form worked out separately found that; cases picked by hand didn't.
+- **Step 6, the whole return.** Checking one topic at a time leaves the places where topics meet. Two calculations
+  that share nothing are a better check than more chosen cases: each difference is an error in one of them, and
+  the statute says which. Three gaps first listed as next (an unfinished list of someone else's interest, one of
+  ordinary sales, and schedules that don't say why they wait) can't make the tax too low, so they wait.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
