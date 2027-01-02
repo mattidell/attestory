@@ -508,7 +508,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "IRA contributions deducted for years since the owner turned 70 1/2, 2025 included, that have not yet reduced the exclusion for a qualified charitable distribution (26 USC 408(d)(8)(A)). $0 means none.",
+      "title": "IRA contributions deducted for years before 2025, from the year the owner turned 70 1/2, that have not yet reduced the exclusion for a qualified charitable distribution (26 USC 408(d)(8)(A)). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -519,7 +519,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You have deducted no money put into an IRA since you turned 70½, or it already made an earlier gift from an IRA taxable."
+        "description": "Before 2025, no money put into an IRA was deducted for a year its owner was 70½ or older, or it already made an earlier gift taxable."
       }
     },
     {

@@ -149,6 +149,12 @@ def test_a_rollover_code_g_shows_is_not_money_left_out_besides_it() -> None:
     lines = _lines(_form(5000, "G", rolled=5000, taxable=0), answers={LEFT_OUT: "no"})
     assert (lines["form1040.line-5a"][0], lines["form1040.line-5b"][0]) == (5000, 0)
     assert _lines(_form(5000, "G", rolled=6000, taxable=0), answers={LEFT_OUT: "no"})["form1040.line-5b"][0] is None
+    assert _lines(_form(5000, "G", rolled=5000, taxable=5000), answers={LEFT_OUT: "no"})["form1040.line-5b"][0] is None
+
+
+def test_a_plan_payment_with_nothing_taxed_can_be_rolled_over() -> None:
+    lines = _lines(_form(5000, rolled=5000, taxable=0), answers=YES)
+    assert (lines["form1040.line-5a"][0], lines["form1040.line-5b"][0]) == (5000, 0)
 
 
 def test_the_extra_tax_is_on_the_taxed_part() -> None:
@@ -201,11 +207,23 @@ def test_money_put_into_an_ira_asks_whether_it_makes_a_gift_taxable() -> None:
     said = {OTHER: "no", "ira.taxpayer-contributions": 1000, "ira.taxpayer-covered-at-work": "no"}
     value, says = _lines(_form(5000, "Y7", rolled=0, charity=5000), answers=said)["form1040.line-4b"]
     assert value is None and len(says) == 1 and says[0].startswith("An IRA sent a gift")
-    lines = _lines(_form(5000, "Y7", rolled=0, charity=5000), answers={**said, DEDUCTED: 1000})
-    assert _iras(lines) == (5000, 1000) and lines["schedule1.line-20"][0] == 1000
-    # An answer from before the money was put in can't stand.
-    value, says = _lines(_form(5000, "Y7", rolled=0, charity=5000), answers={**said, DEDUCTED: 0})["form1040.line-4b"]
-    assert value is None and says[0].startswith("An IRA sent a gift")
+    gift = _form(5000, "Y7", rolled=0, charity=5000)
+    # Earlier years are asked for, and this year comes from the record, so a later change can't leave it behind.
+    for earlier, taxed in ((0, 1000), (2000, 3000), (9000, 5000)):
+        lines = _lines(gift, answers={**said, DEDUCTED: earlier})
+        assert _iras(lines) == (5000, taxed) and lines["schedule1.line-20"][0] == 1000
+    assert _iras(_lines(gift, answers={**said, DEDUCTED: 1000, "ira.taxpayer-contributions": 0})) == (5000, 1000)
+
+
+def test_a_deduction_that_depends_on_income_stops_beside_a_gift() -> None:
+    """The deduction depends on income, and income on how much of the gift is taxed."""
+    said = {OTHER: "no", "ira.taxpayer-contributions": 1000, DEDUCTED: 0}
+    gift = _form(5000, "Y7", rolled=0, charity=5000)
+    value, says = _lines(gift, answers=said)["form1040.line-4b"]
+    assert value is None and len(says) == 1 and says[0].startswith("Did a retirement plan at a job cover you")
+    value, says = _lines(gift, answers={**said, "ira.taxpayer-covered-at-work": "yes"})["form1040.line-4b"]
+    assert value is None and "doesn't work the two out together yet" in says[1]
+    assert _iras(_lines(gift, answers={OTHER: "no", "ira.taxpayer-covered-at-work": "yes"})) == (5000, 0)
 
 
 def test_a_younger_spouse_who_puts_money_in_does_not_make_the_gift_taxable() -> None:
@@ -217,6 +235,10 @@ def test_a_younger_spouse_who_puts_money_in_does_not_make_the_gift_taxable() -> 
     both = {OTHER: "no", DEDUCTED: 2000}
     assert _iras(_lines(gift, answers=both, status="married_filing_jointly", spouse_born=OLD))[1] is None
     assert _iras(_lines(gift, answers={OTHER: "no"}, status="married_filing_jointly", spouse_born=OLD)) == (5000, 0)
+    # A date of birth that could make them two is asked for.
+    for more in (said, both):
+        value, says = _lines(gift, answers=more, status="married_filing_jointly", spouse_born=None)["form1040.line-4b"]
+        assert value is None and any("date of birth" in s or "born" in s for s in says), says
 
 @pytest.mark.parametrize(("born", "spouse_born", "asked"), [
     ("1985-06-15", None, "your spouse"), (None, "1985-06-15", "you"), (None, OLD, ""), (OLD, None, "")])

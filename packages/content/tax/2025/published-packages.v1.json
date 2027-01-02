@@ -121,6 +121,16 @@
       "version": "v1"
     },
     {
+      "checksum": "28b299cfc04bc8e589232d3df0835acd76af71b9bb93a3f2f9d54f4e5345099d",
+      "id": "tax.us.2025.answer-explanation.ira-spouse-covered-at-work-yes",
+      "version": "v1"
+    },
+    {
+      "checksum": "0aa4b37c567375ce5f37d5aed6b6e3e15df21378e7196f0a796404b5f6018c1c",
+      "id": "tax.us.2025.answer-explanation.ira-taxpayer-covered-at-work-yes",
+      "version": "v1"
+    },
+    {
       "checksum": "92f18aa90e4ae820737452af853c10c908b1f1273920c967b267f37ba2cb58b1",
       "id": "tax.us.2025.answer-explanation.ira-undeducted-money-outside-withdrawals-no",
       "version": "v1"
@@ -2061,7 +2071,7 @@
       "version": "v2"
     },
     {
-      "checksum": "8ec7e176efdfc99b5184f8ea9f16d3bb40b1ea584349da7f22077f603ed70529",
+      "checksum": "c2cbc3b725a669379f4ca513f56c77cdb292a746b261c84f8f1d84cc0f6d2443",
       "id": "tax.us.2025.f1099r.ira.vocabulary",
       "version": "v3"
     },
@@ -3116,7 +3126,7 @@
       "version": "v1"
     },
     {
-      "checksum": "f9da3b75a6c1cbed1668ecc82abb720274b998f07cbb3d831647b29e9e9bed12",
+      "checksum": "a5fd04beed51cc85442eaa1999e95b8c60d43049e47186ee4fd3ce501d73337f",
       "id": "tax.us.2025.input-question.f1099r-given-to-charity",
       "version": "v1"
     },
@@ -3141,7 +3151,7 @@
       "version": "v1"
     },
     {
-      "checksum": "25590a7c378599196294232ac266efe47900f2deb87b9455a3e64929c18f8845",
+      "checksum": "1428abbeaf2dfa49c3db5bf061fc40b1c3935b6c9b57c721daea9dfaa4bb91e7",
       "id": "tax.us.2025.input-question.f1099r-rolled-over",
       "version": "v1"
     },
@@ -3381,7 +3391,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c395ba24d83247115ec18c85874040e84cdd315c97e9cb7b4c04bff90a53e5fc",
+      "checksum": "33b1f6643bdb5310c842e655634af6dbc3d379fe4b4bead628a228eed5428bcc",
       "id": "tax.us.2025.input-question.ira-deducted-since-seventy-and-a-half",
       "version": "v1"
     },
@@ -6561,7 +6571,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4ba7cd7a234751530efa3d063851294a9fc92d7d89fb634ba0c72f4c2b0fa2af",
+      "checksum": "b82d49823b0398ea06a34ec97e92f4a18f0b73b5f5acf769052e1036cc03f65e",
       "id": "tax.us.2025.rule.f1099r.pension-rolled-over-amount",
       "version": "v1"
     },
@@ -7866,6 +7876,11 @@
       "version": "v1"
     },
     {
+      "checksum": "0fc10f56927b518e482705e697d21c3ef50b6338c826582be93809f19f4da70f",
+      "id": "tax.us.2025.rule.ira.deducted-beside-a-gift",
+      "version": "v1"
+    },
+    {
       "checksum": "3e9692ccdfa24fd74ad7dcf43c4d2d3ac9b8f80e386efe68f03e6870256aa495",
       "id": "tax.us.2025.rule.ira.deducted-since-entered",
       "version": "v1"
@@ -7891,7 +7906,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bb38a6491e2df5a697bfe3717cafea893d7e88231464432901671f8c722ac5bd",
+      "checksum": "bb18b4bacac4804cbffd767254cdcded637d42ccf117cafb178bcacda62eff8f",
       "id": "tax.us.2025.rule.ira.gifts-still-taxed",
       "version": "v1"
     },
@@ -7921,7 +7936,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e8cee9b432370eaebb0d3a0fa4e5689b18f52ebe8cd3b024ef82dbdee1baa5ea",
+      "checksum": "3e023af70e52961f2974cac5e4269c4318f52f43f2c21f60939f72d8c02a64e6",
       "id": "tax.us.2025.rule.ira.put-in-since-seventy-and-a-half",
       "version": "v1"
     },
@@ -8461,7 +8476,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0bd7f58eba2579f698355159288c06d5e03369ceb3132bd60ee9f3e6df0ac26b",
+      "checksum": "cdbb99523bdb5a22fbd9439af7386fd747ae9a57cb1e98a1f25a62200045accc",
       "id": "tax.us.2025.rule.retirement.left-out-settled",
       "version": "v1"
     },
@@ -10313,7 +10328,7 @@
   ],
   "packages": [
     {
-      "checksum": "bf874365f46a6038f9c7c8ecc7f85d2e162480ecb26251da86e3831d63ae957a",
+      "checksum": "98e7b256198aeed52a17c4b60053378ea0c93aaa62dfe86fab385f8542599917",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

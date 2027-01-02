@@ -3026,6 +3026,14 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.answer-explanation.ira-taxpayer-covered-at-work-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-spouse-covered-at-work-yes",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.retirement-left-out-for-another-reason",
       "version": "v1"
     },
@@ -16703,6 +16711,18 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.answer-explanation.ira-taxpayer-covered-at-work-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-spouse-covered-at-work-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.retirement-left-out-for-another-reason",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -16895,6 +16915,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.ira.deducted-beside-a-gift",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.ira.gifts-still-taxed",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -16937,7 +16963,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "bf874365f46a6038f9c7c8ecc7f85d2e162480ecb26251da86e3831d63ae957a",
+  "package_checksum": "98e7b256198aeed52a17c4b60053378ea0c93aaa62dfe86fab385f8542599917",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

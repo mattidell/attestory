@@ -1795,8 +1795,9 @@ Each item is its own reviewed change, and each gets a logic review.
      - Lines 4b and 5b show the rest, and the new line 4a shows everything when some of it is left out or there
        is more than one form. The extra tax on early withdrawals is on the taxed part.
      - Deductions for IRA contributions since 70½ make that much of a gift taxable. That is assumed to be none,
-       and asked when someone that old put money into an IRA for 2025. The answer can't be less than that. When
-       both spouses are old enough, any amount but $0 stops the line.
+       and asked when someone that old put money into an IRA for 2025. The question is about earlier years, and
+       this year comes from the record. It stops when a plan at work covers someone, because the deduction then
+       depends on income that includes the gift. When both spouses are old enough, any amount but $0 stops it.
      - An amount that has to be $0 isn't asked for, such as a gift on a form that was all rolled over.
      - A gift needs an owner who was 70½ by the end of 2025, and a code that isn't for someone younger
        (26 USC 408(d)(8)). What a plan rolls over comes first from its taxable part (26 USC 402(c)(2)).
@@ -2522,8 +2523,9 @@ Each item is its own reviewed change, and each gets a logic review.
   - One question held two amounts, the gift and the part of it that isn't taxed. Money put into an IRA the
     same year changed the second without touching the first. They are two facts now.
   - An amount that isn't needed was not checked, so one larger than its form passed.
-  - An answer given before the record changed still stood: $0 deducted, and then money put in. It is checked
-    against the record now.
+  - An answer given before the record changed still stood: $0 deducted, and then money put in. Checking it
+    against the record caught only some of these. The question had asked for something the return already held,
+    so now it doesn't.
   - *Planned:* someone who turned 70½ in 2025 and put nothing in has no such deductions, and is still told that
     this is assumed. And a part of a gift that stays taxed can be deducted on Schedule A, which only the
     question says.

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ira-deducted-since-seventy-and-a-half",
-  "question": "An IRA sent a gift straight to a charity. How much has its owner deducted for money put into a traditional IRA since turning 70½, that hasn't already made an earlier gift taxable? Count what is deducted for 2025, whenever it was put in. That much of the gift is taxed (Publication 590-B). If you and your spouse were both 70½ by the end of 2025, this return can't work out anything but $0 yet, and not when either of you put money into an IRA for 2025. Enter $0 if none.",
+  "question": "An IRA sent a gift straight to a charity. How much did its owner deduct for money put into a traditional IRA for years before 2025, from the year they turned 70½, that hasn't already made an earlier gift taxable? That much of the gift is taxed (Publication 590-B). Leave out 2025, which this return adds itself. If you and your spouse were both 70½ by the end of 2025, this return can't work out anything but $0 yet, and not when either of you put money into an IRA for 2025. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }

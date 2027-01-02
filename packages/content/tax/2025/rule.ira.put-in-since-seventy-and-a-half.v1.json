@@ -69,11 +69,57 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+                  "name": "tax.us.2025.ira.taxpayer-contributions"
                 }
               ]
             },
             {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.taxpayer-contributions"
+              },
+              "right": 0
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+                },
+                "right": 2
+              }
+            ]
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.birth-date.taxpayer"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
               "op": "compare",
               "cmp": "eq",
               "left": {
@@ -81,83 +127,107 @@
                 "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
               },
               "right": 1
-            }
-          ]
-        },
-        "then": {
-          "op": "choose",
-          "when": {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.ira.taxpayer-contributions"
-              }
-            ]
-          },
-          "then": {
-            "op": "ref",
-            "name": "tax.us.2025.ira.taxpayer-contributions"
-          },
-          "else": 0
+            },
+            "then": {
+              "op": "ref",
+              "name": "tax.us.2025.ira.taxpayer-contributions"
+            },
+            "else": 0
+          }
         },
         "else": 0
       },
       {
         "op": "choose",
         "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "parameter",
-                "key": {
-                  "op": "ref",
-                  "name": "filing_status"
-                },
-                "parameter_id": "tax.us.2025.parameter.people-on-return"
-              },
-              "right": 2
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "parameter",
+            "key": {
+              "op": "ref",
+              "name": "filing_status"
             },
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
-                }
-              ]
-            },
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
-              },
-              "right": 1
-            }
-          ]
+            "parameter_id": "tax.us.2025.parameter.people-on-return"
+          },
+          "right": 2
         },
         "then": {
           "op": "choose",
           "when": {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
+            "op": "all",
+            "args": [
               {
-                "op": "ref",
-                "name": "tax.us.2025.ira.spouse-contributions"
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.spouse-contributions"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-contributions"
+                },
+                "right": 0
               }
             ]
           },
           "then": {
-            "op": "ref",
-            "name": "tax.us.2025.ira.spouse-contributions"
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+                  },
+                  "right": 2
+                }
+              ]
+            },
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.birth-date.spouse"
+              ]
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+                },
+                "right": 1
+              },
+              "then": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.spouse-contributions"
+              },
+              "else": 0
+            }
           },
           "else": 0
         },
@@ -173,5 +243,5 @@
     ]
   },
   "citations": [],
-  "notes": "What was put into traditional IRAs for 2025 by anyone on the return who was 70 1/2 by the end of it. Read only beside a gift from an IRA to charity. What is not deducted is money already taxed, which stops line 4b on its own."
+  "notes": "What was put into traditional IRAs for 2025 by anyone on the return who was 70 1/2 by the end of it. Read only beside a gift from an IRA to charity."
 }
