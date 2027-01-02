@@ -38,9 +38,8 @@ def _lines(*forms: dict[str, Any], answers: dict[str, Any] | None = None, child:
         r.member("eic.child-roster", "eic.child.relationship", who, "yes")
         r.answer("birth-date.child", "2015-06-15", who)
     r.answer("rounding.convention", "half_up", prefix="")
-    r.answer("filing-status", "single")
     r.answer("birth-date.taxpayer", born)
-    for fact, value in (answers or {}).items():
+    for fact, value in {"filing-status": "single", **(answers or {})}.items():
         r.answer(fact, value)
     saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
     assert saved["outcome"] == "success", saved
@@ -79,7 +78,7 @@ def test_an_amount_that_is_missing_or_cannot_be_right_is_asked_for(form: dict[st
     lines = _lines(form)
     for line in ("1h", "5b", "9"):
         value, says = lines[f"form1040.line-{line}"]
-        assert value is None and any(s.startswith("Box 7 of this Form 1099-R shows code 3, disability.") for s in says), line
+        assert value is None and any(s.startswith("If box 7 of this Form 1099-R shows code 3, disability") for s in says), line
 
 
 def test_only_the_part_that_is_wages_earns_credits() -> None:
@@ -102,3 +101,37 @@ def test_what_is_rolled_over_is_neither() -> None:
     lines = _lines({"box1": 24000, "f1099r.rolled-over": 4000, BEFORE: 20000}, answers=said)
     assert (lines["form1040.line-1h"][0], lines["form1040.line-5b"][0]) == (20000, 0)
     assert _lines({"box1": 24000, "f1099r.rolled-over": 4000, BEFORE: 21000}, answers=said)["form1040.line-5b"][0] is None
+
+
+def test_another_reason_money_is_left_out_holds_the_wages_too() -> None:
+    """A retired public safety officer's premiums come off line 1h as well (Publication 575)."""
+    said = {"ira.withdrawal-not-all-taxed": "yes", "retirement.left-out-for-another-reason": "yes"}
+    for before in (24000, 20000):
+        lines = _lines({"box1": 24000, "f1099r.rolled-over": 0, BEFORE: before}, answers=said)
+        assert lines["form1040.line-1h"][0] is None and lines["form1040.line-9"][0] is None and lines["form1040.line-1h"][1]
+
+
+def test_a_pension_that_waits_does_not_hold_up_wages_from_another() -> None:
+    lines = _lines({"box1": 15000, BEFORE: 15000}, {"box1": 6000, "f1099r.distribution-code": "other"})
+    assert lines["form1040.line-1h"][0] == 15000 and lines["form1040.line-5b"][0] is None
+
+
+def test_a_form_with_no_box_1_holds_the_wages() -> None:
+    r = Return()
+    keys = {"payer": r.entity("plan", "ira-payer", "Demo plan"), "statement": r.entity("1099r", "1099r-statement", "Demo 1099-R")}
+    for fact, value in (("distribution-code", "3"), ("pension-taxable-amount", 15000), ("disability-before-retirement-age", 15000)):
+        r.answer("f1099r." + fact, value, keys)
+    r.answer("rounding.convention", "half_up", prefix="")
+    r.answer("filing-status", "single")
+    r.answer("birth-date.taxpayer", "1985-06-15")
+    saved = ro.run_saved(ro.materialize(r.person(), record_settings=False))
+    [line] = [s["resolved"] for s in saved["model"]["sections"] if s["field"]["id"] == P + "form1040.line-1h"]
+    assert line.get("value") is None and any("but not box 1" in reason["sentence"] for reason in line["reasons"])
+
+
+def test_a_couples_dependent_care_asks_whose_earnings_it_is() -> None:
+    joint = {"filing-status": "married_filing_jointly", "birth-date.spouse": "1985-06-15", "form2441.expenses": 3000}
+    form = {"box1": 15000, BEFORE: 15000}
+    value, says = _lines(form, answers=joint, child=True, wages=60000)["schedule3.line-2"]
+    assert value is None and len(says) == 1 and says[0].startswith("What were your earnings in 2025 that are not on a Form W-2")
+    assert _lines(form, answers={**joint, "form2441.other-earnings": 15000}, child=True, wages=60000)["schedule3.line-2"][0] == 600

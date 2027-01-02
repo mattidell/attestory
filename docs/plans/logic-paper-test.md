@@ -1836,7 +1836,9 @@ Each item is its own reviewed change, and each gets a logic review.
      Decided provisionally:
      - Only code 3 asks. A disability pension under another code is a pension, as the form says.
      - When some of it was never taxed and the age was reached during the year, line 5a leaves out only the taxed
-       part that is wages, so it can show a little too much. Line 5b and the tax are right.
+       part that is wages, so it can show a little too much or too little. Line 5b and the tax are right.
+     - On a joint return with dependent care, the pension makes the return ask for the spouse's other earnings,
+       because it doesn't know whose pension it is.
      - *Planned:* already taxed money in a disability pension that became a pension during the year or earlier. Its
        taxable amount is still entered by hand.
    - The rest, most-asked first.

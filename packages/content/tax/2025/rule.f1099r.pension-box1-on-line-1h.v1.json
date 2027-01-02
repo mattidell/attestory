@@ -14,7 +14,6 @@
   },
   "requires": [
     "tax.us.2025.f1099r.pension-box1",
-    "tax.us.2025.f1099r.pension-taxable",
     "tax.us.2025.f1099r.pension-on-line-1h"
   ],
   "pins": [],
@@ -34,25 +33,39 @@
     "else": {
       "op": "choose",
       "when": {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.f1099r.pension-on-line-1h"
-        },
-        "right": {
-          "op": "ref",
-          "name": "tax.us.2025.f1099r.pension-taxable"
-        }
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-taxable"
+          }
+        ]
       },
       "then": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-box1"
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-on-line-1h"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-taxable"
+          }
+        },
+        "then": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-box1"
+        },
+        "else": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-on-line-1h"
+        }
       },
-      "else": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-on-line-1h"
-      }
+      "else": 0
     }
   },
   "publishes": "tax.us.2025.f1099r.pension-box1-on-line-1h",
@@ -60,7 +73,6 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f1099r.pension-box1",
-      "tax.us.2025.f1099r.pension-taxable",
       "tax.us.2025.f1099r.pension-on-line-1h"
     ]
   },

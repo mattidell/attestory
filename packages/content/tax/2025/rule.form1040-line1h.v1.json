@@ -16,23 +16,74 @@
   "pins": [],
   "when": true,
   "value": {
-    "op": "round",
-    "mode": {
-      "op": "ref",
-      "name": "rounding.convention"
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.pension.on-line-1h-total"
+      },
+      "right": 0
     },
-    "value": {
-      "op": "add",
-      "args": [
-        {
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.retirement.left-out-settled"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.retirement.left-out-settled"
+            },
+            "right": 1
+          }
+        ]
+      },
+      "then": {
+        "op": "round",
+        "mode": {
           "op": "ref",
-          "name": "tax.us.2025.line1.other-earned-income"
+          "name": "rounding.convention"
         },
-        {
-          "op": "ref",
-          "name": "tax.us.2025.pension.on-line-1h-total"
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.line1.other-earned-income"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.pension.on-line-1h-total"
+            }
+          ]
         }
-      ]
+      },
+      "else": 0
+    },
+    "else": {
+      "op": "round",
+      "mode": {
+        "op": "ref",
+        "name": "rounding.convention"
+      },
+      "value": {
+        "op": "ref",
+        "name": "tax.us.2025.line1.other-earned-income"
+      }
     }
   },
   "publishes": "tax.us.2025.income.line1h-other-earned-income",
@@ -50,5 +101,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040, line 1h: the amount the person enters, or $0 while none is assumed, and a disability pension on a Form 1099-R paid before the minimum retirement age."
+  "notes": "Form 1040, line 1h: the amount the person enters, or $0 while none is assumed, and a disability pension on a Form 1099-R paid before the minimum retirement age. Like line 5b, it waits while some of that money is left out of income for a reason this return does not work out."
 }

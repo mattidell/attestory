@@ -228,7 +228,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Other earned income, such as strike benefits, excess elective deferrals and disability pensions (Form 1040, line 1h). An amount the person enters. $0 means none.",
+      "title": "Other earned income, such as strike benefits and excess elective deferrals (Form 1040, line 1h). An amount the person enters. A disability pension is entered with its Form 1099-R. $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -239,7 +239,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You had no other earned income. Check this if you got strike pay, put more than the yearly limit into retirement plans at work or got some of it back, or get a disability pension before retirement age."
+        "description": "You had no other earned income, apart from any disability pension on a Form 1099-R. Check this if you got strike pay, or put more than the yearly limit into retirement plans at work or got some of it back."
       }
     }
   ],

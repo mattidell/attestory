@@ -13,8 +13,6 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.f1099r.pension-taxable",
-    "tax.us.2025.f1099r.pension-left-out",
     "tax.us.2025.f1099r.pension-disability-recorded"
   ],
   "pins": [],
@@ -22,15 +20,69 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "gt",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-disability-recorded"
-      },
-      "right": 0
+      "op": "not",
+      "value": {
+        "op": "collect_categorical_all_equal",
+        "name": "tax.us.2025.f1099r.distribution-code",
+        "value": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1099r.distribution-code",
+            "version": "v1"
+          },
+          "value": "3"
+        }
+      }
     },
     "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-disability-recorded"
+        },
+        "right": 0
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.disability-before-retirement-age"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.disability-before-retirement-age"
+            },
+            "right": 0
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.f1099r.disability-before-retirement-age",
+              "tax.us.2025.f1099r.distribution-code"
+            ]
+          },
+          "else": 0
+        },
+        "else": 0
+      },
+      "else": 0
+    },
+    "else": {
       "op": "choose",
       "when": {
         "op": "conditional_dependency_set",
@@ -38,16 +90,40 @@
         "members": [
           {
             "op": "ref",
-            "name": "tax.us.2025.f1099r.disability-before-retirement-age"
+            "name": "tax.us.2025.f1099r.pension-taxable"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-left-out"
           }
         ]
       },
       "then": {
         "op": "choose",
         "when": {
-          "op": "any",
-          "args": [
-            {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-disability-recorded"
+          },
+          "right": 0
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.disability-before-retirement-age"
+              }
+            ]
+          },
+          "then": {
+            "op": "choose",
+            "when": {
               "op": "compare",
               "cmp": "gt",
               "left": {
@@ -66,70 +142,23 @@
                 }
               }
             },
-            {
-              "op": "all",
-              "args": [
-                {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.disability-before-retirement-age"
-                  },
-                  "right": 0
-                },
-                {
-                  "op": "not",
-                  "value": {
-                    "op": "collect_categorical_all_equal",
-                    "name": "tax.us.2025.f1099r.distribution-code",
-                    "value": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1099r.distribution-code",
-                        "version": "v1"
-                      },
-                      "value": "3"
-                    }
-                  }
-                }
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.f1099r.disability-before-retirement-age"
               ]
-            }
-          ]
-        },
-        "then": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.f1099r.disability-before-retirement-age",
-            "tax.us.2025.f1099r.distribution-code"
-          ]
-        },
-        "else": {
-          "op": "ref",
-          "name": "tax.us.2025.f1099r.disability-before-retirement-age"
-        }
-      },
-      "else": 0
-    },
-    "else": {
-      "op": "choose",
-      "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "3"
+            },
+            "else": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.disability-before-retirement-age"
             }
           },
-          {
+          "else": 0
+        },
+        "else": {
+          "op": "choose",
+          "when": {
             "op": "compare",
             "cmp": "gt",
             "left": {
@@ -144,15 +173,16 @@
               }
             },
             "right": 0
-          }
-        ]
-      },
-      "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.f1099r.disability-before-retirement-age"
-        ]
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.f1099r.disability-before-retirement-age"
+            ]
+          },
+          "else": 0
+        }
       },
       "else": 0
     }
@@ -161,8 +191,6 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.f1099r.pension-taxable",
-      "tax.us.2025.f1099r.pension-left-out",
       "tax.us.2025.f1099r.pension-disability-recorded"
     ]
   },

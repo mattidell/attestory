@@ -17256,9 +17256,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.other-earnings-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "a23c9ecdafefd6a99915ef0f5fc49f8b2e01b34db302fd633a424e15d8d70896",
+  "package_checksum": "478728f59b66f238feb45377ad21876dcfdb2084068c8e0426750b097bc3fdf1",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

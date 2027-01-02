@@ -101,7 +101,7 @@ def test_another_pension_stops_total_income_and_says_why(forms: tuple[Form, ...]
 
 @pytest.mark.parametrize(("form", "asks"), [
     ((20000, "7", None), "How much of box 1 of this Form 1099-R is taxable"), ((20000, "7", 25000), "It can't be more than box 1"),
-    ((20000, None, 20000), "Which code is in box 7"), ((20000, "3", 20000), "How much of the taxable amount was paid before you reached"),
+    ((20000, None, 20000), "Which code is in box 7"), ((20000, "3", 20000), "how much of the taxable amount was paid before you reached"),
     ((20000, "other", 20000), "Which code is in box 7"), ((0, "other", 0), "Which code is in box 7"),
     ((None, "7", None), "has another box entered but not box 1"), ((None, None, 20000), "has another box entered but not box 1"),
 ], ids=["no-taxable-amount", "more-than-box-1", "no-code", "disability", "another-code", "zero-and-another-code", "code-alone", "amount-alone"])
