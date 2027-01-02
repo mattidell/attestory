@@ -1,8 +1,9 @@
 """A 2025 Form 1040 worked out a second time, from the law and the form instructions.
 
-It shares nothing with the rule content, so an error in one shows up as a difference between the two.
-``tests/test_whole_return_live.py`` compares them over random synthetic returns. Whole dollars only, and only
-what ``Person`` can hold.
+It reads none of the rule content, so an error in one shows up as a difference between the two. An error both
+make does not. ``tests/test_whole_return_live.py`` compares them. Whole dollars only, and only what ``Person``
+can hold: no money was taken out of a retirement plan that lowers the saver's credit, and no state tax or other
+deduction is set against investment income for the 3.8% tax.
 """
 
 from __future__ import annotations
@@ -83,6 +84,11 @@ def over(x: Amount, limit: Amount) -> Amount:
     return x - limit if x > limit else 0
 
 
+def thousandths(part: Amount, whole: int) -> F:
+    """A decimal to three places, and no more than 1."""
+    return min(F(dollars(F(part) * 1000 / whole), 1000), F(1))
+
+
 def social_security_tax(wages: int) -> int:
     return min(dollars(F(62, 1000) * wages), 10918)
 
@@ -92,8 +98,8 @@ def medicare_tax(wages: int) -> int:
     return dollars(F(145, 10000) * wages) + dollars(F(9, 1000) * over(wages, 200000))
 
 
-def tax(status: str, taxable: int) -> int:
-    """The tax table below $100,000, and the rate schedule from there."""
+def tax(status: str, taxable: int) -> Amount:
+    """The tax table below $100,000, and the rate schedule from there, which keeps cents."""
     x: Amount = taxable
     if taxable < 100000:
         if taxable < 5:
@@ -105,7 +111,7 @@ def tax(status: str, taxable: int) -> int:
     for rate, top in zip((10, 12, 22, 24, 32, 35, 37), (*BRACKETS[status], 10 ** 12)):
         total += F(rate, 100) * over(min(x, top), low_end)
         low_end = top
-    return dollars(total)
+    return dollars(total) if taxable < 100000 else total
 
 
 def split_gains(status: str, ordinary: Amount, gains: Amount) -> tuple[Amount, Amount]:
@@ -119,7 +125,9 @@ def split_gains(status: str, ordinary: Amount, gains: Amount) -> tuple[Amount, A
 def regular_tax(status: str, taxable: int, preferred: int) -> int:
     gains = min(preferred, taxable)
     fifteen, twenty = split_gains(status, taxable - gains, gains)
-    return min(tax(status, taxable - gains) + percent(15, fifteen) + percent(20, twenty), tax(status, taxable))
+    # The instructions keep cents while adding, and round the total.
+    split = tax(status, taxable - gains) + F(15, 100) * fifteen + F(20, 100) * twenty
+    return min(dollars(split), dollars(tax(status, taxable)))
 
 
 def taxable_benefits(status: str, benefits: int, other: int) -> int:
@@ -161,13 +169,19 @@ def earned_income_credit(p: Person, earned: int, agi: int, investment: int) -> i
     most = dollars(rate * full)
 
     def table(x: int) -> int:
-        middle = x - x % 50 + 25
-        return 0 if x < 1 else dollars(over(min(rate * middle, F(most)), out * over(middle, start)))
+        """A row of the IRS table: $50 wide, or up to where the credit ends. The row that reaches the most gives it."""
+        low = x - x % 50
+        middle = (low + min(F(low + 50), start + most / out)) / 2
+        if x < 1 or middle < low:
+            return 0
+        return most if low <= full < low + 50 or low < start < low + 50 else dollars(min(rate * middle, F(most)) - out * over(middle, start))
     return min(table(earned), table(agi)) if agi >= start else table(earned)
 
 
 def minimum_tax(p: Person, income: int, taxable: int, preferred: int) -> int:
     """The tentative minimum tax on ``income`` (Form 6251, lines 4 to 9)."""
+    if p.status == SEPARATE:
+        income += min(percent(25, over(income, 900350)), 68500)
     exemption, start = AMT_EXEMPTION[p.status]
     base = int(over(income, over(exemption, percent(25, over(income, start)))))
     lower = 119550 if p.status == SEPARATE else 239100
@@ -196,7 +210,8 @@ def work_out(p: Person) -> dict[str, int]:
     benefits = taxable_benefits(p.status, p.benefits, income + p.exempt_interest - ira)
     before_loan = income + benefits - ira
     start, width = (170000, 30000) if joint else (85000, 15000)
-    loan = 0 if separate else dollars(min(p.student_loan, 2500) * (1 - min(F(over(before_loan, start)) / width, F(1))))
+    paid_interest = 0 if separate else min(p.student_loan, 2500)
+    loan = paid_interest - dollars(paid_interest * thousandths(over(before_loan, start), width))
     agi = before_loan - loan
 
     # Deductions
@@ -238,13 +253,13 @@ def work_out(p: Person) -> dict[str, int]:
     college = refunded = 0
     if p.tuition and not separate:
         top, width = (180000, 20000) if joint else (90000, 10000)
-        part = min(F(dollars(F(over(top, agi)) * 1000 / width), 1000), F(1))
+        part = min(F(over(top, agi)) / width, F(1))  # Form 8863 takes three places or more
         if p.first_four_years:
             full = dollars((min(p.tuition, 2000) + F(over(min(p.tuition, 4000), 2000)) / 4) * part)
             refunded = percent(40, full)
             college = min(left, full - refunded)
         else:
-            college = min(left, dollars(F(20, 100) * min(p.tuition, 10000) * part))
+            college = min(left, dollars(percent(20, min(p.tuition, 10000)) * part))
     left -= college
     times = F(2) if joint else F(3, 2) if p.status == HEAD else F(1)
     rate = next((rate for limit, rate in ((23750, 50), (25500, 20), (39500, 10)) if agi <= limit * times), 0)

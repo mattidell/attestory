@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from random import Random
+from typing import Any
 
 import pytest
 
@@ -34,7 +35,7 @@ def _person(seed: int) -> Person:
     if not retired:
         count = g.choice([1, 2, 3]) if status == HEAD else g.choice([0, 0, 1, 2, 3, 4])
         p.children = [g.choice([1, 5, 9, 14, 17, 18]) for _ in range(count)]
-    p.interest, p.exempt_interest = some(.4, 200, 1500, 9000, 40000), some(.15, 500, 6000, 90000)
+    p.interest, p.exempt_interest = some(.4, 200, 1500, 9000, 40000), some(.15, 500, 6000, 90000, 800000)
     p.private_activity = g.choice([0, p.exempt_interest])
     p.dividends = some(.35, 300, 4000, 20000)
     p.qualified = g.choice([0, p.dividends // 2, p.dividends])
@@ -156,9 +157,7 @@ def _answers(r: Return, p: Person) -> None:
     r.answer("filing-status", p.status)
 
 
-@pytest.mark.parametrize("seed", range(int(os.environ.get("WHOLE_RETURNS", "24"))))
-def test_a_random_return_matches_one_worked_out_separately(seed: int) -> None:
-    person = _person(seed)
+def _compare(person: Person) -> None:
     r = Return()
     _statements(r, person)
     _answers(r, person)
@@ -169,6 +168,25 @@ def test_a_random_return_matches_one_worked_out_separately(seed: int) -> None:
     found = {line: shown[line].get("value") for line in expected}
     waiting = {line: shown[line].get("reasons") for line, value in found.items() if value is None}
     assert not waiting, person
-    assert {line: value for line, value in found.items() if value != int(value)} == {}, "a line that isn't in whole dollars"
-    # Adding before or after rounding can differ by $1, and the instructions allow either.
-    assert {line: (value, expected[line]) for line, value in found.items() if abs(value - expected[line]) > 1} == {}, person
+    assert {line: (value, expected[line]) for line, value in found.items() if value != expected[line]} == {}, person
+
+
+@pytest.mark.parametrize("seed", range(int(os.environ.get("WHOLE_RETURNS", "24"))))
+def test_a_random_return_matches_one_worked_out_separately(seed: int) -> None:
+    _compare(_person(seed))
+
+
+@pytest.mark.parametrize(("status", "wages", "more", "line", "amount"), [
+    (SINGLE, 92500, {"student_loan": 1501}, "schedule1.line-21", 750),           # half is lost, and that half is rounded
+    (SINGLE, 17880, {"children": [5, 9]}, "form1040.line-27a", 7152),            # the first row with the largest credit
+    (JOINT, 68650, {"children": [5, 9, 14]}, "form1040.line-27a", 3),            # the last row with any credit
+    (SEPARATE, 140000, {"exempt_interest": 780350, "private_activity": 780350}, "schedule2.line-2", 234040),
+    (SINGLE, 60000, {"exempt_interest": 90000, "private_activity": 90000, "long_gain": 30000}, "schedule2.line-2", None),
+])
+def test_a_return_at_an_edge(status: str, wages: int, more: dict[str, Any], line: str, amount: int | None) -> None:
+    filers = 2 if status == JOINT else 1
+    person = Person(status, [40] * filers, [wages, 0][:filers], [False] * filers, ira=[0] * filers,
+                    covered=[False] * filers, **more)
+    _compare(person)
+    found = work_out(person)[line]
+    assert found == amount if amount is not None else found > 0

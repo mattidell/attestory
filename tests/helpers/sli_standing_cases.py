@@ -445,7 +445,7 @@ def _specs() -> dict[str, Spec]:
         "K5": spec(50000, STANDARD, _k5, published, 2500, None, both_none),
         "K6": spec(50000, STANDARD, _k6, blocked, None, invalid, both_none),
         "K7-below": spec(50000, {"cedar": 2000.0, "birch": 1000.0}, _k7, published, 2500, None, both_none),
-        "K7-phaseout": spec(90000, {"cedar": 2000.0, "birch": 1000.0}, _k7, published, 1668, None, both_none),
+        "K7-phaseout": spec(90000, {"cedar": 2000.0, "birch": 1000.0}, _k7, published, 1667, None, both_none),
         "K8-before": spec(50000, {"cedar": 1500.0, "birch": 800.0}, _k8_before, published, 2300, None, both_none),
         "K8-after": spec(50000, {"cedar": 1500.0, "birch": 800.0}, _k8_after, blocked, None, invalid,
                          {"cedar": "enrollment-no", "birch": "enrollment-no"}),
