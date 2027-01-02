@@ -632,7 +632,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Left open: care given in 2024 and paid for in 2025, benefits from a business of
        one's own, a plan with a lower limit, and the care provider's details on Part I.
      - Left open: months as a full-time student or unable to care for oneself count as
-       $250 or $500 of earnings each. The person adds them up in the other earnings.
+       $250 or $500 of earnings each. The person adds what is
+       missing from that to the other earnings; the question says for whom and which months.
      - Benefits carried in from 2024 are read only when box 10 has an amount or care was
        paid for. With neither, they would be taxed, and the app doesn't ask.
      - Taxed benefits count as earnings for the credit, of whoever got them. They are split

@@ -1686,7 +1686,7 @@
       "version": "v1"
     },
     {
-      "checksum": "e6c014fafba5162fa3184f4b30c520d6dc900b62e8a5a7c41a728ff4fbe039e9",
+      "checksum": "2fd5bff0a2ad8fd239bdc008333ff495c0d4673637ad8529b9b0f5b03b988227",
       "id": "tax.us.2025.direct-ftc-scope.vocabulary",
       "version": "v1"
     },
@@ -3276,12 +3276,12 @@
       "version": "v1"
     },
     {
-      "checksum": "e28cc2114848fd834e6efa53dddebfc96dcddccca4418d77eb839fa7f36e4a61",
+      "checksum": "bc4729793261aa027ba3456a1f3ea162daa487cea94b31ed06a59d15ddc5abab",
       "id": "tax.us.2025.input-question.form2441-higher-earner-other-earnings",
       "version": "v1"
     },
     {
-      "checksum": "419adeea46fad028164c1664e54a06b09989e0c9e86771917bf4a5c396f4966b",
+      "checksum": "87d04b7e5d6f0b237c5ae64f4a6b5ee955cabd70f18dc6a1ae364e20b74f3747",
       "id": "tax.us.2025.input-question.form2441-other-earnings",
       "version": "v1"
     },

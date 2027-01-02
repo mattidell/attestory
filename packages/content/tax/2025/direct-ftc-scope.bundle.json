@@ -486,7 +486,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Earnings that are not on a Form W-2 of the person who files, or on a joint return of the spouse who earned less on Forms W-2, with the monthly amount counted for a full-time student or someone unable to care for themselves (Form 2441, lines 4, 5, 18 and 19). $0 means none.",
+      "title": "Earnings that are not on a Form W-2 of the person who files, or on a joint return of the spouse who earned less on Forms W-2, with what is added to reach the monthly minimum for a full-time student or someone unable to care for themselves (Form 2441, lines 4, 5, 18 and 19). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -701,7 +701,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "On a joint return, earnings that are not on a Form W-2 of the spouse who earned more on Forms W-2, with the monthly amount counted for a full-time student or someone unable to care for themselves (Form 2441, lines 4, 5, 18 and 19). $0 means none.",
+      "title": "On a joint return, earnings that are not on a Form W-2 of the spouse who earned more on Forms W-2, with what is added to reach the monthly minimum for a full-time student or someone unable to care for themselves (Form 2441, lines 4, 5, 18 and 19). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
