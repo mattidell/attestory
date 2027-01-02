@@ -23,160 +23,161 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.retirement.left-out"
-      },
-      "right": 0
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-charity-recorded"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.given-to-charity"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.given-to-charity"
+          },
+          "right": 0
+        }
+      ]
     },
-    "then": 0,
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.f1099r.given-to-charity"
+      ]
+    },
     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-charity-recorded"
-            },
-            "right": 0
-          },
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.given-to-charity"
-              }
-            ]
-          },
-          {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.given-to-charity"
-            },
-            "right": 0
-          }
-        ]
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-rolled-over-recorded"
+        },
+        "right": 0
       },
       "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.f1099r.given-to-charity"
-        ]
+        "op": "choose",
+        "when": {
+          "op": "any",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.retirement.left-out"
+              },
+              "right": 0
+            },
+            {
+              "op": "any",
+              "args": [
+                {
+                  "op": "collect_categorical_all_equal",
+                  "name": "tax.us.2025.f1099r.distribution-code",
+                  "value": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1099r.distribution-code",
+                      "version": "v1"
+                    },
+                    "value": "G"
+                  }
+                },
+                {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.pension-taxable-amount"
+                      },
+                      "right": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "then": 0,
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.f1099r.rolled-over"
+          ]
+        }
       },
       "else": {
         "op": "choose",
         "when": {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.f1099r.pension-rolled-over-recorded"
-          },
-          "right": 0
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.rolled-over"
+            }
+          ]
         },
         "then": {
           "op": "choose",
           "when": {
-            "op": "any",
-            "args": [
-              {
-                "op": "collect_categorical_all_equal",
-                "name": "tax.us.2025.f1099r.distribution-code",
-                "value": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.f1099r.distribution-code",
-                    "version": "v1"
-                  },
-                  "value": "G"
-                }
-              },
-              {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "conditional_dependency_set",
-                    "condition": true,
-                    "members": [
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-taxable-amount"
-                      }
-                    ]
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099r.pension-taxable-amount"
-                    },
-                    "right": 0
-                  }
-                ]
-              }
-            ]
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.rolled-over"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-box1"
+            }
           },
-          "then": 0,
-          "else": {
+          "then": {
             "op": "block",
             "code": "DEPENDENCY_ABSENT",
             "missing": [
               "tax.us.2025.f1099r.rolled-over"
             ]
+          },
+          "else": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.rolled-over"
           }
         },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.rolled-over"
-              }
-            ]
-          },
-          "then": {
-            "op": "choose",
-            "when": {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.rolled-over"
-              },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-box1"
-              }
-            },
-            "then": {
-              "op": "block",
-              "code": "DEPENDENCY_ABSENT",
-              "missing": [
-                "tax.us.2025.f1099r.rolled-over"
-              ]
-            },
-            "else": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.rolled-over"
-            }
-          },
-          "else": 0
-        }
+        "else": 0
       }
     }
   },

@@ -13,7 +13,7 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.retirement.left-out"
+    "tax.us.2025.f1099r.pension-rolled-over-amount"
   ],
   "pins": [],
   "when": true,
@@ -22,15 +22,6 @@
     "when": {
       "op": "any",
       "args": [
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.retirement.left-out"
-          },
-          "right": 0
-        },
         {
           "op": "any",
           "args": [
@@ -71,47 +62,25 @@
               ]
             }
           ]
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-rolled-over-amount"
+          },
+          "right": 0
         }
       ]
     },
-    "then": {
-      "op": "choose",
-      "when": {
-        "op": "compare",
-        "cmp": "eq",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.retirement.left-out"
-        },
-        "right": 0
-      },
-      "then": 0,
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
-            {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-rolled-over-amount"
-            }
-          ]
-        },
-        "then": 0,
-        "else": 0
-      }
-    },
+    "then": 0,
     "else": {
       "op": "choose",
       "when": {
         "op": "conditional_dependency_set",
         "condition": true,
         "members": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.f1099r.pension-rolled-over-amount"
-          },
           {
             "op": "ref",
             "name": "tax.us.2025.f1099r.pension-taxable-amount"
@@ -148,7 +117,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.retirement.left-out"
+      "tax.us.2025.f1099r.pension-rolled-over-amount"
     ]
   },
   "citations": [],

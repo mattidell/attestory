@@ -16889,6 +16889,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.rule.ira.put-in-since-seventy-and-a-half",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.rule.ira.gifts-still-taxed",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -16931,7 +16937,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "1e66f4f932de0a1a1057755cdf71fb58e940e96c1a05b65c23493523eb60aa70",
+  "package_checksum": "bf874365f46a6038f9c7c8ecc7f85d2e162480ecb26251da86e3831d63ae957a",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

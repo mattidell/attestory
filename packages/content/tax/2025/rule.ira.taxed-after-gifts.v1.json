@@ -10,7 +10,7 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.ira.taxed-total",
-    "tax.us.2025.ira.gifts-still-taxed"
+    "tax.us.2025.ira.charity-total"
   ],
   "pins": [],
   "when": {
@@ -45,8 +45,35 @@
         "name": "tax.us.2025.ira.taxed-total"
       },
       {
-        "op": "ref",
-        "name": "tax.us.2025.ira.gifts-still-taxed"
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.charity-total"
+          },
+          "right": 0
+        },
+        "then": 0,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ira.gifts-still-taxed"
+              }
+            ]
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.gifts-still-taxed"
+          },
+          "else": 0
+        }
       }
     ]
   },
@@ -55,7 +82,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.ira.taxed-total",
-      "tax.us.2025.ira.gifts-still-taxed"
+      "tax.us.2025.ira.charity-total"
     ]
   },
   "citations": [],

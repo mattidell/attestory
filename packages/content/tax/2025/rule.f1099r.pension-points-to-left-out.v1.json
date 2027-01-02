@@ -27,32 +27,52 @@
           "op": "all",
           "args": [
             {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-rolled-over-recorded"
-              },
-              "right": 0
-            },
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
+              "op": "all",
+              "args": [
                 {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.rolled-over"
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-rolled-over-recorded"
+                  },
+                  "right": 0
+                },
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.rolled-over"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.rolled-over"
+                  },
+                  "right": 0
                 }
               ]
             },
             {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.rolled-over"
-              },
-              "right": 0
+              "op": "not",
+              "value": {
+                "op": "collect_categorical_all_equal",
+                "name": "tax.us.2025.f1099r.distribution-code",
+                "value": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1099r.distribution-code",
+                    "version": "v1"
+                  },
+                  "value": "G"
+                }
+              }
             }
           ]
         },
@@ -127,5 +147,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 when this Form 1099-R shows that some of its money is left out of income: an amount rolled over or given to charity is recorded, or code Y is in box 7."
+  "notes": "1 when this Form 1099-R shows that some of its money is left out of income: an amount rolled over or given to charity is recorded, or code Y is in box 7. Code G already shows a direct rollover."
 }

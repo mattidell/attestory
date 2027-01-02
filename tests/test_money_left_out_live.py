@@ -34,7 +34,8 @@ def _lines(*forms: dict[str, Any], answers: dict[str, Any] | None = None, status
     r.member("w2", "w2.box1-wages", keys, wages)
     r.member("w2-box2", "w2.box2-withholding", keys, 5000)
     r.answer("rounding.convention", "half_up", prefix="")
-    r.answer("filing-status", status)
+    if status:
+        r.answer("filing-status", status)
     if born:
         r.answer("birth-date.taxpayer", born)
     if status == "married_filing_jointly" and spouse_born:
@@ -144,6 +145,12 @@ def test_a_direct_rollover_from_a_plan_needs_no_amount() -> None:
     assert (lines["form1040.line-5a"][0], lines["form1040.line-5b"][0]) == (10000, 0) and _iras(lines) == (5000, 0)
 
 
+def test_a_rollover_code_g_shows_is_not_money_left_out_besides_it() -> None:
+    lines = _lines(_form(5000, "G", rolled=5000, taxable=0), answers={LEFT_OUT: "no"})
+    assert (lines["form1040.line-5a"][0], lines["form1040.line-5b"][0]) == (5000, 0)
+    assert _lines(_form(5000, "G", rolled=6000, taxable=0), answers={LEFT_OUT: "no"})["form1040.line-5b"][0] is None
+
+
 def test_the_extra_tax_is_on_the_taxed_part() -> None:
     assert _lines(_form(5000, "1", rolled=3000, charity=0), answers=YES, born="1985-06-15")["schedule2.line-8"][0] == 200
     assert _lines(_form(5000, "1", rolled=5000, charity=0), answers=YES, born="1985-06-15")["schedule2.line-8"][0] == 0
@@ -193,10 +200,23 @@ def test_ira_deductions_since_70_and_a_half_keep_that_much_of_a_gift_taxed(deduc
 def test_money_put_into_an_ira_asks_whether_it_makes_a_gift_taxable() -> None:
     said = {OTHER: "no", "ira.taxpayer-contributions": 1000, "ira.taxpayer-covered-at-work": "no"}
     value, says = _lines(_form(5000, "Y7", rolled=0, charity=5000), answers=said)["form1040.line-4b"]
-    assert value is None and len(says) == 1 and says[0].startswith("How much have you deducted for money put into a traditional IRA")
+    assert value is None and len(says) == 1 and says[0].startswith("An IRA sent a gift")
     lines = _lines(_form(5000, "Y7", rolled=0, charity=5000), answers={**said, DEDUCTED: 1000})
     assert _iras(lines) == (5000, 1000) and lines["schedule1.line-20"][0] == 1000
+    # An answer from before the money was put in can't stand.
+    value, says = _lines(_form(5000, "Y7", rolled=0, charity=5000), answers={**said, DEDUCTED: 0})["form1040.line-4b"]
+    assert value is None and says[0].startswith("An IRA sent a gift")
 
+
+def test_a_younger_spouse_who_puts_money_in_does_not_make_the_gift_taxable() -> None:
+    said = {OTHER: "no", "ira.spouse-contributions": 1000, "ira.spouse-covered-at-work": "no"}
+    gift = _form(5000, "Y7", rolled=0, charity=5000)
+    assert _iras(_lines(gift, answers=said, status="married_filing_jointly")) == (5000, 0)
+    # Two people who are old enough: whose gift and whose deduction it is isn't known.
+    assert _iras(_lines(gift, answers={**said, DEDUCTED: 1000}, status="married_filing_jointly", spouse_born=OLD))[1] is None
+    both = {OTHER: "no", DEDUCTED: 2000}
+    assert _iras(_lines(gift, answers=both, status="married_filing_jointly", spouse_born=OLD))[1] is None
+    assert _iras(_lines(gift, answers={OTHER: "no"}, status="married_filing_jointly", spouse_born=OLD)) == (5000, 0)
 
 @pytest.mark.parametrize(("born", "spouse_born", "asked"), [
     ("1985-06-15", None, "your spouse"), (None, "1985-06-15", "you"), (None, OLD, ""), (OLD, None, "")])
@@ -212,3 +232,11 @@ def test_a_gift_asks_for_the_date_of_birth_that_is_missing(born: str | None, spo
 def test_all_of_a_partly_taxed_plan_rolled_over_is_not_money_taken_out() -> None:
     saver = {**YES, "form8880.taxpayer-contributions": 1000}
     assert _lines(_form(10000, rolled=10000, taxable=8000), answers=saver, wages=30000)["schedule3.line-4"][0] == 100
+
+
+def test_the_filing_status_is_asked_only_when_a_gift_depends_on_it() -> None:
+    def line(form: dict[str, Any], answers: dict[str, str]) -> Any:
+        return _lines(form, answers=answers, status="")["form1040.line-4b"][0]
+
+    assert line(_form(5000), {LEFT_OUT: "no"}) == 5000
+    assert line(_form(5000, rolled=5000), YES) == 0

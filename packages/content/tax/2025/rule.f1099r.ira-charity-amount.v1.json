@@ -15,8 +15,6 @@
   "requires": [
     "tax.us.2025.f1099r.ira-box1-taxable-distribution",
     "tax.us.2025.retirement.left-out",
-    "tax.us.2025.ira.someone-seventy-and-a-half",
-    "tax.us.2025.ira.taxpayer-seventy-and-a-half",
     "tax.us.2025.f1099r.ira-rolled-over-recorded",
     "tax.us.2025.f1099r.ira-charity-recorded"
   ],
@@ -135,15 +133,6 @@
                       },
                       "value": "S"
                     }
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "eq",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.ira.someone-seventy-and-a-half"
-                    },
-                    "right": 0
                   }
                 ]
               }
@@ -190,11 +179,39 @@
             },
             "then": 0,
             "else": {
-              "op": "block",
-              "code": "DEPENDENCY_ABSENT",
-              "missing": [
-                "tax.us.2025.f1099r.given-to-charity"
-              ]
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.someone-seventy-and-a-half"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.someone-seventy-and-a-half"
+                    },
+                    "right": 0
+                  }
+                ]
+              },
+              "then": 0,
+              "else": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.f1099r.given-to-charity"
+                ]
+              }
             }
           }
         }
@@ -317,15 +334,6 @@
                         },
                         "value": "S"
                       }
-                    },
-                    {
-                      "op": "compare",
-                      "cmp": "eq",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.ira.someone-seventy-and-a-half"
-                      },
-                      "right": 0
                     }
                   ]
                 }
@@ -341,43 +349,107 @@
             "else": {
               "op": "choose",
               "when": {
-                "op": "compare",
-                "cmp": "eq",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.ira.someone-seventy-and-a-half"
-                },
-                "right": 2
+                "op": "all",
+                "args": [
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.someone-seventy-and-a-half"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.ira.someone-seventy-and-a-half"
+                    },
+                    "right": 0
+                  }
+                ]
               },
               "then": {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "eq",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
-                  },
-                  "right": 2
-                },
-                "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.birth-date.taxpayer"
-                  ]
-                },
-                "else": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.birth-date.spouse"
-                  ]
-                }
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.f1099r.given-to-charity"
+                ]
               },
               "else": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.given-to-charity"
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.someone-seventy-and-a-half"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.someone-seventy-and-a-half"
+                      },
+                      "right": 2
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "choose",
+                  "when": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "conditional_dependency_set",
+                        "condition": true,
+                        "members": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+                        },
+                        "right": 2
+                      }
+                    ]
+                  },
+                  "then": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.birth-date.taxpayer"
+                    ]
+                  },
+                  "else": {
+                    "op": "block",
+                    "code": "DEPENDENCY_ABSENT",
+                    "missing": [
+                      "tax.us.2025.birth-date.spouse"
+                    ]
+                  }
+                },
+                "else": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.given-to-charity"
+                }
               }
             }
           }
@@ -392,8 +464,6 @@
     "missing": [
       "tax.us.2025.f1099r.ira-box1-taxable-distribution",
       "tax.us.2025.retirement.left-out",
-      "tax.us.2025.ira.someone-seventy-and-a-half",
-      "tax.us.2025.ira.taxpayer-seventy-and-a-half",
       "tax.us.2025.f1099r.ira-rolled-over-recorded",
       "tax.us.2025.f1099r.ira-charity-recorded"
     ]

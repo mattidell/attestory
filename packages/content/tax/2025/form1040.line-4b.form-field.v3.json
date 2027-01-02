@@ -19,7 +19,7 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "The taxed part of what came out of your traditional, SEP and SIMPLE IRAs. Money you rolled over, or that an IRA sent straight to a charity, is left out."
+      "explain": "The taxed part of what came out of your traditional, SEP and SIMPLE IRAs. Money you rolled over, or that an IRA sent straight to a charity, is left out. If you deducted money put into an IRA since you turned 70½, that much of a gift stays in."
     },
     "computed_zero": {
       "render": "0",

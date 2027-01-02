@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099r-rolled-over",
-  "question": "How much of box 1 of this Form 1099-R was rolled over into an IRA or a plan at work? Count money moved straight there, and money paid to you that you put in, usually within 60 days. Only one of those from an IRA to an IRA is allowed in any 12 months. A required minimum distribution can't be rolled over, and neither can an IRA inherited from anyone but a spouse. Money from a SIMPLE IRA in its first two years (code S) counts only if it went into another SIMPLE IRA. Leave out money moved to a Roth IRA or a Roth account, which is income. Enter $0 if none.",
+  "question": "How much of box 1 of this Form 1099-R was rolled over into an IRA or a plan at work? Count money moved straight there, and money paid to you that you put in, usually within 60 days. Only one of those from an IRA to an IRA is allowed in any 12 months. A required minimum distribution can't be rolled over, and neither can an IRA inherited from anyone but a spouse. Money a plan at work paid after someone else's death counts only if it moved straight into an inherited IRA, unless you are the spouse. Money from a SIMPLE IRA in its first two years (code S) counts only if it went into another SIMPLE IRA. Leave out money moved to a Roth IRA or a Roth account, which is income. Enter $0 if none.",
   "schema": "input-question.v1",
   "version": "v1"
 }

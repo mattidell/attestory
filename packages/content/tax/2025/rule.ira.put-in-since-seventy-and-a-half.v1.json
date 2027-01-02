@@ -1,0 +1,177 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ira.put-in-since-seventy-and-a-half",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.retirement.money-taken-out"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.retirement.money-taken-out"
+        },
+        "right": 1
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.ira.charity-total"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ira.charity-total"
+        },
+        "right": 0
+      }
+    ]
+  },
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+              },
+              "right": 1
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ira.taxpayer-contributions"
+              }
+            ]
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.taxpayer-contributions"
+          },
+          "else": 0
+        },
+        "else": 0
+      },
+      {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "parameter",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                },
+                "parameter_id": "tax.us.2025.parameter.people-on-return"
+              },
+              "right": 2
+            },
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+              },
+              "right": 1
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ira.spouse-contributions"
+              }
+            ]
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.spouse-contributions"
+          },
+          "else": 0
+        },
+        "else": 0
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.ira.put-in-since-seventy-and-a-half",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status"
+    ]
+  },
+  "citations": [],
+  "notes": "What was put into traditional IRAs for 2025 by anyone on the return who was 70 1/2 by the end of it. Read only beside a gift from an IRA to charity. What is not deducted is money already taxed, which stops line 4b on its own."
+}

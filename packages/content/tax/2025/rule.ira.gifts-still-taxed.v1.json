@@ -10,7 +10,9 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.ira.charity-total",
-    "tax.us.2025.ira.deducted-since-entered"
+    "tax.us.2025.ira.deducted-since-entered",
+    "tax.us.2025.ira.put-in-since-seventy-and-a-half",
+    "filing_status"
   ],
   "pins": [],
   "when": {
@@ -34,76 +36,163 @@
           "name": "tax.us.2025.retirement.money-taken-out"
         },
         "right": 1
+      },
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.ira.charity-total"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "gt",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ira.charity-total"
+        },
+        "right": 0
       }
     ]
   },
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.ira.charity-total"
-      },
-      "right": 0
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.deducted-since-entered"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.put-in-since-seventy-and-a-half"
+          },
+          "right": 0
+        }
+      ]
     },
-    "then": 0,
+    "then": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT",
+      "missing": [
+        "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+      ]
+    },
     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
           {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.ira.deducted-since-entered"
-            },
-            "right": 0
-          },
-          {
-            "op": "conditional_dependency_set",
-            "condition": true,
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.ira.contributions"
-              }
-            ]
-          },
-          {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.ira.contributions"
-            },
-            "right": 0
+            "op": "ref",
+            "name": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
           }
         ]
       },
       "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.ira.deducted-since-seventy-and-a-half"
-        ]
-      },
-      "else": {
         "op": "choose",
         "when": {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
+          "op": "any",
+          "args": [
             {
-              "op": "ref",
-              "name": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+              "op": "compare",
+              "cmp": "lt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.put-in-since-seventy-and-a-half"
+              }
+            },
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "parameter",
+                        "key": {
+                          "op": "ref",
+                          "name": "filing_status"
+                        },
+                        "parameter_id": "tax.us.2025.parameter.people-on-return"
+                      },
+                      "right": 2
+                    },
+                    {
+                      "op": "conditional_dependency_set",
+                      "condition": true,
+                      "members": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+                      },
+                      "right": 1
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+                      },
+                      "right": 1
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+                  },
+                  "right": 0
+                }
+              ]
             }
           ]
         },
         "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ira.deducted-since-seventy-and-a-half"
+          ]
+        },
+        "else": {
           "op": "choose",
           "when": {
             "op": "compare",
@@ -125,9 +214,9 @@
             "op": "ref",
             "name": "tax.us.2025.ira.charity-total"
           }
-        },
-        "else": 0
-      }
+        }
+      },
+      "else": 0
     }
   },
   "publishes": "tax.us.2025.ira.gifts-still-taxed",
@@ -135,9 +224,11 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.ira.charity-total",
-      "tax.us.2025.ira.deducted-since-entered"
+      "tax.us.2025.ira.deducted-since-entered",
+      "tax.us.2025.ira.put-in-since-seventy-and-a-half",
+      "filing_status"
     ]
   },
   "citations": [],
-  "notes": "How much of the gifts from IRAs to charity stays taxed: as much as was deducted for IRA contributions since age 70 1/2 and has not reduced an earlier gift (26 USC 408(d)(8)(A)). It is assumed to be nothing, and asked when money went into an IRA for 2025."
+  "notes": "How much of the gifts from IRAs to charity stays taxed: as much as their owner deducted for IRA contributions since age 70 1/2 and has not reduced an earlier gift (26 USC 408(d)(8)(A)). It is assumed to be nothing, and asked when someone that old put money into an IRA for 2025. It can not be less than that. When both spouses are old enough, the return does not know whose gift and whose deduction it is, so it works out only $0."
 }
