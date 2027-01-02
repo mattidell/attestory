@@ -3070,6 +3070,10 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.f1099r-pension-other-starting-age",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.f1099r-pension-months-paid",
       "version": "v1"
     },
@@ -3091,6 +3095,10 @@
     },
     {
       "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.pension-other-starting-age",
       "version": "v1"
     },
     {
@@ -17056,6 +17064,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.f1099r-pension-other-starting-age",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.f1099r-pension-months-paid",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -17092,6 +17106,12 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.citation-name.f1099r.pension-other-starting-age",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -17111,6 +17131,48 @@
     },
     {
       "id": "tax.us.2025.rule.f1099r.pension-months-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-left",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-new",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-each",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-two",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-age",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-other-age",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -17146,7 +17208,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "4e1365ede6a04add9c61e6313316d0edb9ef24757086d43a8f1799cc5838a2cb",
+  "package_checksum": "1e761efcf4c42a53535eeb6f08c9f38a70cea6d6034bdc9f3d8ef42ffcb8c0db",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

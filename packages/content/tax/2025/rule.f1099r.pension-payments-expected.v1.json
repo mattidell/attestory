@@ -98,110 +98,39 @@
       "then": {
         "op": "choose",
         "when": {
-          "op": "compare",
-          "cmp": "lte",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.f1099r.pension-starting-age"
-          },
-          "right": 110
-        },
-        "then": {
-          "op": "parameter",
-          "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-          "key": "two_110"
-        },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "compare",
-            "cmp": "lte",
-            "left": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
               "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-starting-age"
-            },
-            "right": 120
-          },
-          "then": {
-            "op": "parameter",
-            "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-            "key": "two_120"
-          },
-          "else": {
-            "op": "choose",
-            "when": {
-              "op": "compare",
-              "cmp": "lte",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-starting-age"
-              },
-              "right": 130
-            },
-            "then": {
-              "op": "parameter",
-              "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-              "key": "two_130"
-            },
-            "else": {
-              "op": "choose",
-              "when": {
-                "op": "compare",
-                "cmp": "lte",
-                "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-starting-age"
-                },
-                "right": 140
-              },
-              "then": {
-                "op": "parameter",
-                "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-                "key": "two_140"
-              },
-              "else": {
-                "op": "parameter",
-                "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-                "key": "two_141"
-              }
+              "name": "tax.us.2025.f1099r.pension-other-starting-age"
             }
-          }
-        }
-      },
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.f1099r.pension-starting-age"
-          },
-          "right": 110
-        },
-        "then": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.f1099r.pension-starting-age",
-            "tax.us.2025.f1099r.pension-covers-two-lives"
           ]
         },
-        "else": {
+        "then": {
           "op": "choose",
           "when": {
             "op": "compare",
             "cmp": "lte",
             "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-starting-age"
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-starting-age"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-other-starting-age"
+                }
+              ]
             },
-            "right": 55
+            "right": 110
           },
           "then": {
             "op": "parameter",
             "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-            "key": "one_55"
+            "key": "two_110"
           },
           "else": {
             "op": "choose",
@@ -209,15 +138,24 @@
               "op": "compare",
               "cmp": "lte",
               "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-starting-age"
+                "op": "add",
+                "args": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-starting-age"
+                  },
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-other-starting-age"
+                  }
+                ]
               },
-              "right": 60
+              "right": 120
             },
             "then": {
               "op": "parameter",
               "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-              "key": "one_60"
+              "key": "two_120"
             },
             "else": {
               "op": "choose",
@@ -225,15 +163,24 @@
                 "op": "compare",
                 "cmp": "lte",
                 "left": {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-starting-age"
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.pension-starting-age"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.pension-other-starting-age"
+                    }
+                  ]
                 },
-                "right": 65
+                "right": 130
               },
               "then": {
                 "op": "parameter",
                 "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-                "key": "one_65"
+                "key": "two_130"
               },
               "else": {
                 "op": "choose",
@@ -241,21 +188,104 @@
                   "op": "compare",
                   "cmp": "lte",
                   "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.pension-starting-age"
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.pension-starting-age"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.pension-other-starting-age"
+                      }
+                    ]
                   },
-                  "right": 70
+                  "right": 140
                 },
                 "then": {
                   "op": "parameter",
                   "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-                  "key": "one_70"
+                  "key": "two_140"
                 },
                 "else": {
                   "op": "parameter",
                   "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
-                  "key": "one_71"
+                  "key": "two_141"
                 }
+              }
+            }
+          }
+        },
+        "else": 0
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "lte",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-starting-age"
+          },
+          "right": 55
+        },
+        "then": {
+          "op": "parameter",
+          "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
+          "key": "one_55"
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-starting-age"
+            },
+            "right": 60
+          },
+          "then": {
+            "op": "parameter",
+            "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
+            "key": "one_60"
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "lte",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-starting-age"
+              },
+              "right": 65
+            },
+            "then": {
+              "op": "parameter",
+              "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
+              "key": "one_65"
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "compare",
+                "cmp": "lte",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-starting-age"
+                },
+                "right": 70
+              },
+              "then": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
+                "key": "one_70"
+              },
+              "else": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.simplified-method-payments-2025",
+                "key": "one_71"
               }
             }
           }
@@ -272,5 +302,5 @@
     ]
   },
   "citations": [],
-  "notes": "Simplified Method Worksheet, line 3, for a pension that started in 2025: the number of payments the cost is spread over (26 USC 72(d)(1)(B); Table 1 after November 18, 1996, and Table 2). An age over 110 for one life is asked about again."
+  "notes": "Simplified Method Worksheet, line 3, for a pension that started in 2025: the number of payments the cost is spread over (26 USC 72(d)(1)(B); Table 1 after November 18, 1996, and Table 2 by both ages together)."
 }

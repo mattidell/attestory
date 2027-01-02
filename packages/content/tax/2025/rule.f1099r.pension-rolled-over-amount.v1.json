@@ -17,7 +17,7 @@
     "tax.us.2025.retirement.left-out",
     "tax.us.2025.f1099r.pension-rolled-over-recorded",
     "tax.us.2025.f1099r.pension-charity-recorded",
-    "tax.us.2025.f1099r.pension-cost-recorded"
+    "tax.us.2025.f1099r.pension-paid-for-life"
   ],
   "pins": [],
   "when": true,
@@ -175,12 +175,12 @@
                 },
                 {
                   "op": "compare",
-                  "cmp": "gt",
+                  "cmp": "eq",
                   "left": {
                     "op": "ref",
-                    "name": "tax.us.2025.f1099r.pension-cost-recorded"
+                    "name": "tax.us.2025.f1099r.pension-paid-for-life"
                   },
-                  "right": 0
+                  "right": 1
                 }
               ]
             }
@@ -267,12 +267,12 @@
                   },
                   {
                     "op": "compare",
-                    "cmp": "gt",
+                    "cmp": "eq",
                     "left": {
                       "op": "ref",
-                      "name": "tax.us.2025.f1099r.pension-cost-recorded"
+                      "name": "tax.us.2025.f1099r.pension-paid-for-life"
                     },
-                    "right": 0
+                    "right": 1
                   }
                 ]
               }
@@ -379,7 +379,7 @@
       "tax.us.2025.retirement.left-out",
       "tax.us.2025.f1099r.pension-rolled-over-recorded",
       "tax.us.2025.f1099r.pension-charity-recorded",
-      "tax.us.2025.f1099r.pension-cost-recorded"
+      "tax.us.2025.f1099r.pension-paid-for-life"
     ]
   },
   "citations": [],

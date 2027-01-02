@@ -2552,6 +2552,8 @@ Each item is its own reviewed change, and each gets a logic review.
   who began a new pension, and money that could have come back earlier.
   - A figure the law carries forward should be read from last year, not worked out again. Doing so took the questions
     about an older pension from six to three, and none of the eight cases comes up.
+  - One age question asked for one person's age or for two added together, by another answer. Correcting that answer
+    changed what the age meant. They are two ages now, and the return adds them.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

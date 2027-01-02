@@ -734,11 +734,50 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The age, when a pension started in 2025, of the person it pays, or of the two people together when it pays for both lives (26 USC 72(d)(1)(B)).",
+      "title": "The age, when a pension started in 2025, of the person it was set up for (26 USC 72(d)(1)(B)).",
       "value_schema": {
         "type": "integer",
         "minimum": 1,
-        "maximum": 250
+        "maximum": 125
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-other-starting-age",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The age, when a pension that pays for two lives started in 2025, of the other person.",
+      "value_schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 125
       },
       "version": "v1"
     },

@@ -880,6 +880,7 @@ class TestL11MeasuredDisagreements(Track0Base):
                 "tax.us.2025.f1099r.pension-covers-two-lives",
                 "tax.us.2025.f1099r.pension-monthly-tax-free",
                 "tax.us.2025.f1099r.pension-months-paid",
+                "tax.us.2025.f1099r.pension-other-starting-age",
                 "tax.us.2025.f1099r.pension-started-in-2025",
                 "tax.us.2025.f1099r.pension-starting-age",
                 "tax.us.2025.f1099r.pension-taxable-amount",

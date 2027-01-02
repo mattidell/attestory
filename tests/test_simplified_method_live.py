@@ -51,9 +51,9 @@ def _line(facts: dict[str, Any], *, box1: float = 24000, code: str = "7", answer
     (NEW, 1073.07),                                                            # 31,000 / 260, in whole cents, x 9
     ({**NEW, "starting-age": 55}, 774.99), ({**NEW, "starting-age": 56}, 900), ({**NEW, "starting-age": 60}, 900),
     ({**NEW, "starting-age": 61}, 1073.07), ({**NEW, "starting-age": 66}, 1328.58), ({**NEW, "starting-age": 71}, 1743.75),
-    ({**NEW, "covers-two-lives": "yes", "starting-age": 110}, 680.49), ({**NEW, "covers-two-lives": "yes", "starting-age": 111}, 774.99),
-    ({**NEW, "covers-two-lives": "yes", "starting-age": 121}, 900), ({**NEW, "covers-two-lives": "yes", "starting-age": 131}, 1073.07),
-    ({**NEW, "covers-two-lives": "yes", "starting-age": 141}, 1328.58),
+    ({**NEW, "covers-two-lives": "yes", "starting-age": 65, "other-starting-age": 45}, 680.49), ({**NEW, "covers-two-lives": "yes", "starting-age": 65, "other-starting-age": 46}, 774.99),
+    ({**NEW, "covers-two-lives": "yes", "starting-age": 65, "other-starting-age": 56}, 900), ({**NEW, "covers-two-lives": "yes", "starting-age": 65, "other-starting-age": 66}, 1073.07),
+    ({**NEW, "covers-two-lives": "yes", "starting-age": 65, "other-starting-age": 76}, 1328.58),
     ({**OLD, "taxable-amount": 20000}, 4000), ({**OLD, "taxable-amount": 24000}, 1430.76),  # box 2a when it is less
 ])
 def test_how_much_comes_back_tax_free(facts: dict[str, Any], free: float) -> None:
@@ -68,7 +68,7 @@ def test_each_fact_is_asked_only_when_it_matters() -> None:
 
     taxable, left = "How much of box 1 of this Form 1099-R is taxable", "How much already taxed money in this pension hadn't come back tax free yet at the start of 2025"
     started, each = "Did this pension start in 2025", "How much of each monthly payment from this pension comes back tax free"
-    two, age = "Does this pension keep paying another person for life, such as a spouse, after the first one dies", "How old was the person this pension was for when it started in 2025"
+    two, age = "Does this pension keep paying another person for life, such as a spouse, after the first one dies", "How old was the person this pension was set up for when it started in 2025"
     assert asks({}) == [left, taxable]
     assert asks({}, cost_left=0) == asks({}, taxable_amount=24000) == asks({}, taxable_amount=0, cost_left=31000) == []
     assert asks({}, cost_left=17000) == [started]
@@ -84,7 +84,7 @@ def test_each_fact_is_asked_only_when_it_matters() -> None:
 
 
 @pytest.mark.parametrize("facts", [
-    {**NEW, "starting-age": 130},                       # two ages added up for one life
+    {**NEW, "covers-two-lives": "yes"},                 # the other age is missing
     {**OLD, "taxable-amount": 25000},                   # box 2a above box 1
     {"cost-left": 0, "taxable-amount": 20000},          # nothing left to come back, and not all taxed
     {**OLD, "cost-left": 1000, "taxable-amount": 20000},
@@ -112,4 +112,5 @@ def test_payments_for_life_cannot_be_rolled_over() -> None:
     # Nor once all of the already taxed money has come back, and nothing is asked about it.
     assert _line({**OLD, "cost-left": 0, "f1099r.rolled-over": 10000}, answers=answers)[1] is None
     assert not any("rolled over into" in s for s in _line(OLD, answers=answers)[2])
+    assert _line({"taxable-amount": 24000, "covers-two-lives": "yes", "f1099r.rolled-over": 10000}, answers=answers)[1] is None
     assert _line({"taxable-amount": 24000, "f1099r.rolled-over": 10000}, answers=answers)[:2] == (24000, 14000)

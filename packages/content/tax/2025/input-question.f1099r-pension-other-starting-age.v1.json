@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.pension-other-starting-age",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099r-pension-other-starting-age",
+  "question": "How old was the other person this pension pays for, such as a spouse, when it started in 2025? Answer even if one of them has died since.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

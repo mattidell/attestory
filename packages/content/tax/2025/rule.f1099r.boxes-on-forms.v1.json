@@ -119,6 +119,15 @@
       {
         "op": "require_paired",
         "key": "statement",
+        "withholding": "tax.us.2025.f1099r.pension-other-starting-age",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
         "withholding": "tax.us.2025.f1099r.pension-months-paid",
         "income": [
           "tax.us.2025.f1099r.pension-box1"

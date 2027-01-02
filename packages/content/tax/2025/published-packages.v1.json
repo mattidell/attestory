@@ -481,6 +481,11 @@
       "version": "v1"
     },
     {
+      "checksum": "edc2502e41feb97006c5d41042a3d9251a15686a2f31bb1c0c66d31e013fa351",
+      "id": "tax.us.2025.citation-name.f1099r.pension-other-starting-age",
+      "version": "v1"
+    },
+    {
       "checksum": "182f81444759395292714d4ae40c3b0087665d9c97c25fd8335b36174f4593e3",
       "id": "tax.us.2025.citation-name.f1099r.pension-started-in-2025",
       "version": "v1"
@@ -2101,7 +2106,7 @@
       "version": "v2"
     },
     {
-      "checksum": "4ebbc3f75cd87b95327548e90d6a42d51c5236a8c5651ddf18bfac885c0c3059",
+      "checksum": "c1a4ec2e92006180023201305827088dbbd2a1b68b4fc4a84dd8583fb0ead860",
       "id": "tax.us.2025.f1099r.ira.vocabulary",
       "version": "v3"
     },
@@ -3176,7 +3181,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b3c9249e1c417a571a10e75ca469471e429754856228dfc08fda70ab9af836d8",
+      "checksum": "c3836aba32f900ade3490d33370d81483cff6e821d535ba736704c54f88de8fc",
       "id": "tax.us.2025.input-question.f1099r-pension-cost-left",
       "version": "v1"
     },
@@ -3196,12 +3201,17 @@
       "version": "v1"
     },
     {
+      "checksum": "10fe58823c28c39143113a3d4fc2a83a4b9e69402fd4c2dab94358e3a100cdfd",
+      "id": "tax.us.2025.input-question.f1099r-pension-other-starting-age",
+      "version": "v1"
+    },
+    {
       "checksum": "03308fb1590dc50880585362c1bf5880d6a9af63c14e8c3e07ca171b491195fa",
       "id": "tax.us.2025.input-question.f1099r-pension-started-in-2025",
       "version": "v1"
     },
     {
-      "checksum": "c4b84d72a88539cd59b60a8d4a6eb5e572cbbd36683dd4f56f112174d61611bf",
+      "checksum": "3378a55d1915daaa62f6294a648265dad1ccdbc84e5f9f6f3598f96068657f42",
       "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
       "version": "v1"
     },
@@ -6521,7 +6531,7 @@
       "version": "v4"
     },
     {
-      "checksum": "fe05050843ecc43503ebd93f866b5d169cd86eb1b3b5c95d20da95a35bbcf8ad",
+      "checksum": "eb44a5394557c75ff4fc6d93f2140cc58294a9cc03d17886c5172ba92f654423",
       "id": "tax.us.2025.rule.f1099r.boxes-on-forms",
       "version": "v1"
     },
@@ -6651,12 +6661,47 @@
       "version": "v1"
     },
     {
+      "checksum": "43d27685073533fefe7485e3f9098206d74fc75754503f955960b8f1c864c197",
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life",
+      "version": "v1"
+    },
+    {
+      "checksum": "9ac793a8c6ec70269f702abb270fb2b83167ebd5ecc42460849d2e10b0f66654",
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-age",
+      "version": "v1"
+    },
+    {
+      "checksum": "7353d4b42a14c964324094256fd70ef5884f8aa148ec4c7bb40e8a5142e9ae67",
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-each",
+      "version": "v1"
+    },
+    {
+      "checksum": "8875bb4239c7cd1b4a4d863f613b8c319fc9e1fe69ef348e98dae8c683f91449",
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-left",
+      "version": "v1"
+    },
+    {
+      "checksum": "184f081eeed3777ef408350823efac3759cc539887079eec0a8c3696e992228b",
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-new",
+      "version": "v1"
+    },
+    {
+      "checksum": "c8b0ecee2b9d7762f5ffb9771e4d0538b90d07bede684fb2afff18cb6ea23a95",
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-other-age",
+      "version": "v1"
+    },
+    {
+      "checksum": "ada319e0dc85a6aed09467704a6ccc495c8ca89b5cc26d37108aef3417cdfc27",
+      "id": "tax.us.2025.rule.f1099r.pension-paid-for-life-two",
+      "version": "v1"
+    },
+    {
       "checksum": "3311be275f2c4f705bc2183fbd0be4a6cfd6b10384431e573588d5a491c9f4cb",
       "id": "tax.us.2025.rule.f1099r.pension-paid-out",
       "version": "v1"
     },
     {
-      "checksum": "c94e686859727ebb363a82c8fceb75e13b52289f59f96adbb20a93d2e0d1ff16",
+      "checksum": "59643ef7ec27022f2fbd86908d4a4a029ae62ad2db9fe719fd289e5dcf316763",
       "id": "tax.us.2025.rule.f1099r.pension-payments-expected",
       "version": "v1"
     },
@@ -6666,7 +6711,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ac762730bd0cf5680622f20dde50913cd31f10558660d5913726c15fc8162815",
+      "checksum": "350ddd116eb30d9cbaee03c20c0c458ae5df4dc64bc2968689010cb58d6036ae",
       "id": "tax.us.2025.rule.f1099r.pension-rolled-over-amount",
       "version": "v1"
     },
@@ -10433,7 +10478,7 @@
   ],
   "packages": [
     {
-      "checksum": "4e1365ede6a04add9c61e6313316d0edb9ef24757086d43a8f1799cc5838a2cb",
+      "checksum": "1e761efcf4c42a53535eeb6f08c9f38a70cea6d6034bdc9f3d8ef42ffcb8c0db",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

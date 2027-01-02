@@ -93,15 +93,15 @@ def test_an_answer_that_fails_a_condition_waits(default: str) -> None:
     assert line["disposition"] == "blocked"
 
 
+@pytest.mark.parametrize(("election", "value"), [("yes", None), ("no", 0)])
 @pytest.mark.parametrize("excluded", ["no-form-4563", "no-excluded-puerto-rico-income"])
-def test_excluded_income_rules_out_the_credit_without_form_1116(excluded: str) -> None:
+def test_excluded_income_rules_out_the_credit_without_form_1116(excluded: str, election: str, value: int | None) -> None:
     fact = f"tax.us.2025.income-exclusions.{excluded}"
-    for election, value in (("yes", None), ("no", 0)):
-        acts = [act for act in _acts(election) if _finding_fact_id(act).partition("|")[0] != fact]
-        acts.insert(len(acts) - 1, _act(len(acts), "assertion", {
-            "finding": _attested("demo.ftc.excluded", f"{fact}|tax-year=2025", "no")}))
-        line, _ = _walk(_renumber(acts))
-        assert line.get("value") == value
+    acts = [act for act in _acts(election) if _finding_fact_id(act).partition("|")[0] != fact]
+    acts.insert(len(acts) - 1, _act(len(acts), "assertion", {
+        "finding": _attested("demo.ftc.excluded", f"{fact}|tax-year=2025", "no")}))
+    line, _ = _walk(_renumber(acts))
+    assert line.get("value") == value
 
 
 @pytest.mark.live
