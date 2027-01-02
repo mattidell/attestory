@@ -826,6 +826,44 @@
         },
         "description": "This pension, which started before 2025, paid you for all 12 months of 2025."
       }
+    },
+    {
+      "id": "tax.us.2025.f1099r.disability-before-retirement-age",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "How much of the taxable amount of a 2025 Form 1099-R with code 3 was paid for a disability before the person reached the minimum retirement age of the employer's plan. It counts as wages (Form 1040 instructions, line 1h). $0 means none.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.f1099r.ira.vocabulary",

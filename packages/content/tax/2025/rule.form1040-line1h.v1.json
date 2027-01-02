@@ -10,7 +10,8 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.line1.other-earned-income",
-    "rounding.convention"
+    "rounding.convention",
+    "tax.us.2025.pension.on-line-1h-total"
   ],
   "pins": [],
   "when": true,
@@ -21,8 +22,17 @@
       "name": "rounding.convention"
     },
     "value": {
-      "op": "ref",
-      "name": "tax.us.2025.line1.other-earned-income"
+      "op": "add",
+      "args": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.line1.other-earned-income"
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.pension.on-line-1h-total"
+        }
+      ]
     }
   },
   "publishes": "tax.us.2025.income.line1h-other-earned-income",
@@ -30,7 +40,8 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.line1.other-earned-income",
-      "rounding.convention"
+      "rounding.convention",
+      "tax.us.2025.pension.on-line-1h-total"
     ]
   },
   "citations": [
@@ -39,5 +50,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040, line 1h: the amount the person enters, or $0 while none is assumed. It is taken as given."
+  "notes": "Form 1040, line 1h: the amount the person enters, or $0 while none is assumed, and a disability pension on a Form 1099-R paid before the minimum retirement age."
 }

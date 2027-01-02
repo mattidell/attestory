@@ -9,7 +9,8 @@
   },
   "role": "computation",
   "requires": [
-    "rounding.convention"
+    "rounding.convention",
+    "tax.us.2025.pension.box1-on-line-1h-total"
   ],
   "pins": [],
   "when": {
@@ -48,21 +49,29 @@
       "name": "rounding.convention"
     },
     "value": {
-      "op": "add",
-      "args": [
-        {
-          "op": "collect",
-          "name": "tax.us.2025.f1099r.pension-box1",
-          "source_set": "tax.us.2025.f1099r.pension"
-        }
-      ]
+      "op": "subtract",
+      "left": {
+        "op": "add",
+        "args": [
+          {
+            "op": "collect",
+            "name": "tax.us.2025.f1099r.pension-box1",
+            "source_set": "tax.us.2025.f1099r.pension"
+          }
+        ]
+      },
+      "right": {
+        "op": "ref",
+        "name": "tax.us.2025.pension.box1-on-line-1h-total"
+      }
     }
   },
   "publishes": "tax.us.2025.f1099r.pension-gross",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "rounding.convention"
+      "rounding.convention",
+      "tax.us.2025.pension.box1-on-line-1h-total"
     ]
   },
   "citations": [
@@ -71,5 +80,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040, line 5a before deciding whether it is shown: box 1 of every Form 1099-R for a pension, an annuity or a plan at work."
+  "notes": "Form 1040, line 5a before deciding whether it is shown: box 1 of every Form 1099-R for a pension, an annuity or a plan at work, without a disability pension that counts as wages."
 }

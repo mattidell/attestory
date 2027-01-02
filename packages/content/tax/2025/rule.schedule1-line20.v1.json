@@ -52,7 +52,7 @@
                 },
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.line1.other-earned-income"
+                  "name": "tax.us.2025.income.line1h-other-earned-income"
                 }
               ]
             },
@@ -91,15 +91,8 @@
                   }
                 },
                 "right": {
-                  "op": "round",
-                  "mode": {
-                    "op": "ref",
-                    "name": "rounding.convention"
-                  },
-                  "value": {
-                    "op": "ref",
-                    "name": "tax.us.2025.line1.other-earned-income"
-                  }
+                  "op": "ref",
+                  "name": "tax.us.2025.income.line1h-other-earned-income"
                 }
               }
             }
@@ -184,15 +177,8 @@
                           }
                         },
                         "right": {
-                          "op": "round",
-                          "mode": {
-                            "op": "ref",
-                            "name": "rounding.convention"
-                          },
-                          "value": {
-                            "op": "ref",
-                            "name": "tax.us.2025.line1.other-earned-income"
-                          }
+                          "op": "ref",
+                          "name": "tax.us.2025.income.line1h-other-earned-income"
                         }
                       },
                       {

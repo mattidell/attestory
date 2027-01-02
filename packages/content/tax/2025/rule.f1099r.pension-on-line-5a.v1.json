@@ -14,82 +14,114 @@
   },
   "requires": [
     "tax.us.2025.f1099r.pension-box1",
-    "tax.us.2025.f1099r.pension-rolled-over-amount"
+    "tax.us.2025.f1099r.pension-rolled-over-amount",
+    "tax.us.2025.f1099r.pension-on-line-1h",
+    "tax.us.2025.f1099r.pension-taxable"
   ],
   "pins": [],
   "when": true,
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-box1"
-      },
-      "right": 0
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-on-line-1h"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-on-line-1h"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-taxable"
+          }
+        }
+      ]
     },
     "then": 0,
     "else": {
       "op": "choose",
       "when": {
-        "op": "any",
-        "args": [
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "G"
-            }
-          },
-          {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-rolled-over-amount"
-            },
-            "right": 0
-          }
-        ]
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-box1"
+        },
+        "right": 0
       },
-      "then": 1,
+      "then": 0,
       "else": {
         "op": "choose",
         "when": {
-          "op": "all",
+          "op": "any",
           "args": [
             {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
-                {
-                  "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-taxable"
-                }
-              ]
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.f1099r.distribution-code",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.f1099r.distribution-code",
+                  "version": "v1"
+                },
+                "value": "G"
+              }
             },
             {
               "op": "compare",
               "cmp": "gt",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-box1"
+                "name": "tax.us.2025.f1099r.pension-rolled-over-amount"
               },
-              "right": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-taxable"
-              }
+              "right": 0
             }
           ]
         },
         "then": 1,
-        "else": 0
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-taxable"
+                  }
+                ]
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-box1"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-taxable"
+                }
+              }
+            ]
+          },
+          "then": 1,
+          "else": 0
+        }
       }
     }
   },
@@ -98,7 +130,9 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.f1099r.pension-box1",
-      "tax.us.2025.f1099r.pension-rolled-over-amount"
+      "tax.us.2025.f1099r.pension-rolled-over-amount",
+      "tax.us.2025.f1099r.pension-on-line-1h",
+      "tax.us.2025.f1099r.pension-taxable"
     ]
   },
   "citations": [],

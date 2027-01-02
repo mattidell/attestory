@@ -1728,7 +1728,7 @@ Each item is its own reviewed change, and each gets a logic review.
        the payer left it blank, the question says how to find it: all of box 1 if no already taxed money went in,
        from the worker or from the person they survive, or else a worksheet. It is never assumed.
      - A form also entered as one for an IRA would count twice, so it stops.
-     - Codes 1, 2, 4, 7 and G are worked out. Code 3, disability, can belong on line 1h, so it stops and asks.
+     - Codes 1, 2, 4, 7 and G are worked out. Code 3, disability, is *built* below.
      - Line 5b adds the taxable amounts. Line 5a shows everything paid when some of it isn't taxed or was rolled
        over directly. The form can't tell one payment from a pension, so a blank line 5a says what to do. Line 5b
        counts in total income, the social security worksheet and the income that limits the IRA deduction.
@@ -1741,7 +1741,7 @@ Each item is its own reviewed change, and each gets a logic review.
        still assumed none and stated. "Yes" stops total income on every return.
      - *Planned:* the extra tax on line 8 is worked out from amounts with cents, so it can differ by $1 from 10% of
        the whole dollars on lines 4b and 5b.
-     - *Planned:* code 3, annuities outside a plan (code D with another), Form
+     - *Planned:* annuities outside a plan (code D with another), Form
        RRB-1099-R, the box for a rollover on line 5c, and the exclusion for retired public safety officers.
    - *Money a spouse took out, for the Saver's Credit. Built.* Money taken out of a retirement plan
      counted against both spouses, even from a year they filed apart or before they married. The
@@ -1828,6 +1828,17 @@ Each item is its own reviewed change, and each gets a logic review.
        Service pension that began with a lump sum. The person enters the taxable amount for those.
      - *Planned:* the amounts to keep for next year (lines 4 and 11), and more months than a start in 2025 allows. And whether a
        pension pays for two lives is asked even when both tables give the same number for the ages recorded.
+   - *Disability pensions. Built.* Code 3 in box 7 stopped the return. The law splits such a pension: payments
+     before the plan's minimum retirement age count as wages, on line 1h, and later ones are a pension (Form 1040
+     instructions, lines 1h, 5a and 5b). Each form with code 3 asks for one amount, what was paid before that age.
+     - The part that is wages counts for the earned income credit and the child tax credit. It isn't pay for an IRA.
+     - The question about other earned income no longer covers it, so it can't be counted twice.
+     Decided provisionally:
+     - Only code 3 asks. A disability pension under another code is a pension, as the form says.
+     - When some of it was never taxed and the age was reached during the year, line 5a leaves out only the taxed
+       part that is wages, so it can show a little too much. Line 5b and the tax are right.
+     - *Planned:* already taxed money in a disability pension that became a pension during the year or earlier. Its
+       taxable amount is still entered by hand.
    - The rest, most-asked first.
 
 ### Logic reviews
