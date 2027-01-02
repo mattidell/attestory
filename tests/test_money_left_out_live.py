@@ -232,7 +232,7 @@ def test_only_what_can_be_deducted_makes_a_gift_taxable() -> None:
     value, says = _lines(gift, answers={**said, "ira.taxpayer-contributions": 8000}, wages=500)["form1040.line-4b"]
     assert value is None and says                                # more than the pay on the return
     value, says = _lines(gift, answers={**said, "ira.taxpayer-contributions": 9000})["form1040.line-4b"]
-    assert value is None and says                                # more than the most for the year
+    assert value is None and len(says) == 1 and says[0].startswith("How much did you put")  # more than the most for the year
     paid = {**said, "ira.taxpayer-contributions": 8000, "ira.other-pay": 7500}
     assert _iras(_lines(gift, answers=paid, wages=500)) == (9000, 8000)
     # Earlier years alone can settle it, whatever this year's deduction is.

@@ -3126,7 +3126,7 @@
       "version": "v1"
     },
     {
-      "checksum": "8663af66900673d1682f84799ad1699cbeeadccf092aba4e33c447e58d198725",
+      "checksum": "3b99df26b454b9a9b2bc15ac33a0968d672ff8a460ebf879d2c4612a0e52ec7f",
       "id": "tax.us.2025.input-question.f1099r-given-to-charity",
       "version": "v1"
     },
@@ -7876,7 +7876,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9b20579653dba0096edcac486ce006e1ae7c0fa926268e7e5844fbe5f516d336",
+      "checksum": "97a907a7724d6f7b8292674da528e4d7156da3eed3801e4169dac7a88cc3ce8f",
       "id": "tax.us.2025.rule.ira.deducted-beside-a-gift",
       "version": "v1"
     },

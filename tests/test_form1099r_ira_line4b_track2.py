@@ -167,7 +167,6 @@ class Track2Content(unittest.TestCase):
         self.assertIn(IRA_LINE4B, [arg["name"] for arg in rule["value"]["args"]])
         self.assertNotIn(IRA_BOX1, json.dumps(rule))
         self.assertEqual(rule["value"]["args"].count({"name": IRA_LINE4B, "op": "ref"}), 1)
-        self.assertFalse((CONTENT / "form1040.line-4a.form-field.json").exists())
 
     def test_package_and_registry_contain_ira_citizens(self) -> None:
         package = core_v1.package()
@@ -220,7 +219,8 @@ class Track2Content(unittest.TestCase):
             self.assertEqual(_disposition(model, symbol), "published_value", symbol)
         self.assertEqual(_published_numeric(model, "line-4b"), 1200)
         self.assertEqual(_published_numeric(model, "line-11a"), _published_numeric(model, "line-9"))
-        self.assertNotIn("line-4a", {section["id"] for section in model["sections"]})
+        # One withdrawal that is all taxed leaves line 4a blank.
+        self.assertEqual(_disposition(model, "line-4a"), "guard_inapplicable")
         line4b = next(item for item in report["dispositions"] if item.get("symbol") == IRA_LINE4B)
         line9 = next(item for item in report["dispositions"] if item.get("symbol") == "tax.us.2025.income.total-income")
         self.assertIn("demo.ira.finding.box1.0", json.dumps(line4b))
@@ -259,7 +259,6 @@ class Track2Content(unittest.TestCase):
         selected = {section["id"]: section for section in model["sections"] if section["id"] in {"line-4b", "line-9", "line-11a", "line-15", "line-16"}}
         self.assertEqual(set(selected), {"line-4b", "line-9", "line-11a", "line-15", "line-16"})
         self.assertTrue(all(section["resolved"].get("value") is not None for section in selected.values()))
-        self.assertNotIn("line-4a", json.dumps(model))
 
 
 @pytest.mark.live
