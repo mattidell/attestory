@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.given-to-charity",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099r-given-to-charity",
+  "question": "How much of box 1 of this Form 1099-R did the IRA send straight to a charity when its owner was 70½ or older? Enter the whole gift. Count only a gift you could have deducted in full: you got nothing back for it, and the charity confirmed it in writing. Don't count gifts to a donor-advised fund, a supporting organization or most private foundations, or gifts from a SEP or SIMPLE IRA an employer still puts money into. Don't count a gift that pays income back, such as a charitable gift annuity. That is another reason the money may not be taxed, and the question about other reasons covers it. This return can't work out more than $108,000 in all, the most one person can give this way for 2025. Don't count the gift on Schedule A too, except a part that stays taxed. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

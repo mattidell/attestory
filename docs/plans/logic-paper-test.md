@@ -1703,8 +1703,7 @@ Each item is its own reviewed change, and each gets a logic review.
        withdrawal. A payer uses code 1 without knowing of an exception or a later move to a Roth IRA, and must
        use it after age 59½ for some changed series of payments. "Yes" stops the line.
      - *Planned:* whose form it is, on a joint return. The extra tax, basis and exceptions belong to one spouse.
-     - *Planned:* the amounts, and lines 4a and 4c, for a rollover or a gift to charity; Roth IRAs; pensions and
-       other plans on line 5b; codes 5, 8, G, K, N, P, R and Y.
+     - *Planned:* Roth IRAs; codes 5, 8, G, K, N, P and R. Rollovers and gifts to charity are *built* below.
      - *Planned:* the Saver's Credit asks what was taken out of retirement plans, and part of it is on these forms.
    - *Boxes that only refused a form. Built.* Four recorded boxes could hold one value, and no rule read them. They
      kept a form out instead of saying what the return can't do. Decided provisionally:
@@ -1788,6 +1787,29 @@ Each item is its own reviewed change, and each gets a logic review.
      Each now says what is on the return, and a test keeps the app's words out of any sentence that
      can be shown. Many more such sentences can't be shown on any return; those stay.
      - The question about Forms 1098 asks for every form, even one with only points.
+   - *Rollovers and gifts to charity. Built.* Money put back into an IRA or a plan within 60 days, or
+     sent from an IRA straight to a charity, isn't taxed. Saying so stopped total income for good. Now:
+     - An ordinary withdrawal still rests on one statement, that nothing is left out of income.
+     - When something is, each form is asked how much was rolled over and how much an IRA gave to charity. An
+       amount on a form, or code Y in box 7, which is new for 2025, says so without the question.
+     - Lines 4b and 5b show the rest, and the new line 4a shows everything when some of it is left out or there
+       is more than one form. The extra tax on early withdrawals is on the taxed part.
+     - Deductions for IRA contributions since 70½ make that much of a gift taxable. That is assumed to be none,
+       and asked when someone that old put money into an IRA for 2025. The question is about earlier years, and
+       this year comes from the record. It stops when a plan at work covers someone, because the deduction then
+       depends on income that includes the gift, or when more was put in than can be deducted. When both spouses are old enough, any amount but $0 stops it.
+     - An amount that has to be $0 isn't asked for, such as a gift on a form that was all rolled over.
+     - A gift needs an owner who was 70½ by the end of 2025, and a code that isn't for someone younger
+       (26 USC 408(d)(8)). What a plan rolls over comes first from its taxable part (26 USC 402(c)(2)).
+     Decided provisionally:
+     - On a joint return either spouse's age is enough, because the app doesn't know whose IRA it is. For the
+       same reason, gifts over $108,000 in all stop the line, even when two people gave them.
+     - The limits only the person knows are in the questions: one rollover between IRAs in 12 months, no
+       required distributions or inherited IRAs, and a SIMPLE IRA in its first two years only into another one.
+     - Four other reasons still stop the line: a transfer to a health savings account, excess contributions
+       taken back out, a disaster distribution over three years, and premiums of a retired public safety officer.
+     - *Planned:* the boxes on lines 4c and 5c. The text on lines 4a and 5a says which to check.
+     - *Planned:* a gift from an IRA that is also on Schedule A's list. Only the question says not to.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2493,6 +2515,20 @@ Each item is its own reviewed change, and each gets a logic review.
     record is empty it says that nothing is recorded, not that the person has none.
   - The first word list passed 13 sentences that said a line "is blocked because an input it needs is
     missing". *Fixed.*
+
+- **Step 6, rollovers and gifts to charity.** A reviewer found three ways to show a wrong taxable amount, and a
+  second check compared 150 returns made up at random. Found and fixed:
+  - A question asked only after another one can be answered first. "Another reason applies" was ignored until
+    the person had also said that something is left out.
+  - One question held two amounts, the gift and the part of it that isn't taxed. Money put into an IRA the
+    same year changed the second without touching the first. They are two facts now.
+  - An amount that isn't needed was not checked, so one larger than its form passed.
+  - An answer given before the record changed still stood: $0 deducted, and then money put in. Checking it
+    against the record caught only some of these. The question had asked for something the return already held,
+    so now it doesn't.
+  - *Planned:* someone who turned 70½ in 2025 and put nothing in has no such deductions, and is still told that
+    this is assumed. And a part of a gift that stays taxed can be deducted on Schedule A, which only the
+    question says.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

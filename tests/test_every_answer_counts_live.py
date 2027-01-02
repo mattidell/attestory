@@ -121,6 +121,17 @@ def _winnings(r: Return) -> None:
 
 
 NO_FOREIGN_ACCOUNT = _said(scheduleb__foreign_account="no", scheduleb__foreign_trust="no")
+def _rolled_over(r: Return) -> None:
+    _ira_withdrawal("7")(r)
+    keys = {"payer": "demo.stage3.ira", "statement": "demo.stage3.1099r"}
+    r.answer("f1099r.rolled-over", 3000, keys)
+    r.answer("f1099r.given-to-charity", 0, keys)
+
+
+def _gift(r: Return) -> None:
+    r.answer("f1099r.given-to-charity", 3000, {"payer": "demo.stage3.ira", "statement": "demo.stage3.1099r"})
+
+
 EARLY = (_ira_withdrawal("1"), _said(ira__already_taxed_money="no", ira__early_withdrawal_exception="no"))
 CARE = _said(form2441__expenses=2000)
 
@@ -181,6 +192,9 @@ SITUATIONS: dict[str, Callable[[], Return]] = {
     "qss.tests-met": _situation("qualifying_surviving_spouse", 48000, _children),
     **dict.fromkeys(("ss-benefits-scope.no-excluded-adoption-benefits", "ss-benefits-scope.no-form-8815"), BENEFITS),
     **dict.fromkeys(("ira.already-taxed-money", "ira.early-withdrawal-exception", "ira.withdrawal-not-all-taxed"), WITHDRAWAL),
+    "retirement.left-out-for-another-reason": _situation("single", 48000, _rolled_over),
+    "ira.deducted-since-seventy-and-a-half": _situation(
+        "single", 48000, _ira_withdrawal("Y7"), _gift, _said(retirement__left_out_for_another_reason="no"), born="1950-06-15"),
     "ira.other-pay": _situation("single", 4000, _said(ira__taxpayer_contributions=7000)),
     "ira.taxpayer-covered-at-work": _situation("single", 260000, _said(ira__taxpayer_contributions=5000)),
     "ira.spouse-covered-at-work": _situation(JOINT, 260000, _said(ira__spouse_contributions=5000)),

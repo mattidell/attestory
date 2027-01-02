@@ -13,7 +13,8 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.f1099r.pension-box1"
+    "tax.us.2025.f1099r.pension-box1",
+    "tax.us.2025.f1099r.pension-rolled-over-amount"
   ],
   "pins": [],
   "when": true,
@@ -32,16 +33,30 @@
     "else": {
       "op": "choose",
       "when": {
-        "op": "collect_categorical_all_equal",
-        "name": "tax.us.2025.f1099r.distribution-code",
-        "value": {
-          "op": "category_literal",
-          "fact_type": {
-            "id": "tax.us.2025.f1099r.distribution-code",
-            "version": "v1"
+        "op": "any",
+        "args": [
+          {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1099r.distribution-code",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1099r.distribution-code",
+                "version": "v1"
+              },
+              "value": "G"
+            }
           },
-          "value": "G"
-        }
+          {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-rolled-over-amount"
+            },
+            "right": 0
+          }
+        ]
       },
       "then": 1,
       "else": {
@@ -82,9 +97,10 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.f1099r.pension-box1"
+      "tax.us.2025.f1099r.pension-box1",
+      "tax.us.2025.f1099r.pension-rolled-over-amount"
     ]
   },
   "citations": [],
-  "notes": "1 when box 1 of a Form 1099-R belongs on line 5a: not all of it is taxed, or it was rolled over (code G)."
+  "notes": "1 when box 1 of a Form 1099-R belongs on line 5a: not all of it is taxed, or some of it was rolled over."
 }

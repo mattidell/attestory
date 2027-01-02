@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.ira-withdrawal-not-all-taxed",
-  "question": "Is any of the money taken out of a traditional, SEP or SIMPLE IRA, a pension or a plan at work in 2025 left out of your income for 2025, beyond what a Form 1099-R already shows as not taxed? It is if you rolled it over into an IRA or a plan, usually within 60 days; if an IRA sent it straight to a charity after age 70½, or to a health savings account; if it was money you had put into an IRA above the limit; if it was a disaster distribution you are spreading over three years; or if you are a retired public safety officer leaving out health insurance premiums. Don't count money moved to a Roth IRA, which is income. IRA money you had already paid tax on is a separate question.",
+  "question": "Is any of the money taken out of a traditional, SEP or SIMPLE IRA, a pension or a plan at work in 2025 left out of your income for 2025, beyond what a Form 1099-R already shows as not taxed? It is if you rolled it over into an IRA or a plan, usually within 60 days; if an IRA sent it straight to a charity after age 70½, or to a health savings account; if it was money you had put into an IRA above the limit; if it was a disaster distribution you are spreading over three years; or if you are a retired public safety officer leaving out health insurance premiums. If so, the return asks how much on each form. Don't count money moved to a Roth IRA, which is income. IRA money you had already paid tax on is a separate question.",
   "schema": "input-question.v1",
   "version": "v1"
 }

@@ -1,0 +1,90 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ira.taxed-after-gifts",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ira.taxed-total",
+    "tax.us.2025.ira.charity-total"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.retirement.money-taken-out"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.retirement.money-taken-out"
+        },
+        "right": 1
+      }
+    ]
+  },
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.ira.taxed-total"
+      },
+      {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.charity-total"
+          },
+          "right": 0
+        },
+        "then": 0,
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ira.gifts-still-taxed"
+              }
+            ]
+          },
+          "then": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.gifts-still-taxed"
+          },
+          "else": 0
+        }
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.ira.taxed-after-gifts",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ira.taxed-total",
+      "tax.us.2025.ira.charity-total"
+    ]
+  },
+  "citations": [],
+  "notes": "What is taxed of the Forms 1099-R for IRAs, with any gift to charity that stays taxed, when none of it was already taxed."
+}

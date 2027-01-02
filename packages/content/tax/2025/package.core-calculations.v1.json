@@ -2978,10 +2978,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.answer-explanation.ira-withdrawal-not-all-taxed-yes",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.ira-early-withdrawal-exception",
       "version": "v1"
     },
@@ -3015,6 +3011,42 @@
     },
     {
       "id": "tax.us.2025.input-question.form8880-spouse-distributions-apart",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-rolled-over",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-given-to-charity",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-deducted-since-seventy-and-a-half",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-taxpayer-covered-at-work-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-spouse-covered-at-work-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.retirement-left-out-for-another-reason",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.retirement-left-out-for-another-reason-yes",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.rolled-over",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.given-to-charity",
       "version": "v1"
     }
   ],
@@ -4528,6 +4560,15 @@
       "mode": "optional_default",
       "posture_scope": "capital-gains",
       "symbol": "tax.us.2025.schedule-d-boundary.sale-needs-other-adjustment"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ira.deducted-since-seventy-and-a-half",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "return-level-lines",
+      "symbol": "tax.us.2025.ira.deducted-since-seventy-and-a-half"
     }
   ],
   "members": [
@@ -16412,12 +16453,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.answer-explanation.ira-withdrawal-not-all-taxed-yes",
-      "role": "answer-explanation",
-      "schema": "answer-explanation.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.ira.withdrawal-not-all-taxed-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -16656,9 +16691,279 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-rolled-over",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-given-to-charity",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ira-deducted-since-seventy-and-a-half",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-taxpayer-covered-at-work-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.ira-spouse-covered-at-work-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.retirement-left-out-for-another-reason",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.answer-explanation.retirement-left-out-for-another-reason-yes",
+      "role": "answer-explanation",
+      "schema": "answer-explanation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.rolled-over",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.given-to-charity",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-rolled-over-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-charity-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-points-to-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.forms-pointing-to-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-rolled-over-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-charity-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-points-to-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.pension.forms-pointing-to-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.retirement.said-nothing-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.retirement.said-another-reason",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.retirement.left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxpayer-seventy-and-a-half",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.spouse-seventy-and-a-half",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.someone-seventy-and-a-half",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-rolled-over-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-charity-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-rolled-over-amount",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-left-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-taxed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.ira-paid-out",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxed-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.left-out-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.charity-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.paid-out-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.pension.left-out-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.deducted-since-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.put-in-since-seventy-and-a-half",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.deducted-beside-a-gift",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.gifts-still-taxed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.taxed-after-gifts",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.qualified-charitable-distribution-2025",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.retirement.left-out-settled",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation.form1040.line-4a",
+      "role": "citation",
+      "schema": "citation.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ira.distributions.line4a",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.form1040.line-4a",
+      "role": "form-field",
+      "schema": "form-field.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "e25187dcfb48437502b47881280ba99bf9480eebbb0abdaa90c9d45cc5f72955",
+  "package_checksum": "98e7b256198aeed52a17c4b60053378ea0c93aaa62dfe86fab385f8542599917",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.rolled-over",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1099r.rolled-over",
+  "name": "Amount of a Form 1099-R that was rolled over",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

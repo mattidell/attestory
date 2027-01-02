@@ -1,0 +1,107 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.ira-left-out",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "tax.us.2025.retirement.left-out"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.retirement.left-out"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.ira-rolled-over-amount"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.ira-charity-amount"
+          }
+        ]
+      },
+      "then": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "add",
+            "args": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.ira-rolled-over-amount"
+              },
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.ira-charity-amount"
+              }
+            ]
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+          }
+        },
+        "then": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.f1099r.rolled-over",
+            "tax.us.2025.f1099r.given-to-charity"
+          ]
+        },
+        "else": {
+          "op": "add",
+          "args": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.ira-rolled-over-amount"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.ira-charity-amount"
+            }
+          ]
+        }
+      },
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.f1099r.ira-left-out",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+      "tax.us.2025.retirement.left-out"
+    ]
+  },
+  "citations": [],
+  "notes": "How much of box 1 of a Form 1099-R for an IRA was rolled over or sent straight to a charity. Together they are no more than box 1."
+}

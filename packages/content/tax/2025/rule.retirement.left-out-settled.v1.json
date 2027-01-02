@@ -1,0 +1,164 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.retirement.left-out-settled",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.retirement.left-out",
+    "tax.us.2025.retirement.said-another-reason",
+    "tax.us.2025.ira.forms-pointing-to-left-out",
+    "tax.us.2025.pension.forms-pointing-to-left-out"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.retirement.money-taken-out"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.retirement.money-taken-out"
+        },
+        "right": 1
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.retirement.left-out"
+      },
+      "right": 0
+    },
+    "then": 1,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.retirement.said-another-reason"
+        },
+        "right": 1
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.retirement.left-out-for-another-reason"
+        ]
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.retirement.left-out-for-another-reason"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.ira.left-out-total"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.pension.left-out-total"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.ira.charity-total"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.forms-pointing-to-left-out"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.pension.forms-pointing-to-left-out"
+                }
+              ]
+            },
+            "right": 0
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.ira.withdrawal-not-all-taxed"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "compare",
+              "cmp": "gt",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.charity-total"
+              },
+              "right": {
+                "op": "parameter",
+                "parameter_id": "tax.us.2025.parameter.qualified-charitable-distribution-2025",
+                "key": "limit"
+              }
+            },
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.f1099r.given-to-charity"
+              ]
+            },
+            "else": 1
+          }
+        },
+        "else": 0
+      }
+    }
+  },
+  "publishes": "tax.us.2025.retirement.left-out-settled",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.retirement.left-out",
+      "tax.us.2025.retirement.said-another-reason",
+      "tax.us.2025.ira.forms-pointing-to-left-out",
+      "tax.us.2025.pension.forms-pointing-to-left-out"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when what is left out of income is settled: nothing is, or the amounts on the forms say how much, no other reason applies, and gifts to charity are no more than one person can leave out (26 USC 408(d)(8)(A) and (F); $108,000 for 2025)."
+}

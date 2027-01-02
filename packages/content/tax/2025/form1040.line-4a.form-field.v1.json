@@ -1,0 +1,47 @@
+{
+  "schema": "form-field.v1",
+  "id": "tax.us.2025.form1040.line-4a",
+  "version": "v1",
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "tax_year": 2025,
+    "jurisdiction": "US-federal"
+  },
+  "line": "4a",
+  "label": "IRA distributions",
+  "description": "Form 1040 (2025), line 4a: IRA distributions.",
+  "binds_symbol": "tax.us.2025.ira.distributions.line4a",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line-4a",
+    "version": "v1"
+  },
+  "dispositions": {
+    "published_value": {
+      "render": "{value}",
+      "explain": "Everything in box 1 of your Forms 1099-R for IRAs. Line 4b shows the taxed part. On line 4c, check box 1 if you rolled some of it over, and box 2 if an IRA sent some straight to a charity. If you put the money into a plan at work, or rolled it over in 2026, attach a statement that says so. If both boxes apply, attach one that shows each amount."
+    },
+    "computed_zero": {
+      "render": "0",
+      "explain": "Your Forms 1099-R for IRAs add up to zero."
+    },
+    "closure_backed_zero": {
+      "render": "0",
+      "explain": "No Form 1099-R for an IRA is recorded."
+    },
+    "blocked": {
+      "render": "",
+      "explain": "Line 4a waits for line 4b.",
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ]
+    },
+    "guard_inapplicable": {
+      "render": "",
+      "explain": "Line 4a is left blank, because nothing was taken out of an IRA, or one withdrawal was and all of it is taxed on line 4b."
+    }
+  }
+}

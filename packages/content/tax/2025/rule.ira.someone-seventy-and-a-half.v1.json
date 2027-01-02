@@ -1,0 +1,120 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ira.someone-seventy-and-a-half",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "filing_status",
+    "tax.us.2025.ira.taxpayer-seventy-and-a-half",
+    "tax.us.2025.ira.spouse-seventy-and-a-half"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+          },
+          "right": 1
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "parameter",
+                "key": {
+                  "op": "ref",
+                  "name": "filing_status"
+                },
+                "parameter_id": "tax.us.2025.parameter.people-on-return"
+              },
+              "right": 2
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+              },
+              "right": 1
+            }
+          ]
+        }
+      ]
+    },
+    "then": 1,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ira.taxpayer-seventy-and-a-half"
+            },
+            "right": 2
+          },
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "parameter",
+                  "key": {
+                    "op": "ref",
+                    "name": "filing_status"
+                  },
+                  "parameter_id": "tax.us.2025.parameter.people-on-return"
+                },
+                "right": 2
+              },
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.spouse-seventy-and-a-half"
+                },
+                "right": 2
+              }
+            ]
+          }
+        ]
+      },
+      "then": 2,
+      "else": 0
+    }
+  },
+  "publishes": "tax.us.2025.ira.someone-seventy-and-a-half",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "filing_status",
+      "tax.us.2025.ira.taxpayer-seventy-and-a-half",
+      "tax.us.2025.ira.spouse-seventy-and-a-half"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when the person who files, or the spouse on a joint return, was 70 1/2 by the end of 2025, 0 when neither was, 2 when a date of birth that could decide it is missing."
+}

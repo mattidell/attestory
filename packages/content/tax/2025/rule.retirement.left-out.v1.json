@@ -1,0 +1,176 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.retirement.left-out",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ira.forms-pointing-to-left-out",
+    "tax.us.2025.pension.forms-pointing-to-left-out",
+    "tax.us.2025.retirement.said-nothing-left-out",
+    "tax.us.2025.retirement.said-another-reason"
+  ],
+  "pins": [],
+  "when": {
+    "op": "all",
+    "args": [
+      {
+        "op": "conditional_dependency_set",
+        "condition": true,
+        "members": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.retirement.money-taken-out"
+          }
+        ]
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.retirement.money-taken-out"
+        },
+        "right": 1
+      }
+    ]
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.ira.forms-pointing-to-left-out"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.pension.forms-pointing-to-left-out"
+          },
+          {
+            "op": "ref",
+            "name": "tax.us.2025.retirement.said-another-reason"
+          }
+        ]
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.retirement.said-nothing-left-out"
+        },
+        "right": 1
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.ira.withdrawal-not-all-taxed"
+        ]
+      },
+      "else": 1
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "all",
+        "args": [
+          {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved"
+              }
+            ]
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.ira.withdrawal-not-all-taxed",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          }
+        ]
+      },
+      "then": 1,
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "conditional_dependency_set",
+              "condition": true,
+              "members": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved"
+                }
+              ]
+            },
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.ira.withdrawal-not-all-taxed",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
+            }
+          ]
+        },
+        "then": 0,
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ira.withdrawal-not-all-taxed"
+          ]
+        }
+      }
+    }
+  },
+  "publishes": "tax.us.2025.retirement.left-out",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ira.forms-pointing-to-left-out",
+      "tax.us.2025.pension.forms-pointing-to-left-out",
+      "tax.us.2025.retirement.said-nothing-left-out",
+      "tax.us.2025.retirement.said-another-reason"
+    ]
+  },
+  "citations": [],
+  "notes": "1 when some of the money taken out of an IRA or a plan is left out of income: a form shows it, or the person says so. Otherwise it is assumed not, on record. A form that shows it against an answer that nothing is asks again."
+}

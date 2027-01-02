@@ -75,7 +75,7 @@ def test_a_form_that_leaves_the_taxed_part_open_asks_about_it(form: Form, asks: 
 
 def test_part_of_a_withdrawal_that_is_not_taxed_holds_the_line() -> None:
     held = _line(_model((5000, "7", None), part="yes"), IRA)
-    assert held["disposition"] == "blocked" and "only the rest on line 4b or 5b" in _said(held)
+    assert held["disposition"] == "blocked" and "How much of box 1 of this Form 1099-R was rolled over" in _said(held)
     assert "spreading over three years" in _said(_line(_model((5000, "7", None), asked=True, basis="no"), IRA))
 
 

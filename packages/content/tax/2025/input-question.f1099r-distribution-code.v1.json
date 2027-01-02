@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099r-distribution-code",
-  "question": "Which code is in box 7 of this Form 1099-R: 1, 2, 3, 4, 7, G or S? If it shows another code, or two codes together, this return can't work out how much of it is taxed yet. That also goes for code G on a form for an IRA, and for codes 3 and S on any other.",
+  "question": "Which code is in box 7 of this Form 1099-R: 1, 2, 3, 4, 7, G or S, or Y with 4 or 7? If it shows another code, or any other two codes together, this return can't work out how much of it is taxed yet. That also goes for code G on a form for an IRA, and for codes 3, S and Y on any other.",
   "schema": "input-question.v1",
   "version": "v1"
 }

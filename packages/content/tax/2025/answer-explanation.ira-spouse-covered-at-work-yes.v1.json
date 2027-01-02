@@ -1,0 +1,11 @@
+{
+  "schema": "answer-explanation.v1",
+  "id": "tax.us.2025.answer-explanation.ira-spouse-covered-at-work-yes",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.ira.spouse-covered-at-work",
+    "version": "v1"
+  },
+  "value": "yes",
+  "explanation": "You said a retirement plan at work covered your spouse. How much of the money put into an IRA is deducted can then depend on your income, and your income depends on how much of the gift from an IRA is taxed. This return doesn't work the two out together yet, so line 4b and total income stay open. If the answer is wrong, change it."
+}

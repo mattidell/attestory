@@ -460,7 +460,7 @@
                       "members": [
                         {
                           "op": "ref",
-                          "name": "tax.us.2025.ira.distributions.line4b"
+                          "name": "tax.us.2025.ira.paid-out-total"
                         },
                         {
                           "op": "ref",
@@ -476,7 +476,7 @@
                         "args": [
                           {
                             "op": "ref",
-                            "name": "tax.us.2025.ira.distributions.line4b"
+                            "name": "tax.us.2025.ira.paid-out-total"
                           },
                           {
                             "op": "ref",

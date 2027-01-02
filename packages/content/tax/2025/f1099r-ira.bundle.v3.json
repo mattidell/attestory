@@ -142,7 +142,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The code in box 7 of a Form 1099-R. \"other\" is any code besides 1, 2, 3, 4, 7, G and S, and any two codes together.",
+      "title": "The code in box 7 of a Form 1099-R. Y4 and Y7 are code Y, a gift to charity, with code 4 or 7. \"other\" is any other code, and any other two codes together.",
       "value_schema": {
         "enum": [
           "1",
@@ -152,6 +152,8 @@
           "7",
           "G",
           "S",
+          "Y4",
+          "Y7",
           "other"
         ]
       },
@@ -413,6 +415,137 @@
         "type": "boolean"
       },
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.rolled-over",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "How much of box 1 of a 2025 Form 1099-R was rolled over into an IRA or a plan at work, other than a Roth IRA or a Roth account (26 USC 408(d)(3) and 402(c)). $0 means none.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.given-to-charity",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "How much of box 1 of a 2025 Form 1099-R for an IRA the trustee sent straight to a charity when the owner was 70 1/2 or older, as a qualified charitable distribution (26 USC 408(d)(8)). $0 means none.",
+      "value_schema": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.ira.deducted-since-seventy-and-a-half",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "IRA contributions deducted for years before 2025, from the year the owner turned 70 1/2, that have not yet reduced the exclusion for a qualified charitable distribution (26 USC 408(d)(8)(A)). $0 means none.",
+      "value_schema": {
+        "type": "number",
+        "minimum": 0
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-zero",
+          "version": "v1"
+        },
+        "description": "Before 2025, no money put into an IRA was deducted for a year its owner was 70½ or older, or it already made an earlier gift taxable."
+      }
+    },
+    {
+      "id": "tax.us.2025.retirement.left-out-for-another-reason",
+      "identity_keys": [
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1",
+      "title": "Some of what was taken out of an IRA or a plan at work is left out of income for a reason other than a rollover or a gift to charity: a transfer to a health savings account, excess contributions taken back out (26 USC 408(d)(4), (5) and (9)), a disaster distribution spread over three years (26 USC 72(t)(11)), or insurance premiums of a retired public safety officer (26 USC 402(l))."
     }
   ],
   "id": "tax.us.2025.f1099r.ira.vocabulary",
