@@ -3104,6 +3104,18 @@
     {
       "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-disability-before-retirement-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.disability-before-retirement-age",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-higher-earner-other-earnings",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -17206,9 +17218,63 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099r-disability-before-retirement-age",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.f1099r.disability-before-retirement-age",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-disability-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-on-line-1h",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-box1-on-line-1h",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.pension.on-line-1h-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.pension.box1-on-line-1h-total",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.form2441.other-earnings-entered",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.form2441-higher-earner-other-earnings",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "1e761efcf4c42a53535eeb6f08c9f38a70cea6d6034bdc9f3d8ef42ffcb8c0db",
+  "package_checksum": "3eb5e2128a492eb107bf1196d5d0d654058973d82a7045e06a36e715e59bcab4",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

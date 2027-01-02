@@ -622,13 +622,18 @@ Each item is its own reviewed change, and each gets a logic review.
        either spouse. The question about the lower earner asks for them. When both earned
        the same on Forms W-2, it is about the one with less in box 10.
      - If the lower earner's other earnings make them the higher earner, the limit is the
-       other spouse's Forms W-2 alone.
+       other spouse, so the return asks for that spouse's other earnings too. It doesn't ask
+       when that spouse's Forms W-2 already cover the care or reach $6,000. For the credit, benefits that
+       are taxed count as earnings first. *Planned:* with one child, $3,000 is enough. *Fixed* with
+       disability pensions: it used their Forms W-2 alone, which could free expenses for
+       too large a credit.
      - A married person filing separately gets no credit, though a few who live apart can.
        Their benefits are limited by their own earnings, not their spouse's.
      - Left open: care given in 2024 and paid for in 2025, benefits from a business of
        one's own, a plan with a lower limit, and the care provider's details on Part I.
      - Left open: months as a full-time student or unable to care for oneself count as
-       $250 or $500 of earnings each. The person adds them up in the other earnings.
+       $250 or $500 of earnings each. The person adds what is
+       missing from that to the other earnings; the question says for whom and which months.
      - Benefits carried in from 2024 are read only when box 10 has an amount or care was
        paid for. With neither, they would be taxed, and the app doesn't ask.
      - Taxed benefits count as earnings for the credit, of whoever got them. They are split
@@ -1728,7 +1733,7 @@ Each item is its own reviewed change, and each gets a logic review.
        the payer left it blank, the question says how to find it: all of box 1 if no already taxed money went in,
        from the worker or from the person they survive, or else a worksheet. It is never assumed.
      - A form also entered as one for an IRA would count twice, so it stops.
-     - Codes 1, 2, 4, 7 and G are worked out. Code 3, disability, can belong on line 1h, so it stops and asks.
+     - Codes 1, 2, 4, 7 and G are worked out. Code 3, disability, is *built* below.
      - Line 5b adds the taxable amounts. Line 5a shows everything paid when some of it isn't taxed or was rolled
        over directly. The form can't tell one payment from a pension, so a blank line 5a says what to do. Line 5b
        counts in total income, the social security worksheet and the income that limits the IRA deduction.
@@ -1741,7 +1746,7 @@ Each item is its own reviewed change, and each gets a logic review.
        still assumed none and stated. "Yes" stops total income on every return.
      - *Planned:* the extra tax on line 8 is worked out from amounts with cents, so it can differ by $1 from 10% of
        the whole dollars on lines 4b and 5b.
-     - *Planned:* code 3, annuities outside a plan (code D with another), Form
+     - *Planned:* annuities outside a plan (code D with another), Form
        RRB-1099-R, the box for a rollover on line 5c, and the exclusion for retired public safety officers.
    - *Money a spouse took out, for the Saver's Credit. Built.* Money taken out of a retirement plan
      counted against both spouses, even from a year they filed apart or before they married. The
@@ -1828,6 +1833,19 @@ Each item is its own reviewed change, and each gets a logic review.
        Service pension that began with a lump sum. The person enters the taxable amount for those.
      - *Planned:* the amounts to keep for next year (lines 4 and 11), and more months than a start in 2025 allows. And whether a
        pension pays for two lives is asked even when both tables give the same number for the ages recorded.
+   - *Disability pensions. Built.* Code 3 in box 7 stopped the return. The law splits such a pension: payments
+     before the plan's minimum retirement age count as wages, on line 1h, and later ones are a pension (Form 1040
+     instructions, lines 1h, 5a and 5b). Each form with code 3 asks for one amount, what was paid before that age.
+     - The part that is wages counts for the earned income credit and the child tax credit. It isn't pay for an IRA.
+     - The question about other earned income no longer covers it, so it can't be counted twice.
+     Decided provisionally:
+     - Only code 3 asks. A disability pension under another code is a pension, as the form says.
+     - When some of it was never taxed and the age was reached during the year, line 5a leaves out only the taxed
+       part that is wages, so it can show a little too much or too little. Line 5b and the tax are right.
+     - On a joint return with dependent care, the pension makes the return ask for the spouse's other earnings,
+       because it doesn't know whose pension it is.
+     - *Planned:* already taxed money in a disability pension that became a pension during the year or earlier. Its
+       taxable amount is still entered by hand.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2555,6 +2573,13 @@ Each item is its own reviewed change, and each gets a logic review.
     about an older pension from six to three, and none of the eight cases comes up.
   - One age question asked for one person's age or for two added together, by another answer. Correcting that answer
     changed what the age meant. They are two ages now, and the return adds them.
+- **Step 6, disability pensions.** Moving an amount to another line has to move what stops it: the statement
+  that some of the money is left out of income was no longer read once all of a pension counted as wages. One
+  amount that covered two kinds of pay couldn't say whose each was, and working it out from the total gave
+  too large a credit. Asking for the other spouse's amount, only when it sets the limit, fixed that and an
+  older gap with self-employment and household pay.
+  Who earned less can change between the two parts of the form, because taxed benefits count as earnings only
+  for the credit. Comparing 100 random couples with the form worked out separately found that; cases picked by hand didn't.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

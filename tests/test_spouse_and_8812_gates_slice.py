@@ -286,7 +286,7 @@ def test_single_with_child_credit_absorbed_line_16a_zero_skips_eic_unsupported()
     assert res.forward.blocked == []
 
 
-def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -> None:
+def test_single_with_child_actc_reachable_waits_for_eic_unsupported_for_line_18a() -> None:
     """Single with 1 qualifying child and $20,000 wages: tax is below $2,200,
     so both line 16b ($1,700) and line 16a are positive and ACTC is reachable."""
     res_unanswered = run_slice(
@@ -304,6 +304,8 @@ def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -
     assert _pubs(res_unanswered)[P + "ctc.spouse-gate"] == "1"
     assert _disp(res_unanswered, LINE_18A_RULE)["disposition"] == "blocked"
 
+
+def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -> None:
     res_answered = run_slice(
         _slice(),
         _build_complete_child_acts(
@@ -368,6 +370,8 @@ def test_joint_with_child_requires_both_spouse_tin_and_eic_unsupported() -> None
     assert _disp(res_unanswered, CTC_SPOUSE_GATE)["disposition"] == "blocked"
     assert _disp(res_unanswered, LINE_18A_RULE)["disposition"] == "blocked"
 
+
+def test_joint_with_child_reads_both_spouse_tin_and_eic_unsupported() -> None:
     res_answered = run_slice(
         _slice(),
         _build_complete_child_acts(

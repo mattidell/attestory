@@ -133,6 +133,15 @@
           "tax.us.2025.f1099r.pension-box1"
         ],
         "income_required": true
+      },
+      {
+        "op": "require_paired",
+        "key": "statement",
+        "withholding": "tax.us.2025.f1099r.disability-before-retirement-age",
+        "income": [
+          "tax.us.2025.f1099r.pension-box1"
+        ],
+        "income_required": true
       }
     ]
   },

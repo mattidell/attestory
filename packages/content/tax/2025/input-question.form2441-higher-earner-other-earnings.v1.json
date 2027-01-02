@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.form2441.higher-earner-other-earnings",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.form2441-higher-earner-other-earnings",
+  "question": "On a joint return, what were the 2025 earnings not on a Form W-2 of the spouse who earned more on Forms W-2, or if both earned the same, of the one with more in box 10? If box 10 is the same too, answer for the spouse whose other earnings you haven't entered yet. Count pay for household work, earnings from self-employment, and a disability pension before retirement age. If that person was a full-time student at a school in at least 5 months of 2025, or could not care for themselves, also add what brings their earnings for each such month, pay on a Form W-2 included, up to $250, or $500 if at any time in 2025 you had two or more people who qualify, whether or not you paid for their care: your dependent children under 13, and a spouse or dependent who lived with you and couldn't care for themselves. An online-only school, a school by mail and on-the-job training don't count. Don't do this for a month you already did it for with the other spouse. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
-  "question": "How old was the person this pension was set up for when it started in 2025? If you get it because a worker died before retiring, that is you. If you get it because a retiree died, it is the retiree.",
+  "question": "How old was the person this pension was set up for when it started in 2025? If you get it because a worker died before retiring, that is you, or the oldest of you if it pays several people. If you get it because a retiree died, it is the retiree.",
   "schema": "input-question.v1",
   "version": "v1"
 }

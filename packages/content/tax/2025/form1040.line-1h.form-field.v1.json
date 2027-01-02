@@ -13,7 +13,7 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Form 1040, line 1h waits for the amount.",
+      "explain": "Line 1h waits for your other earned income, or for how much of a Form 1099-R with code 3 was paid before your employer's minimum retirement age.",
       "render": ""
     },
     "closure_backed_zero": {
@@ -29,7 +29,7 @@
       "render": ""
     },
     "published_value": {
-      "explain": "Your other earned income.",
+      "explain": "Other earned income, and a disability pension paid before your employer's minimum retirement age.",
       "render": "{value}"
     }
   },

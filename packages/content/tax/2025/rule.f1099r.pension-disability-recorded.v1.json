@@ -1,0 +1,30 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.pension-disability-recorded",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.pension-box1",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "shared_key_count",
+    "fact_type": "tax.us.2025.f1099r.disability-before-retirement-age",
+    "key": "statement"
+  },
+  "publishes": "tax.us.2025.f1099r.pension-disability-recorded",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "notes": "1 when the disability pension paid before the minimum retirement age is recorded for the same form."
+}

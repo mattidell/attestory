@@ -14,7 +14,8 @@
     "tax.us.2025.form2441.lower-earnings",
     "tax.us.2025.wages.total-w2-box1",
     "tax.us.2025.w2.box10-total",
-    "tax.us.2025.w2.box10-in-wages-total"
+    "tax.us.2025.w2.box10-in-wages-total",
+    "filing_status"
   ],
   "pins": [],
   "when": true,
@@ -194,20 +195,76 @@
           "else": {
             "op": "choose",
             "when": {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
+              "op": "all",
+              "args": [
                 {
-                  "op": "ref",
-                  "name": "tax.us.2025.form2441.other-earnings"
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "parameter",
+                    "key": {
+                      "op": "ref",
+                      "name": "filing_status"
+                    },
+                    "parameter_id": "tax.us.2025.parameter.people-on-return"
+                  },
+                  "right": 2
+                },
+                {
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.other-earnings-entered"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.pension.on-line-1h-total"
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.other-earnings-entered"
+                  },
+                  "right": 0
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.pension.on-line-1h-total"
+                  },
+                  "right": 0
                 }
               ]
             },
             "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.form2441.other-earnings"
+              ]
+            },
+            "else": {
               "op": "choose",
               "when": {
-                "op": "compare",
-                "cmp": "lt",
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.form2441.other-earnings"
+                  }
+                ]
+              },
+              "then": {
+                "op": "subtract",
                 "left": {
                   "op": "add",
                   "args": [
@@ -223,70 +280,176 @@
                   ]
                 },
                 "right": {
-                  "op": "add",
+                  "op": "max",
                   "args": [
                     {
                       "op": "subtract",
                       "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.wages.total-w2-box1"
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.form2441.lower-earnings"
+                          },
+                          {
+                            "op": "ref",
+                            "name": "tax.us.2025.form2441.other-earnings"
+                          },
+                          0
+                        ]
                       },
                       "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form2441.lower-earnings"
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.lower-earnings"
+                                }
+                              },
+                              {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.line26-taxable"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "choose",
+                            "when": {
+                              "op": "any",
+                              "args": [
+                                {
+                                  "op": "compare",
+                                  "cmp": "lte",
+                                  "left": {
+                                    "op": "add",
+                                    "args": [
+                                      {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.form2441.lower-earnings"
+                                      },
+                                      {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.form2441.other-earnings"
+                                      },
+                                      0
+                                    ]
+                                  },
+                                  "right": {
+                                    "op": "add",
+                                    "args": [
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.wages.total-w2-box1"
+                                        },
+                                        "right": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.lower-earnings"
+                                        }
+                                      },
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.line26-taxable"
+                                        },
+                                        "right": 0
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "op": "compare",
+                                  "cmp": "gte",
+                                  "left": {
+                                    "op": "add",
+                                    "args": [
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.wages.total-w2-box1"
+                                        },
+                                        "right": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.lower-earnings"
+                                        }
+                                      },
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.line26-taxable"
+                                        },
+                                        "right": 0
+                                      }
+                                    ]
+                                  },
+                                  "right": 6000
+                                },
+                                {
+                                  "op": "compare",
+                                  "cmp": "gte",
+                                  "left": {
+                                    "op": "add",
+                                    "args": [
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.wages.total-w2-box1"
+                                        },
+                                        "right": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.lower-earnings"
+                                        }
+                                      },
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.line26-taxable"
+                                        },
+                                        "right": 0
+                                      }
+                                    ]
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.expenses"
+                                  }
+                                }
+                              ]
+                            },
+                            "then": 0,
+                            "else": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form2441.higher-earner-other-earnings"
+                            }
+                          }
+                        ]
                       }
                     },
-                    {
-                      "op": "subtract",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form2441.line26-taxable"
-                      },
-                      "right": 0
-                    }
+                    0
                   ]
                 }
               },
-              "then": {
-                "op": "add",
-                "args": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form2441.lower-earnings"
-                  },
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.form2441.other-earnings"
-                  },
-                  0
-                ]
-              },
-              "else": {
-                "op": "add",
-                "args": [
-                  {
-                    "op": "subtract",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.wages.total-w2-box1"
-                    },
-                    "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.lower-earnings"
-                    }
-                  },
-                  {
-                    "op": "subtract",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.line26-taxable"
-                    },
-                    "right": 0
-                  }
-                ]
-              }
-            },
-            "else": 0
+              "else": 0
+            }
           }
         },
         "else": {
@@ -996,20 +1159,76 @@
             "else": {
               "op": "choose",
               "when": {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
+                "op": "all",
+                "args": [
                   {
-                    "op": "ref",
-                    "name": "tax.us.2025.form2441.other-earnings"
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "parameter",
+                      "key": {
+                        "op": "ref",
+                        "name": "filing_status"
+                      },
+                      "parameter_id": "tax.us.2025.parameter.people-on-return"
+                    },
+                    "right": 2
+                  },
+                  {
+                    "op": "conditional_dependency_set",
+                    "condition": true,
+                    "members": [
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.form2441.other-earnings-entered"
+                      },
+                      {
+                        "op": "ref",
+                        "name": "tax.us.2025.pension.on-line-1h-total"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.other-earnings-entered"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.pension.on-line-1h-total"
+                    },
+                    "right": 0
                   }
                 ]
               },
               "then": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.form2441.other-earnings"
+                ]
+              },
+              "else": {
                 "op": "choose",
                 "when": {
-                  "op": "compare",
-                  "cmp": "lt",
+                  "op": "conditional_dependency_set",
+                  "condition": true,
+                  "members": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.form2441.other-earnings"
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "subtract",
                   "left": {
                     "op": "add",
                     "args": [
@@ -1166,81 +1385,55 @@
                     ]
                   },
                   "right": {
-                    "op": "add",
+                    "op": "max",
                     "args": [
                       {
                         "op": "subtract",
                         "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.wages.total-w2-box1"
-                        },
-                        "right": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form2441.lower-earnings"
-                        }
-                      },
-                      {
-                        "op": "subtract",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form2441.line26-taxable"
-                        },
-                        "right": {
-                          "op": "choose",
-                          "when": {
-                            "op": "compare",
-                            "cmp": "gt",
-                            "left": {
-                              "op": "subtract",
-                              "left": {
-                                "op": "ref",
-                                "name": "tax.us.2025.w2.box10-total"
-                              },
-                              "right": {
-                                "op": "ref",
-                                "name": "tax.us.2025.w2.box10-in-wages-total"
-                              }
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.form2441.lower-earnings"
                             },
-                            "right": 0
-                          },
-                          "then": {
-                            "op": "divide",
-                            "left": {
-                              "op": "multiply",
-                              "left": {
-                                "op": "ref",
-                                "name": "tax.us.2025.form2441.line26-taxable"
+                            {
+                              "op": "ref",
+                              "name": "tax.us.2025.form2441.other-earnings"
+                            },
+                            {
+                              "op": "choose",
+                              "when": {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.w2.box10-total"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.w2.box10-in-wages-total"
+                                  }
+                                },
+                                "right": 0
                               },
-                              "right": {
-                                "op": "choose",
-                                "when": {
-                                  "op": "any",
-                                  "args": [
-                                    {
-                                      "op": "compare",
-                                      "cmp": "lt",
-                                      "left": {
-                                        "op": "ref",
-                                        "name": "tax.us.2025.w2.spouse-wages-total"
-                                      },
-                                      "right": {
-                                        "op": "subtract",
-                                        "left": {
-                                          "op": "ref",
-                                          "name": "tax.us.2025.wages.total-w2-box1"
-                                        },
-                                        "right": {
-                                          "op": "ref",
-                                          "name": "tax.us.2025.w2.spouse-wages-total"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "op": "all",
+                              "then": {
+                                "op": "divide",
+                                "left": {
+                                  "op": "multiply",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.line26-taxable"
+                                  },
+                                  "right": {
+                                    "op": "choose",
+                                    "when": {
+                                      "op": "any",
                                       "args": [
                                         {
                                           "op": "compare",
-                                          "cmp": "eq",
+                                          "cmp": "lt",
                                           "left": {
                                             "op": "ref",
                                             "name": "tax.us.2025.w2.spouse-wages-total"
@@ -1258,13 +1451,229 @@
                                           }
                                         },
                                         {
-                                          "op": "compare",
-                                          "cmp": "lte",
-                                          "left": {
+                                          "op": "all",
+                                          "args": [
+                                            {
+                                              "op": "compare",
+                                              "cmp": "eq",
+                                              "left": {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.w2.spouse-wages-total"
+                                              },
+                                              "right": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.wages.total-w2-box1"
+                                                },
+                                                "right": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.spouse-wages-total"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "op": "compare",
+                                              "cmp": "lte",
+                                              "left": {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.w2.spouse-box10-total"
+                                              },
+                                              "right": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "subtract",
+                                                  "left": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.w2.box10-total"
+                                                  },
+                                                  "right": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                  }
+                                                },
+                                                "right": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.spouse-box10-total"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    "then": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.w2.spouse-box10-total"
+                                    },
+                                    "else": {
+                                      "op": "subtract",
+                                      "left": {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.w2.box10-total"
+                                        },
+                                        "right": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.w2.box10-in-wages-total"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "ref",
+                                        "name": "tax.us.2025.w2.spouse-box10-total"
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.w2.box10-total"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.w2.box10-in-wages-total"
+                                  }
+                                },
+                                "rounding": "half_up",
+                                "min_decimal_places": 2
+                              },
+                              "else": 0
+                            }
+                          ]
+                        },
+                        "right": {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "add",
+                              "args": [
+                                {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.wages.total-w2-box1"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.lower-earnings"
+                                  }
+                                },
+                                {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.line26-taxable"
+                                  },
+                                  "right": {
+                                    "op": "choose",
+                                    "when": {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.w2.box10-total"
+                                        },
+                                        "right": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.w2.box10-in-wages-total"
+                                        }
+                                      },
+                                      "right": 0
+                                    },
+                                    "then": {
+                                      "op": "divide",
+                                      "left": {
+                                        "op": "multiply",
+                                        "left": {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.line26-taxable"
+                                        },
+                                        "right": {
+                                          "op": "choose",
+                                          "when": {
+                                            "op": "any",
+                                            "args": [
+                                              {
+                                                "op": "compare",
+                                                "cmp": "lt",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.spouse-wages-total"
+                                                },
+                                                "right": {
+                                                  "op": "subtract",
+                                                  "left": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.wages.total-w2-box1"
+                                                  },
+                                                  "right": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.w2.spouse-wages-total"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "all",
+                                                "args": [
+                                                  {
+                                                    "op": "compare",
+                                                    "cmp": "eq",
+                                                    "left": {
+                                                      "op": "ref",
+                                                      "name": "tax.us.2025.w2.spouse-wages-total"
+                                                    },
+                                                    "right": {
+                                                      "op": "subtract",
+                                                      "left": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.wages.total-w2-box1"
+                                                      },
+                                                      "right": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.spouse-wages-total"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "op": "compare",
+                                                    "cmp": "lte",
+                                                    "left": {
+                                                      "op": "ref",
+                                                      "name": "tax.us.2025.w2.spouse-box10-total"
+                                                    },
+                                                    "right": {
+                                                      "op": "subtract",
+                                                      "left": {
+                                                        "op": "subtract",
+                                                        "left": {
+                                                          "op": "ref",
+                                                          "name": "tax.us.2025.w2.box10-total"
+                                                        },
+                                                        "right": {
+                                                          "op": "ref",
+                                                          "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                        }
+                                                      },
+                                                      "right": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.spouse-box10-total"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          "then": {
                                             "op": "ref",
                                             "name": "tax.us.2025.w2.spouse-box10-total"
                                           },
-                                          "right": {
+                                          "else": {
                                             "op": "subtract",
                                             "left": {
                                               "op": "subtract",
@@ -1283,290 +1692,193 @@
                                             }
                                           }
                                         }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                "then": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.w2.spouse-box10-total"
-                                },
-                                "else": {
-                                  "op": "subtract",
-                                  "left": {
-                                    "op": "subtract",
-                                    "left": {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.w2.box10-total"
-                                    },
-                                    "right": {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.w2.box10-in-wages-total"
-                                    }
-                                  },
-                                  "right": {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.w2.spouse-box10-total"
-                                  }
-                                }
-                              }
-                            },
-                            "right": {
-                              "op": "subtract",
-                              "left": {
-                                "op": "ref",
-                                "name": "tax.us.2025.w2.box10-total"
-                              },
-                              "right": {
-                                "op": "ref",
-                                "name": "tax.us.2025.w2.box10-in-wages-total"
-                              }
-                            },
-                            "rounding": "half_up",
-                            "min_decimal_places": 2
-                          },
-                          "else": 0
-                        }
-                      }
-                    ]
-                  }
-                },
-                "then": {
-                  "op": "add",
-                  "args": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.lower-earnings"
-                    },
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.other-earnings"
-                    },
-                    {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "gt",
-                        "left": {
-                          "op": "subtract",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.w2.box10-total"
-                          },
-                          "right": {
-                            "op": "ref",
-                            "name": "tax.us.2025.w2.box10-in-wages-total"
-                          }
-                        },
-                        "right": 0
-                      },
-                      "then": {
-                        "op": "divide",
-                        "left": {
-                          "op": "multiply",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form2441.line26-taxable"
-                          },
-                          "right": {
-                            "op": "choose",
-                            "when": {
-                              "op": "any",
-                              "args": [
-                                {
-                                  "op": "compare",
-                                  "cmp": "lt",
-                                  "left": {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.w2.spouse-wages-total"
-                                  },
-                                  "right": {
-                                    "op": "subtract",
-                                    "left": {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.wages.total-w2-box1"
-                                    },
-                                    "right": {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.w2.spouse-wages-total"
-                                    }
-                                  }
-                                },
-                                {
-                                  "op": "all",
-                                  "args": [
-                                    {
-                                      "op": "compare",
-                                      "cmp": "eq",
-                                      "left": {
-                                        "op": "ref",
-                                        "name": "tax.us.2025.w2.spouse-wages-total"
                                       },
                                       "right": {
                                         "op": "subtract",
                                         "left": {
                                           "op": "ref",
-                                          "name": "tax.us.2025.wages.total-w2-box1"
+                                          "name": "tax.us.2025.w2.box10-total"
                                         },
                                         "right": {
                                           "op": "ref",
-                                          "name": "tax.us.2025.w2.spouse-wages-total"
+                                          "name": "tax.us.2025.w2.box10-in-wages-total"
                                         }
-                                      }
-                                    },
-                                    {
-                                      "op": "compare",
-                                      "cmp": "lte",
-                                      "left": {
-                                        "op": "ref",
-                                        "name": "tax.us.2025.w2.spouse-box10-total"
                                       },
-                                      "right": {
-                                        "op": "subtract",
-                                        "left": {
-                                          "op": "subtract",
-                                          "left": {
-                                            "op": "ref",
-                                            "name": "tax.us.2025.w2.box10-total"
-                                          },
-                                          "right": {
-                                            "op": "ref",
-                                            "name": "tax.us.2025.w2.box10-in-wages-total"
-                                          }
-                                        },
-                                        "right": {
-                                          "op": "ref",
-                                          "name": "tax.us.2025.w2.spouse-box10-total"
-                                        }
-                                      }
-                                    }
-                                  ]
+                                      "rounding": "half_up",
+                                      "min_decimal_places": 2
+                                    },
+                                    "else": 0
+                                  }
                                 }
                               ]
                             },
-                            "then": {
-                              "op": "ref",
-                              "name": "tax.us.2025.w2.spouse-box10-total"
-                            },
-                            "else": {
-                              "op": "subtract",
-                              "left": {
-                                "op": "subtract",
-                                "left": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.w2.box10-total"
-                                },
-                                "right": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.w2.box10-in-wages-total"
-                                }
-                              },
-                              "right": {
-                                "op": "ref",
-                                "name": "tax.us.2025.w2.spouse-box10-total"
-                              }
-                            }
-                          }
-                        },
-                        "right": {
-                          "op": "subtract",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.w2.box10-total"
-                          },
-                          "right": {
-                            "op": "ref",
-                            "name": "tax.us.2025.w2.box10-in-wages-total"
-                          }
-                        },
-                        "rounding": "half_up",
-                        "min_decimal_places": 2
-                      },
-                      "else": 0
-                    }
-                  ]
-                },
-                "else": {
-                  "op": "add",
-                  "args": [
-                    {
-                      "op": "subtract",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.wages.total-w2-box1"
-                      },
-                      "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form2441.lower-earnings"
-                      }
-                    },
-                    {
-                      "op": "subtract",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form2441.line26-taxable"
-                      },
-                      "right": {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "gt",
-                          "left": {
-                            "op": "subtract",
-                            "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.w2.box10-total"
-                            },
-                            "right": {
-                              "op": "ref",
-                              "name": "tax.us.2025.w2.box10-in-wages-total"
-                            }
-                          },
-                          "right": 0
-                        },
-                        "then": {
-                          "op": "divide",
-                          "left": {
-                            "op": "multiply",
-                            "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.form2441.line26-taxable"
-                            },
-                            "right": {
+                            {
                               "op": "choose",
                               "when": {
                                 "op": "any",
                                 "args": [
                                   {
                                     "op": "compare",
-                                    "cmp": "lt",
+                                    "cmp": "lte",
                                     "left": {
-                                      "op": "ref",
-                                      "name": "tax.us.2025.w2.spouse-wages-total"
+                                      "op": "add",
+                                      "args": [
+                                        {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.lower-earnings"
+                                        },
+                                        {
+                                          "op": "ref",
+                                          "name": "tax.us.2025.form2441.other-earnings"
+                                        },
+                                        {
+                                          "op": "choose",
+                                          "when": {
+                                            "op": "compare",
+                                            "cmp": "gt",
+                                            "left": {
+                                              "op": "subtract",
+                                              "left": {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.w2.box10-total"
+                                              },
+                                              "right": {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.w2.box10-in-wages-total"
+                                              }
+                                            },
+                                            "right": 0
+                                          },
+                                          "then": {
+                                            "op": "divide",
+                                            "left": {
+                                              "op": "multiply",
+                                              "left": {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.form2441.line26-taxable"
+                                              },
+                                              "right": {
+                                                "op": "choose",
+                                                "when": {
+                                                  "op": "any",
+                                                  "args": [
+                                                    {
+                                                      "op": "compare",
+                                                      "cmp": "lt",
+                                                      "left": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.spouse-wages-total"
+                                                      },
+                                                      "right": {
+                                                        "op": "subtract",
+                                                        "left": {
+                                                          "op": "ref",
+                                                          "name": "tax.us.2025.wages.total-w2-box1"
+                                                        },
+                                                        "right": {
+                                                          "op": "ref",
+                                                          "name": "tax.us.2025.w2.spouse-wages-total"
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "op": "all",
+                                                      "args": [
+                                                        {
+                                                          "op": "compare",
+                                                          "cmp": "eq",
+                                                          "left": {
+                                                            "op": "ref",
+                                                            "name": "tax.us.2025.w2.spouse-wages-total"
+                                                          },
+                                                          "right": {
+                                                            "op": "subtract",
+                                                            "left": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.wages.total-w2-box1"
+                                                            },
+                                                            "right": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.w2.spouse-wages-total"
+                                                            }
+                                                          }
+                                                        },
+                                                        {
+                                                          "op": "compare",
+                                                          "cmp": "lte",
+                                                          "left": {
+                                                            "op": "ref",
+                                                            "name": "tax.us.2025.w2.spouse-box10-total"
+                                                          },
+                                                          "right": {
+                                                            "op": "subtract",
+                                                            "left": {
+                                                              "op": "subtract",
+                                                              "left": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.w2.box10-total"
+                                                              },
+                                                              "right": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                              }
+                                                            },
+                                                            "right": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.w2.spouse-box10-total"
+                                                            }
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                "then": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.spouse-box10-total"
+                                                },
+                                                "else": {
+                                                  "op": "subtract",
+                                                  "left": {
+                                                    "op": "subtract",
+                                                    "left": {
+                                                      "op": "ref",
+                                                      "name": "tax.us.2025.w2.box10-total"
+                                                    },
+                                                    "right": {
+                                                      "op": "ref",
+                                                      "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                    }
+                                                  },
+                                                  "right": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.w2.spouse-box10-total"
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "right": {
+                                              "op": "subtract",
+                                              "left": {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.w2.box10-total"
+                                              },
+                                              "right": {
+                                                "op": "ref",
+                                                "name": "tax.us.2025.w2.box10-in-wages-total"
+                                              }
+                                            },
+                                            "rounding": "half_up",
+                                            "min_decimal_places": 2
+                                          },
+                                          "else": 0
+                                        }
+                                      ]
                                     },
                                     "right": {
-                                      "op": "subtract",
-                                      "left": {
-                                        "op": "ref",
-                                        "name": "tax.us.2025.wages.total-w2-box1"
-                                      },
-                                      "right": {
-                                        "op": "ref",
-                                        "name": "tax.us.2025.w2.spouse-wages-total"
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "eq",
-                                        "left": {
-                                          "op": "ref",
-                                          "name": "tax.us.2025.w2.spouse-wages-total"
-                                        },
-                                        "right": {
+                                      "op": "add",
+                                      "args": [
+                                        {
                                           "op": "subtract",
                                           "left": {
                                             "op": "ref",
@@ -1574,85 +1886,521 @@
                                           },
                                           "right": {
                                             "op": "ref",
-                                            "name": "tax.us.2025.w2.spouse-wages-total"
+                                            "name": "tax.us.2025.form2441.lower-earnings"
                                           }
-                                        }
-                                      },
-                                      {
-                                        "op": "compare",
-                                        "cmp": "lte",
-                                        "left": {
-                                          "op": "ref",
-                                          "name": "tax.us.2025.w2.spouse-box10-total"
                                         },
-                                        "right": {
+                                        {
                                           "op": "subtract",
                                           "left": {
-                                            "op": "subtract",
-                                            "left": {
-                                              "op": "ref",
-                                              "name": "tax.us.2025.w2.box10-total"
+                                            "op": "ref",
+                                            "name": "tax.us.2025.form2441.line26-taxable"
+                                          },
+                                          "right": {
+                                            "op": "choose",
+                                            "when": {
+                                              "op": "compare",
+                                              "cmp": "gt",
+                                              "left": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-total"
+                                                },
+                                                "right": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                }
+                                              },
+                                              "right": 0
                                             },
-                                            "right": {
-                                              "op": "ref",
-                                              "name": "tax.us.2025.w2.box10-in-wages-total"
-                                            }
+                                            "then": {
+                                              "op": "divide",
+                                              "left": {
+                                                "op": "multiply",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.form2441.line26-taxable"
+                                                },
+                                                "right": {
+                                                  "op": "choose",
+                                                  "when": {
+                                                    "op": "any",
+                                                    "args": [
+                                                      {
+                                                        "op": "compare",
+                                                        "cmp": "lt",
+                                                        "left": {
+                                                          "op": "ref",
+                                                          "name": "tax.us.2025.w2.spouse-wages-total"
+                                                        },
+                                                        "right": {
+                                                          "op": "subtract",
+                                                          "left": {
+                                                            "op": "ref",
+                                                            "name": "tax.us.2025.wages.total-w2-box1"
+                                                          },
+                                                          "right": {
+                                                            "op": "ref",
+                                                            "name": "tax.us.2025.w2.spouse-wages-total"
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "all",
+                                                        "args": [
+                                                          {
+                                                            "op": "compare",
+                                                            "cmp": "eq",
+                                                            "left": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.w2.spouse-wages-total"
+                                                            },
+                                                            "right": {
+                                                              "op": "subtract",
+                                                              "left": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.wages.total-w2-box1"
+                                                              },
+                                                              "right": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.w2.spouse-wages-total"
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "op": "compare",
+                                                            "cmp": "lte",
+                                                            "left": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.w2.spouse-box10-total"
+                                                            },
+                                                            "right": {
+                                                              "op": "subtract",
+                                                              "left": {
+                                                                "op": "subtract",
+                                                                "left": {
+                                                                  "op": "ref",
+                                                                  "name": "tax.us.2025.w2.box10-total"
+                                                                },
+                                                                "right": {
+                                                                  "op": "ref",
+                                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                                }
+                                                              },
+                                                              "right": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.w2.spouse-box10-total"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  "then": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.w2.spouse-box10-total"
+                                                  },
+                                                  "else": {
+                                                    "op": "subtract",
+                                                    "left": {
+                                                      "op": "subtract",
+                                                      "left": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.box10-total"
+                                                      },
+                                                      "right": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                      }
+                                                    },
+                                                    "right": {
+                                                      "op": "ref",
+                                                      "name": "tax.us.2025.w2.spouse-box10-total"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "right": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-total"
+                                                },
+                                                "right": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                }
+                                              },
+                                              "rounding": "half_up",
+                                              "min_decimal_places": 2
+                                            },
+                                            "else": 0
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "op": "compare",
+                                    "cmp": "gte",
+                                    "left": {
+                                      "op": "add",
+                                      "args": [
+                                        {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.wages.total-w2-box1"
                                           },
                                           "right": {
                                             "op": "ref",
-                                            "name": "tax.us.2025.w2.spouse-box10-total"
+                                            "name": "tax.us.2025.form2441.lower-earnings"
+                                          }
+                                        },
+                                        {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.form2441.line26-taxable"
+                                          },
+                                          "right": {
+                                            "op": "choose",
+                                            "when": {
+                                              "op": "compare",
+                                              "cmp": "gt",
+                                              "left": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-total"
+                                                },
+                                                "right": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                }
+                                              },
+                                              "right": 0
+                                            },
+                                            "then": {
+                                              "op": "divide",
+                                              "left": {
+                                                "op": "multiply",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.form2441.line26-taxable"
+                                                },
+                                                "right": {
+                                                  "op": "choose",
+                                                  "when": {
+                                                    "op": "any",
+                                                    "args": [
+                                                      {
+                                                        "op": "compare",
+                                                        "cmp": "lt",
+                                                        "left": {
+                                                          "op": "ref",
+                                                          "name": "tax.us.2025.w2.spouse-wages-total"
+                                                        },
+                                                        "right": {
+                                                          "op": "subtract",
+                                                          "left": {
+                                                            "op": "ref",
+                                                            "name": "tax.us.2025.wages.total-w2-box1"
+                                                          },
+                                                          "right": {
+                                                            "op": "ref",
+                                                            "name": "tax.us.2025.w2.spouse-wages-total"
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "all",
+                                                        "args": [
+                                                          {
+                                                            "op": "compare",
+                                                            "cmp": "eq",
+                                                            "left": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.w2.spouse-wages-total"
+                                                            },
+                                                            "right": {
+                                                              "op": "subtract",
+                                                              "left": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.wages.total-w2-box1"
+                                                              },
+                                                              "right": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.w2.spouse-wages-total"
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "op": "compare",
+                                                            "cmp": "lte",
+                                                            "left": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.w2.spouse-box10-total"
+                                                            },
+                                                            "right": {
+                                                              "op": "subtract",
+                                                              "left": {
+                                                                "op": "subtract",
+                                                                "left": {
+                                                                  "op": "ref",
+                                                                  "name": "tax.us.2025.w2.box10-total"
+                                                                },
+                                                                "right": {
+                                                                  "op": "ref",
+                                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                                }
+                                                              },
+                                                              "right": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.w2.spouse-box10-total"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  "then": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.w2.spouse-box10-total"
+                                                  },
+                                                  "else": {
+                                                    "op": "subtract",
+                                                    "left": {
+                                                      "op": "subtract",
+                                                      "left": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.box10-total"
+                                                      },
+                                                      "right": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                      }
+                                                    },
+                                                    "right": {
+                                                      "op": "ref",
+                                                      "name": "tax.us.2025.w2.spouse-box10-total"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "right": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-total"
+                                                },
+                                                "right": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                }
+                                              },
+                                              "rounding": "half_up",
+                                              "min_decimal_places": 2
+                                            },
+                                            "else": 0
                                           }
                                         }
-                                      }
-                                    ]
+                                      ]
+                                    },
+                                    "right": 6000
+                                  },
+                                  {
+                                    "op": "compare",
+                                    "cmp": "gte",
+                                    "left": {
+                                      "op": "add",
+                                      "args": [
+                                        {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.wages.total-w2-box1"
+                                          },
+                                          "right": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.form2441.lower-earnings"
+                                          }
+                                        },
+                                        {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "ref",
+                                            "name": "tax.us.2025.form2441.line26-taxable"
+                                          },
+                                          "right": {
+                                            "op": "choose",
+                                            "when": {
+                                              "op": "compare",
+                                              "cmp": "gt",
+                                              "left": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-total"
+                                                },
+                                                "right": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                }
+                                              },
+                                              "right": 0
+                                            },
+                                            "then": {
+                                              "op": "divide",
+                                              "left": {
+                                                "op": "multiply",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.form2441.line26-taxable"
+                                                },
+                                                "right": {
+                                                  "op": "choose",
+                                                  "when": {
+                                                    "op": "any",
+                                                    "args": [
+                                                      {
+                                                        "op": "compare",
+                                                        "cmp": "lt",
+                                                        "left": {
+                                                          "op": "ref",
+                                                          "name": "tax.us.2025.w2.spouse-wages-total"
+                                                        },
+                                                        "right": {
+                                                          "op": "subtract",
+                                                          "left": {
+                                                            "op": "ref",
+                                                            "name": "tax.us.2025.wages.total-w2-box1"
+                                                          },
+                                                          "right": {
+                                                            "op": "ref",
+                                                            "name": "tax.us.2025.w2.spouse-wages-total"
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "all",
+                                                        "args": [
+                                                          {
+                                                            "op": "compare",
+                                                            "cmp": "eq",
+                                                            "left": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.w2.spouse-wages-total"
+                                                            },
+                                                            "right": {
+                                                              "op": "subtract",
+                                                              "left": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.wages.total-w2-box1"
+                                                              },
+                                                              "right": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.w2.spouse-wages-total"
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "op": "compare",
+                                                            "cmp": "lte",
+                                                            "left": {
+                                                              "op": "ref",
+                                                              "name": "tax.us.2025.w2.spouse-box10-total"
+                                                            },
+                                                            "right": {
+                                                              "op": "subtract",
+                                                              "left": {
+                                                                "op": "subtract",
+                                                                "left": {
+                                                                  "op": "ref",
+                                                                  "name": "tax.us.2025.w2.box10-total"
+                                                                },
+                                                                "right": {
+                                                                  "op": "ref",
+                                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                                }
+                                                              },
+                                                              "right": {
+                                                                "op": "ref",
+                                                                "name": "tax.us.2025.w2.spouse-box10-total"
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  "then": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.w2.spouse-box10-total"
+                                                  },
+                                                  "else": {
+                                                    "op": "subtract",
+                                                    "left": {
+                                                      "op": "subtract",
+                                                      "left": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.box10-total"
+                                                      },
+                                                      "right": {
+                                                        "op": "ref",
+                                                        "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                      }
+                                                    },
+                                                    "right": {
+                                                      "op": "ref",
+                                                      "name": "tax.us.2025.w2.spouse-box10-total"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "right": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-total"
+                                                },
+                                                "right": {
+                                                  "op": "ref",
+                                                  "name": "tax.us.2025.w2.box10-in-wages-total"
+                                                }
+                                              },
+                                              "rounding": "half_up",
+                                              "min_decimal_places": 2
+                                            },
+                                            "else": 0
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "right": {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.form2441.expenses"
+                                    }
                                   }
                                 ]
                               },
-                              "then": {
-                                "op": "ref",
-                                "name": "tax.us.2025.w2.spouse-box10-total"
-                              },
+                              "then": 0,
                               "else": {
-                                "op": "subtract",
-                                "left": {
-                                  "op": "subtract",
-                                  "left": {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.w2.box10-total"
-                                  },
-                                  "right": {
-                                    "op": "ref",
-                                    "name": "tax.us.2025.w2.box10-in-wages-total"
-                                  }
-                                },
-                                "right": {
-                                  "op": "ref",
-                                  "name": "tax.us.2025.w2.spouse-box10-total"
-                                }
+                                "op": "ref",
+                                "name": "tax.us.2025.form2441.higher-earner-other-earnings"
                               }
                             }
-                          },
-                          "right": {
-                            "op": "subtract",
-                            "left": {
-                              "op": "ref",
-                              "name": "tax.us.2025.w2.box10-total"
-                            },
-                            "right": {
-                              "op": "ref",
-                              "name": "tax.us.2025.w2.box10-in-wages-total"
-                            }
-                          },
-                          "rounding": "half_up",
-                          "min_decimal_places": 2
-                        },
-                        "else": 0
-                      }
-                    }
-                  ]
-                }
-              },
-              "else": 0
+                          ]
+                        }
+                      },
+                      0
+                    ]
+                  }
+                },
+                "else": 0
+              }
             }
           },
           "else": 0
@@ -1686,9 +2434,10 @@
       "tax.us.2025.form2441.lower-earnings",
       "tax.us.2025.wages.total-w2-box1",
       "tax.us.2025.w2.box10-total",
-      "tax.us.2025.w2.box10-in-wages-total"
+      "tax.us.2025.w2.box10-in-wages-total",
+      "filing_status"
     ]
   },
   "citations": [],
-  "notes": "Form 2441, lines 4 and 5: earnings for the credit, which count benefits that are taxed as earnings of whoever got them. On a joint return each spouse is added up first, and then the smaller is taken: the one who earned less on Forms W-2 with their other earnings, and the other. Taxed benefits are split in proportion to what each has in box 10, leaving out what is already in box 1. When both earned the same on Forms W-2, the one with less in box 10 is the one with other earnings."
+  "notes": "Form 2441, lines 4 and 5: earnings for the credit, which count benefits that are taxed as earnings of whoever got them. On a joint return each spouse is added up first, and then the smaller is taken: the one who earned less on Forms W-2 with their other earnings, and the other. Taxed benefits are split in proportion to what each has in box 10, leaving out what is already in box 1. When both earned the same on Forms W-2, the one with less in box 10 is the one with other earnings. On a joint return with a disability pension that counts as wages, they are asked for, because it can be that spouse's. The other spouse's are asked for when the first answer makes that spouse the one who earned less, and what is on their Forms W-2 is less than $6,000 and less than what was paid for care."
 }

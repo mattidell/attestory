@@ -874,6 +874,7 @@ class TestL11MeasuredDisagreements(Track0Base):
         self.assertEqual(
             sorted(unfenced),
             [
+                "tax.us.2025.f1099r.disability-before-retirement-age",
                 "tax.us.2025.f1099r.given-to-charity",
                 "tax.us.2025.f1099r.ira-box2a-taxable-amount",
                 "tax.us.2025.f1099r.pension-cost-left",

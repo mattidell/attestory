@@ -13,7 +13,8 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.f1099r.pension-left-out"
+    "tax.us.2025.f1099r.pension-left-out",
+    "tax.us.2025.f1099r.pension-on-line-1h"
   ],
   "pins": [],
   "when": true,
@@ -37,12 +38,19 @@
     "then": {
       "op": "subtract",
       "left": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-taxable"
+        "op": "subtract",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-taxable"
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-left-out"
+        }
       },
       "right": {
         "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-left-out"
+        "name": "tax.us.2025.f1099r.pension-on-line-1h"
       }
     },
     "else": {
@@ -57,9 +65,10 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.f1099r.pension-left-out"
+      "tax.us.2025.f1099r.pension-left-out",
+      "tax.us.2025.f1099r.pension-on-line-1h"
     ]
   },
   "citations": [],
-  "notes": "The taxable amount of one Form 1099-R for a pension, an annuity or a plan at work, less what was rolled over."
+  "notes": "The taxable amount of one Form 1099-R for a pension, an annuity or a plan at work, less what was rolled over, and what counts as wages on line 1h."
 }

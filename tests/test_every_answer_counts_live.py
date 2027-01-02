@@ -216,6 +216,8 @@ SITUATIONS: dict[str, Callable[[], Return]] = {
     "form2441.benefits-carried-in": _situation("single", 48000, _children, CARE),
     "form2441.others-unable-to-care": _situation("single", 48000, CARE),
     "form2441.other-earnings": _situation(JOINT, 48000, _children, CARE, _said(form2441__benefits_carried_in=3000)),
+    "form2441.higher-earner-other-earnings": _situation(
+        JOINT, 1000, _children, CARE, _interest(taxable=60000), NO_FOREIGN_ACCOUNT, _said(form2441__other_earnings=9000)),
     "form8863.american-opportunity-denied-before": _situation("single", 48000, _student),
     "form8863.earned-half-of-support": _situation(
         "single", 30000, _student, _said(form8863__full_time_student="yes"), born="2004-06-15"),
