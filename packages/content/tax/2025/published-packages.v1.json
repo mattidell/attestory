@@ -3161,7 +3161,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bbb697df61ac2b5442732be0dc820ff1a2fd8c53552426dbdbf2c6d299e41dcc",
+      "checksum": "8ecd943b355ec431773d157af498390ba768f3cc306c5e54ca762ea6ce423659",
       "id": "tax.us.2025.input-question.f1099r-disability-before-retirement-age",
       "version": "v1"
     },
@@ -7221,12 +7221,12 @@
       "version": "v1"
     },
     {
-      "checksum": "24d3a8d72c3e3e60b50f7c8a0925335b893a3ba621a12d69825d7705b87cd007",
+      "checksum": "7ad0b3b64ca2a89f09975e5cb39b54846dc24866f52cf99a4a2dc4ed22285348",
       "id": "tax.us.2025.rule.form2441.credit-earnings",
       "version": "v1"
     },
     {
-      "checksum": "3a02c3515079709b8a0980f4a8cadf516f9890fca01182956b3f3c509d2c09e6",
+      "checksum": "4959a89da62981382d236b6b3fed8573800fb513db09ba61be4ad0ea59a78373",
       "id": "tax.us.2025.rule.form2441.earnings",
       "version": "v1"
     },
@@ -8511,7 +8511,7 @@
       "version": "v1"
     },
     {
-      "checksum": "84289d3ea38d76a863d0cee257e85f159b16e1003a675dd2f76047a50ef34ed3",
+      "checksum": "33a94923515c8790c54df75f1dcfc18c8d605ae36be1e4524ecec300f5d39335",
       "id": "tax.us.2025.rule.pension.on-line-1h-total",
       "version": "v1"
     },

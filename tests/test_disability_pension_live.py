@@ -116,10 +116,12 @@ def test_a_pension_that_waits_does_not_hold_up_wages_from_another() -> None:
     assert lines["form1040.line-1h"][0] == 15000 and lines["form1040.line-5b"][0] is None
 
 
-def test_a_form_with_no_box_1_holds_the_wages() -> None:
+@pytest.mark.parametrize("entered", (1, 3))
+def test_a_form_with_no_box_1_holds_the_wages(entered: int) -> None:
     r = Return()
     keys = {"payer": r.entity("plan", "ira-payer", "Demo plan"), "statement": r.entity("1099r", "1099r-statement", "Demo 1099-R")}
-    for fact, value in (("distribution-code", "3"), ("pension-taxable-amount", 15000), ("disability-before-retirement-age", 15000)):
+    facts = (("distribution-code", "3"), ("pension-taxable-amount", 15000), ("disability-before-retirement-age", 15000))
+    for fact, value in facts[:entered]:
         r.answer("f1099r." + fact, value, keys)
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", "single")
@@ -135,3 +137,10 @@ def test_a_couples_dependent_care_asks_whose_earnings_it_is() -> None:
     value, says = _lines(form, answers=joint, child=True, wages=60000)["schedule3.line-2"]
     assert value is None and len(says) == 1 and says[0].startswith("What were your earnings in 2025 that are not on a Form W-2")
     assert _lines(form, answers={**joint, "form2441.other-earnings": 15000}, child=True, wages=60000)["schedule3.line-2"][0] == 600
+
+
+def test_a_couple_can_each_have_a_disability_pension() -> None:
+    answers = {"filing-status": "married_filing_jointly", "birth-date.spouse": "1985-06-15", "form2441.expenses": 3000,
+               "form2441.other-earnings": 30000}
+    form = {"box1": 30000, BEFORE: 30000}
+    assert _lines(form, form, answers=answers, child=True, wages=1000)["schedule3.line-2"][0] == 600

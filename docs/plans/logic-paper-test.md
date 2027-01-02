@@ -1839,6 +1839,8 @@ Each item is its own reviewed change, and each gets a logic review.
        part that is wages, so it can show a little too much or too little. Line 5b and the tax are right.
      - On a joint return with dependent care, the pension makes the return ask for the spouse's other earnings,
        because it doesn't know whose pension it is.
+       What the answer leaves of the pension is the other spouse's. If the answer also holds other pay, that can
+       give the other spouse too little, and a smaller credit.
      - *Planned:* already taxed money in a disability pension that became a pension during the year or earlier. Its
        taxable amount is still entered by hand.
    - The rest, most-asked first.

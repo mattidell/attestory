@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099r-disability-before-retirement-age",
-  "question": "If box 7 of this Form 1099-R shows code 3, disability, how much of the taxable amount was paid before you reached your employer's minimum retirement age? That is the earliest age at which you could have first received a pension if you weren't disabled. This part counts as wages. Enter all of the taxable amount if you hadn't reached that age by the end of 2025. Enter $0 if you had reached it before 2025, or if the plan has no disability pension, as most 401(k) plans don't. Enter $0 if box 7 shows another code.",
+  "question": "If box 7 of this Form 1099-R shows code 3, disability, how much of the taxable amount was paid before you reached your employer's minimum retirement age? That is the earliest age at which you could have first received a pension if you weren't disabled. This part counts as wages. Enter all of the taxable amount, without any part you rolled over, if you hadn't reached that age by the end of 2025. Enter $0 if you had reached it before 2025, or if the plan has no disability pension, as most 401(k) plans don't. Enter $0 if box 7 shows another code.",
   "schema": "input-question.v1",
   "version": "v1"
 }
