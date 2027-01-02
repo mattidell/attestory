@@ -13,7 +13,8 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.f1099r.pension-box1"
+    "tax.us.2025.f1099r.pension-box1",
+    "tax.us.2025.f1099r.pension-left-out"
   ],
   "pins": [],
   "when": true,
@@ -33,15 +34,23 @@
     },
     "then": 0,
     "else": {
-      "op": "ref",
-      "name": "tax.us.2025.f1099r.pension-box1"
+      "op": "subtract",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099r.pension-box1"
+      },
+      "right": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099r.pension-left-out"
+      }
     }
   },
   "publishes": "tax.us.2025.f1099r.pension-paid-out",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.f1099r.pension-box1"
+      "tax.us.2025.f1099r.pension-box1",
+      "tax.us.2025.f1099r.pension-left-out"
     ]
   },
   "citations": [],

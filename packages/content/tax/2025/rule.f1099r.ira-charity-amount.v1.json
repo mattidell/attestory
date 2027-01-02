@@ -1,0 +1,72 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.ira-charity-amount",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.retirement.left-out",
+    "tax.us.2025.f1099r.ira-charity-recorded"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "all",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.retirement.left-out"
+          },
+          "right": 1
+        },
+        {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.ira-charity-recorded"
+          },
+          "right": 0
+        },
+        {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.given-to-charity"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.f1099r.given-to-charity"
+    },
+    "else": 0
+  },
+  "publishes": "tax.us.2025.f1099r.ira-charity-amount",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.retirement.left-out",
+      "tax.us.2025.f1099r.ira-charity-recorded"
+    ]
+  },
+  "citations": [],
+  "notes": "What an IRA sent straight to a charity, for one Form 1099-R."
+}

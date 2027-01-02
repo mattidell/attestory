@@ -12,7 +12,9 @@
     "id": "tax.us.2025.f1099r.pension-box1",
     "version": "v1"
   },
-  "requires": [],
+  "requires": [
+    "tax.us.2025.f1099r.pension-left-out"
+  ],
   "pins": [],
   "when": true,
   "value": {
@@ -33,8 +35,15 @@
       ]
     },
     "then": {
-      "op": "ref",
-      "name": "tax.us.2025.f1099r.pension-taxable-amount"
+      "op": "subtract",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099r.pension-taxable-amount"
+      },
+      "right": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099r.pension-left-out"
+      }
     },
     "else": {
       "op": "block",
@@ -47,8 +56,10 @@
   "publishes": "tax.us.2025.f1099r.pension-taxed",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.f1099r.pension-left-out"
+    ]
   },
   "citations": [],
-  "notes": "The taxable amount of one Form 1099-R for a pension, an annuity or a plan at work."
+  "notes": "The taxable amount of one Form 1099-R for a pension, an annuity or a plan at work, less what was rolled over."
 }

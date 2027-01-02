@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.given-to-charity",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1099r.given-to-charity",
+  "name": "Amount of a Form 1099-R an IRA sent straight to a charity",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

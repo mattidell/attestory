@@ -12,7 +12,9 @@
     "id": "tax.us.2025.f1099r.pension-box1",
     "version": "v1"
   },
-  "requires": [],
+  "requires": [
+    "tax.us.2025.f1099r.pension-left-out"
+  ],
   "pins": [],
   "when": true,
   "value": {
@@ -47,8 +49,15 @@
         ]
       },
       "then": {
-        "op": "ref",
-        "name": "tax.us.2025.f1099r.pension-taxable-amount"
+        "op": "subtract",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-taxable-amount"
+        },
+        "right": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-left-out"
+        }
       },
       "else": {
         "op": "block",
@@ -63,8 +72,10 @@
   "publishes": "tax.us.2025.f1099r.pension-early-amount",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.f1099r.pension-left-out"
+    ]
   },
   "citations": [],
-  "notes": "The taxable amount of a Form 1099-R for a plan at work with code 1, taken out before age 59 1/2 with no exception the payer knows of; $0 for any other code."
+  "notes": "The taxable amount of a Form 1099-R for a plan at work with code 1, taken out before age 59 1/2 with no exception the payer knows of; $0 for any other code, less what was rolled over."
 }

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.rolled-over",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099r-rolled-over",
+  "question": "How much of box 1 of this Form 1099-R was rolled over into an IRA or a plan at work? Count money moved straight there, and money paid to you that you put in, usually within 60 days. Only one of those from an IRA to an IRA is allowed in any 12 months. A required minimum distribution can't be rolled over. Leave out money moved to a Roth IRA or a Roth account, which is income. Enter $0 if none.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

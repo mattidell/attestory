@@ -115,7 +115,7 @@ def test_a_form_that_leaves_something_open_asks_about_it(form: Form, asks: str) 
 def test_money_left_out_of_income_holds_the_lines_with_a_form() -> None:
     both = _model((20000, "7", 20000), ira=(3000, "7", None), left_out="yes")
     for line in (TAXED, IRA):
-        assert "only the rest on line 4b or 5b" in _said(_line(both, line))
+        assert "How much of box 1 of this Form 1099-R was rolled over" in _said(_line(both, line))
     assert _value(_model((20000, "7", 20000), ira=(3000, "7", None)), TOTAL) == 83000
 
 

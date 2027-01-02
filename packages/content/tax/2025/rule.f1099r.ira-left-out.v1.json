@@ -1,0 +1,321 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1099r.ira-left-out",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+    "tax.us.2025.retirement.left-out",
+    "tax.us.2025.ira.someone-seventy-and-a-half",
+    "tax.us.2025.f1099r.ira-rolled-over-recorded",
+    "tax.us.2025.f1099r.ira-charity-recorded"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.retirement.left-out"
+          },
+          "right": 0
+        },
+        {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+          },
+          "right": 0
+        }
+      ]
+    },
+    "then": 0,
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.ira-rolled-over-recorded"
+            },
+            "right": 0
+          },
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.ira-charity-recorded"
+            },
+            "right": 0
+          }
+        ]
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.f1099r.rolled-over",
+          "tax.us.2025.f1099r.given-to-charity"
+        ]
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.rolled-over"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.given-to-charity"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.rolled-over"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.given-to-charity"
+                }
+              ]
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.ira-box1-taxable-distribution"
+            }
+          },
+          "then": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.f1099r.rolled-over",
+              "tax.us.2025.f1099r.given-to-charity"
+            ]
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "any",
+                  "args": [
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1099r.distribution-code",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1099r.distribution-code",
+                          "version": "v1"
+                        },
+                        "value": "Y4"
+                      }
+                    },
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1099r.distribution-code",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1099r.distribution-code",
+                          "version": "v1"
+                        },
+                        "value": "Y7"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.given-to-charity"
+                  },
+                  "right": 0
+                }
+              ]
+            },
+            "then": {
+              "op": "block",
+              "code": "DEPENDENCY_ABSENT",
+              "missing": [
+                "tax.us.2025.f1099r.given-to-charity"
+              ]
+            },
+            "else": {
+              "op": "choose",
+              "when": {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "compare",
+                    "cmp": "gt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.given-to-charity"
+                    },
+                    "right": 0
+                  },
+                  {
+                    "op": "any",
+                    "args": [
+                      {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1099r.distribution-code",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1099r.distribution-code",
+                            "version": "v1"
+                          },
+                          "value": "1"
+                        }
+                      },
+                      {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1099r.distribution-code",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1099r.distribution-code",
+                            "version": "v1"
+                          },
+                          "value": "2"
+                        }
+                      },
+                      {
+                        "op": "collect_categorical_all_equal",
+                        "name": "tax.us.2025.f1099r.distribution-code",
+                        "value": {
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1099r.distribution-code",
+                            "version": "v1"
+                          },
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "op": "compare",
+                        "cmp": "eq",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.ira.someone-seventy-and-a-half"
+                        },
+                        "right": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "op": "block",
+                "code": "DEPENDENCY_ABSENT",
+                "missing": [
+                  "tax.us.2025.f1099r.given-to-charity"
+                ]
+              },
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "gt",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099r.given-to-charity"
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.ira.someone-seventy-and-a-half"
+                      },
+                      "right": 2
+                    }
+                  ]
+                },
+                "then": {
+                  "op": "block",
+                  "code": "DEPENDENCY_ABSENT",
+                  "missing": [
+                    "tax.us.2025.birth-date.taxpayer"
+                  ]
+                },
+                "else": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.rolled-over"
+                    },
+                    {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099r.given-to-charity"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "else": 0
+      }
+    }
+  },
+  "publishes": "tax.us.2025.f1099r.ira-left-out",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099r.ira-box1-taxable-distribution",
+      "tax.us.2025.retirement.left-out",
+      "tax.us.2025.ira.someone-seventy-and-a-half",
+      "tax.us.2025.f1099r.ira-rolled-over-recorded",
+      "tax.us.2025.f1099r.ira-charity-recorded"
+    ]
+  },
+  "citations": [],
+  "notes": "How much of box 1 of a Form 1099-R for an IRA is left out of income: what was rolled over and what the IRA sent straight to a charity. Together they are no more than box 1. A gift needs an owner who was 70 1/2, and no code for a younger one or a new SIMPLE IRA."
+}

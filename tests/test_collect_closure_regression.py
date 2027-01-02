@@ -147,6 +147,8 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "f1099int.b9",  # read unconfirmed only to notice an amount beside "I have none"; the total waits
         "form8863.student-roster",  # line 8r asks when one student is counted; no amount
         "f1099int.b6", "f1099div.7",  # read unconfirmed only to see if itemizing could matter; the deduction waits
+        # Counted unconfirmed to see whether a form shows money left out of income. Lines 4a to 5b wait for both lists.
+        "f1099r.ira-fully-taxable", "f1099r.pension",
         "schedule-a.items",  # Schedule 3 line 1 asks when more foreign tax is listed than the forms show; no amount
         "w2-box12",  # one form with pay put into a plan is enough to take it that a plan covers the person; no amount
         "w2-box2",

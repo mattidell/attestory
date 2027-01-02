@@ -94,6 +94,30 @@
             },
             "value": "S"
           }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "Y4"
+          }
+        },
+        {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.f1099r.distribution-code",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1099r.distribution-code",
+              "version": "v1"
+            },
+            "value": "Y7"
+          }
         }
       ]
     },
@@ -165,5 +189,5 @@
     ]
   },
   "citations": [],
-  "notes": "1 for a Form 1099-R whose whole box 1 is taxed unless the person says otherwise: code 1, 2, 3, 4, 7 or S, and a box 2a that repeats box 1 or is not recorded (2025 Instructions for Forms 1099-R and 5498)."
+  "notes": "1 for a Form 1099-R whose whole box 1 is taxed unless the person says otherwise: code 1, 2, 3, 4, 7 or S, or Y with 4 or 7, and a box 2a that repeats box 1 or is not recorded (2025 Instructions for Forms 1099-R and 5498)."
 }

@@ -19,11 +19,11 @@
   "dispositions": {
     "published_value": {
       "render": "{value}",
-      "explain": "The total of box 1 on your Forms 1099-R for traditional, SEP and SIMPLE IRAs. All of it is income unless you say otherwise."
+      "explain": "The taxed part of what came out of your traditional, SEP and SIMPLE IRAs. Money you rolled over, or that an IRA sent straight to a charity, is left out."
     },
     "computed_zero": {
       "render": "0",
-      "explain": "Box 1 of your Forms 1099-R for traditional, SEP and SIMPLE IRAs adds up to zero."
+      "explain": "None of what came out of your traditional, SEP and SIMPLE IRAs is taxed, or box 1 of every Form 1099-R for them is $0."
     },
     "closure_backed_zero": {
       "render": "0",

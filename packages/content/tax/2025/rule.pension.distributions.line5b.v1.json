@@ -71,25 +71,18 @@
               "members": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved"
+                  "name": "tax.us.2025.retirement.left-out-settled"
                 }
               ]
             },
             {
-              "op": "categorical_compare",
+              "op": "compare",
               "cmp": "eq",
               "left": {
                 "op": "ref",
-                "name": "tax.us.2025.ira.withdrawal-not-all-taxed-resolved"
+                "name": "tax.us.2025.retirement.left-out-settled"
               },
-              "right": {
-                "op": "category_literal",
-                "fact_type": {
-                  "id": "tax.us.2025.ira.withdrawal-not-all-taxed",
-                  "version": "v1"
-                },
-                "value": "no"
-              }
+              "right": 1
             }
           ]
         },
@@ -104,13 +97,7 @@
             "name": "tax.us.2025.pension.taxed-total"
           }
         },
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.ira.withdrawal-not-all-taxed"
-          ]
-        }
+        "else": 0
       }
     },
     "else": {
@@ -136,5 +123,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Form 1040, line 5b: the taxable amount of every Form 1099-R for a pension, an annuity or a plan at work. It stops when the person has another pension this return does not work out, or says some of the money is left out of income for a reason the forms do not show."
+  "notes": "Form 1040, line 5b: the taxable amount of every Form 1099-R for a pension, an annuity or a plan at work. It stops when the person has another pension this return does not work out, or when some of the money is left out of income for a reason this return does not work out. What was rolled over comes off, form by form."
 }
