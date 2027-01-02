@@ -623,7 +623,8 @@ Each item is its own reviewed change, and each gets a logic review.
        the same on Forms W-2, it is about the one with less in box 10.
      - If the lower earner's other earnings make them the higher earner, the limit is the
        other spouse, so the return asks for that spouse's other earnings too. It doesn't ask
-       when that spouse's Forms W-2 already cover the care or reach $6,000. *Fixed* with
+       when that spouse's Forms W-2 already cover the care or reach $6,000. For the credit, benefits that
+       are taxed count as earnings first. *Planned:* with one child, $3,000 is enough. *Fixed* with
        disability pensions: it used their Forms W-2 alone, which could free expenses for
        too large a credit.
      - A married person filing separately gets no credit, though a few who live apart can.
@@ -2576,6 +2577,8 @@ Each item is its own reviewed change, and each gets a logic review.
   amount that covered two kinds of pay couldn't say whose each was, and working it out from the total gave
   too large a credit. Asking for the other spouse's amount, only when it sets the limit, fixed that and an
   older gap with self-employment and household pay.
+  Who earned less can change between the two parts of the form, because taxed benefits count as earnings only
+  for the credit. Comparing 100 random couples with the form worked out separately found that; cases picked by hand didn't.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

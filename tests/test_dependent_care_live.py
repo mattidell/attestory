@@ -167,6 +167,15 @@ def test_benefits_are_left_out_up_to_the_other_spouses_pay() -> None:
     assert _both(model) == (0, 0)
 
 
+@pytest.mark.parametrize(("more", "credit"), [(None, None), (3000, 1000)])
+def test_taxed_benefits_can_make_the_other_spouse_the_lower_earner(more: int | None, credit: int | None) -> None:
+    # $4,000 is taxed, so the first spouse has $5,000 of earnings for the credit. The other has $2,000 and ``more``.
+    answers = {PAID: 6000, EARNED: 0} | ({} if more is None else {OTHER_SPOUSE: more})
+    model = _model(((1000, 5000, "no"), (2000, 0, "yes")), answers, status="married_filing_jointly", interest=60000,
+                   born=("2018-06-15", "2020-06-15"))
+    assert _both(model) == (4000, credit)
+
+
 def test_it_does_not_matter_who_is_listed_as_the_spouse() -> None:
     born = ("2018-06-15", "2020-06-15")
     for a, b, other in (((2000, 5000), (2000, 1000), 0), ((1500, 0), (1500, 5000), 2000), ((1000, 6500), (3000, 800), 0)):

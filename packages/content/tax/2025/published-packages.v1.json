@@ -3276,7 +3276,7 @@
       "version": "v1"
     },
     {
-      "checksum": "75f8607d74abc2814262f9591b574f1585f4e94d134643a5c542485fa07665fd",
+      "checksum": "e28cc2114848fd834e6efa53dddebfc96dcddccca4418d77eb839fa7f36e4a61",
       "id": "tax.us.2025.input-question.form2441-higher-earner-other-earnings",
       "version": "v1"
     },
@@ -7226,12 +7226,12 @@
       "version": "v1"
     },
     {
-      "checksum": "ea45587292a85a22b41f576f4dd0e9d2d8ea49148c0b85565b14304aaf6ca46c",
+      "checksum": "950134d46c83c55ab28770e7e8074988544a1293f668a46c2c4e4257f903b95a",
       "id": "tax.us.2025.rule.form2441.credit-earnings",
       "version": "v1"
     },
     {
-      "checksum": "49dbbb294f51786276df26f0a71e523bafc4507b78cda7953cb383ceab49667d",
+      "checksum": "11c7e87b5daae64371e060e70a2d9a03f9bcd727415fb8d50000098aad2a11f7",
       "id": "tax.us.2025.rule.form2441.earnings",
       "version": "v1"
     },

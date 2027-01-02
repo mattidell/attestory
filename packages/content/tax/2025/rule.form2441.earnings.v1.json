@@ -177,127 +177,8 @@
               ]
             },
             "then": {
-              "op": "choose",
-              "when": {
-                "op": "compare",
-                "cmp": "lt",
-                "left": {
-                  "op": "add",
-                  "args": [
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.lower-earnings"
-                    },
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.other-earnings"
-                    }
-                  ]
-                },
-                "right": {
-                  "op": "choose",
-                  "when": {
-                    "op": "all",
-                    "args": [
-                      {
-                        "op": "compare",
-                        "cmp": "gt",
-                        "left": {
-                          "op": "add",
-                          "args": [
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.form2441.lower-earnings"
-                            },
-                            {
-                              "op": "ref",
-                              "name": "tax.us.2025.form2441.other-earnings"
-                            }
-                          ]
-                        },
-                        "right": {
-                          "op": "subtract",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.wages.total-w2-box1"
-                          },
-                          "right": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form2441.lower-earnings"
-                          }
-                        }
-                      },
-                      {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
-                          "op": "subtract",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.wages.total-w2-box1"
-                          },
-                          "right": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form2441.lower-earnings"
-                          }
-                        },
-                        "right": 6000
-                      },
-                      {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
-                          "op": "subtract",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.wages.total-w2-box1"
-                          },
-                          "right": {
-                            "op": "ref",
-                            "name": "tax.us.2025.form2441.lower-earnings"
-                          }
-                        },
-                        "right": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form2441.expenses"
-                        }
-                      }
-                    ]
-                  },
-                  "then": {
-                    "op": "add",
-                    "args": [
-                      {
-                        "op": "subtract",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.wages.total-w2-box1"
-                        },
-                        "right": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form2441.lower-earnings"
-                        }
-                      },
-                      {
-                        "op": "ref",
-                        "name": "tax.us.2025.form2441.higher-earner-other-earnings"
-                      }
-                    ]
-                  },
-                  "else": {
-                    "op": "subtract",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.wages.total-w2-box1"
-                    },
-                    "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.lower-earnings"
-                    }
-                  }
-                }
-              },
-              "then": {
+              "op": "subtract",
+              "left": {
                 "op": "add",
                 "args": [
                   {
@@ -310,107 +191,119 @@
                   }
                 ]
               },
-              "else": {
-                "op": "choose",
-                "when": {
-                  "op": "all",
-                  "args": [
-                    {
-                      "op": "compare",
-                      "cmp": "gt",
-                      "left": {
-                        "op": "add",
-                        "args": [
-                          {
+              "right": {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.form2441.lower-earnings"
+                        },
+                        {
+                          "op": "ref",
+                          "name": "tax.us.2025.form2441.other-earnings"
+                        }
+                      ]
+                    },
+                    "right": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "subtract",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.wages.total-w2-box1"
+                          },
+                          "right": {
                             "op": "ref",
                             "name": "tax.us.2025.form2441.lower-earnings"
-                          },
-                          {
-                            "op": "ref",
-                            "name": "tax.us.2025.form2441.other-earnings"
                           }
-                        ]
-                      },
-                      "right": {
-                        "op": "subtract",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.wages.total-w2-box1"
                         },
-                        "right": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form2441.lower-earnings"
+                        {
+                          "op": "choose",
+                          "when": {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "lte",
+                                "left": {
+                                  "op": "add",
+                                  "args": [
+                                    {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.form2441.lower-earnings"
+                                    },
+                                    {
+                                      "op": "ref",
+                                      "name": "tax.us.2025.form2441.other-earnings"
+                                    }
+                                  ]
+                                },
+                                "right": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.wages.total-w2-box1"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.lower-earnings"
+                                  }
+                                }
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gte",
+                                "left": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.wages.total-w2-box1"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.lower-earnings"
+                                  }
+                                },
+                                "right": 6000
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gte",
+                                "left": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.wages.total-w2-box1"
+                                  },
+                                  "right": {
+                                    "op": "ref",
+                                    "name": "tax.us.2025.form2441.lower-earnings"
+                                  }
+                                },
+                                "right": {
+                                  "op": "ref",
+                                  "name": "tax.us.2025.form2441.expenses"
+                                }
+                              }
+                            ]
+                          },
+                          "then": 0,
+                          "else": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form2441.higher-earner-other-earnings"
+                          }
                         }
-                      }
-                    },
-                    {
-                      "op": "compare",
-                      "cmp": "lt",
-                      "left": {
-                        "op": "subtract",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.wages.total-w2-box1"
-                        },
-                        "right": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form2441.lower-earnings"
-                        }
-                      },
-                      "right": 6000
-                    },
-                    {
-                      "op": "compare",
-                      "cmp": "lt",
-                      "left": {
-                        "op": "subtract",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.wages.total-w2-box1"
-                        },
-                        "right": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form2441.lower-earnings"
-                        }
-                      },
-                      "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form2441.expenses"
-                      }
+                      ]
                     }
-                  ]
-                },
-                "then": {
-                  "op": "add",
-                  "args": [
-                    {
-                      "op": "subtract",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.wages.total-w2-box1"
-                      },
-                      "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form2441.lower-earnings"
-                      }
-                    },
-                    {
-                      "op": "ref",
-                      "name": "tax.us.2025.form2441.higher-earner-other-earnings"
-                    }
-                  ]
-                },
-                "else": {
-                  "op": "subtract",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.wages.total-w2-box1"
                   },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.form2441.lower-earnings"
-                  }
-                }
+                  0
+                ]
               }
             },
             "else": {
