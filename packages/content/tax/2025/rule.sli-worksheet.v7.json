@@ -14,7 +14,7 @@
     }
   ],
   "id": "tax.us.2025.rule.sli-worksheet",
-  "notes": "Student Loan Interest Deduction Worksheet. Anything that makes the deduction zero is read first: married filing separately, being claimed as a dependent, not owing the interest, no interest, or income past the end of the phase-out. Then each Form 1098-E gives the interest that qualifies, and the cap and phase-out apply. Excluded foreign or territory income changes the income limit and is not worked out here. The second path, inert, names sli.inert-path-unwritten, which nothing writes; a selection rule needs two paths.",
+  "notes": "Student Loan Interest Deduction Worksheet. Anything that makes the deduction zero is read first: married filing separately, being claimed as a dependent, not owing the interest, no interest, or income past the end of the phase-out. Then each Form 1098-E gives the interest that qualifies, and the cap and phase-out apply. Excluded foreign or territory income changes the income limit and is not worked out here. The second path, inert, names sli.inert-path-unwritten, which nothing writes; a selection rule needs two paths. The reduction (line 7) is rounded before it is subtracted.",
   "pins": [],
   "publishes": "tax.us.2025.schedule1.line21-sli-deduction",
   "requires": [],
@@ -417,150 +417,157 @@
                             },
                             "op": "subtract",
                             "right": {
-                              "left": {
-                                "left": {
-                                  "mode": {
-                                    "name": "rounding.convention",
-                                    "op": "ref"
-                                  },
-                                  "op": "round",
-                                  "value": {
-                                    "op": "add",
-                                    "args": [
-                                      {
-                                        "op": "collect",
-                                        "name": "tax.us.2025.sli.statement-qualified-interest",
-                                        "source_set": "tax.us.2025.f1098e.1"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "op": "subtract",
-                                "right": {
-                                  "args": [
-                                    {
-                                      "left": {
-                                        "mode": {
-                                          "name": "rounding.convention",
-                                          "op": "ref"
-                                        },
-                                        "op": "round",
-                                        "value": {
-                                          "op": "add",
-                                          "args": [
-                                            {
-                                              "op": "collect",
-                                              "name": "tax.us.2025.sli.statement-qualified-interest",
-                                              "source_set": "tax.us.2025.f1098e.1"
-                                            }
-                                          ]
-                                        }
-                                      },
-                                      "op": "subtract",
-                                      "right": {
-                                        "op": "parameter",
-                                        "parameter_id": "tax.us.2025.parameter.sli-interest-cap"
-                                      }
-                                    },
-                                    0
-                                  ],
-                                  "op": "max"
-                                }
+                              "op": "round",
+                              "mode": {
+                                "op": "ref",
+                                "name": "rounding.convention"
                               },
-                              "op": "multiply",
-                              "right": {
+                              "value": {
                                 "left": {
                                   "left": {
+                                    "mode": {
+                                      "name": "rounding.convention",
+                                      "op": "ref"
+                                    },
+                                    "op": "round",
+                                    "value": {
+                                      "op": "add",
+                                      "args": [
+                                        {
+                                          "op": "collect",
+                                          "name": "tax.us.2025.sli.statement-qualified-interest",
+                                          "source_set": "tax.us.2025.f1098e.1"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "op": "subtract",
+                                  "right": {
                                     "args": [
                                       {
                                         "left": {
-                                          "left": {
-                                            "name": "tax.us.2025.income.total-income",
+                                          "mode": {
+                                            "name": "rounding.convention",
                                             "op": "ref"
                                           },
-                                          "op": "subtract",
-                                          "right": {
-                                            "op": "ref",
-                                            "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                          "op": "round",
+                                          "value": {
+                                            "op": "add",
+                                            "args": [
+                                              {
+                                                "op": "collect",
+                                                "name": "tax.us.2025.sli.statement-qualified-interest",
+                                                "source_set": "tax.us.2025.f1098e.1"
+                                              }
+                                            ]
                                           }
                                         },
                                         "op": "subtract",
                                         "right": {
-                                          "key": {
-                                            "name": "filing_status",
-                                            "op": "ref"
-                                          },
                                           "op": "parameter",
-                                          "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
+                                          "parameter_id": "tax.us.2025.parameter.sli-interest-cap"
                                         }
                                       },
                                       0
                                     ],
                                     "op": "max"
-                                  },
-                                  "min_decimal_places": 3,
-                                  "op": "divide",
-                                  "right": {
-                                    "key": {
-                                      "name": "filing_status",
-                                      "op": "ref"
-                                    },
-                                    "op": "parameter",
-                                    "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
-                                  },
-                                  "rounding": "half_up"
+                                  }
                                 },
-                                "op": "subtract",
+                                "op": "multiply",
                                 "right": {
-                                  "args": [
-                                    {
-                                      "left": {
+                                  "left": {
+                                    "left": {
+                                      "args": [
+                                        {
+                                          "left": {
+                                            "left": {
+                                              "name": "tax.us.2025.income.total-income",
+                                              "op": "ref"
+                                            },
+                                            "op": "subtract",
+                                            "right": {
+                                              "op": "ref",
+                                              "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                            }
+                                          },
+                                          "op": "subtract",
+                                          "right": {
+                                            "key": {
+                                              "name": "filing_status",
+                                              "op": "ref"
+                                            },
+                                            "op": "parameter",
+                                            "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
+                                          }
+                                        },
+                                        0
+                                      ],
+                                      "op": "max"
+                                    },
+                                    "min_decimal_places": 3,
+                                    "op": "divide",
+                                    "right": {
+                                      "key": {
+                                        "name": "filing_status",
+                                        "op": "ref"
+                                      },
+                                      "op": "parameter",
+                                      "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
+                                    },
+                                    "rounding": "half_up"
+                                  },
+                                  "op": "subtract",
+                                  "right": {
+                                    "args": [
+                                      {
                                         "left": {
-                                          "args": [
-                                            {
-                                              "left": {
+                                          "left": {
+                                            "args": [
+                                              {
                                                 "left": {
-                                                  "name": "tax.us.2025.income.total-income",
-                                                  "op": "ref"
+                                                  "left": {
+                                                    "name": "tax.us.2025.income.total-income",
+                                                    "op": "ref"
+                                                  },
+                                                  "op": "subtract",
+                                                  "right": {
+                                                    "op": "ref",
+                                                    "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                                  }
                                                 },
                                                 "op": "subtract",
                                                 "right": {
-                                                  "op": "ref",
-                                                  "name": "tax.us.2025.schedule1.adjustments-except-student-loan-interest"
+                                                  "key": {
+                                                    "name": "filing_status",
+                                                    "op": "ref"
+                                                  },
+                                                  "op": "parameter",
+                                                  "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
                                                 }
                                               },
-                                              "op": "subtract",
-                                              "right": {
-                                                "key": {
-                                                  "name": "filing_status",
-                                                  "op": "ref"
-                                                },
-                                                "op": "parameter",
-                                                "parameter_id": "tax.us.2025.parameter.sli-magi-threshold"
-                                              }
-                                            },
-                                            0
-                                          ],
-                                          "op": "max"
-                                        },
-                                        "min_decimal_places": 3,
-                                        "op": "divide",
-                                        "right": {
-                                          "key": {
-                                            "name": "filing_status",
-                                            "op": "ref"
+                                              0
+                                            ],
+                                            "op": "max"
                                           },
-                                          "op": "parameter",
-                                          "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
+                                          "min_decimal_places": 3,
+                                          "op": "divide",
+                                          "right": {
+                                            "key": {
+                                              "name": "filing_status",
+                                              "op": "ref"
+                                            },
+                                            "op": "parameter",
+                                            "parameter_id": "tax.us.2025.parameter.sli-magi-phase-range"
+                                          },
+                                          "rounding": "half_up"
                                         },
-                                        "rounding": "half_up"
+                                        "op": "subtract",
+                                        "right": 1
                                       },
-                                      "op": "subtract",
-                                      "right": 1
-                                    },
-                                    0
-                                  ],
-                                  "op": "max"
+                                      0
+                                    ],
+                                    "op": "max"
+                                  }
                                 }
                               }
                             }

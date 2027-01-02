@@ -171,3 +171,14 @@ def test_the_taxes_reach_the_total() -> None:
         [line] = [s["resolved"] for s in saved["model"]["sections"] if s["field"]["id"] == P + "form1040.line-24"]
         totals.append(line["value"])
     assert totals[1] - totals[0] == 450
+
+
+@pytest.mark.parametrize(("jobs", "withheld"), [
+    # One employer took over the other, so the second withheld 0.9% of pay above $200,000 from both.
+    (((150000, 150000, 2175), (80000, 80000, 1430)), 270),
+    # $387 and $50 of wages: each box 6 was rounded up, and nothing more was withheld.
+    (((387, 387, 6), (50, 50, 1)), 0),
+])
+def test_tax_withheld_is_told_from_rounding(jobs: tuple[Job, ...], withheld: int) -> None:
+    values, _ = _run(_return(*jobs, status="married_filing_jointly"))
+    assert values["25c"] == withheld and values["11"] == 0

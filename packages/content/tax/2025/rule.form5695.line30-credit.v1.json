@@ -113,106 +113,148 @@
                     "op": "add",
                     "args": [
                       {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "lt",
-                          "left": {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.insulation"
+                            },
+                            "right": 1200
+                          },
+                          "then": {
                             "op": "ref",
                             "name": "tax.us.2025.form5695.insulation"
                           },
-                          "right": 1200
-                        },
-                        "then": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form5695.insulation"
-                        },
-                        "else": 1200
+                          "else": 1200
+                        }
                       },
                       {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "lt",
-                          "left": {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.exterior-door"
+                            },
+                            "right": 500
+                          },
+                          "then": {
                             "op": "ref",
                             "name": "tax.us.2025.form5695.exterior-door"
                           },
-                          "right": 500
-                        },
-                        "then": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form5695.exterior-door"
-                        },
-                        "else": 500
+                          "else": 500
+                        }
                       },
                       {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "lt",
-                          "left": {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.window-or-skylight"
+                            },
+                            "right": 600
+                          },
+                          "then": {
                             "op": "ref",
                             "name": "tax.us.2025.form5695.window-or-skylight"
                           },
-                          "right": 600
-                        },
-                        "then": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form5695.window-or-skylight"
-                        },
-                        "else": 600
+                          "else": 600
+                        }
                       },
                       {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "lt",
-                          "left": {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.central-air-conditioner"
+                            },
+                            "right": 600
+                          },
+                          "then": {
                             "op": "ref",
                             "name": "tax.us.2025.form5695.central-air-conditioner"
                           },
-                          "right": 600
-                        },
-                        "then": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form5695.central-air-conditioner"
-                        },
-                        "else": 600
+                          "else": 600
+                        }
                       },
                       {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "lt",
-                          "left": {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.water-heater"
+                            },
+                            "right": 600
+                          },
+                          "then": {
                             "op": "ref",
                             "name": "tax.us.2025.form5695.water-heater"
                           },
-                          "right": 600
-                        },
-                        "then": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form5695.water-heater"
-                        },
-                        "else": 600
+                          "else": 600
+                        }
                       },
                       {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "lt",
-                          "left": {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.furnace-or-boiler"
+                            },
+                            "right": 600
+                          },
+                          "then": {
                             "op": "ref",
                             "name": "tax.us.2025.form5695.furnace-or-boiler"
                           },
-                          "right": 600
-                        },
-                        "then": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form5695.furnace-or-boiler"
-                        },
-                        "else": 600
+                          "else": 600
+                        }
                       },
                       {
                         "op": "choose",
@@ -267,40 +309,54 @@
                           ]
                         },
                         "then": {
+                          "op": "round",
+                          "mode": {
+                            "op": "ref",
+                            "name": "rounding.convention"
+                          },
+                          "value": {
+                            "op": "choose",
+                            "when": {
+                              "op": "compare",
+                              "cmp": "lt",
+                              "left": {
+                                "op": "ref",
+                                "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                              },
+                              "right": 600
+                            },
+                            "then": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                            },
+                            "else": 600
+                          }
+                        },
+                        "else": 0
+                      },
+                      {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
                           "op": "choose",
                           "when": {
                             "op": "compare",
                             "cmp": "lt",
                             "left": {
                               "op": "ref",
-                              "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                              "name": "tax.us.2025.form5695.energy-audit"
                             },
-                            "right": 600
+                            "right": 150
                           },
                           "then": {
                             "op": "ref",
-                            "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
-                          },
-                          "else": 600
-                        },
-                        "else": 0
-                      },
-                      {
-                        "op": "choose",
-                        "when": {
-                          "op": "compare",
-                          "cmp": "lt",
-                          "left": {
-                            "op": "ref",
                             "name": "tax.us.2025.form5695.energy-audit"
                           },
-                          "right": 150
-                        },
-                        "then": {
-                          "op": "ref",
-                          "name": "tax.us.2025.form5695.energy-audit"
-                        },
-                        "else": 150
+                          "else": 150
+                        }
                       }
                     ]
                   },
@@ -310,106 +366,148 @@
                   "op": "add",
                   "args": [
                     {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.insulation"
+                          },
+                          "right": 1200
+                        },
+                        "then": {
                           "op": "ref",
                           "name": "tax.us.2025.form5695.insulation"
                         },
-                        "right": 1200
-                      },
-                      "then": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form5695.insulation"
-                      },
-                      "else": 1200
+                        "else": 1200
+                      }
                     },
                     {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.exterior-door"
+                          },
+                          "right": 500
+                        },
+                        "then": {
                           "op": "ref",
                           "name": "tax.us.2025.form5695.exterior-door"
                         },
-                        "right": 500
-                      },
-                      "then": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form5695.exterior-door"
-                      },
-                      "else": 500
+                        "else": 500
+                      }
                     },
                     {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.window-or-skylight"
+                          },
+                          "right": 600
+                        },
+                        "then": {
                           "op": "ref",
                           "name": "tax.us.2025.form5695.window-or-skylight"
                         },
-                        "right": 600
-                      },
-                      "then": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form5695.window-or-skylight"
-                      },
-                      "else": 600
+                        "else": 600
+                      }
                     },
                     {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.central-air-conditioner"
+                          },
+                          "right": 600
+                        },
+                        "then": {
                           "op": "ref",
                           "name": "tax.us.2025.form5695.central-air-conditioner"
                         },
-                        "right": 600
-                      },
-                      "then": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form5695.central-air-conditioner"
-                      },
-                      "else": 600
+                        "else": 600
+                      }
                     },
                     {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.water-heater"
+                          },
+                          "right": 600
+                        },
+                        "then": {
                           "op": "ref",
                           "name": "tax.us.2025.form5695.water-heater"
                         },
-                        "right": 600
-                      },
-                      "then": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form5695.water-heater"
-                      },
-                      "else": 600
+                        "else": 600
+                      }
                     },
                     {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
+                        "op": "choose",
+                        "when": {
+                          "op": "compare",
+                          "cmp": "lt",
+                          "left": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.furnace-or-boiler"
+                          },
+                          "right": 600
+                        },
+                        "then": {
                           "op": "ref",
                           "name": "tax.us.2025.form5695.furnace-or-boiler"
                         },
-                        "right": 600
-                      },
-                      "then": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form5695.furnace-or-boiler"
-                      },
-                      "else": 600
+                        "else": 600
+                      }
                     },
                     {
                       "op": "choose",
@@ -464,61 +562,82 @@
                         ]
                       },
                       "then": {
+                        "op": "round",
+                        "mode": {
+                          "op": "ref",
+                          "name": "rounding.convention"
+                        },
+                        "value": {
+                          "op": "choose",
+                          "when": {
+                            "op": "compare",
+                            "cmp": "lt",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                            },
+                            "right": 600
+                          },
+                          "then": {
+                            "op": "ref",
+                            "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                          },
+                          "else": 600
+                        }
+                      },
+                      "else": 0
+                    },
+                    {
+                      "op": "round",
+                      "mode": {
+                        "op": "ref",
+                        "name": "rounding.convention"
+                      },
+                      "value": {
                         "op": "choose",
                         "when": {
                           "op": "compare",
                           "cmp": "lt",
                           "left": {
                             "op": "ref",
-                            "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
+                            "name": "tax.us.2025.form5695.energy-audit"
                           },
-                          "right": 600
+                          "right": 150
                         },
                         "then": {
                           "op": "ref",
-                          "name": "tax.us.2025.form5695.electrical-panel-or-wiring"
-                        },
-                        "else": 600
-                      },
-                      "else": 0
-                    },
-                    {
-                      "op": "choose",
-                      "when": {
-                        "op": "compare",
-                        "cmp": "lt",
-                        "left": {
-                          "op": "ref",
                           "name": "tax.us.2025.form5695.energy-audit"
                         },
-                        "right": 150
-                      },
-                      "then": {
-                        "op": "ref",
-                        "name": "tax.us.2025.form5695.energy-audit"
-                      },
-                      "else": 150
+                        "else": 150
+                      }
                     }
                   ]
                 },
                 "else": 1200
               },
               {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "lt",
-                  "left": {
+                "op": "round",
+                "mode": {
+                  "op": "ref",
+                  "name": "rounding.convention"
+                },
+                "value": {
+                  "op": "choose",
+                  "when": {
+                    "op": "compare",
+                    "cmp": "lt",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.form5695.heat-pump-or-biomass"
+                    },
+                    "right": 2000
+                  },
+                  "then": {
                     "op": "ref",
                     "name": "tax.us.2025.form5695.heat-pump-or-biomass"
                   },
-                  "right": 2000
-                },
-                "then": {
-                  "op": "ref",
-                  "name": "tax.us.2025.form5695.heat-pump-or-biomass"
-                },
-                "else": 2000
+                  "else": 2000
+                }
               }
             ]
           }
@@ -538,5 +657,5 @@
     ]
   },
   "citations": [],
-  "notes": "Form 5695, line 30: the credit before the limit for tax. Each kind has its own limit, everything but heat pumps and biomass is limited to $1,200 together, and those to $2,000. Electrical work counts only when something it could have been put in to run is listed and counts (line 25b)."
+  "notes": "Form 5695, line 30: the credit before the limit for tax. Each kind has its own limit, everything but heat pumps and biomass is limited to $1,200 together, and those to $2,000. Electrical work counts only when something it could have been put in to run is listed and counts (line 25b). Each kind has a line of its own, and each line is rounded."
 }

@@ -1846,6 +1846,29 @@ Each item is its own reviewed change, and each gets a logic review.
        because it doesn't know whose pension it is.
      - *Planned:* already taxed money in a disability pension that became a pension during the year or earlier. Its
        taxable amount is still entered by hand.
+   - *The whole return, worked out twice. Built.* `tests/independent_return.py` works out the main lines of Form 1040
+     from the law and the form instructions, without reading the app's rules. A permanent test compares the two on 24
+     random synthetic returns and a few at an edge, to the dollar, and can be run on more. It covers four filing
+     statuses, wages, interest, dividends, sales, benefits, pensions, IRAs, children, itemized and Schedule 1-A
+     deductions, six credits and the minimum tax.
+     - About 2,000 returns found one defect: line 13b kept the cents of the senior deduction, which carried into
+       taxable income and could pick another row of the tax table ($6 in one return). *Fixed.*
+     - Both had two wrong, and only a reviewer saw them: the part of student loan interest lost to income is
+       rounded, not what is left, and a quarter of a student's costs is rounded before income reduces the credit.
+       Five more rules rounded late too, and now round each line as its form does: 7.5% of income for medical costs,
+       60% for gifts, 30% for the limit on state taxes, 1.45% of wages on Form 8959, and each kind of improvement on
+       Form 5695. It is usually $1 on the line, and $6 or more of tax when that picks another row of the tax table.
+       *Fixed.* Two or more outside doors can still be $1 off, because the form has a line for the dearest one.
+     - Two small jobs with whole-dollar boxes could give $1 of Medicare tax withheld (line 25c) from rounding alone.
+       *Fixed:* with no Form W-2 over $200,000 or with more than $2,900 in box 6, up to $1 for each form isn't
+       counted. More than that is, because an employer that took over a business can withhold it on less. So once
+       box 5 is entered, box 6 is asked for.
+     - The two agreeing shows that they agree, not that they are right.
+     - The separate earned income credit matches the amounts in the table in Publication 596, and the income where
+       each column ends.
+     - *Planned:* a surviving spouse, someone another person can claim, a couple who lived apart, foreign tax,
+       gambling, other income, energy credits, retirement money that lowers the saver's credit, and deductions
+       against investment income aren't in it yet.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2580,6 +2603,10 @@ Each item is its own reviewed change, and each gets a logic review.
   older gap with self-employment and household pay.
   Who earned less can change between the two parts of the form, because taxed benefits count as earnings only
   for the credit. Comparing 100 random couples with the form worked out separately found that; cases picked by hand didn't.
+- **Step 6, the whole return.** Checking one topic at a time leaves the places where topics meet. Two
+  calculations made separately find what nobody thought to try: each difference is an error in one of them, and the
+  statute says which. They can't find what both got wrong, so each amount in the second one was reviewed against its source. Three gaps first listed as next (an unfinished list of someone else's interest, one of
+  ordinary sales, and schedules that don't say why they wait) can't make the tax too low, so they wait.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

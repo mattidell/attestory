@@ -7431,7 +7431,7 @@
       "version": "v1"
     },
     {
-      "checksum": "efe8677e5dfd0cece72dfeaa36a9e05c00f2455aaf7c16ce48d776f22f037768",
+      "checksum": "ae39de2ea89094e1c9a41734ba81c6cd72819a66c41ce28ed781cfadde5b17e4",
       "id": "tax.us.2025.rule.form5695.line30-credit",
       "version": "v1"
     },
@@ -7671,7 +7671,7 @@
       "version": "v1"
     },
     {
-      "checksum": "83826eac80b7022c61ed159fa98dc88bf6853adf62e32fdf2b38f53c7345eb0c",
+      "checksum": "954a9f711a3a01f7e41adf7eac11a6a87e17be653a11eeb51198bf8d10fb783b",
       "id": "tax.us.2025.rule.form8863.student.line30",
       "version": "v1"
     },
@@ -7886,7 +7886,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3e6c861daa03767d74cac6221b7b5de98c31351ddf1091ca5ce91b42f68eaf78",
+      "checksum": "78b664c1749b15e4cc2649dabcd25efcb14b0677860ca3193e94da3ecd22c4fd",
       "id": "tax.us.2025.rule.form8959-line24",
       "version": "v1"
     },
@@ -8871,12 +8871,12 @@
       "version": "v1"
     },
     {
-      "checksum": "6c2a5332a5eb84fa77375a7c00058c20629baaf7f6f46bc985c08627f6ab8fd4",
+      "checksum": "4b347da774bb492d4fced6ed132ac516e5c942a2b58aa4db9f5542688c438ad4",
       "id": "tax.us.2025.rule.schedule-a.line14-gifts",
       "version": "v1"
     },
     {
-      "checksum": "40350525eacb72375588319d9c8b6490dd29d0a51b91eb6ca00b0e1232c91c0e",
+      "checksum": "3a5eb10fddb9cce98d0b5c1e3fdf65f7fe84abde66a8cbebc9143466405dd875",
       "id": "tax.us.2025.rule.schedule-a.line4-medical",
       "version": "v1"
     },
@@ -8886,7 +8886,7 @@
       "version": "v1"
     },
     {
-      "checksum": "de6c31eaa4f935721e7eb75d10a9bb6e21d23728645bedecbec1d4afb0408ca0",
+      "checksum": "807b7cab2f09a5316879af9fc2dc455f6bc750c7868e0afc112c428d1d9a6a42",
       "id": "tax.us.2025.rule.schedule-a.line5e-taxes",
       "version": "v1"
     },
@@ -9246,7 +9246,7 @@
       "version": "v1"
     },
     {
-      "checksum": "55489d1ae28cb7bd4eaeea29a51cff2915782a087018663de8b936c276fe4ee5",
+      "checksum": "dad176d2c7936a1808afbee6b9a7fec6112731d04643d0dbc8eda3ad1ffe3d8d",
       "id": "tax.us.2025.rule.schedule1a-part-v-line-34",
       "version": "v1"
     },
@@ -9651,7 +9651,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c6bfe84410326de06f301887fd79db9fd55732635a0321df3dba6d8816673738",
+      "checksum": "a7230efc9c6b55d0503bbea78f524157acd63b2ef653973e228c5e7162856c18",
       "id": "tax.us.2025.rule.sli-worksheet",
       "version": "v7"
     },
