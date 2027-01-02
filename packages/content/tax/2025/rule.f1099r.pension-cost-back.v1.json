@@ -13,84 +13,18 @@
     "version": "v1"
   },
   "requires": [
-    "tax.us.2025.f1099r.pension-cost-recorded",
-    "tax.us.2025.f1099r.pension-months-recorded",
-    "tax.us.2025.f1099r.pension-payments-expected"
+    "tax.us.2025.f1099r.pension-uses-worksheet",
+    "tax.us.2025.f1099r.pension-months-recorded"
   ],
   "pins": [],
   "when": {
-    "op": "all",
-    "args": [
-      {
-        "op": "any",
-        "args": [
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "2"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "4"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1099r.distribution-code",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1099r.distribution-code",
-                "version": "v1"
-              },
-              "value": "7"
-            }
-          }
-        ]
-      },
-      {
-        "op": "compare",
-        "cmp": "gt",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.f1099r.pension-cost-recorded"
-        },
-        "right": 0
-      },
-      {
-        "op": "conditional_dependency_set",
-        "condition": true,
-        "members": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.f1099r.pension-cost"
-          }
-        ]
-      },
-      {
-        "op": "compare",
-        "cmp": "gt",
-        "left": {
-          "op": "ref",
-          "name": "tax.us.2025.f1099r.pension-cost"
-        },
-        "right": 0
-      }
-    ]
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.f1099r.pension-uses-worksheet"
+    },
+    "right": 1
   },
   "value": {
     "op": "choose",
@@ -100,225 +34,92 @@
       "members": [
         {
           "op": "ref",
-          "name": "tax.us.2025.f1099r.pension-start-date"
+          "name": "tax.us.2025.f1099r.pension-cost-left"
         },
         {
           "op": "ref",
-          "name": "tax.us.2025.f1099r.pension-cost"
+          "name": "tax.us.2025.f1099r.pension-started-in-2025"
         }
       ]
     },
     "then": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-months-recorded"
-            },
-            "right": 0
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099r.pension-started-in-2025"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1099r.pension-started-in-2025",
+            "version": "v1"
           },
-          {
-            "op": "not",
-            "value": {
-              "op": "date_compare",
-              "cmp": "lt",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-start-date"
-              },
-              "date": "2025-01-01"
-            }
-          }
-        ]
+          "value": "yes"
+        }
       },
       "then": {
-        "op": "block",
-        "code": "DEPENDENCY_ABSENT",
-        "missing": [
-          "tax.us.2025.f1099r.pension-months-paid"
-        ]
-      },
-      "else": {
         "op": "choose",
         "when": {
-          "op": "conditional_dependency_set",
-          "condition": true,
-          "members": [
-            {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-months-counted"
-            }
-          ]
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-months-recorded"
+          },
+          "right": 0
         },
         "then": {
           "op": "choose",
           "when": {
-            "op": "date_compare",
-            "cmp": "lt",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-start-date"
-            },
-            "date": "1987-01-01"
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-payments-expected"
+              }
+            ]
           },
           "then": {
-            "op": "divide",
-            "left": {
-              "op": "multiply",
-              "left": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.f1099r.pension-months-paid"
+            ]
+          },
+          "else": 0
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "conditional_dependency_set",
+            "condition": true,
+            "members": [
+              {
                 "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-cost"
+                "name": "tax.us.2025.f1099r.pension-payments-expected"
               },
-              "right": {
+              {
                 "op": "ref",
                 "name": "tax.us.2025.f1099r.pension-months-counted"
               }
-            },
-            "right": {
-              "op": "ref",
-              "name": "tax.us.2025.f1099r.pension-payments-expected"
-            },
-            "rounding": "half_up",
-            "min_decimal_places": 2
+            ]
           },
-          "else": {
+          "then": {
             "op": "choose",
             "when": {
-              "op": "date_compare",
+              "op": "compare",
               "cmp": "lt",
               "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-start-date"
-              },
-              "date": "2025-01-01"
-            },
-            "then": {
-              "op": "choose",
-              "when": {
-                "op": "conditional_dependency_set",
-                "condition": true,
-                "members": [
-                  {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.pension-recovered-before"
-                  }
-                ]
-              },
-              "then": {
-                "op": "choose",
-                "when": {
-                  "op": "compare",
-                  "cmp": "gt",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.pension-recovered-before"
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.pension-cost"
-                  }
-                },
-                "then": {
-                  "op": "block",
-                  "code": "DEPENDENCY_ABSENT",
-                  "missing": [
-                    "tax.us.2025.f1099r.pension-recovered-before"
-                  ]
-                },
-                "else": {
-                  "op": "choose",
-                  "when": {
-                    "op": "compare",
-                    "cmp": "lt",
-                    "left": {
-                      "op": "divide",
-                      "left": {
-                        "op": "multiply",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1099r.pension-cost"
-                        },
-                        "right": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1099r.pension-months-counted"
-                        }
-                      },
-                      "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-payments-expected"
-                      },
-                      "rounding": "half_up",
-                      "min_decimal_places": 2
-                    },
-                    "right": {
-                      "op": "subtract",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-cost"
-                      },
-                      "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-recovered-before"
-                      }
-                    }
-                  },
-                  "then": {
-                    "op": "divide",
-                    "left": {
-                      "op": "multiply",
-                      "left": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-cost"
-                      },
-                      "right": {
-                        "op": "ref",
-                        "name": "tax.us.2025.f1099r.pension-months-counted"
-                      }
-                    },
-                    "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099r.pension-payments-expected"
-                    },
-                    "rounding": "half_up",
-                    "min_decimal_places": 2
-                  },
-                  "else": {
-                    "op": "subtract",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099r.pension-cost"
-                    },
-                    "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099r.pension-recovered-before"
-                    }
-                  }
-                }
-              },
-              "else": 0
-            },
-            "else": {
-              "op": "choose",
-              "when": {
-                "op": "compare",
-                "cmp": "lt",
+                "op": "multiply",
                 "left": {
                   "op": "divide",
                   "left": {
-                    "op": "multiply",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099r.pension-cost"
-                    },
-                    "right": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1099r.pension-months-counted"
-                    }
+                    "op": "ref",
+                    "name": "tax.us.2025.f1099r.pension-cost-left"
                   },
                   "right": {
                     "op": "ref",
@@ -329,21 +130,21 @@
                 },
                 "right": {
                   "op": "ref",
-                  "name": "tax.us.2025.f1099r.pension-cost"
+                  "name": "tax.us.2025.f1099r.pension-months-counted"
                 }
               },
-              "then": {
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-cost-left"
+              }
+            },
+            "then": {
+              "op": "multiply",
+              "left": {
                 "op": "divide",
                 "left": {
-                  "op": "multiply",
-                  "left": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.pension-cost"
-                  },
-                  "right": {
-                    "op": "ref",
-                    "name": "tax.us.2025.f1099r.pension-months-counted"
-                  }
+                  "op": "ref",
+                  "name": "tax.us.2025.f1099r.pension-cost-left"
                 },
                 "right": {
                   "op": "ref",
@@ -352,11 +153,70 @@
                 "rounding": "half_up",
                 "min_decimal_places": 2
               },
-              "else": {
+              "right": {
                 "op": "ref",
-                "name": "tax.us.2025.f1099r.pension-cost"
+                "name": "tax.us.2025.f1099r.pension-months-counted"
               }
+            },
+            "else": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-cost-left"
             }
+          },
+          "else": 0
+        }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "conditional_dependency_set",
+          "condition": true,
+          "members": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
+            },
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-months-counted"
+            }
+          ]
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lt",
+            "left": {
+              "op": "multiply",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
+              },
+              "right": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099r.pension-months-counted"
+              }
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-cost-left"
+            }
+          },
+          "then": {
+            "op": "multiply",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-monthly-tax-free"
+            },
+            "right": {
+              "op": "ref",
+              "name": "tax.us.2025.f1099r.pension-months-counted"
+            }
+          },
+          "else": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099r.pension-cost-left"
           }
         },
         "else": 0
@@ -368,11 +228,10 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.f1099r.pension-cost-recorded",
-      "tax.us.2025.f1099r.pension-months-recorded",
-      "tax.us.2025.f1099r.pension-payments-expected"
+      "tax.us.2025.f1099r.pension-uses-worksheet",
+      "tax.us.2025.f1099r.pension-months-recorded"
     ]
   },
   "citations": [],
-  "notes": "Simplified Method Worksheet, line 8: how much of the cost comes back tax free in 2025. No more than what has not come back yet, except for a pension that started before 1987 (26 USC 72(b)(2))."
+  "notes": "Simplified Method Worksheet, line 8: how much of the cost comes back tax free in 2025, no more than what is left (26 USC 72(b)(2)). A pension from before 2025 keeps the amount for each payment it had last year. The amount for each payment is in whole cents."
 }

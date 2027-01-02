@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099r-pension-covers-two-lives",
-  "question": "Does this pension keep paying another person for life, such as a spouse, after the retiree dies? Answer for how it was set up at the start, even if one of them has died.",
+  "question": "Does this pension keep paying another person for life, such as a spouse, after the first one dies? Answer for how it was set up when it started in 2025.",
   "schema": "input-question.v1",
   "version": "v1"
 }

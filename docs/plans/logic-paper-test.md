@@ -1812,19 +1812,20 @@ Each item is its own reviewed change, and each gets a logic review.
      - *Planned:* a gift from an IRA that is also on Schedule A's list. Only the question says not to.
    - *Pensions with already taxed money in them. Built.* When the payer leaves box 2a blank, the person had to do
      the Simplified Method Worksheet by hand and enter the result. Now the return does it (26 USC 72(d)):
-     - Box 2a or the already taxed money settles a form. $0 already taxed means all of it is taxed.
-     - Otherwise it asks when the pension started, the age then, whether it pays for two lives, and what had come
-       back before. Each is asked only when it matters: two lives only for a start after 1997, and nothing that
-       came back before for a start in 2025 or before 1987.
-     - Twelve months of payments are assumed, on record, for a pension from before 2025.
-     - When box 2a shows more than the worksheet gives, the worksheet counts, as the instructions say.
+     - Box 2a, or the already taxed money that hasn't come back yet, settles a form. $0 left means all of it is taxed.
+     - A pension from before 2025 keeps last year's method. It asks for the amount that comes back with each
+       payment, which is on last year's worksheet, and takes twelve months of payments, on record.
+     - One that started in 2025 asks for the age then, whether it pays for two lives, and the months paid.
+     - When box 2a shows more than the worksheet gives, the worksheet counts, as the instructions say. Box 2a
+       above box 1, or lower than what is left allows, asks again.
      Decided provisionally:
-     - The age is one number, both ages added up for two lives, as the worksheet has it. Whose pension it is isn't
-       asked, so a recorded date of birth isn't used.
-     - What the worksheet doesn't cover is in the question: the General Rule, a start before July 2, 1986, and a
-       U.S. Civil Service pension that began with a lump sum. The person enters the taxable amount for those.
-     - *Planned:* the amount to keep for next year (line 10), months that don't fit a start in 2025, and a cost in
-       box 9b beside a box 2a that is all of box 1, which usually means less is taxed.
+     - Someone with an older pension and no worksheet from last year is pointed to Publication 575 for that one
+       amount. Working it out from when the pension started needs old tables, an earlier choice of method and
+       what could have come back in every year since.
+     - Two forms for one pension split what is left between them. Only the question says so.
+     - What the worksheet doesn't cover is in the question: the General Rule, a start before 1987, and a U.S. Civil
+       Service pension that began with a lump sum. The person enters the taxable amount for those.
+     - *Planned:* the amounts to keep for next year (lines 4 and 11), and more months than a start in 2025 allows.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -2544,6 +2545,12 @@ Each item is its own reviewed change, and each gets a logic review.
   - *Planned:* someone who turned 70½ in 2025 and put nothing in has no such deductions, and is still told that
     this is assumed. And a part of a gift that stays taxed can be deducted on Schedule A, which only the
     question says.
+
+- **Step 6, the Simplified Method.** The first draft worked a pension out again from its start date, the ages then
+  and the tables since 1986. A reviewer found eight cases it got wrong, such as an older choice of method, a survivor
+  who began a new pension, and money that could have come back earlier.
+  - A figure the law carries forward should be read from last year, not worked out again. Doing so took the questions
+    about an older pension from six to three, and none of the eight cases comes up.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

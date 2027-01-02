@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.f1099r-pension-taxable-amount",
-  "question": "How much of box 1 of this Form 1099-R is taxable? It is box 2a. If box 2a is blank on a pension paid over a lifetime, enter how much already taxed money the worker had put into the plan instead, and this return works it out. If the pension started before July 2, 1986, or must use the General Rule (Publication 939), enter what that gives here. It can't be more than box 1.",
+  "question": "How much of box 1 of this Form 1099-R is taxable? It is box 2a. If box 2a is blank on a pension paid over a lifetime, enter how much already taxed money is left in it instead, and this return works out the rest. If you work out the taxable amount another way, such as with the General Rule (Publication 939), enter the result here. It can't be more than box 1.",
   "schema": "input-question.v1",
   "version": "v1"
 }

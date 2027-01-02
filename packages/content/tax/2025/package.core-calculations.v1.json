@@ -3050,15 +3050,15 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099r-pension-cost",
+      "id": "tax.us.2025.input-question.f1099r-pension-cost-left",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099r-pension-start-date",
+      "id": "tax.us.2025.input-question.f1099r-pension-started-in-2025",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
+      "id": "tax.us.2025.input-question.f1099r-pension-monthly-tax-free",
       "version": "v1"
     },
     {
@@ -3066,23 +3066,23 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.f1099r-pension-months-paid",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099r-pension-recovered-before",
+      "id": "tax.us.2025.citation-name.f1099r.pension-cost-left",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.pension-cost",
+      "id": "tax.us.2025.citation-name.f1099r.pension-started-in-2025",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.pension-start-date",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
+      "id": "tax.us.2025.citation-name.f1099r.pension-monthly-tax-free",
       "version": "v1"
     },
     {
@@ -3090,11 +3090,11 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
+      "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.pension-recovered-before",
+      "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
       "version": "v1"
     }
   ],
@@ -17026,19 +17026,19 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099r-pension-cost",
+      "id": "tax.us.2025.input-question.f1099r-pension-cost-left",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099r-pension-start-date",
+      "id": "tax.us.2025.input-question.f1099r-pension-started-in-2025",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
+      "id": "tax.us.2025.input-question.f1099r-pension-monthly-tax-free",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -17050,31 +17050,31 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.f1099r-pension-starting-age",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.f1099r-pension-months-paid",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.f1099r-pension-recovered-before",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.f1099r.pension-cost",
+      "id": "tax.us.2025.citation-name.f1099r.pension-cost-left",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.pension-start-date",
+      "id": "tax.us.2025.citation-name.f1099r.pension-started-in-2025",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
+      "id": "tax.us.2025.citation-name.f1099r.pension-monthly-tax-free",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -17086,13 +17086,13 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
+      "id": "tax.us.2025.citation-name.f1099r.pension-starting-age",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.f1099r.pension-recovered-before",
+      "id": "tax.us.2025.citation-name.f1099r.pension-months-paid",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -17111,6 +17111,12 @@
     },
     {
       "id": "tax.us.2025.rule.f1099r.pension-months-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099r.pension-uses-worksheet",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -17140,7 +17146,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "e26f749f0c07d243b2e9fff329274de86511acfe1157a551064c0f968eb1684f",
+  "package_checksum": "4e1365ede6a04add9c61e6313316d0edb9ef24757086d43a8f1799cc5838a2cb",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

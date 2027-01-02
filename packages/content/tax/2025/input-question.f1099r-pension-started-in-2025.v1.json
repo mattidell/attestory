@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.pension-started-in-2025",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.f1099r-pension-started-in-2025",
+  "question": "Did this pension start in 2025? It starts on the first day of the first period it pays for, or when the plan's duty to pay it was fixed if that is later. If you are the survivor of a retiree whose pension goes on, answer for when the retiree's began.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

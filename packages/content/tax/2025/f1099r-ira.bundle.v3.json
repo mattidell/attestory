@@ -382,7 +382,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The taxable amount of a Form 1099-R for a pension, an annuity or a plan at work: box 2a, or the result of the General Rule (Publication 939).",
+      "title": "The taxable amount of a Form 1099-R for a pension, an annuity or a plan at work: box 2a, or what the person worked out another way (Publication 575 or 939).",
       "value_schema": {
         "minimum": 0,
         "type": "number"
@@ -548,7 +548,7 @@
       "title": "Some of what was taken out of an IRA or a plan at work is left out of income for a reason other than a rollover or a gift to charity: a transfer to a health savings account, excess contributions taken back out (26 USC 408(d)(4), (5) and (9)), a disaster distribution spread over three years (26 USC 72(t)(11)), or insurance premiums of a retired public safety officer (26 USC 402(l))."
     },
     {
-      "id": "tax.us.2025.f1099r.pension-cost",
+      "id": "tax.us.2025.f1099r.pension-cost-left",
       "identity_keys": [
         {
           "entity_kind": "tax.us.ira-payer",
@@ -578,7 +578,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Already taxed money the worker had put into the plan when the pension started, less what came back tax free by then: the cost, or investment in the contract (26 USC 72(c)(1) and (f); box 9b of Form 1099-R). $0 means none.",
+      "title": "Already taxed money in the pension that has not come back tax free yet, at the start of 2025 or when the pension started if that is later (26 USC 72(c)(1) and (d)(1)(B); line 11 of the Simplified Method Worksheet for 2024, or box 9b in the first year). $0 means none.",
       "value_schema": {
         "type": "number",
         "minimum": 0
@@ -586,7 +586,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.f1099r.pension-start-date",
+      "id": "tax.us.2025.f1099r.pension-started-in-2025",
       "identity_keys": [
         {
           "entity_kind": "tax.us.ira-payer",
@@ -616,15 +616,17 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The annuity starting date of the pension: the first day of the first period it paid for (26 USC 72(c)(4)).",
+      "title": "The pension started in 2025: its annuity starting date is in the year (26 USC 72(c)(4)).",
       "value_schema": {
-        "type": "string",
-        "format": "date"
+        "enum": [
+          "yes",
+          "no"
+        ]
       },
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.f1099r.pension-starting-age",
+      "id": "tax.us.2025.f1099r.pension-monthly-tax-free",
       "identity_keys": [
         {
           "entity_kind": "tax.us.ira-payer",
@@ -654,11 +656,10 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The age of the retiree when the pension started, with the age of the other person added when it started after 1997 and pays for both lives (26 USC 72(d)(1)(B)).",
+      "title": "How much of each monthly payment comes back tax free, the same every year (line 4 of the Simplified Method Worksheet for 2024).",
       "value_schema": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 250
+        "type": "number",
+        "exclusiveMinimum": 0
       },
       "version": "v1"
     },
@@ -693,12 +694,51 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The pension keeps paying another person for life after the retiree dies. Read when it started after 1997.",
+      "title": "A pension that started in 2025 keeps paying another person for life after the first one dies.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
+      },
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1099r.pension-starting-age",
+      "identity_keys": [
+        {
+          "entity_kind": "tax.us.ira-payer",
+          "kind": "entity",
+          "name": "payer"
+        },
+        {
+          "entity_kind": "tax.us.1099r-statement",
+          "kind": "entity",
+          "name": "statement"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "quantity": {
+        "id": "tax.us.2025.quantity.ira-distributions",
+        "version": "v1"
+      },
+      "schema": "fact-type.v1",
+      "source_amount": true,
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The age, when a pension started in 2025, of the person it pays, or of the two people together when it pays for both lives (26 USC 72(d)(1)(B)).",
+      "value_schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 250
       },
       "version": "v1"
     },
@@ -747,44 +787,6 @@
         },
         "description": "This pension, which started before 2025, paid you for all 12 months of 2025."
       }
-    },
-    {
-      "id": "tax.us.2025.f1099r.pension-recovered-before",
-      "identity_keys": [
-        {
-          "entity_kind": "tax.us.ira-payer",
-          "kind": "entity",
-          "name": "payer"
-        },
-        {
-          "entity_kind": "tax.us.1099r-statement",
-          "kind": "entity",
-          "name": "statement"
-        },
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "quantity": {
-        "id": "tax.us.2025.quantity.ira-distributions",
-        "version": "v1"
-      },
-      "schema": "fact-type.v1",
-      "source_amount": true,
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "How much of the cost came back tax free in the years from 1987 through 2024 (line 10 of the Simplified Method Worksheet for 2024). $0 means none.",
-      "value_schema": {
-        "type": "number",
-        "minimum": 0
-      },
-      "version": "v1"
     }
   ],
   "id": "tax.us.2025.f1099r.ira.vocabulary",

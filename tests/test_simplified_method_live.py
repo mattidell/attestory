@@ -15,8 +15,10 @@ from tools.generate_stage3_scenarios import P, Return
 pytestmark = pytest.mark.live
 
 PENSION = "f1099r.pension-"
-# $31,000 already taxed, for a pension that started at 65 in 2015 and pays one person.
-PLAN = {"cost": 31000, "start-date": "2015-03-01", "starting-age": 65, "covers-two-lives": "no", "recovered-before": 14000}
+# A pension from before 2025: line 4 and line 11 of last year's worksheet.
+OLD = {"cost-left": 17000, "started-in-2025": "no", "monthly-tax-free": 119.23}
+# One that started in 2025, at 65, and pays one person for nine months.
+NEW = {"cost-left": 31000, "started-in-2025": "yes", "covers-two-lives": "no", "starting-age": 65, "months-paid": 9}
 
 
 def _line(facts: dict[str, Any], *, box1: float = 24000, code: str = "7", answers: dict[str, Any] | None = None,
@@ -43,68 +45,63 @@ def _line(facts: dict[str, Any], *, box1: float = 24000, code: str = "7", answer
     return (lines["5a"].get("value"), lines["5b"].get("value"), [x["sentence"] for x in lines["5b"].get("reasons", ())], assumed)
 
 
-@pytest.mark.parametrize(("change", "free"), [
-    ({}, 1430.77),                                                            # 31,000 / 260 x 12
-    ({"covers-two-lives": "yes", "starting-age": 130}, 1200),                 # both lives, together 130: 310 payments
-    ({"covers-two-lives": "yes", "starting-age": 110}, 907.32), ({"covers-two-lives": "yes", "starting-age": 111}, 1033.33),
-    ({"covers-two-lives": "yes", "starting-age": 140}, 1430.77), ({"covers-two-lives": "yes", "starting-age": 141}, 1771.43),
-    ({"starting-age": 55}, 1033.33), ({"starting-age": 56}, 1200), ({"starting-age": 60}, 1200), ({"starting-age": 61}, 1430.77),
-    ({"starting-age": 66}, 1771.43), ({"starting-age": 71}, 2325),
-    ({"months-paid": 5}, 596.15),
-    ({"recovered-before": 30000}, 1000), ({"recovered-before": 31000}, 0),    # only what hasn't come back yet
-    ({"start-date": "1997-12-31"}, 1430.77), ({"start-date": "1996-11-19"}, 1430.77),
-    ({"start-date": "1996-11-18"}, 1550), ({"start-date": "1987-01-01"}, 1550),            # 240 payments
-    ({"start-date": "1986-12-31", "recovered-before": 31000}, 1550),          # before 1987 it goes on for life
-    ({"start-date": "2025-04-01", "months-paid": 9}, 1073.08),                # nothing came back before it started
-    ({"taxable-amount": 20000}, 4000), ({"taxable-amount": 24000}, 1430.77),  # box 2a when it is less
+@pytest.mark.parametrize(("facts", "free"), [
+    (OLD, 1430.76), ({**OLD, "months-paid": 5}, 596.15),                       # the same amount for each payment as last year
+    ({**OLD, "cost-left": 1000}, 1000), ({**OLD, "cost-left": 0}, 0),          # no more than what is left
+    (NEW, 1073.07),                                                            # 31,000 / 260, in whole cents, x 9
+    ({**NEW, "starting-age": 55}, 774.99), ({**NEW, "starting-age": 56}, 900), ({**NEW, "starting-age": 60}, 900),
+    ({**NEW, "starting-age": 61}, 1073.07), ({**NEW, "starting-age": 66}, 1328.58), ({**NEW, "starting-age": 71}, 1743.75),
+    ({**NEW, "covers-two-lives": "yes", "starting-age": 110}, 680.49), ({**NEW, "covers-two-lives": "yes", "starting-age": 111}, 774.99),
+    ({**NEW, "covers-two-lives": "yes", "starting-age": 121}, 900), ({**NEW, "covers-two-lives": "yes", "starting-age": 131}, 1073.07),
+    ({**NEW, "covers-two-lives": "yes", "starting-age": 141}, 1328.58),
+    ({**OLD, "taxable-amount": 20000}, 4000), ({**OLD, "taxable-amount": 24000}, 1430.76),  # box 2a when it is less
 ])
-def test_how_much_comes_back_tax_free(change: dict[str, Any], free: float) -> None:
-    everything, taxed, says, _ = _line({**PLAN, **change})
+def test_how_much_comes_back_tax_free(facts: dict[str, Any], free: float) -> None:
+    everything, taxed, says, _ = _line(facts)
     assert says == [] and taxed == int(24000 - free + 0.5)
     assert everything == (24000 if free else None)
 
 
 def test_each_fact_is_asked_only_when_it_matters() -> None:
-    def asks(**facts: Any) -> list[str]:
-        return sorted(says.partition("?")[0] for says in _line({k.replace("_", "-"): v for k, v in facts.items()})[2])
+    def asks(facts: dict[str, Any], **more: Any) -> list[str]:
+        return sorted(says.partition("?")[0] for says in _line({**facts, **{k.replace("_", "-"): v for k, v in more.items()}})[2])
 
-    taxable, cost = "How much of box 1 of this Form 1099-R is taxable", "How much already taxed money had the worker put into this plan when the pension started"
-    assert asks() == [cost, taxable]
-    assert asks(cost=0) == asks(taxable_amount=24000) == []
-    assert asks(cost=31000) == ["How old was the retiree when this pension started", "When did this pension start"]
-    early = {"cost": 31000, "starting_age": 65}
-    assert asks(**early, start_date="1997-06-01") == ["How much of the already taxed money in this pension had come back tax free before 2025"]
-    assert asks(**early, start_date="2015-03-01", recovered_before=0) == [
-        "Does this pension keep paying another person for life, such as a spouse, after the retiree dies"]
-    assert asks(**early, start_date="2025-04-01", covers_two_lives="no") == ["How many months of 2025 did this pension pay you for"]
-    assert asks(**early, start_date="1986-08-01") == []
-    assert asks(**early, start_date="1986-07-01") == [taxable]
-    assert asks(**PLAN_FACTS, recovered_before=31001) == ["How much of the already taxed money in this pension had come back tax free before 2025"]
+    taxable, left = "How much of box 1 of this Form 1099-R is taxable", "How much already taxed money in this pension hadn't come back tax free yet at the start of 2025"
+    started, each = "Did this pension start in 2025", "How much of each monthly payment from this pension comes back tax free"
+    two, age = "Does this pension keep paying another person for life, such as a spouse, after the first one dies", "How old was the person this pension pays when it started in 2025"
+    assert asks({}) == [left, taxable]
+    assert asks({}, cost_left=0) == asks({}, taxable_amount=24000) == asks({}, taxable_amount=0, cost_left=31000) == []
+    assert asks({}, cost_left=17000) == [started]
+    assert asks({}, cost_left=17000, started_in_2025="no") == [each]
+    assert asks({}, cost_left=17000, started_in_2025="yes") == [two, age] or asks({}, cost_left=17000, started_in_2025="yes") == [age, two]
+    assert asks({k: v for k, v in NEW.items() if k != "months-paid"}) == ["How many months of 2025 did this pension pay you for"]
+    assert _line({}, box1=0)[2] == []
 
 
-PLAN_FACTS = {"cost": 31000, "start_date": "2015-03-01", "starting_age": 65, "covers_two_lives": "no"}
-
-
-@pytest.mark.parametrize("change", [{"starting-age": 130}, {"start-date": "2026-01-01"}, {"start-date": "1990-01-01", "starting-age": 130}])
-def test_facts_that_cannot_be_right_are_asked_for_again(change: dict[str, Any]) -> None:
-    assert _line({**PLAN, **change})[1] is None and _line({**PLAN, **change})[2]
-
-
-def test_all_of_a_pension_with_nothing_already_taxed_is_taxed() -> None:
-    assert _line({"cost": 0})[:2] == (None, 24000)
+@pytest.mark.parametrize("facts", [
+    {**NEW, "starting-age": 130},                       # two ages added up for one life
+    {**OLD, "taxable-amount": 25000},                   # box 2a above box 1
+    {"cost-left": 0, "taxable-amount": 20000},          # nothing left to come back, and not all taxed
+    {**OLD, "cost-left": 1000, "taxable-amount": 20000},
+])
+def test_facts_that_cannot_be_right_are_asked_for_again(facts: dict[str, Any]) -> None:
+    assert _line(facts)[1] is None and _line(facts)[2]
 
 
 def test_twelve_months_are_assumed_on_record_only_for_a_pension_from_before_2025() -> None:
-    assert _line(PLAN)[3] == {"months-paid"}
-    assert _line({**PLAN, "months-paid": 12})[3] == _line({"cost": 0})[3] == _line({"taxable-amount": 24000})[3] == set()
+    assert _line(OLD)[3] == {"months-paid"}
+    assert _line({**OLD, "months-paid": 12})[3] == _line(NEW)[3] == _line({"cost-left": 0})[3] == _line({"taxable-amount": 24000})[3] == set()
 
 
 def test_money_from_a_plan_that_is_not_a_pension_still_needs_its_taxable_amount() -> None:
     for code in ("1", "G"):
-        says = _line({"cost": 5000}, code=code)[2]
+        says = _line({"cost-left": 5000}, code=code)[2]
         assert len(says) == 1 and says[0].startswith("How much of box 1 of this Form 1099-R is taxable")
 
 
-def test_what_is_worked_out_can_be_rolled_over() -> None:
+def test_payments_for_life_cannot_be_rolled_over() -> None:
+    """26 USC 402(c)(4)(A)."""
     answers = {"ira.withdrawal-not-all-taxed": "yes", "retirement.left-out-for-another-reason": "no"}
-    assert _line({**PLAN, "f1099r.rolled-over": 10000}, answers=answers)[:2] == (24000, 12569)
+    _, taxed, says, _ = _line({**OLD, "f1099r.rolled-over": 10000}, answers=answers)
+    assert taxed is None and any("rolled over" in s for s in says)
+    assert _line({"taxable-amount": 24000, "f1099r.rolled-over": 10000}, answers=answers)[:2] == (24000, 14000)

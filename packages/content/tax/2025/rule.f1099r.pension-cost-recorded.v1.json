@@ -17,7 +17,7 @@
   "when": true,
   "value": {
     "op": "shared_key_count",
-    "fact_type": "tax.us.2025.f1099r.pension-cost",
+    "fact_type": "tax.us.2025.f1099r.pension-cost-left",
     "key": "statement"
   },
   "publishes": "tax.us.2025.f1099r.pension-cost-recorded",
@@ -26,5 +26,5 @@
     "missing": []
   },
   "citations": [],
-  "notes": "1 when the already taxed money is recorded for the same form."
+  "notes": "1 when what is left of the already taxed money is recorded for the same form."
 }
